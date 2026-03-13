@@ -3,3 +3,4 @@ cryptography==44.0.1
 Django==4.2.29
 mysqlclient==2.2.7
 sqlparse==0.5.5
+gunicorn-25.1.0

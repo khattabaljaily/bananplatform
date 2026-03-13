@@ -1,0 +1,240 @@
+{% extends 'translator/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "History" %}{% endblock %}
+
+{% block extra_head %}
+<style>
+  .history-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    transition: all 0.2s;
+  }
+  .history-item:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(108, 63, 197, 0.15);
+  }
+  .direction-badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .badge-encode {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+  }
+  .badge-decode {
+    background: linear-gradient(135deg, var(--success), #2a9d6e);
+    color: white;
+  }
+  .text-preview {
+    background: var(--surface2);
+    padding: 0.75rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .result-preview {
+    background: var(--card-bg);
+    padding: 0.75rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-family: 'Courier New', monospace;
+    color: var(--success);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .time-badge {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+  .copy-btn-history {
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--primary);
+    transition: all 0.2s;
+  }
+  .copy-btn-history:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold"><i class="fas fa-history me-2" style="color:var(--primary)"></i> {% trans "history_translations" %}</h2>
+    <p style="color:var(--text-muted)">{% trans "last_50_translations" %}</p>
+    {% if logs %}
+    <button class="btn btn-sm btn-danger mt-2" onclick="showDeleteModal()" id="clearHistoryBtn">
+      <i class="fas fa-trash-alt me-1"></i> {% trans "clear_all_history" %}
+    </button>
+    {% endif %}
+  </div>
+
+  {% if logs %}
+  <div class="row">
+    <div class="col-lg-10 mx-auto">
+      {% for log in logs %}
+      <div class="history-item">
+        <div class="row align-items-center g-3">
+          <div class="col-md-2 text-center">
+            {% if log.direction == 'encode' %}
+              <span class="direction-badge badge-encode">
+                <i class="fas fa-lock me-1"></i> {% trans "text_to_rimaz" %}
+              </span>
+            {% else %}
+              <span class="direction-badge badge-decode">
+                <i class="fas fa-unlock me-1"></i> {% trans "rimaz_to_text" %}
+              </span>
+            {% endif %}
+            <div class="time-badge mt-2">
+              <i class="fas fa-clock me-1"></i>{{ log.created_at|date:"Y/m/d H:i" }}
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <small class="d-block mb-1" style="color:var(--secondary)">{% trans "original_text_input" %}:</small>
+            <div class="text-preview" style="color:var(--text)">{{ log.original_text }}</div>
+          </div>
+          
+          <div class="col-md-1 text-center d-none d-md-block">
+            <i class="fas fa-arrow-right fa-2x" style="color:var(--primary); opacity:0.3"></i>
+          </div>
+          
+          <div class="col-md-4">
+            <small class="d-block mb-1" style="color:var(--secondary)">{% trans "output" %}:</small>
+            <div class="result-preview">{{ log.translated_text }}</div>
+          </div>
+          
+          <div class="col-md-1 text-center">
+            <button class="copy-btn-history" onclick="copyToClipboard('{{ log.translated_text|escapejs }}')" title="{% trans 'copy_to_clipboard' %}">
+              <i class="fas fa-copy"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="text-center py-5" style="color:var(--text-muted)">
+    <i class="fas fa-inbox fa-4x mb-3" style="opacity:0.3"></i>
+    <h5>{% trans "no_history_yet" %}</h5>
+    <a href="{% url 'translator:translate' %}" class="btn btn-primary mt-3">
+      <i class="fas fa-magic me-2"></i>{% trans "start_translation" %}
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:var(--surface); border:1px solid var(--border)">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title" style="color:var(--text)">
+          <i class="fas fa-exclamation-triangle me-2" style="color:var(--danger)"></i>
+          {% trans "clear_all_history" %}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="color:var(--text)">
+        <p>{% trans "confirm_clear_history" %}</p>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border)">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="fas fa-times me-1"></i>{% trans "cancel" %}
+        </button>
+        <button type="button" class="btn btn-danger" onclick="clearHistory()">
+          <i class="fas fa-trash-alt me-1"></i>{% trans "delete_confirm" %}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let deleteModalInstance = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const deleteModalEl = document.getElementById('deleteModal');
+  if (deleteModalEl) {
+    deleteModalInstance = new bootstrap.Modal(deleteModalEl);
+  }
+});
+
+function showDeleteModal() {
+  if (deleteModalInstance) {
+    deleteModalInstance.show();
+  }
+}
+
+async function clearHistory() {
+  const btn = document.querySelector('#deleteModal .btn-danger');
+  const originalHTML = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> {% trans "deleting" %}';
+
+  try {
+    const response = await fetch("{% url 'translator:clear_history' %}", {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+
+    if (response.ok) {
+      deleteModalInstance.hide();
+      setTimeout(() => {
+        window.location.reload();
+      }, 200);
+    } else {
+      throw new Error('Failed to clear history');
+    }
+  } catch (error) {
+    btn.disabled = false;
+    btn.innerHTML = originalHTML;
+    deleteModalInstance.hide();
+    
+    setTimeout(() => {
+      const toast = document.createElement('div');
+      toast.className = 'toast align-items-center text-white bg-danger border-0';
+      toast.setAttribute('role', 'alert');
+      toast.style.position = 'fixed';
+      toast.style.top = '20px';
+      toast.style.right = '20px';
+      toast.style.zIndex = '9999';
+      toast.innerHTML = `
+        <div class="d-flex">
+          <div class="toast-body">
+            <i class="fas fa-exclamation-circle me-2"></i>{% trans "error_clearing_history" %}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+      `;
+      document.body.appendChild(toast);
+      const bsToast = new bootstrap.Toast(toast);
+      bsToast.show();
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }, 300);
+  }
+}
+</script>
+{% endblock %}

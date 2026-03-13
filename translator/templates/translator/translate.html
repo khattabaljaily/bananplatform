@@ -1,0 +1,670 @@
+{% extends 'translator/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Translate" %}{% endblock %}
+
+{% block extra_head %}
+<style>
+  .result-box-decode {
+    font-family: inherit !important;
+    color: var(--text) !important;
+  }
+
+  @media (max-width: 768px) {
+    .mobile-mid-submit .btn {
+      width: 100%;
+    }
+  }
+
+  /* Fix border-radius for RTL secret key input */
+  [dir="rtl"] .input-group > #secretKey {
+    border-top-right-radius: var(--bs-border-radius) !important;
+    border-bottom-right-radius: var(--bs-border-radius) !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+  }
+
+  [dir="rtl"] .input-group > #toggleSecretKeyBtn {
+    border-top-left-radius: var(--bs-border-radius) !important;
+    border-bottom-left-radius: var(--bs-border-radius) !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+
+  [dir="ltr"] .input-group > #secretKey {
+    border-top-left-radius: var(--bs-border-radius) !important;
+    border-bottom-left-radius: var(--bs-border-radius) !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+
+  [dir="ltr"] .input-group > #toggleSecretKeyBtn {
+    border-top-right-radius: var(--bs-border-radius) !important;
+    border-bottom-right-radius: var(--bs-border-radius) !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+
+      <div class="text-center mb-4">
+        <h2 class="fw-bold"><i class="fas fa-exchange-alt me-2" style="color:var(--primary)"></i> {% trans "rimaz_translator" %}</h2>
+        <p style="color:var(--text-muted)">{% trans "write_choose_direction" %}</p>
+      </div>
+
+      <div class="d-flex justify-content-center align-items-center mb-4 gap-2 flex-wrap">
+        <div class="btn-group" role="group">
+          <button id="btnText" class="btn btn-primary" onclick="setMode('text')" type="button">
+            <i class="fas fa-align-left me-1"></i> {% trans "text_mode" %}
+          </button>
+          <button id="btnFile" class="btn btn-outline-primary" onclick="setMode('file')" type="button">
+            <i class="fas fa-file me-1"></i> {% trans "file_mode" %}
+          </button>
+        </div>
+        
+        <div class="vr d-none d-md-flex" style="height:38px; opacity:0.3"></div>
+        
+        <div id="directionButtons" class="btn-group" role="group">
+          <button id="btnEncode" class="btn btn-primary" onclick="setDirection('encode')" type="button">
+            <i class="fas fa-lock me-1"></i> {% trans "text_to_rimaz" %}
+          </button>
+          <button id="btnDecode" class="btn btn-outline-primary" onclick="setDirection('decode')" type="button">
+            <i class="fas fa-unlock me-1"></i> {% trans "rimaz_to_text" %}
+          </button>
+        </div>
+      </div>
+
+      <div id="textMode">
+
+      <form method="POST" id="translateForm">
+        {% csrf_token %}
+        <input type="hidden" name="direction" id="directionInput" value="{{ direction }}" />
+
+        <div class="card mb-4">
+          <div class="card-body p-3">
+            <label for="secretKey" class="form-label mb-2" style="color:var(--secondary)">
+              <i class="fas fa-key me-1" style="color:var(--secondary)"></i> {% trans "secret_key_label" %}
+            </label>
+            <div class="input-group">
+              <input
+                id="secretKey"
+                name="secret_key"
+                type="password"
+                class="form-control"
+                placeholder="{% trans 'secret_key_placeholder' %}"
+                value="{{ secret_key|default:'' }}"
+                autocomplete="off"
+                spellcheck="false"
+                dir="ltr"
+              />
+              <button id="toggleSecretKeyBtn" type="button" class="btn btn-outline-primary">
+                {% trans "show_key" %}
+              </button>
+            </div>
+            <div class="form-text" style="color:var(--text-muted)">{% trans "secret_key_help" %}</div>
+            
+            <div id="keyStrengthIndicator" class="mt-3 d-none">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <small style="color:var(--text-muted)">{% trans "key_strength" %}:</small>
+                <span id="strengthBadge" class="badge"></span>
+              </div>
+              <div class="progress" style="height:8px">
+                <div id="strengthBar" class="progress-bar" role="progressbar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span id="inputLabel">
+                  {% if direction == 'encode' %}
+                    <i class="fas fa-pen me-1"></i> {% trans "original_text_input" %}
+                  {% else %}
+                    <i class="fas fa-code me-1"></i> {% trans "rimaz_text_input" %}
+                  {% endif %}
+                </span>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="clearInput()">
+                  <i class="fas fa-times"></i> {% trans "clear" %}
+                </button>
+              </div>
+              <div class="card-body p-3">
+                <textarea
+                  id="inputText"
+                  name="text"
+                  class="form-control"
+                  rows="8"
+                  placeholder="{% if direction == 'encode' %}{% trans "type_any_text" %}{% else %}{% trans "paste_rimaz_text" %}{% endif %}"
+                  dir="{% if direction == 'decode' %}ltr{% elif request.LANGUAGE_CODE == 'ar' %}rtl{% else %}auto{% endif %}"
+                >{{ input_text }}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 d-md-none">
+            <div class="mobile-mid-submit">
+              <button type="submit" class="btn btn-primary btn-lg translate-submit-btn">
+                <i class="fas fa-magic me-2"></i> <span class="translate-btn-text">{% trans "translate_now" %}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <span id="outputLabel">
+                  {% if direction == 'encode' %}
+                    <i class="fas fa-code me-1"></i> {% trans "rimaz_code" %}
+                  {% else %}
+                    <i class="fas fa-pen me-1"></i> {% trans "original_text_input" %}
+                  {% endif %}
+                </span>
+                <button id="copyResultBtn" type="button" class="btn btn-sm btn-warning {% if not result %}d-none{% endif %}" onclick="copyCurrentResult()">
+                  <i class="fas fa-copy me-1"></i> {% trans "copy_to_clipboard" %}
+                </button>
+              </div>
+              <div class="card-body p-3">
+                <div id="errorBox" class="alert alert-danger {% if not error %}d-none{% endif %}">{{ error }}</div>
+                <div id="resultBox" class="code-box {% if direction == 'decode' %}result-box-decode{% endif %} {% if not result %}d-flex align-items-center justify-content-center{% endif %}" style="min-height:200px;">
+                  <span id="resultText" {% if not result %}class="d-none"{% endif %}>{{ result }}</span>
+                  <span id="resultPlaceholder" {% if result %}class="d-none"{% endif %}><i class="fas fa-arrow-right me-2"></i>{% trans "result_will_appear" %}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-4 translate-submit-wrap d-none d-md-block">
+          <div class="form-check mb-3 d-inline-block">
+            <input class="form-check-input" type="checkbox" id="noSaveCheck" name="no_save">
+            <label class="form-check-label" for="noSaveCheck" style="color:var(--text-muted); font-size:0.9rem">
+              <i class="fas fa-user-secret me-1"></i> {% trans "do_not_save_history" %}
+            </label>
+          </div>
+          <br>
+          <button type="submit" class="btn btn-primary btn-lg px-5 translate-submit-btn">
+            <i class="fas fa-magic me-2"></i> <span class="translate-btn-text">{% trans "translate_now" %}</span>
+          </button>
+        </div>
+      </form>
+
+      <div id="shareHintCard" class="card mt-4 {% if not result %}d-none{% endif %}">
+        <div class="card-body text-center py-3">
+          <span style="color:var(--text-muted)">
+            <i class="fas fa-share-alt me-2" style="color:var(--primary)"></i>
+            {% trans "share_hint" %}
+          </span>
+        </div>
+      </div>
+      </div>
+
+      <div id="fileMode" class="d-none">
+        <div class="card mb-4">
+          <div class="card-body p-4">
+            <label for="fileSecretKey" class="form-label mb-2" style="color:var(--secondary)">
+              <i class="fas fa-key me-1"></i> {% trans "secret_key_label" %}
+            </label>
+            <input
+              id="fileSecretKey"
+              type="password"
+              class="form-control"
+              placeholder="{% trans 'secret_key_placeholder' %}"
+              dir="ltr"
+            />
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header">
+                <i class="fas fa-upload me-1"></i> {% trans "upload_file" %}
+              </div>
+              <div class="card-body p-4 text-center">
+                <input type="file" id="fileInput" class="d-none" onchange="handleFileSelect()" />
+                <button class="btn btn-primary btn-lg" onclick="document.getElementById('fileInput').click()">
+                  <i class="fas fa-folder-open me-2"></i> {% trans "choose_file" %}
+                </button>
+                <div id="fileInfo" class="mt-3 d-none">
+                  <small style="color:var(--text-muted)"><i class="fas fa-file me-1"></i><span id="fileName"></span></small>
+                  <br><small style="color:var(--text-muted)"><span id="fileSize"></span></small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div  class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header">
+                <i class="fas fa-cogs me-1"></i> {% trans "action" %}
+              </div>
+              <div class="card-body p-4 text-center d-flex flex-column justify-content-center gap-3">
+                <button id="encryptFileBtn" class="btn btn-success btn-lg" onclick="processFile('encrypt')" disabled>
+                  <i class="fas fa-lock me-2"></i> {% trans "encrypt_file" %}
+                </button>
+                <button id="decryptFileBtn" class="btn btn-warning btn-lg" onclick="processFile('decrypt')" disabled>
+                  <i class="fas fa-unlock me-2"></i> {% trans "decrypt_file" %}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fileResult" class="card mt-4 d-none">
+          <div class="card-body p-4 text-center">
+            <i class="fas fa-check-circle fa-3x mb-3" style="color:var(--success)"></i>
+            <h5 style="color:var(--text)">{% trans "file_processed" %}</h5>
+            <button id="downloadBtn" class="btn btn-primary mt-2" onclick="downloadResult()">
+              <i class="fas fa-download me-2"></i> {% trans "download_file" %}
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let currentDirection = '{{ direction }}';
+  let currentResult = '{{ result|escapejs }}';
+
+  const API_TRANSLATE_URL = "{% url 'translator:api_translate' %}";
+  const TXT_TRANSLATE_NOW = "{% trans 'translate_now' %}";
+  const TXT_TRANSLATING = "{% trans 'translating' %}";
+  const TXT_TRANSLATION_FAILED = "{% trans 'translation_failed' %}";
+  const TXT_SECRET_KEY_REQUIRED = "{% trans 'secret_key_required' %}";
+  const TXT_SHOW_KEY = "{% trans 'show_key' %}";
+  const TXT_HIDE_KEY = "{% trans 'hide_key' %}";
+  const IS_AR_UI = "{{ request.LANGUAGE_CODE }}" === 'ar';
+
+  const formEl = document.getElementById('translateForm');
+  const inputEl = document.getElementById('inputText');
+  const secretKeyEl = document.getElementById('secretKey');
+  const toggleSecretKeyBtnEl = document.getElementById('toggleSecretKeyBtn');
+  const resultBoxEl = document.getElementById('resultBox');
+  const resultTextEl = document.getElementById('resultText');
+  const resultPlaceholderEl = document.getElementById('resultPlaceholder');
+  const errorBoxEl = document.getElementById('errorBox');
+  const copyBtnEl = document.getElementById('copyResultBtn');
+  const shareHintEl = document.getElementById('shareHintCard');
+  const translateBtnEls = Array.from(document.querySelectorAll('.translate-submit-btn'));
+  const translateBtnTextEls = Array.from(document.querySelectorAll('.translate-btn-text'));
+  const csrfToken = formEl.querySelector('[name=csrfmiddlewaretoken]').value;
+  let requestVersion = 0;
+
+  function setLoading(loading) {
+    translateBtnEls.forEach(button => {
+      button.disabled = loading;
+    });
+
+    translateBtnTextEls.forEach(label => {
+      label.textContent = loading ? TXT_TRANSLATING : TXT_TRANSLATE_NOW;
+    });
+  }
+
+  function clearError() {
+    errorBoxEl.classList.add('d-none');
+    errorBoxEl.textContent = '';
+  }
+
+  function showError(message) {
+    errorBoxEl.textContent = message || TXT_TRANSLATION_FAILED;
+    errorBoxEl.classList.remove('d-none');
+  }
+
+  function updateResultBoxMode() {
+    if (currentDirection === 'decode') {
+      resultBoxEl.classList.add('result-box-decode');
+    } else {
+      resultBoxEl.classList.remove('result-box-decode');
+    }
+  }
+
+  function updateFieldDirections() {
+    if (currentDirection === 'encode') {
+      inputEl.dir = IS_AR_UI ? 'rtl' : 'auto';
+      inputEl.style.textAlign = IS_AR_UI ? 'right' : 'start';
+
+      resultBoxEl.dir = 'ltr';
+      resultTextEl.dir = 'ltr';
+      resultPlaceholderEl.dir = 'ltr';
+      resultBoxEl.style.textAlign = 'left';
+    } else {
+      inputEl.dir = 'ltr';
+      inputEl.style.textAlign = 'left';
+
+      const decodeOutputDir = IS_AR_UI ? 'rtl' : 'auto';
+      resultBoxEl.dir = decodeOutputDir;
+      resultTextEl.dir = decodeOutputDir;
+      resultPlaceholderEl.dir = decodeOutputDir;
+      resultBoxEl.style.textAlign = decodeOutputDir === 'rtl' ? 'right' : 'start';
+    }
+  }
+
+  function renderResult(value) {
+    currentResult = value || '';
+    const hasResult = currentResult.length > 0;
+
+    resultTextEl.textContent = currentResult;
+    resultTextEl.classList.toggle('d-none', !hasResult);
+    resultPlaceholderEl.classList.toggle('d-none', hasResult);
+
+    resultBoxEl.classList.toggle('d-flex', !hasResult);
+    resultBoxEl.classList.toggle('align-items-center', !hasResult);
+    resultBoxEl.classList.toggle('justify-content-center', !hasResult);
+
+    copyBtnEl.classList.toggle('d-none', !hasResult);
+    shareHintEl.classList.toggle('d-none', !hasResult);
+  }
+
+  async function copyCurrentResult() {
+    if (!currentResult) {
+      return;
+    }
+    await copyToClipboard(currentResult);
+  }
+
+  async function submitTranslate(event) {
+    event.preventDefault();
+    const currentRequestVersion = ++requestVersion;
+
+    const text = inputEl.value;
+    const secretKey = secretKeyEl.value;
+
+    if (!secretKey.trim()) {
+      showError(TXT_SECRET_KEY_REQUIRED);
+      renderResult('');
+      return;
+    }
+
+    if (!text.trim()) {
+      clearError();
+      renderResult('');
+      return;
+    }
+
+    clearError();
+    setLoading(true);
+
+    const noSave = document.getElementById('noSaveCheck')?.checked || false;
+
+    try {
+      const response = await fetch(API_TRANSLATE_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken,
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+          text,
+          direction: currentDirection,
+          secret_key: secretKey,
+          no_save: noSave,
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || TXT_TRANSLATION_FAILED);
+      }
+
+      if (currentRequestVersion !== requestVersion) {
+        return;
+      }
+
+      renderResult(data.result || '');
+    } catch (error) {
+      if (currentRequestVersion !== requestVersion) {
+        return;
+      }
+      showError(error.message || TXT_TRANSLATION_FAILED);
+      renderResult('');
+    } finally {
+      if (currentRequestVersion === requestVersion) {
+        setLoading(false);
+      }
+    }
+  }
+
+  function setDirection(dir) {
+    currentDirection = dir;
+    document.getElementById('directionInput').value = dir;
+
+    if (dir === 'encode') {
+      document.getElementById('btnEncode').className = 'btn btn-primary';
+      document.getElementById('btnDecode').className = 'btn btn-outline-primary';
+      document.getElementById('inputText').placeholder = "{% trans 'type_any_text' %}";
+      document.getElementById('inputLabel').innerHTML = '<i class="fas fa-pen me-1"></i> {% trans "original_text_input" %}';
+      document.getElementById('outputLabel').innerHTML = '<i class="fas fa-code me-1"></i> {% trans "rimaz_code" %}';
+    } else {
+      document.getElementById('btnEncode').className = 'btn btn-outline-primary';
+      document.getElementById('btnDecode').className = 'btn btn-primary';
+      document.getElementById('inputText').placeholder = "{% trans 'paste_rimaz_text' %}";
+      document.getElementById('inputLabel').innerHTML = '<i class="fas fa-code me-1"></i> {% trans "rimaz_text_input" %}';
+      document.getElementById('outputLabel').innerHTML = '<i class="fas fa-pen me-1"></i> {% trans "original_text_input" %}';
+    }
+
+    updateResultBoxMode();
+    updateFieldDirections();
+  }
+
+  function clearInput() {
+    requestVersion++;
+    inputEl.value = '';
+    clearError();
+    renderResult('');
+    setLoading(false);
+    inputEl.focus();
+  }
+
+  function toggleSecretKeyVisibility() {
+    const isPassword = secretKeyEl.type === 'password';
+    secretKeyEl.type = isPassword ? 'text' : 'password';
+    toggleSecretKeyBtnEl.textContent = isPassword ? TXT_HIDE_KEY : TXT_SHOW_KEY;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    formEl.addEventListener('submit', submitTranslate);
+    toggleSecretKeyBtnEl.addEventListener('click', toggleSecretKeyVisibility);
+    secretKeyEl.addEventListener('input', checkKeyStrength);
+    setDirection('{{ direction }}');
+    renderResult(currentResult);
+    checkKeyStrength();
+  });
+
+  function checkKeyStrength() {
+    const key = secretKeyEl.value;
+    const indicator = document.getElementById('keyStrengthIndicator');
+    const badge = document.getElementById('strengthBadge');
+    const bar = document.getElementById('strengthBar');
+
+    if (!key) {
+      indicator.classList.add('d-none');
+      return;
+    }
+
+    indicator.classList.remove('d-none');
+
+    let score = 0;
+
+    if (key.length >= 12) {
+      score += 30;
+    } else if (key.length >= 8) {
+      score += 20;
+    } else if (key.length >= 6) {
+      score += 10;
+    }
+
+    if (/\d/.test(key)) {
+      score += 15;
+    }
+
+    if (/[A-Z]/.test(key)) {
+      score += 15;
+    }
+
+    if (/[a-z]/.test(key)) {
+      score += 15;
+    }
+
+    if (/[^A-Za-z0-9]/.test(key)) {
+      score += 20;
+    }
+
+    const commonPasswords = ['password', '123456', 'qwerty', '12345678', 'abc123', 'password123'];
+    if (commonPasswords.includes(key.toLowerCase())) {
+      score = 0;
+    }
+
+    let level, text;
+    if (score < 30) {
+      level = 'danger';
+      text = "{% trans 'strength_very_weak' %}";
+    } else if (score < 50) {
+      level = 'warning';
+      text = "{% trans 'strength_weak' %}";
+    } else if (score < 75) {
+      level = 'info';
+      text = "{% trans 'strength_moderate' %}";
+    } else if (score < 90) {
+      level = 'primary';
+      text = "{% trans 'strength_strong' %}";
+    } else {
+      level = 'success';
+      text = "{% trans 'strength_very_strong' %}";
+    }
+
+    badge.className = `badge bg-${level}`;
+    badge.textContent = text;
+    bar.className = `progress-bar bg-${level}`;
+    bar.style.width = `${score}%`;
+  }
+
+  let currentMode = 'text';
+  let selectedFile = null;
+  let processedBlob = null;
+
+  function setMode(mode) {
+    currentMode = mode;
+    const textMode = document.getElementById('textMode');
+    const fileMode = document.getElementById('fileMode');
+    const btnText = document.getElementById('btnText');
+    const btnFile = document.getElementById('btnFile');
+
+    if (mode === 'text') {
+      textMode.classList.remove('d-none');
+      fileMode.classList.add('d-none');
+      btnText.className = 'btn btn-primary';
+      btnFile.className = 'btn btn-outline-primary';
+    } else {
+      textMode.classList.add('d-none');
+      fileMode.classList.remove('d-none');
+      btnText.className = 'btn btn-outline-primary';
+      btnFile.className = 'btn btn-primary';
+    }
+  }
+
+  function handleFileSelect() {
+    const fileInput = document.getElementById('fileInput');
+    selectedFile = fileInput.files[0];
+
+    if (selectedFile) {
+      document.getElementById('fileName').textContent = selectedFile.name;
+      document.getElementById('fileSize').textContent = formatBytes(selectedFile.size);
+      document.getElementById('fileInfo').classList.remove('d-none');
+      document.getElementById('encryptFileBtn').disabled = false;
+      document.getElementById('decryptFileBtn').disabled = false;
+      document.getElementById('fileResult').classList.add('d-none');
+    }
+  }
+
+  async function processFile(action) {
+    const key = document.getElementById('fileSecretKey').value;
+    if (!key) {
+      await appAlert("{% trans 'secret_key_required' %}");
+      return;
+    }
+
+    if (!selectedFile) {
+      await appAlert("{% trans 'please_choose_file' %}");
+      return;
+    }
+
+    const encryptBtn = document.getElementById('encryptFileBtn');
+    const decryptBtn = document.getElementById('decryptFileBtn');
+    encryptBtn.disabled = true;
+    decryptBtn.disabled = true;
+    encryptBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>{% trans "processing" %}';
+    decryptBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>{% trans "processing" %}';
+
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      formData.append('secret_key', key);
+      formData.append('action', action);
+
+      const response = await fetch("{% url 'translator:process_file' %}", {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': csrfToken
+        },
+        body: formData
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Processing failed');
+      }
+
+      processedBlob = await response.blob();
+      document.getElementById('fileResult').classList.remove('d-none');
+    } catch (error) {
+      await appAlert(error.message || "{% trans 'error_processing_file' %}");
+    } finally {
+      encryptBtn.disabled = false;
+      decryptBtn.disabled = false;
+      encryptBtn.innerHTML = '<i class="fas fa-lock me-2"></i>{% trans "encrypt_file" %}';
+      decryptBtn.innerHTML = '<i class="fas fa-unlock me-2"></i>{% trans "decrypt_file" %}';
+    }
+  }
+
+  function downloadResult() {
+    if (!processedBlob || !selectedFile) return;
+
+    const url = window.URL.createObjectURL(processedBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    
+    let filename = selectedFile.name;
+    if (filename.endsWith('.rimaz')) {
+      filename = filename.replace('.rimaz', '');
+    } else {
+      filename += '.rimaz';
+    }
+    
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  }
+
+  function formatBytes(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,1114 @@
+# English translations for Rimaz
+# Copyright (C) 2026
+# This file is distributed under the same license as the Rimaz package.
+#
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# Navbar
+msgid "Encrypt"
+msgstr "Encrypt"
+
+msgid "Decrypt"
+msgstr "Decrypt"
+
+msgid "Learn"
+msgstr "Learn"
+
+msgid "Practice"
+msgstr "Practice"
+
+msgid "History"
+msgstr "History"
+
+msgid "Manage"
+msgstr "Manage"
+
+msgid "Translator"
+msgstr "Rimaz Translator"
+
+msgid "site_name"
+msgstr "RIMAZ"
+
+# Home page
+msgid "home_secret_lang"
+msgstr "An innovative secret language — turn your words into symbols no one understands"
+
+msgid "home_key_holder"
+msgstr "unless they have the key"
+
+msgid "start_translation"
+msgstr "Start Translating"
+
+msgid "learn_language"
+msgstr "Learn Language"
+
+msgid "comprehensive_encryption"
+msgstr "Comprehensive Encryption"
+
+msgid "any_char_support"
+msgstr "Any letter, number, or symbol has a representation in Rimaz — with special support for Arabic text"
+
+msgid "short_words"
+msgstr "Short Words"
+
+msgid "common_words_shortcut"
+msgstr "Common words have ready-made shortcut symbols — hello, how, I, yes... translates instantly"
+
+msgid "learnable"
+msgstr "Easy to Learn"
+
+msgid "learning_guide"
+msgstr "Letter table and training page help you learn the language from scratch and read it directly"
+
+msgid "smart_rules"
+msgstr "Smart Rules"
+
+msgid "suffix_rules"
+msgstr "Suffixes like (ة، ون، ين، ات) and prefix (ال) have special symbols making text shorter and smarter"
+
+msgid "customizable"
+msgstr "Customizable"
+
+msgid "author_language"
+msgstr "You are the language author — add letters, edit symbols, add shortcut words from the admin panel"
+
+msgid "interactive_training"
+msgstr "Interactive Training"
+
+msgid "test_yourself"
+msgstr "Test yourself with random questions to strengthen symbol retention and read Rimaz naturally"
+
+msgid "quick_example"
+msgstr "Quick Example"
+
+msgid "original_text"
+msgstr "Original Text"
+
+msgid "rimaz_code"
+msgstr "Rimaz Code"
+
+msgid "try_yourself"
+msgstr "Try It Yourself"
+
+# Translate page
+msgid "rimaz_translator"
+msgstr "Rimaz Translator"
+
+msgid "write_choose_direction"
+msgstr "Write your text and choose direction"
+
+msgid "text_to_rimaz"
+msgstr "Text → Rimaz"
+
+msgid "rimaz_to_text"
+msgstr "Rimaz → Text"
+
+msgid "original_text_input"
+msgstr "Original Text"
+
+msgid "rimaz_text_input"
+msgstr "Rimaz Code"
+
+msgid "clear"
+msgstr "Clear"
+
+msgid "type_any_text"
+msgstr "Type any text here..."
+
+msgid "paste_rimaz_text"
+msgstr "Paste Rimaz code here..."
+
+msgid "result_will_appear"
+msgstr "Result will appear here"
+
+msgid "copy_to_clipboard"
+msgstr "Copy"
+
+msgid "translate_now"
+msgstr "Translate Now"
+
+msgid "translating"
+msgstr "Translating..."
+
+msgid "translation_failed"
+msgstr "Translation failed. Please try again."
+
+msgid "secret_key_label"
+msgstr "Shared Secret Key"
+
+msgid "secret_key_placeholder"
+msgstr "Enter secret key"
+
+msgid "secret_key_help"
+msgstr "Only users with this key can decrypt your secure Rimaz message."
+
+msgid "secret_key_required"
+msgstr "Secret key is required"
+
+msgid "show_key"
+msgstr "Show"
+
+msgid "hide_key"
+msgstr "Hide"
+
+msgid "key_strength"
+msgstr "Key Strength"
+
+msgid "share_hint"
+msgstr "Copy the result and send it — no one will understand it without Rimaz!"
+
+msgid "copied"
+msgstr "Copied!"
+
+# Learn page
+msgid "learn_rimaz"
+msgstr "Learn Rimaz Language"
+
+msgid "complete_guide"
+msgstr "Complete guide to letter table, shortcut words, and rules"
+
+msgid "letters"
+msgstr "Letters"
+
+msgid "short_words_tab"
+msgstr "Short Words"
+
+msgid "rules_tab"
+msgstr "Rules"
+
+msgid "examples_tab"
+msgstr "Examples"
+
+msgid "letter_info"
+msgstr "Arabic letters have short symbols. Symbols inside a word are separated by"
+
+msgid "auto_fallback_note"
+msgstr "English letters and numbers are encoded automatically using Unicode format"
+
+msgid "character_label"
+msgstr "Character"
+
+msgid "auto_code"
+msgstr "Auto"
+
+msgid "full_comparison_table"
+msgstr "Full Comparison Table"
+
+msgid "arabic_letter"
+msgstr "Arabic Letter"
+
+msgid "rimaz_symbol"
+msgstr "Rimaz Symbol"
+
+msgid "example"
+msgstr "Example"
+
+msgid "common_words"
+msgstr "Common words have a direct shortcut symbol without separating letters"
+
+msgid "arabic_word"
+msgstr "Arabic Word"
+
+msgid "short_code"
+msgstr "Short Code"
+
+# Learn - rules and examples
+msgid "prefix_rule_title"
+msgstr "Prefix — \"ال\""
+
+msgid "prefix_rule_description"
+msgstr "The prefix ال at the beginning of a word is converted to symbol"
+
+msgid "example_book_label"
+msgstr "book"
+
+msgid "example_school_label"
+msgstr "school"
+
+msgid "suffixes_label"
+msgstr "Suffixes"
+
+msgid "suffix_label"
+msgstr "Suffix"
+
+msgid "symbol_label"
+msgstr "Symbol"
+
+msgid "translation_order"
+msgstr "Translation Order"
+
+msgid "high_priority"
+msgstr "High Priority"
+
+msgid "step_replace_common_words"
+msgstr "Replace common words with shortcuts"
+
+msgid "step_convert_prefix"
+msgstr "Convert prefix"
+
+msgid "step_convert_suffixes"
+msgstr "Convert suffixes (ة، ون، ين، ات) to their symbols"
+
+msgid "step_encode_remaining"
+msgstr "Encode remaining letters and separate them with"
+
+msgid "step_space_between_words"
+msgstr "Separate words with spaces"
+
+msgid "translated_sentences"
+msgstr "Translated Sentences"
+
+msgid "arabic_column"
+msgstr "Arabic"
+
+# Practice page
+msgid "practice_rimaz_title"
+msgstr "Rimaz Practice"
+
+msgid "practice_subtitle"
+msgstr "Test yourself — see how much of the language you memorized"
+
+msgid "score_correct"
+msgstr "Correct"
+
+msgid "score_wrong"
+msgstr "Wrong"
+
+msgid "score_total"
+msgstr "Total"
+
+msgid "mode_ar_to_code"
+msgstr "Arabic → Code"
+
+msgid "mode_code_to_ar"
+msgstr "Code → Arabic"
+
+msgid "random_mode"
+msgstr "Random"
+
+msgid "question_what_code"
+msgstr "What is the code for:"
+
+msgid "question_what_meaning"
+msgstr "What does this code mean:"
+
+msgid "next_question"
+msgstr "Next Question"
+
+msgid "keyboard_hint"
+msgstr "Press one of the options or use numbers 1-4"
+
+msgid "answer_correct"
+msgstr "Correct answer!"
+
+msgid "answer_wrong_prefix"
+msgstr "Correct answer:"
+
+# History page
+msgid "history_translations"
+msgstr "Translation History"
+
+msgid "last_50_translations"
+msgstr "Last 50 translations"
+
+msgid "direction"
+msgstr "Direction"
+
+msgid "output"
+msgstr "Output"
+
+msgid "time"
+msgstr "Time"
+
+msgid "no_history_yet"
+msgstr "No history yet — start translating!"
+
+msgid "do_not_save_history"
+msgstr "Don't save in history (total privacy)"
+
+msgid "clear_all_history"
+msgstr "Clear All History"
+
+msgid "confirm_clear_history"
+msgstr "Are you sure you want to delete all history records? This cannot be undone."
+
+msgid "deleting"
+msgstr "Deleting..."
+
+msgid "error_clearing_history"
+msgstr "An error occurred while clearing history"
+
+msgid "cancel"
+msgstr "Cancel"
+
+msgid "delete_confirm"
+msgstr "Confirm Delete"
+
+msgid "text_mode"
+msgstr "Text Mode"
+
+msgid "file_mode"
+msgstr "File Mode"
+
+msgid "upload_file"
+msgstr "Upload File"
+
+msgid "choose_file"
+msgstr "Choose File"
+
+msgid "action"
+msgstr "Action"
+
+msgid "encrypt_file"
+msgstr "Encrypt File"
+
+msgid "decrypt_file"
+msgstr "Decrypt File"
+
+msgid "file_processed"
+msgstr "File processed successfully!"
+
+msgid "download_file"
+msgstr "Download File"
+
+msgid "please_choose_file"
+msgstr "Please choose a file"
+
+msgid "processing"
+msgstr "Processing..."
+
+msgid "error_processing_file"
+msgstr "An error occurred while processing the file"
+
+# Common labels
+msgid "copied_toast"
+msgstr "Copied!"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Translate"
+msgstr "Translate"
+
+# Footer
+msgid "footer_text"
+msgstr "Rimaz — Your Secret Language"
+
+# Learn page - Security focused
+msgid "learn_rimaz_security"
+msgstr "Learn Secure Rimaz"
+
+msgid "secure_communication_guide"
+msgstr "Your Complete Guide to Encrypted Communication"
+
+msgid "what_is_rimaz"
+msgstr "What is Rimaz?"
+
+msgid "encryption_tab"
+msgstr "Encryption"
+
+msgid "secret_key_guide"
+msgstr "Secret Key Guide"
+
+msgid "how_to_use"
+msgstr "How to Use"
+
+msgid "what_is_rimaz_title"
+msgstr "What is Rimaz?"
+
+msgid "rimaz_description"
+msgstr "Rimaz is a powerful encryption system that transforms your messages into encrypted text that cannot be decrypted without the correct secret key. It uses global encryption standards to protect your privacy."
+
+msgid "rimaz_feature_1"
+msgstr "Strong AES-GCM encryption used by banks and institutions"
+
+msgid "rimaz_feature_2"
+msgstr "Protection against brute-force attacks using Scrypt KDF"
+
+msgid "rimaz_feature_3"
+msgstr "Each message has a unique random fingerprint (Salt & Nonce)"
+
+msgid "who_can_use_title"
+msgstr "Who Can Use Rimaz?"
+
+msgid "personal_use"
+msgstr "Personal Use"
+
+msgid "personal_use_desc"
+msgstr "For secure communication with friends and family"
+
+msgid "business_use"
+msgstr "Professional Use"
+
+msgid "business_use_desc"
+msgstr "To protect sensitive business communications"
+
+msgid "strong_encryption_title"
+msgstr "Strong Encryption"
+
+msgid "encryption_intro"
+msgstr "Rimaz uses a combination of modern security technologies to ensure that your messages are protected from any hacking attempt, even by cybersecurity professionals."
+
+msgid "technical_details"
+msgstr "Technical Details"
+
+msgid "aes_gcm_desc"
+msgstr "Advanced encryption used by banks worldwide"
+
+msgid "scrypt_desc"
+msgstr "Secure key derivation resistant to cracking"
+
+msgid "salt_desc"
+msgstr "Unique randomness for each message"
+
+msgid "security_level"
+msgstr "Security Level"
+
+msgid "security_explanation"
+msgstr "Breaking Rimaz encryption would take trillions of years using the most powerful computers in the world"
+
+msgid "can_break_title"
+msgstr "Can It Be Decrypted?"
+
+msgid "cannot_break_explanation"
+msgstr "No! Without the correct secret key, the encrypted message is completely random data. Even if someone gets the complete source code, they won't be able to decrypt a single message without knowing the key."
+
+msgid "encrypted_format_note"
+msgstr "This is an example of a message encrypted with RZ2 system. Each part is protected by multiple security layers."
+
+msgid "secret_key_importance"
+msgstr "Importance of Secret Key"
+
+msgid "secret_key_explanation"
+msgstr "The secret key is a shared password between you and the person you're communicating with. It must be strong and complex to ensure it cannot be guessed."
+
+msgid "strong_keys_title"
+msgstr "Strong Keys ✓"
+
+msgid "strong_key_tip_1"
+msgstr "Length of 12 characters or more"
+
+msgid "strong_key_tip_2"
+msgstr "Mix of uppercase and lowercase letters"
+
+msgid "strong_key_tip_3"
+msgstr "Contains numbers and special symbols (!@#$%)"
+
+msgid "strong_key_tip_4"
+msgstr "Not used anywhere else"
+
+msgid "example_label"
+msgstr "Example"
+
+msgid "weak_keys_title"
+msgstr "Weak Keys ✗"
+
+msgid "weak_key_warning_1"
+msgstr "Dictionary words (password, admin)"
+
+msgid "weak_key_warning_2"
+msgstr "Birth dates or names"
+
+msgid "weak_key_warning_3"
+msgstr "Sequential numbers (123456, 111111)"
+
+msgid "weak_key_warning_4"
+msgstr "Short keys (less than 8 characters)"
+
+msgid "bad_examples_label"
+msgstr "Bad Examples"
+
+msgid "key_sharing_title"
+msgstr "How to Share the Secret Key"
+
+msgid "important_label"
+msgstr "Important"
+
+msgid "key_sharing_warning"
+msgstr "Don't send the secret key through the same channel you'll use for encrypted messages!"
+
+msgid "sharing_tip_1"
+msgstr "Agree on the key in person or via phone call"
+
+msgid "sharing_tip_2"
+msgstr "Use a separate secure app (Signal, WhatsApp) to share the key"
+
+msgid "sharing_tip_3"
+msgstr "Change the key periodically to increase security"
+
+msgid "usage_steps_title"
+msgstr "Usage Steps"
+
+msgid "step_1_title"
+msgstr "Agree on a secret key with your friend"
+
+msgid "step_1_desc"
+msgstr "Choose a strong, complex password and agree on it with the person you want to communicate with. Make sure to share it securely."
+
+msgid "step_2_title"
+msgstr "Write your message in the translation page"
+
+msgid "step_2_desc"
+msgstr "Open the translation page and write your plain text in the input field."
+
+msgid "step_3_title"
+msgstr "Enter the secret key and click 'Translate'"
+
+msgid "step_3_desc"
+msgstr "Type the same agreed-upon secret key, then click the translate button. You'll get an encrypted text in RZ2 format."
+
+msgid "step_4_title"
+msgstr "Send the encrypted text to your friend"
+
+msgid "step_4_desc"
+msgstr "Copy the encrypted text and send it via any medium (WhatsApp, Telegram, Email). Even if someone intercepts the message, they won't be able to decrypt it!"
+
+msgid "ready_title"
+msgstr "Ready to Start?"
+
+msgid "ready_desc"
+msgstr "Now you know everything about Rimaz. Start encrypting your messages and protect your privacy!"
+
+msgid "start_translating"
+msgstr "Start Translating"
+
+# Practice page - Security training
+msgid "practice_security_title"
+msgstr "Practice Security"
+
+msgid "practice_security_subtitle"
+msgstr "Test your knowledge of encryption and key strength"
+
+msgid "correct_answers"
+msgstr "Correct"
+
+msgid "wrong_answers"
+msgstr "Wrong"
+
+msgid "key_strength_tester"
+msgstr "Key Strength Tester"
+
+msgid "test_your_key_label"
+msgstr "Test Your Secret Key"
+
+msgid "enter_key_to_test"
+msgstr "Enter key to test its strength..."
+
+msgid "test_button"
+msgstr "Test"
+
+msgid "strength_label"
+msgstr "Strength"
+
+msgid "strength_issue_length"
+msgstr "Key is too short (must be at least 8 characters)"
+
+msgid "strength_good_length"
+msgstr "Good length (12+ characters)"
+
+msgid "strength_has_numbers"
+msgstr "Contains numbers"
+
+msgid "strength_issue_no_numbers"
+msgstr "No numbers"
+
+msgid "strength_has_uppercase"
+msgstr "Contains uppercase letters"
+
+msgid "strength_issue_no_uppercase"
+msgstr "No uppercase letters"
+
+msgid "strength_has_lowercase"
+msgstr "Contains lowercase letters"
+
+msgid "strength_issue_no_lowercase"
+msgstr "No lowercase letters"
+
+msgid "strength_has_special"
+msgstr "Contains special symbols (!@#$%)"
+
+msgid "strength_issue_no_special"
+msgstr "No special symbols"
+
+msgid "strength_issue_common"
+msgstr "This key is too common and easy to guess!"
+
+msgid "strength_very_weak"
+msgstr "Very Weak"
+
+msgid "strength_weak"
+msgstr "Weak"
+
+msgid "strength_moderate"
+msgstr "Moderate"
+
+msgid "strength_strong"
+msgstr "Strong"
+
+msgid "strength_very_strong"
+msgstr "Very Strong"
+
+msgid "strengths_label"
+msgstr "Strengths"
+
+msgid "issues_label"
+msgstr "Issues"
+
+msgid "security_quiz"
+msgstr "Security Quiz"
+
+msgid "quiz_instruction"
+msgstr "Test your knowledge of security and encryption best practices:"
+
+
+msgid "quick_tips_title"
+msgstr "Quick Tips"
+
+msgid "tip_1"
+msgstr "Don't use the same key for all your groups"
+
+msgid "tip_2"
+msgstr "Change the key periodically to increase security"
+
+msgid "tip_3"
+msgstr "Don't save the key in Notes app or regular messages"
+
+msgid "tip_4"
+msgstr "If you suspect the key leaked, change it immediately"
+
+msgid "quiz_q1"
+msgstr "Which of the following keys is the strongest?"
+
+msgid "quiz_a1_explanation"
+msgstr "A strong key combines uppercase and lowercase letters, numbers, and special symbols."
+
+msgid "quiz_q2"
+msgstr "What's the best way to share the secret key?"
+
+msgid "quiz_q2_o1"
+msgstr "Send it via the same app for encrypted messages"
+
+msgid "quiz_q2_o2"
+msgstr "Agree on it in person or via phone call"
+
+msgid "quiz_q2_o3"
+msgstr "Post it on social media"
+
+msgid "quiz_q2_o4"
+msgstr "Write it on paper and leave it exposed"
+
+msgid "quiz_a2_explanation"
+msgstr "The key should be shared through a separate secure channel, not via the same medium you'll use for encrypted messages."
+
+msgid "quiz_q3"
+msgstr "How often should you change the secret key?"
+
+msgid "quiz_q3_o1"
+msgstr "Never"
+
+msgid "quiz_q3_o2"
+msgstr "Every 10 years"
+
+msgid "quiz_q3_o3"
+msgstr "Every few months or when suspected leaked"
+
+msgid "quiz_q3_o4"
+msgstr "Every minute"
+
+msgid "quiz_a3_explanation"
+msgstr "Changing the key periodically increases security, especially if you suspect the key may have leaked."
+
+msgid "quiz_q4"
+msgstr "What happens if someone gets your encrypted message without the key?"
+
+msgid "quiz_q4_o1"
+msgstr "They can never decrypt it"
+
+msgid "quiz_q4_o2"
+msgstr "They can decrypt it in seconds"
+
+msgid "quiz_q4_o3"
+msgstr "They can decrypt it after some attempts"
+
+msgid "quiz_q4_o4"
+msgstr "They can decrypt it with AI"
+
+msgid "quiz_a4_explanation"
+msgstr "Without the correct secret key, the encrypted message is just random meaningless data. Even the most powerful computers won't be able to decrypt it."
+
+msgid "quiz_q5"
+msgstr "Where should you save the secret key?"
+
+msgid "quiz_q5_o1"
+msgstr "In a text file on your phone"
+
+msgid "quiz_q5_o2"
+msgstr "In an email"
+
+msgid "quiz_q5_o3"
+msgstr "In your memory or a secure password manager"
+
+msgid "quiz_q5_o4"
+msgstr "On a sticky note on your screen"
+
+msgid "quiz_a5_explanation"
+msgstr "The best place is your memory, or use a secure encrypted password manager like Bitwarden or 1Password."
+
+msgid "correct_label"
+msgstr "Correct"
+
+msgid "wrong_label"
+msgstr "Wrong"
+
+# Home page - Security focused
+msgid "home_secure_communication"
+msgstr "Secure Encrypted Communication"
+
+msgid "home_encryption_desc"
+msgstr "Protect your messages with unbreakable strong encryption"
+
+msgid "start_encryption"
+msgstr "Start Encrypting"
+
+msgid "learn_more"
+msgstr "Learn More"
+
+msgid "military_encryption"
+msgstr "Advanced Encryption"
+
+msgid "military_encryption_desc"
+msgstr "AES-GCM used by banks and institutions"
+
+msgid "secret_key_protection"
+msgstr "Secret Key Protection"
+
+msgid "secret_key_protection_desc"
+msgstr "Only those with the correct key can read"
+
+msgid "unbreakable_security"
+msgstr "Unbreakable Security"
+
+msgid "unbreakable_security_desc"
+msgstr "Would take trillions of years to break"
+
+msgid "unique_encryption"
+msgstr "Unique Encryption"
+
+msgid "unique_encryption_desc"
+msgstr "Each message has its own random fingerprint"
+
+msgid "easy_to_use"
+msgstr "Easy to Use"
+
+msgid "easy_to_use_desc"
+msgstr "Just write your message and secret key"
+
+msgid "share_anywhere"
+msgstr "Share Anywhere"
+
+msgid "share_anywhere_desc"
+msgstr "Send encrypted messages via any app"
+
+msgid "encryption_example"
+msgstr "Encryption Example"
+
+msgid "original_message"
+msgstr "Original Message"
+
+msgid "encrypted_message"
+msgstr "Encrypted Message"
+
+msgid "secret_key_example_label"
+msgstr "Secret Key"
+
+msgid "secret_key_example_text"
+msgstr "Only you and your friend know it, don't share with anyone else!"
+
+msgid "try_encryption"
+msgstr "Try Encryption"
+
+msgid "Chat"
+msgstr "Chat"
+
+msgid "Chat Registration"
+msgstr "Chat Registration"
+
+msgid "Create Chat Account"
+msgstr "Create Chat Account"
+
+msgid "Join Rimaz secure chat"
+msgstr "Join Rimaz secure chat"
+
+msgid "Username"
+msgstr "Username"
+
+msgid "Choose your username"
+msgstr "Choose your username"
+
+msgid "3-30 characters, will be visible to others"
+msgstr "3-30 characters, will be visible to others"
+
+msgid "Secret Key"
+msgstr "Secret Key"
+
+msgid "Create a strong secret key"
+msgstr "Create a strong secret key"
+
+msgid "At least 6 characters, keep it safe!"
+msgstr "At least 6 characters, keep it safe!"
+
+msgid "Create Account"
+msgstr "Create Account"
+
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+msgid "Login"
+msgstr "Login"
+
+msgid "Note:"
+msgstr "Note:"
+
+msgid "You will receive a unique 5-digit ID after registration"
+msgstr "You will receive a unique 5-digit ID after registration"
+
+msgid "Username and secret key are required"
+msgstr "Username and secret key are required"
+
+msgid "Username must be at least 3 characters"
+msgstr "Username must be at least 3 characters"
+
+msgid "Secret key must be at least 6 characters"
+msgstr "Secret key must be at least 6 characters"
+
+msgid "Username already taken"
+msgstr "Username already taken"
+
+msgid "Chat Login"
+msgstr "Chat Login"
+
+msgid "Login to Chat"
+msgstr "Login to Chat"
+
+msgid "Enter your credentials"
+msgstr "Enter your credentials"
+
+msgid "Your username"
+msgstr "Your username"
+
+msgid "Your secret key"
+msgstr "Your secret key"
+
+msgid "Don't have an account?"
+msgstr "Don't have an account?"
+
+msgid "Invalid username or secret key"
+msgstr "Invalid username or secret key"
+
+msgid "Chat Room"
+msgstr "Chat Room"
+
+msgid "Rimaz Chat"
+msgstr "Rimaz Chat"
+
+msgid "Connected as"
+msgstr "Connected as"
+
+msgid "Toggle encryption"
+msgstr "Toggle encryption"
+
+msgid "No messages yet. Start chatting!"
+msgstr "No messages yet. Start chatting!"
+
+msgid "Encrypt messages with Rimaz"
+msgstr "Encrypt messages with Rimaz"
+
+msgid "Type your message..."
+msgstr "Type your message..."
+
+msgid "Enter your secret key for encryption:"
+msgstr "Enter your secret key for encryption:"
+
+msgid "Encryption failed"
+msgstr "Encryption failed"
+
+msgid "Encryption error"
+msgstr "Encryption error"
+
+msgid "Encryption key"
+msgstr "Encryption key"
+
+msgid "Save key for this session"
+msgstr "Save key for this session"
+
+msgid "Key saved for session"
+msgstr "Key saved for session"
+
+msgid "How it works:"
+msgstr "How it works:"
+
+msgid "Check the encryption box to enable secure messages. Enter any encryption key you want - just make sure your friends use the same key to decrypt your messages!"
+msgstr "Check the encryption box to enable secure messages. Enter any encryption key you want - just make sure your friends use the same key to decrypt your messages!"
+
+msgid "Enter the 5-digit user number, set one shared password, and chat. Messages stay saved and encrypted, and decrypt automatically in the room with the correct password."
+msgstr "Enter the 5-digit user number, set one shared password, and chat. Messages stay saved and encrypted, and decrypt automatically in the room with the correct password."
+
+msgid "Enter user number (5 digits)"
+msgstr "Enter user number (5 digits)"
+
+msgid "Open chat"
+msgstr "Open chat"
+
+msgid "Please enter a valid 5-digit user number"
+msgstr "Please enter a valid 5-digit user number"
+
+msgid "No user found with this number"
+msgstr "No user found with this number"
+
+msgid "Chat with"
+msgstr "Chat with"
+
+msgid "Always encrypted"
+msgstr "Always encrypted"
+
+msgid "Enter a user number first to open chat"
+msgstr "Enter a user number first to open chat"
+
+msgid "Room password (shared)"
+msgstr "Room password (shared)"
+
+msgid "Saved automatically in your browser"
+msgstr "Saved automatically in your browser"
+
+msgid "Copy"
+msgstr "Copy"
+
+msgid "Copied"
+msgstr "Copied"
+
+msgid "Open chat by user number. Generate a fresh session key for this room, share it with your friend, then unlock to chat."
+msgstr "Open chat by user number. Generate a fresh session key for this room, share it with your friend, then unlock to chat."
+
+msgid "Enter session key to unlock this chat"
+msgstr "Enter session key to unlock this chat"
+
+msgid "No active session key yet. Generate one to start."
+msgstr "No active session key yet. Generate one to start."
+
+msgid "Session key"
+msgstr "Session key"
+
+msgid "Unlock"
+msgstr "Unlock"
+
+msgid "Generate new key"
+msgstr "Generate new key"
+
+msgid "Enter the session key to open chat."
+msgstr "Enter the session key to open chat."
+
+msgid "No active key. Generate a new one and share it."
+msgstr "No active key. Generate a new one and share it."
+
+msgid "Generated key"
+msgstr "Generated key"
+
+msgid "Copy key"
+msgstr "Copy key"
+
+msgid "Open a chat first to manage keys."
+msgstr "Open a chat first to manage keys."
+
+msgid "Session unlocked. You can chat now."
+msgstr "Session unlocked. You can chat now."
+
+msgid "Session locked. Enter valid key."
+msgstr "Session locked. Enter valid key."
+
+msgid "New key generated. Share it with your friend."
+msgstr "New key generated. Share it with your friend."
+
+msgid "Enter user number to open direct chat. Messages are sent as normal text. Copy any message and use Translate page if needed."
+msgstr "Enter user number to open direct chat. Messages are sent as normal text. Copy any message and use Translate page if needed."
+
+msgid "Simple chat"
+msgstr "Simple chat"
+
+msgid "No key required in chat. If you want encryption, copy message to Translate page and use your secret key there."
+msgstr "No key required in chat. If you want encryption, copy message to Translate page and use your secret key there."
+
+msgid "Encrypted"
+msgstr "Encrypted"
+
+msgid "Secret key is required for encryption"
+msgstr "Secret key is required for encryption"
+
+msgid "Secret key is required for decryption"
+msgstr "Secret key is required for decryption"
+
+msgid "Invalid Rimaz format - must start with RZ2"
+msgstr "Invalid Rimaz format - must start with RZ2"
+
+msgid "Invalid Rimaz format - wrong parts count"
+msgstr "Invalid Rimaz format - wrong parts count"
+
+msgid "Decode failed - corrupted Rimaz payload"
+msgstr "Decode failed - corrupted Rimaz payload"
+
+msgid "Decryption failed - wrong secret key"
+msgstr "Decryption failed - wrong secret key"
+
+msgid "Decompression failed - corrupted data"
+msgstr "Decompression failed - corrupted data"
+
+msgid "Invalid Rimaz file format"
+msgstr "Invalid Rimaz file format"
+
+msgid "Corrupted Rimaz file"
+msgstr "Corrupted Rimaz file"
+
+msgid "Decompression failed - corrupted file"
+msgstr "Decompression failed - corrupted file"
+
+msgid "Translation failed: %(error)s"
+msgstr "Translation failed: %(error)s"
+
+msgid "Chat key"
+msgstr "Chat key"
+
+msgid "Open Translate"
+msgstr "Open Translate"
+
+msgid "This key stays the same for this chat pair. Use it on Translate page to decrypt old and new messages with this person."
+msgstr "This key stays the same for this chat pair. Use it on Translate page to decrypt old and new messages with this person."
+
+msgid "Clear chat"
+msgstr "Clear chat"
+
+msgid "Clear this chat history?"
+msgstr "Clear this chat history?"
+
+msgid "Chat history cleared"
+msgstr "Chat history cleared"
+
+msgid "Failed to clear chat history"
+msgstr "Failed to clear chat history"
+
+msgid "Copy failed"
+msgstr "Copy failed"
+
+msgid "Message encryption failed"
+msgstr "Message encryption failed"
+
+msgid "ok"
+msgstr "OK"
+
+msgid "notice"
+msgstr "Notice"
+
+msgid "confirm"
+msgstr "Confirm"

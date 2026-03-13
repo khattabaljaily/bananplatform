@@ -1,0 +1,1114 @@
+# Arabic translations for Rimaz
+# Copyright (C) 2026
+# This file is distributed under the same license as the Rimaz package.
+#
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# Navbar
+msgid "Encrypt"
+msgstr "تشفير"
+
+msgid "Decrypt"
+msgstr "فك التشفير"
+
+msgid "Learn"
+msgstr "تعلّم"
+
+msgid "Practice"
+msgstr "تدرّب"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "Manage"
+msgstr "إدارة اللغة"
+
+msgid "Translator"
+msgstr "مترجم رِماز"
+
+msgid "site_name"
+msgstr "رِماز"
+
+# Home page
+msgid "home_secret_lang"
+msgstr "لغة سرية مبتكرة — حوّل كلامك إلى رموز لا يفهمها أحد"
+
+msgid "home_key_holder"
+msgstr "إلا من يملك المفتاح"
+
+msgid "start_translation"
+msgstr "ابدأ الترجمة"
+
+msgid "learn_language"
+msgstr "تعلّم اللغة"
+
+msgid "comprehensive_encryption"
+msgstr "نظام تشفير شامل"
+
+msgid "any_char_support"
+msgstr "أي حرف أو رقم أو رمز له تمثيل في رِماز — مع دعم خاص مختصر للنص العربي"
+
+msgid "short_words"
+msgstr "كلمات مختصرة"
+
+msgid "common_words_shortcut"
+msgstr "الكلمات الشائعة لها رموز مختصرة جاهزة — السلام، كيف، أنا، نعم... يُترجم على الفور"
+
+msgid "learnable"
+msgstr "قابلة للتعلم"
+
+msgid "learning_guide"
+msgstr "جدول الحروف وصفحة التدريب تساعدك تتعلم اللغة من الصفر وتقرأها مباشرة"
+
+msgid "smart_rules"
+msgstr "قواعد ذكية"
+
+msgid "suffix_rules"
+msgstr "لواحق مثل (ة، ون، ين، ات) وسابقة (ال) لها رموز خاصة تجعل النص أقصر وأذكى"
+
+msgid "customizable"
+msgstr "قابل للتخصيص"
+
+msgid "author_language"
+msgstr "أنت مؤلف اللغة — أضف حروف، عدّل رموز، أضف كلمات مختصرة من لوحة الإدارة"
+
+msgid "interactive_training"
+msgstr "تدريب تفاعلي"
+
+msgid "test_yourself"
+msgstr "اختبر نفسك بأسئلة عشوائية لتعزيز حفظ الرموز وتصبح تقرأ رِماز طبيعياً"
+
+msgid "quick_example"
+msgstr "مثال سريع"
+
+msgid "original_text"
+msgstr "نص أصلي"
+
+msgid "rimaz_code"
+msgstr "رِماز"
+
+msgid "try_yourself"
+msgstr "جرّب بنفسك"
+
+# Translate page
+msgid "rimaz_translator"
+msgstr "مترجم رِماز"
+
+msgid "write_choose_direction"
+msgstr "اكتب نصّك واختر الاتجاه"
+
+msgid "text_to_rimaz"
+msgstr "نص → رِماز"
+
+msgid "rimaz_to_text"
+msgstr "رِماز → نص"
+
+msgid "original_text_input"
+msgstr "النص الأصلي"
+
+msgid "rimaz_text_input"
+msgstr "نص رِماز"
+
+msgid "clear"
+msgstr "مسح"
+
+msgid "type_any_text"
+msgstr "اكتب أي نص هنا..."
+
+msgid "paste_rimaz_text"
+msgstr "الصق هنا نص رِماز..."
+
+msgid "result_will_appear"
+msgstr "النتيجة ستظهر هنا"
+
+msgid "copy_to_clipboard"
+msgstr "نسخ"
+
+msgid "translate_now"
+msgstr "ترجم الآن"
+
+msgid "translating"
+msgstr "جاري الترجمة..."
+
+msgid "translation_failed"
+msgstr "فشلت الترجمة. حاول مرة أخرى."
+
+msgid "secret_key_label"
+msgstr "المفتاح السري المشترك"
+
+msgid "secret_key_placeholder"
+msgstr "اكتب المفتاح السري"
+
+msgid "secret_key_help"
+msgstr "فقط من يملك هذا المفتاح يمكنه فك رسالة رِماز المؤمّنة."
+
+msgid "secret_key_required"
+msgstr "المفتاح السري مطلوب"
+
+msgid "show_key"
+msgstr "إظهار"
+
+msgid "hide_key"
+msgstr "إخفاء"
+
+msgid "key_strength"
+msgstr "قوة المفتاح"
+
+msgid "share_hint"
+msgstr "انسخ النتيجة وأرسلها — لن يفهمها أحد إلا بمساعدة رِماز!"
+
+msgid "copied"
+msgstr "تم النسخ!"
+
+# Learn page
+msgid "learn_rimaz"
+msgstr "تعلّم لغة رِماز"
+
+msgid "complete_guide"
+msgstr "الدليل الكامل لجدول الحروف والكلمات المختصرة والقواعد"
+
+msgid "letters"
+msgstr "الحروف"
+
+msgid "short_words_tab"
+msgstr "كلمات مختصرة"
+
+msgid "rules_tab"
+msgstr "القواعد"
+
+msgid "examples_tab"
+msgstr "أمثلة"
+
+msgid "letter_info"
+msgstr "الحروف العربية لها رموز مختصرة. داخل الكلمة تُفصل الرموز بـ"
+
+msgid "auto_fallback_note"
+msgstr "الحروف الإنجليزية والأرقام تُرمّز تلقائياً بصيغة يونيكود"
+
+msgid "character_label"
+msgstr "الحرف"
+
+msgid "auto_code"
+msgstr "تلقائي"
+
+msgid "full_comparison_table"
+msgstr "جدول المقارنة الكامل"
+
+msgid "arabic_letter"
+msgstr "الحرف العربي"
+
+msgid "rimaz_symbol"
+msgstr "الرمز في رِماز"
+
+msgid "example"
+msgstr "مثال"
+
+msgid "common_words"
+msgstr "الكلمات الشائعة لها رمز مختصر مباشر بدون تقطيع الحروف"
+
+msgid "arabic_word"
+msgstr "الكلمة العربية"
+
+msgid "short_code"
+msgstr "الرمز المختصر"
+
+# Learn - rules and examples
+msgid "prefix_rule_title"
+msgstr "السابقة — \"ال\""
+
+msgid "prefix_rule_description"
+msgstr "السابقة ال في بداية الكلمة تتحول إلى الرمز"
+
+msgid "example_book_label"
+msgstr "الكتاب"
+
+msgid "example_school_label"
+msgstr "المدرسة"
+
+msgid "suffixes_label"
+msgstr "اللواحق"
+
+msgid "suffix_label"
+msgstr "اللاحقة"
+
+msgid "symbol_label"
+msgstr "الرمز"
+
+msgid "translation_order"
+msgstr "ترتيب الترجمة"
+
+msgid "high_priority"
+msgstr "أولوية عالية"
+
+msgid "step_replace_common_words"
+msgstr "استبدل الكلمات الشائعة بالاختصارات"
+
+msgid "step_convert_prefix"
+msgstr "حوّل سابقة"
+
+msgid "step_convert_suffixes"
+msgstr "حوّل اللواحق (ة، ون، ين، ات) إلى رموزها"
+
+msgid "step_encode_remaining"
+msgstr "رمّز باقي الحروف وافصل بينها بـ"
+
+msgid "step_space_between_words"
+msgstr "افصل بين الكلمات بمسافة"
+
+msgid "translated_sentences"
+msgstr "جمل مترجمة"
+
+msgid "arabic_column"
+msgstr "العربي"
+
+# Practice page
+msgid "practice_rimaz_title"
+msgstr "تدريب رِماز"
+
+msgid "practice_subtitle"
+msgstr "اختبر نفسك — شوف كم حفظت من اللغة"
+
+msgid "score_correct"
+msgstr "صحيح"
+
+msgid "score_wrong"
+msgstr "خطأ"
+
+msgid "score_total"
+msgstr "المجموع"
+
+msgid "mode_ar_to_code"
+msgstr "عربي → رمز"
+
+msgid "mode_code_to_ar"
+msgstr "رمز → عربي"
+
+msgid "random_mode"
+msgstr "عشوائي"
+
+msgid "question_what_code"
+msgstr "ما هو رمز:"
+
+msgid "question_what_meaning"
+msgstr "ما معنى الرمز:"
+
+msgid "next_question"
+msgstr "السؤال التالي"
+
+msgid "keyboard_hint"
+msgstr "اضغط على أحد الخيارات أو استخدم الأرقام 1-4"
+
+msgid "answer_correct"
+msgstr "إجابة صحيحة!"
+
+msgid "answer_wrong_prefix"
+msgstr "الإجابة الصحيحة:"
+
+# History page
+msgid "history_translations"
+msgstr "سجل الترجمات"
+
+msgid "last_50_translations"
+msgstr "آخر 50 عملية ترجمة"
+
+msgid "direction"
+msgstr "الاتجاه"
+
+msgid "output"
+msgstr "الناتج"
+
+msgid "time"
+msgstr "الوقت"
+
+msgid "no_history_yet"
+msgstr "لا يوجد سجل حتى الآن — ابدأ بالترجمة!"
+
+msgid "do_not_save_history"
+msgstr "لا تحفظ في السجل (خصوصية تامة)"
+
+msgid "clear_all_history"
+msgstr "حذف السجل بالكامل"
+
+msgid "confirm_clear_history"
+msgstr "هل أنت متأكد من حذف جميع السجلات؟ لن يمكنك التراجع."
+
+msgid "deleting"
+msgstr "جاري الحذف..."
+
+msgid "error_clearing_history"
+msgstr "حدث خطأ أثناء حذف السجل"
+
+msgid "cancel"
+msgstr "إلغاء"
+
+msgid "delete_confirm"
+msgstr "تأكيد الحذف"
+
+msgid "text_mode"
+msgstr "وضع النص"
+
+msgid "file_mode"
+msgstr "وضع الملفات"
+
+msgid "upload_file"
+msgstr "رفع ملف"
+
+msgid "choose_file"
+msgstr "اختر ملف"
+
+msgid "action"
+msgstr "الإجراء"
+
+msgid "encrypt_file"
+msgstr "تشفير الملف"
+
+msgid "decrypt_file"
+msgstr "فك تشفير الملف"
+
+msgid "file_processed"
+msgstr "تمت العملية بنجاح!"
+
+msgid "download_file"
+msgstr "تحميل الملف"
+
+msgid "please_choose_file"
+msgstr "الرجاء اختيار ملف"
+
+msgid "processing"
+msgstr "جاري المعالجة..."
+
+msgid "error_processing_file"
+msgstr "حدث خطأ أثناء معالجة الملف"
+
+# Common labels
+msgid "copied_toast"
+msgstr "تم النسخ!"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Translate"
+msgstr "الترجمة"
+
+# Footer
+msgid "footer_text"
+msgstr "رِماز — لغتك السرية الخاصة"
+
+# Learn page - Security focused
+msgid "learn_rimaz_security"
+msgstr "تعلّم رِماز الآمن"
+
+msgid "secure_communication_guide"
+msgstr "دليلك الشامل للتواصل المشفّر"
+
+msgid "what_is_rimaz"
+msgstr "ما هو رِماز؟"
+
+msgid "encryption_tab"
+msgstr "التشفير"
+
+msgid "secret_key_guide"
+msgstr "دليل المفتاح السري"
+
+msgid "how_to_use"
+msgstr "كيفية الاستخدام"
+
+msgid "what_is_rimaz_title"
+msgstr "ما هو رِماز؟"
+
+msgid "rimaz_description"
+msgstr "رِماز هو نظام تشفير قوي يحوّل رسائلك إلى نص مشفّر لا يمكن فكه إلا بالمفتاح السري الصحيح. يستخدم معايير التشفير العالمية لحماية خصوصيتك."
+
+msgid "rimaz_feature_1"
+msgstr "تشفير قوي بمعيار AES-GCM المستخدم في البنوك والمؤسسات"
+
+msgid "rimaz_feature_2"
+msgstr "حماية ضد هجمات القوة الغاشمة باستخدام Scrypt KDF"
+
+msgid "rimaz_feature_3"
+msgstr "كل رسالة لها بصمة عشوائية فريدة (Salt & Nonce)"
+
+msgid "who_can_use_title"
+msgstr "من يمكنه استخدام رِماز؟"
+
+msgid "personal_use"
+msgstr "الاستخدام الشخصي"
+
+msgid "personal_use_desc"
+msgstr "للتواصل الآمن مع الأصدقاء والعائلة"
+
+msgid "business_use"
+msgstr "الاستخدام المهني"
+
+msgid "business_use_desc"
+msgstr "لحماية الاتصالات التجارية والحساسة"
+
+msgid "strong_encryption_title"
+msgstr "التشفير القوي"
+
+msgid "encryption_intro"
+msgstr "يستخدم رِماز مزيجاً من التقنيات الأمنية الحديثة لضمان أن رسائلك محمية من أي محاولة اختراق، حتى من قبل المتخصصين في الأمن السيبراني."
+
+msgid "technical_details"
+msgstr "التفاصيل التقنية"
+
+msgid "aes_gcm_desc"
+msgstr "تشفير متقدم يستخدمه الجيش الأمريكي"
+
+msgid "scrypt_desc"
+msgstr "اشتقاق مفاتيح آمن ضد التكسير"
+
+msgid "salt_desc"
+msgstr "عشوائية فريدة لكل رسالة"
+
+msgid "security_level"
+msgstr "مستوى الأمان"
+
+msgid "security_explanation"
+msgstr "يحتاج كسر تشفير رِماز إلى تريليونات السنين باستخدام أقوى الحواسيب في العالم"
+
+msgid "can_break_title"
+msgstr "هل يمكن فك التشفير؟"
+
+msgid "cannot_break_explanation"
+msgstr "لا! بدون المفتاح السري الصحيح، الرسالة المشفرة عبارة عن بيانات عشوائية تماماً. حتى لو حصل شخص على كود المصدر الكامل، لن يتمكن من فك رسالة واحدة بدون معرفة المفتاح."
+
+msgid "encrypted_format_note"
+msgstr "هذا مثال على رسالة مشفرة بنظام RZ2. كل جزء محمي بطبقات أمان متعددة."
+
+msgid "secret_key_importance"
+msgstr "أهمية المفتاح السري"
+
+msgid "secret_key_explanation"
+msgstr "المفتاح السري هو كلمة سر مشتركة بينك وبين الشخص الذي تتواصل معه. يجب أن يكون قوياً ومعقداً لضمان عدم تخمينه."
+
+msgid "strong_keys_title"
+msgstr "مفاتيح قوية ✓"
+
+msgid "strong_key_tip_1"
+msgstr "طول 12 حرف أو أكثر"
+
+msgid "strong_key_tip_2"
+msgstr "مزيج من حروف كبيرة وصغيرة"
+
+msgid "strong_key_tip_3"
+msgstr "يحتوي على أرقام ورموز خاصة (!@#$%)"
+
+msgid "strong_key_tip_4"
+msgstr "غير مستخدم في أي مكان آخر"
+
+msgid "example_label"
+msgstr "مثال"
+
+msgid "weak_keys_title"
+msgstr "مفاتيح ضعيفة ✗"
+
+msgid "weak_key_warning_1"
+msgstr "كلمات قاموسية (password, admin)"
+
+msgid "weak_key_warning_2"
+msgstr "تواريخ الميلاد أو الأسماء"
+
+msgid "weak_key_warning_3"
+msgstr "أرقام متسلسلة (123456, 111111)"
+
+msgid "weak_key_warning_4"
+msgstr "مفاتيح قصيرة (أقل من 8 أحرف)"
+
+msgid "bad_examples_label"
+msgstr "أمثلة سيئة"
+
+msgid "key_sharing_title"
+msgstr "كيفية مشاركة المفتاح السري"
+
+msgid "important_label"
+msgstr "مهم"
+
+msgid "key_sharing_warning"
+msgstr "لا ترسل المفتاح السري عبر نفس القناة التي ستستخدمها للرسائل المشفرة!"
+
+msgid "sharing_tip_1"
+msgstr "اتفق على المفتاح شخصياً أو عبر مكالمة هاتفية"
+
+msgid "sharing_tip_2"
+msgstr "استخدم تطبيق آمن منفصل (Signal, WhatsApp) لمشاركة المفتاح"
+
+msgid "sharing_tip_3"
+msgstr "غيّر المفتاح دورياً لزيادة الأمان"
+
+msgid "usage_steps_title"
+msgstr "خطوات الاستخدام"
+
+msgid "step_1_title"
+msgstr "اتفق على مفتاح سري مع صديقك"
+
+msgid "step_1_desc"
+msgstr "اختر كلمة سر قوية ومعقدة واتفق عليها مع الشخص الذي تريد التواصل معه. تأكد من مشاركتها بطريقة آمنة."
+
+msgid "step_2_title"
+msgstr "اكتب رسالتك في صفحة الترجمة"
+
+msgid "step_2_desc"
+msgstr "افتح صفحة الترجمة واكتب نصك العادي في حقل الإدخال."
+
+msgid "step_3_title"
+msgstr "أدخل المفتاح السري واضغط 'ترجم'"
+
+msgid "step_3_desc"
+msgstr "اكتب نفس المفتاح السري المتفق عليه، ثم اضغط على زر الترجمة. ستحصل على نص مشفر بصيغة RZ2."
+
+msgid "step_4_title"
+msgstr "أرسل النص المشفر لصديقك"
+
+msgid "step_4_desc"
+msgstr "انسخ النص المشفر وأرسله عبر أي وسيلة (WhatsApp, Telegram, Email). حتى لو اعترض أحد الرسالة، لن يتمكن من فكها!"
+
+msgid "ready_title"
+msgstr "جاهز للبدء؟"
+
+msgid "ready_desc"
+msgstr "الآن أصبحت تعرف كل شيء عن رِماز. ابدأ بتشفير رسائلك واحمِ خصوصيتك!"
+
+msgid "start_translating"
+msgstr "ابدأ الترجمة"
+
+# Practice page - Security training
+msgid "practice_security_title"
+msgstr "تدرّب على الأمان"
+
+msgid "practice_security_subtitle"
+msgstr "اختبر معرفتك بالتشفير وقوة المفاتيح"
+
+msgid "correct_answers"
+msgstr"الصحيح"
+
+msgid "wrong_answers"
+msgstr "الخطأ"
+
+msgid "key_strength_tester"
+msgstr "فاحص قوة المفتاح"
+
+msgid "test_your_key_label"
+msgstr "اختبر مفتاحك السري"
+
+msgid "enter_key_to_test"
+msgstr "أدخل المفتاح لاختبار قوته..."
+
+msgid "test_button"
+msgstr "اختبر"
+
+msgid "strength_label"
+msgstr "القوة"
+
+msgid "strength_issue_length"
+msgstr "المفتاح قصير جداً (يجب أن يكون 8 أحرف على الأقل)"
+
+msgid "strength_good_length"
+msgstr "طول جيد (12+ حرف)"
+
+msgid "strength_has_numbers"
+msgstr "يحتوي على أرقام"
+
+msgid "strength_issue_no_numbers"
+msgstr "لا يحتوي على أرقام"
+
+msgid "strength_has_uppercase"
+msgstr "يحتوي على حروف كبيرة"
+
+msgid "strength_issue_no_uppercase"
+msgstr "لا يحتوي على حروف كبيرة"
+
+msgid "strength_has_lowercase"
+msgstr "يحتوي على حروف صغيرة"
+
+msgid "strength_issue_no_lowercase"
+msgstr "لا يحتوي على حروف صغيرة"
+
+msgid "strength_has_special"
+msgstr "يحتوي على رموز خاصة (!@#$%)"
+
+msgid "strength_issue_no_special"
+msgstr "لا يحتوي على رموز خاصة"
+
+msgid "strength_issue_common"
+msgstr "هذا المفتاح شائع جداً وسهل التخمين!"
+
+msgid "strength_very_weak"
+msgstr "ضعيف جداً"
+
+msgid "strength_weak"
+msgstr "ضعيف"
+
+msgid "strength_moderate"
+msgstr "متوسط"
+
+msgid "strength_strong"
+msgstr "قوي"
+
+msgid "strength_very_strong"
+msgstr "قوي جداً"
+
+msgid "strengths_label"
+msgstr "نقاط القوة"
+
+msgid "issues_label"
+msgstr "نقاط الضعف"
+
+msgid "security_quiz"
+msgstr "اختبار الأمان"
+
+msgid "quiz_instruction"
+msgstr "اختبر معرفتك بأفضل ممارسات الأمان والتشفير:"
+
+
+msgid "quick_tips_title"
+msgstr "نصائح سريعة"
+
+msgid "tip_1"
+msgstr "لا تستخدم نفس المفتاح لكل مجموعاتك"
+
+msgid "tip_2"
+msgstr "غيّر المفتاح كل فترة لزيادة الأمان"
+
+msgid "tip_3"
+msgstr "لا تحفظ المفتاح في تطبيق Notes أو رسائل عادية"
+
+msgid "tip_4"
+msgstr "إذا شككت أن المفتاح تسرب، غيّره فوراً"
+
+msgid "quiz_q1"
+msgstr "أي من المفاتيح التالية الأقوى؟"
+
+msgid "quiz_a1_explanation"
+msgstr "المفتاح القوي يجمع بين الحروف الكبيرة والصغيرة والأرقام والرموز الخاصة."
+
+msgid "quiz_q2"
+msgstr "ما هي أفضل طريقة لمشاركة المفتاح السري؟"
+
+msgid "quiz_q2_o1"
+msgstr "إرساله عبر نفس التطبيق للرسائل المشفرة"
+
+msgid "quiz_q2_o2"
+msgstr "الاتفاق عليه شخصياً أو عبر مكالمة هاتفية"
+
+msgid "quiz_q2_o3"
+msgstr "نشره على وسائل التواصل الاجتماعي"
+
+msgid "quiz_q2_o4"
+msgstr "كتابته في ورقة وتركها مكشوفة"
+
+msgid "quiz_a2_explanation"
+msgstr "يجب مشاركة المفتاح عبر قناة منفصلة وآمنة، وليس عبر نفس الوسيلة التي ستستخدم للرسائل المشفرة."
+
+msgid "quiz_q3"
+msgstr "كم مرة يجب تغيير المفتاح السري؟"
+
+msgid "quiz_q3_o1"
+msgstr "أبداً"
+
+msgid "quiz_q3_o2"
+msgstr "كل 10 سنوات"
+
+msgid "quiz_q3_o3"
+msgstr "كل عدة أشهر أو عند الشك بتسريبه"
+
+msgid "quiz_q3_o4"
+msgstr "كل دقيقة"
+
+msgid "quiz_a3_explanation"
+msgstr "تغيير المفتاح دورياً يزيد من الأمان، خاصة إذا شككت أن المفتاح قد يكون تسرب."
+
+msgid "quiz_q4"
+msgstr "ماذا يحدث إذا حصل شخص على رسالتك المشفرة بدون المفتاح؟"
+
+msgid "quiz_q4_o1"
+msgstr "لا يستطيع فكها أبداً"
+
+msgid "quiz_q4_o2"
+msgstr "يمكنه فكها في ثوانٍ"
+
+msgid "quiz_q4_o3"
+msgstr "يمكنه فكها بعد محاولات"
+
+msgid "quiz_q4_o4"
+msgstr "يمكنه فكها بالذكاء الاصطناعي"
+
+msgid "quiz_a4_explanation"
+msgstr "بدون المفتاح السري الصحيح، الرسالة المشفرة مجرد بيانات عشوائية لا معنى لها. حتى أقوى الحواسيب لن تستطيع فكها."
+
+msgid "quiz_q5"
+msgstr "أين يجب حفظ المفتاح السري؟"
+
+msgid "quiz_q5_o1"
+msgstr "في ملف نصي على الهاتف"
+
+msgid "quiz_q5_o2"
+msgstr "في بريد إلكتروني"
+
+msgid "quiz_q5_o3"
+msgstr "في ذاكرتك أو مدير كلمات سر آمن"
+
+msgid "quiz_q5_o4"
+msgstr "على ورقة ملصقة على الشاشة"
+
+msgid "quiz_a5_explanation"
+msgstr "أفضل مكان هو ذاكرتك، أو استخدام مدير كلمات سر آمن ومشفر مثل Bitwarden أو 1Password."
+
+msgid "correct_label"
+msgstr "صحيح"
+
+msgid "wrong_label"
+msgstr "خطأ"
+
+# Home page - Security focused
+msgid "home_secure_communication"
+msgstr "التواصل الآمن المشفّر"
+
+msgid "home_encryption_desc"
+msgstr "احمِ رسائلك بتشفير قوي لا يُكسر"
+
+msgid "start_encryption"
+msgstr "ابدأ التشفير"
+
+msgid "learn_more"
+msgstr "تعلّم المزيد"
+
+msgid "military_encryption"
+msgstr "تشفير متقدم"
+
+msgid "military_encryption_desc"
+msgstr "AES-GCM المستخدم من البنوك والمؤسسات"
+
+msgid "secret_key_protection"
+msgstr "حماية بمفتاح سري"
+
+msgid "secret_key_protection_desc"
+msgstr "فقط من يملك المفتاح الصحيح يستطيع القراءة"
+
+msgid "unbreakable_security"
+msgstr "أمان لا يُخترق"
+
+msgid "unbreakable_security_desc"
+msgstr "يحتاج تريليونات السنين لكسره"
+
+msgid "unique_encryption"
+msgstr "تشفير فريد"
+
+msgid "unique_encryption_desc"
+msgstr "كل رسالة لها بصمة عشوائية خاصة"
+
+msgid "easy_to_use"
+msgstr "سهل الاستخدام"
+
+msgid "easy_to_use_desc"
+msgstr "فقط اكتب رسالتك ومفتاحك السري"
+
+msgid "share_anywhere"
+msgstr "شارك في أي مكان"
+
+msgid "share_anywhere_desc"
+msgstr "أرسل الرسالة المشفرة عبر أي تطبيق"
+
+msgid "encryption_example"
+msgstr "مثال على التشفير"
+
+msgid "original_message"
+msgstr "الرسالة الأصلية"
+
+msgid "encrypted_message"
+msgstr "الرسالة المشفرة"
+
+msgid "secret_key_example_label"
+msgstr "المفتاح السري"
+
+msgid "secret_key_example_text"
+msgstr "فقط أنت وصديقك تعرفانه، لا تشاركه مع أحد آخر!"
+
+msgid "try_encryption"
+msgstr "جرّب التشفير"
+
+msgid "Chat"
+msgstr "الدردشة"
+
+msgid "Chat Registration"
+msgstr "تسجيل في الدردشة"
+
+msgid "Create Chat Account"
+msgstr "إنشاء حساب دردشة"
+
+msgid "Join Rimaz secure chat"
+msgstr "انضم إلى دردشة رماز الآمنة"
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Choose your username"
+msgstr "اختر اسم المستخدم"
+
+msgid "3-30 characters, will be visible to others"
+msgstr "من 3-30 حرف، سيكون مرئيًا للآخرين"
+
+msgid "Secret Key"
+msgstr "المفتاح السري"
+
+msgid "Create a strong secret key"
+msgstr "أنشئ مفتاحًا سريًا قويًا"
+
+msgid "At least 6 characters, keep it safe!"
+msgstr "على الأقل 6 أحرف، احتفظ به بأمان!"
+
+msgid "Create Account"
+msgstr "إنشاء حساب"
+
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+msgid "Login"
+msgstr "تسجيل الدخول"
+
+msgid "Note:"
+msgstr "ملاحظة:"
+
+msgid "You will receive a unique 5-digit ID after registration"
+msgstr "ستحصل على رقم فريد من 5 خانات بعد التسجيل"
+
+msgid "Username and secret key are required"
+msgstr "اسم المستخدم والمفتاح السري مطلوبان"
+
+msgid "Username must be at least 3 characters"
+msgstr "اسم المستخدم يجب أن يكون 3 أحرف على الأقل"
+
+msgid "Secret key must be at least 6 characters"
+msgstr "المفتاح السري يجب أن يكون 6 أحرف على الأقل"
+
+msgid "Username already taken"
+msgstr "اسم المستخدم مستخدم بالفعل"
+
+msgid "Chat Login"
+msgstr "تسجيل دخول الدردشة"
+
+msgid "Login to Chat"
+msgstr "تسجيل الدخول للدردشة"
+
+msgid "Enter your credentials"
+msgstr "أدخل بيانات الدخول"
+
+msgid "Your username"
+msgstr "اسم المستخدم الخاص بك"
+
+msgid "Your secret key"
+msgstr "مفتاحك السري"
+
+msgid "Don't have an account?"
+msgstr "ليس لديك حساب؟"
+
+msgid "Invalid username or secret key"
+msgstr "اسم مستخدم أو مفتاح سري غير صحيح"
+
+msgid "Chat Room"
+msgstr "غرفة الدردشة"
+
+msgid "Rimaz Chat"
+msgstr "دردشة رماز"
+
+msgid "Connected as"
+msgstr "متصل كـ"
+
+msgid "Toggle encryption"
+msgstr "تبديل التشفير"
+
+msgid "No messages yet. Start chatting!"
+msgstr "لا توجد رسائل بعد. ابدأ الدردشة!"
+
+msgid "Encrypt messages with Rimaz"
+msgstr "تشفير الرسائل بنظام رماز"
+
+msgid "Type your message..."
+msgstr "اكتب رسالتك..."
+
+msgid "Enter your secret key for encryption:"
+msgstr "أدخل مفتاحك السري للتشفير:"
+
+msgid "Encryption failed"
+msgstr "فشل التشفير"
+
+msgid "Encryption error"
+msgstr "خطأ في التشفير"
+
+msgid "Encryption key"
+msgstr "مفتاح التشفير"
+
+msgid "Save key for this session"
+msgstr "حفظ المفتاح لهذه الجلسة"
+
+msgid "Key saved for session"
+msgstr "تم حفظ المفتاح للجلسة"
+
+msgid "How it works:"
+msgstr "كيف يعمل:"
+
+msgid "Check the encryption box to enable secure messages. Enter any encryption key you want - just make sure your friends use the same key to decrypt your messages!"
+msgstr "فعّل خيار التشفير لإرسال رسائل آمنة. أدخل أي مفتاح تشفير تريده - فقط تأكد أن أصدقائك يستخدمون نفس المفتاح لفك تشفير رسائلك!"
+
+msgid "Enter the 5-digit user number, set one shared password, and chat. Messages stay saved and encrypted, and decrypt automatically in the room with the correct password."
+msgstr "أدخل رقم المستخدم المكوّن من 5 خانات، وحدد كلمة مرور مشتركة، ثم ابدأ الدردشة. الرسائل تبقى محفوظة ومشفرة، ويتم فكها تلقائياً داخل الغرفة عند إدخال كلمة المرور الصحيحة."
+
+msgid "Enter user number (5 digits)"
+msgstr "أدخل رقم المستخدم (5 خانات)"
+
+msgid "Open chat"
+msgstr "فتح الدردشة"
+
+msgid "Please enter a valid 5-digit user number"
+msgstr "الرجاء إدخال رقم مستخدم صحيح من 5 خانات"
+
+msgid "No user found with this number"
+msgstr "لا يوجد مستخدم بهذا الرقم"
+
+msgid "Chat with"
+msgstr "الدردشة مع"
+
+msgid "Always encrypted"
+msgstr "مشفرة دائماً"
+
+msgid "Enter a user number first to open chat"
+msgstr "أدخل رقم مستخدم أولاً لفتح الدردشة"
+
+msgid "Room password (shared)"
+msgstr "كلمة مرور الغرفة (مشتركة)"
+
+msgid "Saved automatically in your browser"
+msgstr "يتم حفظها تلقائياً في المتصفح"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "Copied"
+msgstr "تم النسخ"
+
+msgid "Open chat by user number. Generate a fresh session key for this room, share it with your friend, then unlock to chat."
+msgstr "افتح الدردشة عبر رقم المستخدم. أنشئ مفتاح جلسة جديد لهذه الغرفة، شاركه مع صديقك، ثم افتح الدردشة بالمفتاح."
+
+msgid "Enter session key to unlock this chat"
+msgstr "أدخل مفتاح الجلسة لفتح هذه الدردشة"
+
+msgid "No active session key yet. Generate one to start."
+msgstr "لا يوجد مفتاح جلسة نشط بعد. أنشئ مفتاحًا للبدء."
+
+msgid "Session key"
+msgstr "مفتاح الجلسة"
+
+msgid "Unlock"
+msgstr "فتح"
+
+msgid "Generate new key"
+msgstr "توليد مفتاح جديد"
+
+msgid "Enter the session key to open chat."
+msgstr "أدخل مفتاح الجلسة لفتح الدردشة."
+
+msgid "No active key. Generate a new one and share it."
+msgstr "لا يوجد مفتاح نشط. أنشئ مفتاحًا جديدًا وشاركه."
+
+msgid "Generated key"
+msgstr "المفتاح المُولّد"
+
+msgid "Copy key"
+msgstr "نسخ المفتاح"
+
+msgid "Open a chat first to manage keys."
+msgstr "افتح دردشة أولًا لإدارة المفاتيح."
+
+msgid "Session unlocked. You can chat now."
+msgstr "تم فتح الجلسة. يمكنك الدردشة الآن."
+
+msgid "Session locked. Enter valid key."
+msgstr "الجلسة مقفلة. أدخل مفتاحًا صحيحًا."
+
+msgid "New key generated. Share it with your friend."
+msgstr "تم توليد مفتاح جديد. شاركه مع صديقك."
+
+msgid "Enter user number to open direct chat. Messages are sent as normal text. Copy any message and use Translate page if needed."
+msgstr "أدخل رقم المستخدم لفتح دردشة مباشرة. الرسائل تُرسل كنص عادي. انسخ أي رسالة واستخدم صفحة الترجمة عند الحاجة."
+
+msgid "Simple chat"
+msgstr "دردشة بسيطة"
+
+msgid "No key required in chat. If you want encryption, copy message to Translate page and use your secret key there."
+msgstr "لا تحتاج مفتاح داخل الدردشة. إذا أردت التشفير، انسخ الرسالة إلى صفحة الترجمة واستخدم مفتاحك السري هناك."
+
+msgid "Encrypted"
+msgstr "مشفرة"
+
+msgid "Secret key is required for encryption"
+msgstr "المفتاح السري مطلوب للتشفير"
+
+msgid "Secret key is required for decryption"
+msgstr "المفتاح السري مطلوب لفك التشفير"
+
+msgid "Invalid Rimaz format - must start with RZ2"
+msgstr "تنسيق رِماز غير صحيح - يجب أن يبدأ بـ RZ2"
+
+msgid "Invalid Rimaz format - wrong parts count"
+msgstr "تنسيق رِماز غير صحيح - عدد الأجزاء خاطئ"
+
+msgid "Decode failed - corrupted Rimaz payload"
+msgstr "فشل فك الترميز - تنسيق رِماز تالف"
+
+msgid "Decryption failed - wrong secret key"
+msgstr "فشل فك التشفير - المفتاح السري خاطئ"
+
+msgid "Decompression failed - corrupted data"
+msgstr "فشل فك الضغط - البيانات تالفة"
+
+msgid "Invalid Rimaz file format"
+msgstr "تنسيق ملف رِماز غير صحيح"
+
+msgid "Corrupted Rimaz file"
+msgstr "ملف رِماز تالف"
+
+msgid "Decompression failed - corrupted file"
+msgstr "فشل فك الضغط - الملف تالف"
+
+msgid "Translation failed: %(error)s"
+msgstr "فشلت الترجمة: %(error)s"
+
+msgid "Chat key"
+msgstr "مفتاح الدردشة"
+
+msgid "Open Translate"
+msgstr "فتح المترجم"
+
+msgid "This key stays the same for this chat pair. Use it on Translate page to decrypt old and new messages with this person."
+msgstr "هذا المفتاح ثابت لنفس طرفي الدردشة. استخدمه في صفحة الترجمة لفك الرسائل القديمة والجديدة مع هذا الشخص."
+
+msgid "Clear chat"
+msgstr "مسح الدردشة"
+
+msgid "Clear this chat history?"
+msgstr "مسح سجل هذه الدردشة؟"
+
+msgid "Chat history cleared"
+msgstr "تم مسح سجل الدردشة"
+
+msgid "Failed to clear chat history"
+msgstr "فشل مسح سجل الدردشة"
+
+msgid "Copy failed"
+msgstr "فشل النسخ"
+
+msgid "Message encryption failed"
+msgstr "فشل تشفير الرسالة"
+
+msgid "ok"
+msgstr "موافق"
+
+msgid "notice"
+msgstr "تنبيه"
+
+msgid "confirm"
+msgstr "تأكيد"

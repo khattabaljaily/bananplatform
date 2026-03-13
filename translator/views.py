@@ -8,9 +8,30 @@ from django.contrib import messages
 from django.db.models import Q
 from django.db import IntegrityError
 from django.utils.translation import gettext as _
+from django.views.csrf import csrf_failure as default_csrf_failure
 
 from .cipher import encode, decode, encode_file, decode_file, hash_key, verify_key
 from .models import TranslationLog, ChatUser, ChatMessage, ChatPairKey
+
+
+def api_csrf_failure(request, reason=''):
+    wants_json = (
+        request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+        or 'application/json' in request.headers.get('Accept', '')
+        or '/api/' in request.path
+    )
+
+    if wants_json:
+        return JsonResponse(
+            {
+                'result': '',
+                'success': False,
+                'error': _('Security verification failed. Please refresh the page and try again.'),
+            },
+            status=403,
+        )
+
+    return default_csrf_failure(request, reason=reason)
 
 
 def _resolve_peer_user(current_user, peer_display_id):

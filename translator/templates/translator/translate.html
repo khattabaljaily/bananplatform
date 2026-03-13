@@ -301,6 +301,23 @@
   const csrfToken = formEl.querySelector('[name=csrfmiddlewaretoken]').value;
   let requestVersion = 0;
 
+  async function parseJsonResponse(response, fallbackMessage) {
+    const rawBody = await response.text();
+
+    if (!rawBody.trim()) {
+      return {};
+    }
+
+    try {
+      return JSON.parse(rawBody);
+    } catch (_error) {
+      if (response.status === 403) {
+        throw new Error('{% trans "Security verification failed. Please refresh the page and try again." %}');
+      }
+      throw new Error(fallbackMessage || TXT_TRANSLATION_FAILED);
+    }
+  }
+
   function setLoading(loading) {
     translateBtnEls.forEach(button => {
       button.disabled = loading;
@@ -402,9 +419,11 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': 'application/json',
           'X-CSRFToken': csrfToken,
           'X-Requested-With': 'XMLHttpRequest'
         },
+        credentials: 'same-origin',
         body: JSON.stringify({
           text,
           direction: currentDirection,
@@ -413,7 +432,7 @@
         })
       });
 
-      const data = await response.json();
+      const data = await parseJsonResponse(response, TXT_TRANSLATION_FAILED);
       if (!response.ok || !data.success) {
         throw new Error(data.error || TXT_TRANSLATION_FAILED);
       }
@@ -618,12 +637,13 @@
         headers: {
           'X-CSRFToken': csrfToken
         },
+        credentials: 'same-origin',
         body: formData
       });
 
       if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Processing failed');
+        const error = await parseJsonResponse(response, "{% trans 'error_processing_file' %}");
+        throw new Error(error.error || "{% trans 'error_processing_file' %}");
       }
 
       processedBlob = await response.blob();

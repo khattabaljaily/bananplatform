@@ -31,6 +31,39 @@ DEBUG = get_secret('DEBUG', False)
 ALLOWED_HOSTS = get_secret('ALLOWED_HOSTS', [])
 
 
+def _build_default_csrf_trusted_origins(hosts):
+    trusted_origins = []
+
+    for host in hosts:
+        host = str(host).strip()
+        if not host or host == '*':
+            continue
+
+        if '://' in host:
+            trusted_origins.append(host)
+            continue
+
+        if host.startswith('.'):
+            host = f'*.{host[1:]}'
+
+        trusted_origins.append(f'https://{host}')
+        trusted_origins.append(f'http://{host}')
+
+    return list(dict.fromkeys(trusted_origins))
+
+
+CSRF_TRUSTED_ORIGINS = get_secret(
+    'CSRF_TRUSTED_ORIGINS',
+    _build_default_csrf_trusted_origins(ALLOWED_HOSTS)
+)
+
+if get_secret('USE_REVERSE_PROXY_SSL_HEADER', False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    USE_X_FORWARDED_HOST = True
+
+CSRF_FAILURE_VIEW = 'translator.views.api_csrf_failure'
+
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',

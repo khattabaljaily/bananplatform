@@ -44,5 +44,6 @@ Thumbs.db
 
 # Project specific
 secrets.json
+*.sql
 .env
 .env/

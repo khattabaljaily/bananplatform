@@ -60,8 +60,57 @@
     body {
       background: var(--bg);
       color: var(--text);
+      --bs-body-color: var(--text);
+      --bs-emphasis-color: var(--text);
+      --bs-secondary-color: var(--text-muted);
+      --bs-tertiary-color: var(--text-muted);
+      --bs-heading-color: var(--text);
       font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif;
       min-height: 100vh;
+    }
+
+    /* Keep muted text readable in both dark/light themes. */
+    .text-muted {
+      color: var(--text-muted) !important;
+    }
+
+    .small,
+    small,
+    .text-secondary,
+    .text-body-secondary {
+      color: var(--text-muted) !important;
+    }
+
+    .text-body,
+    .text-body-emphasis,
+    .h1,
+    .h2,
+    .h3,
+    .h4,
+    .h5,
+    .h6 {
+      color: var(--text) !important;
+    }
+
+    [data-theme="dark"] .text-dark,
+    [data-theme="dark"] .link-dark,
+    [data-theme="dark"] .text-black {
+      color: var(--text) !important;
+    }
+
+    [data-theme="dark"] .text-bg-secondary {
+      background-color: #45556c !important;
+      color: #f2f6ff !important;
+    }
+
+    [data-theme="dark"] .text-bg-success {
+      background-color: #1f8f5f !important;
+      color: #f2fff8 !important;
+    }
+
+    [data-theme="dark"] .text-bg-warning {
+      background-color: #d6a200 !important;
+      color: #1a1a1a !important;
     }
 
     /* Navbar */
@@ -122,6 +171,36 @@
       color: #ffffff !important;
       background: var(--primary);
       font-weight: 500;
+    }
+
+    .dropdown-menu {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.4rem;
+      min-width: 220px;
+    }
+
+    .dropdown-item {
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.45rem 0.7rem;
+    }
+
+    .dropdown-item:hover,
+    .dropdown-item:focus {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .dropdown-item.active,
+    .dropdown-item:active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .dropdown-divider {
+      border-color: var(--border);
     }
 
     /* Cards */
@@ -329,8 +408,8 @@
 
 <nav class="navbar navbar-expand-lg">
   <div class="container">
-    <a class="navbar-brand glow" href="{% url 'translator:home' %}">
-      {% if LANGUAGE_CODE == 'en' %}RIM<span>A</span>Z{% else %}رِم<span>ا</span>ز{% endif %}
+    <a class="navbar-brand glow" href="{% url 'hub:home' %}">
+      THE<span>H</span>UB
     </a>
     <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
       <i class="fas fa-bars" style="color:var(--text)"></i>
@@ -338,30 +417,51 @@
     <div class="collapse navbar-collapse" id="navmenu">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-2">
         <li class="nav-item">
-          <a class="nav-link {% if request.resolver_match.url_name == 'translate' %}active{% endif %}" href="{% url 'translator:translate' %}">
-            <i class="fas fa-exchange-alt me-1"></i> {% trans "Encrypt" %}
+          <a class="nav-link {% if request.resolver_match.namespace == 'hub' %}active{% endif %}" href="{% url 'hub:home' %}">
+            <i class="fas fa-house me-1"></i> {% if LANGUAGE_CODE == 'ar' %}الرئيسية{% else %}Home{% endif %}
           </a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link {% if request.resolver_match.url_name == 'learn' %}active{% endif %}" href="{% url 'translator:learn' %}">
-            <i class="fas fa-book me-1"></i> {% trans "Learn" %}
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if request.resolver_match.namespace == 'qrtool' or request.resolver_match.url_name == 'translate' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-toolbox me-1"></i> {% if LANGUAGE_CODE == 'ar' %}الأدوات{% else %}Tools{% endif %}
           </a>
+          <ul class="dropdown-menu">
+            <li>
+              <a class="dropdown-item {% if request.resolver_match.namespace == 'qrtool' %}active{% endif %}" href="{% url 'qrtool:home' %}">
+                <i class="fas fa-qrcode me-2"></i> {% if LANGUAGE_CODE == 'ar' %}مولد QR{% else %}QR Generator{% endif %}
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item {% if request.resolver_match.url_name == 'translate' %}active{% endif %}" href="{% url 'translator:translate' %}">
+                <i class="fas fa-exchange-alt me-2"></i> {% if LANGUAGE_CODE == 'ar' %}أداة التشفير{% else %}Encryption Tool{% endif %}
+              </a>
+            </li>
+          </ul>
         </li>
-        <li class="nav-item">
-          <a class="nav-link {% if request.resolver_match.url_name == 'practice' %}active{% endif %}" href="{% url 'translator:practice' %}">
-            <i class="fas fa-dumbbell me-1"></i> {% trans "Practice" %}
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}" href="{% url 'translator:history' %}">
-            <i class="fas fa-history me-1"></i> {% trans "History" %}
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if 'chat' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'translator:chat_login' %}">
-            <i class="fas fa-comments me-1"></i> {% trans "Chat" %}
-          </a>
-        </li>
+
+        {% if request.resolver_match.namespace == 'translator' %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'learn' %}active{% endif %}" href="{% url 'translator:learn' %}">
+              <i class="fas fa-book me-1"></i> {% trans "Learn" %}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'practice' %}active{% endif %}" href="{% url 'translator:practice' %}">
+              <i class="fas fa-dumbbell me-1"></i> {% trans "Practice" %}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}" href="{% url 'translator:history' %}">
+              <i class="fas fa-clock-rotate-left me-1"></i> {% trans "History" %}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if 'chat' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'translator:chat_login' %}">
+              <i class="fas fa-comments me-1"></i> {% trans "Chat" %}
+            </a>
+          </li>
+        {% endif %}
       </ul>
       <div class="d-flex align-items-center gap-2">
         <form method="post" action="{% url 'set_language' %}" class="mb-0 mx-2">
@@ -417,7 +517,7 @@
 {% block content %}{% endblock %}
 
 <footer>
-  RIMAZ | developed by <span style="color:var(--secondary)">Khattab Aljaily</span>
+  THEHUB | developed by <span style="color:var(--secondary)">Khattab Aljaily</span>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>

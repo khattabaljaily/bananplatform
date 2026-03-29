@@ -10,5 +10,8 @@ urlpatterns = [
 
 urlpatterns += i18n_patterns(
     path('ddQ9r/', RedirectView.as_view(pattern_name='admin:index', permanent=False)),
+    path('', RedirectView.as_view(pattern_name='hub:home', permanent=False)),
+    path('hub/', include('hub.urls', namespace='hub')),
+    path('tools/qr/', include('qrtool.urls', namespace='qrtool')),
     path('', include('translator.urls', namespace='translator')),
 )

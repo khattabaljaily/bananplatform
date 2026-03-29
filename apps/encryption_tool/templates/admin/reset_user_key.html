@@ -1,0 +1,64 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+<div style="max-width:600px; margin:50px auto; padding:30px; background:#fff; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.1)">
+  
+  <h1 style="color:#6c3fc5; margin-bottom:30px">
+    <i class="fas fa-key"></i>
+    إعادة تعيين مفتاح المستخدم
+  </h1>
+  
+  <div style="background:#f8f9fa; padding:20px; border-radius:8px; margin-bottom:30px">
+    <h3 style="margin:0; color:#333">{{ user }}</h3>
+    <p style="margin:10px 0 0 0; color:#666">
+      <strong>Display ID:</strong> {{ user.display_id }}<br>
+      <strong>تاريخ التسجيل:</strong> {{ user.created_at|date:"Y-m-d H:i" }}
+    </p>
+  </div>
+  
+  <form method="POST">
+    {% csrf_token %}
+    
+    <div style="margin-bottom:20px">
+      <label style="display:block; margin-bottom:8px; color:#333; font-weight:600">
+        المفتاح الجديد:
+      </label>
+      <input 
+        type="text" 
+        name="new_key" 
+        value="Encryption ToolChat2026"
+        style="width:100%; padding:12px; border:1px solid #ddd; border-radius:6px; font-size:16px"
+        required
+      >
+      <small style="display:block; margin-top:8px; color:#666">
+        سيتم تشفير هذا المفتاح وحفظه في قاعدة البيانات
+      </small>
+    </div>
+    
+    <div style="display:flex; gap:10px; margin-top:30px">
+      <button 
+        type="submit" 
+        style="flex:1; padding:12px 20px; background:#dc3545; color:white; border:none; border-radius:6px; font-size:16px; cursor:pointer; font-weight:600"
+      >
+        <i class="fas fa-check"></i>
+        تأكيد إعادة التعيين
+      </button>
+      
+      <a 
+        href="{% url 'admin:translator_chatuser_changelist' %}"
+        style="flex:1; padding:12px 20px; background:#6c757d; color:white; border:none; border-radius:6px; font-size:16px; cursor:pointer; text-align:center; text-decoration:none; display:inline-block; font-weight:600"
+      >
+        <i class="fas fa-times"></i>
+        إلغاء
+      </a>
+    </div>
+  </form>
+  
+  <div style="background:#fff3cd; border:1px solid #ffc107; padding:15px; border-radius:6px; margin-top:30px; color:#856404">
+    <strong><i class="fas fa-exclamation-triangle"></i> تحذير:</strong>
+    لن يتمكن المستخدم من تسجيل الدخول باستخدام المفتاح القديم بعد هذه العملية.
+  </div>
+  
+</div>
+{% endblock %}

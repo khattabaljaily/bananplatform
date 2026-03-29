@@ -1,0 +1,370 @@
+{% extends 'encryption_tool/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Practice" %}{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Fix border-radius for RTL test key input */
+  [dir="rtl"] .input-group > #testKeyInput {
+    border-top-right-radius: var(--bs-border-radius) !important;
+    border-bottom-right-radius: var(--bs-border-radius) !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+  }
+
+  [dir="rtl"] .input-group > .btn {
+    border-top-left-radius: var(--bs-border-radius) !important;
+    border-bottom-left-radius: var(--bs-border-radius) !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+
+  [dir="ltr"] .input-group > #testKeyInput {
+    border-top-left-radius: var(--bs-border-radius) !important;
+    border-bottom-left-radius: var(--bs-border-radius) !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+
+  [dir="ltr"] .input-group > .btn {
+    border-top-right-radius: var(--bs-border-radius) !important;
+    border-bottom-right-radius: var(--bs-border-radius) !important;
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-4">
+    <h2 class="fw-bold"><i class="fas fa-user-shield me-2" style="color:var(--primary)"></i> {% trans "practice_security_title" %}</h2>
+    <p style="color:var(--text-muted)">{% trans "practice_security_subtitle" %}</p>
+  </div>
+
+  <div class="d-flex justify-content-center gap-4 mb-4">
+    <div class="text-center">
+      <div id="scoreCorrect" style="font-size:2rem; font-weight:900; color:var(--success)">0</div>
+      <div style="color:var(--text-muted); font-size:0.85rem">{% trans "correct_answers" %}</div>
+    </div>
+    <div class="text-center">
+      <div id="scoreWrong" style="font-size:2rem; font-weight:900; color:var(--danger)">0</div>
+      <div style="color:var(--text-muted); font-size:0.85rem">{% trans "wrong_answers" %}</div>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header">
+      <i class="fas fa-vial me-2" style="color:var(--secondary)"></i> {% trans "key_strength_tester" %}
+    </div>
+    <div class="card-body p-4">
+      <label class="form-label">{% trans "test_your_key_label" %}</label>
+      <div class="input-group mb-3">
+        <input type="text" id="testKeyInput" class="form-control" placeholder="{% trans 'enter_key_to_test' %}" dir="ltr" />
+        <button class="btn btn-primary" onclick="testKeyStrength()">
+          <i class="fas fa-search me-1"></i> {% trans "test_button" %}
+        </button>
+      </div>
+
+      <div id="strengthResult" class="d-none">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span style="color:var(--text)">{% trans "strength_label" %}:</span>
+          <div>
+            <span id="strengthBadge" class="badge"></span>
+            <span id="strengthScore" class="ms-2" style="font-weight:bold"></span>
+          </div>
+        </div>
+
+        <div class="progress mb-3" style="height:25px">
+          <div id="strengthBar" class="progress-bar" role="progressbar" style="width:0%"></div>
+        </div>
+
+        <div id="strengthFeedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <i class="fas fa-gamepad me-2" style="color:var(--secondary)"></i> {% trans "security_quiz" %}
+    </div>
+    <div class="card-body p-4">
+      <div id="quizContainer">
+        <div class="mb-3" style="color:var(--text-muted)">{% trans "quiz_instruction" %}</div>
+        
+        <div id="questionCard" class="p-4" style="background:var(--card-bg); border-radius:8px; min-height:200px">
+          <h5 id="questionText" class="mb-4" style="color:var(--text)"></h5>
+          
+          <div id="optionsContainer" class="d-grid gap-2"></div>
+          
+          <div id="feedback" class="mt-4 d-none">
+            <div id="feedbackMessage" class="alert mb-3"></div>
+            <button class="btn btn-primary" onclick="nextQuestion()">
+              <i class="fas fa-forward me-1"></i> {% trans "next_question" %}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    <div class="card-body p-4">
+      <h5 class="mb-3"><i class="fas fa-lightbulb me-2" style="color:var(--warning)"></i> {% trans "quick_tips_title" %}</h5>
+      <ul style="color:var(--text-muted); line-height:2">
+        <li>{% trans "tip_1" %}</li>
+        <li>{% trans "tip_2" %}</li>
+        <li>{% trans "tip_3" %}</li>
+        <li>{% trans "tip_4" %}</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const QUIZ_QUESTIONS = [
+  {
+    question: "{% trans 'quiz_q1' %}",
+    options: [
+      { text: "123456", correct: false },
+      { text: "MyS3cur3P@ssw0rd!2026", correct: true },
+      { text: "password", correct: false },
+      { text: "qwerty", correct: false }
+    ],
+    explanation: "{% trans 'quiz_a1_explanation' %}"
+  },
+  {
+    question: "{% trans 'quiz_q2' %}",
+    options: [
+      { text: "{% trans 'quiz_q2_o1' %}", correct: false },
+      { text: "{% trans 'quiz_q2_o2' %}", correct: true },
+      { text: "{% trans 'quiz_q2_o3' %}", correct: false },
+      { text: "{% trans 'quiz_q2_o4' %}", correct: false }
+    ],
+    explanation: "{% trans 'quiz_a2_explanation' %}"
+  },
+  {
+    question: "{% trans 'quiz_q3' %}",
+    options: [
+      { text: "{% trans 'quiz_q3_o1' %}", correct: false },
+      { text: "{% trans 'quiz_q3_o2' %}", correct: false },
+      { text: "{% trans 'quiz_q3_o3' %}", correct: true },
+      { text: "{% trans 'quiz_q3_o4' %}", correct: false }
+    ],
+    explanation: "{% trans 'quiz_a3_explanation' %}"
+  },
+  {
+    question: "{% trans 'quiz_q4' %}",
+    options: [
+      { text: "{% trans 'quiz_q4_o1' %}", correct: true },
+      { text: "{% trans 'quiz_q4_o2' %}", correct: false },
+      { text: "{% trans 'quiz_q4_o3' %}", correct: false },
+      { text: "{% trans 'quiz_q4_o4' %}", correct: false }
+    ],
+    explanation: "{% trans 'quiz_a4_explanation' %}"
+  },
+  {
+    question: "{% trans 'quiz_q5' %}",
+    options: [
+      { text: "{% trans 'quiz_q5_o1' %}", correct: false },
+      { text: "{% trans 'quiz_q5_o2' %}", correct: false },
+      { text: "{% trans 'quiz_q5_o3' %}", correct: true },
+      { text: "{% trans 'quiz_q5_o4' %}", correct: false }
+    ],
+    explanation: "{% trans 'quiz_a5_explanation' %}"
+  }
+];
+
+let correct = 0, wrong = 0;
+let currentQuestionIndex = 0;
+let answeredCurrentQuestion = false;
+
+function testKeyStrength() {
+  const key = document.getElementById('testKeyInput').value;
+  const resultDiv = document.getElementById('strengthResult');
+  const badge = document.getElementById('strengthBadge');
+  const scoreSpan = document.getElementById('strengthScore');
+  const bar = document.getElementById('strengthBar');
+  const feedback = document.getElementById('strengthFeedback');
+
+  if (!key) {
+    resultDiv.classList.add('d-none');
+    return;
+  }
+
+  let score = 0;
+  const issues = [];
+  const strengths = [];
+
+  if (key.length < 8) {
+    issues.push("{% trans 'strength_issue_length' %}");
+  } else if (key.length >= 12) {
+    score += 25;
+    strengths.push("{% trans 'strength_good_length' %}");
+  } else {
+    score += 15;
+  }
+
+  if (/\d/.test(key)) {
+    score += 15;
+    strengths.push("{% trans 'strength_has_numbers' %}");
+  } else {
+    issues.push("{% trans 'strength_issue_no_numbers' %}");
+  }
+
+  if (/[A-Z]/.test(key)) {
+    score += 15;
+    strengths.push("{% trans 'strength_has_uppercase' %}");
+  } else {
+    issues.push("{% trans 'strength_issue_no_uppercase' %}");
+  }
+
+  if (/[a-z]/.test(key)) {
+    score += 15;
+    strengths.push("{% trans 'strength_has_lowercase' %}");
+  } else {
+    issues.push("{% trans 'strength_issue_no_lowercase' %}");
+  }
+
+  if (/[^A-Za-z0-9]/.test(key)) {
+    score += 20;
+    strengths.push("{% trans 'strength_has_special' %}");
+  } else {
+    issues.push("{% trans 'strength_issue_no_special' %}");
+  }
+
+  const commonPasswords = ['password', '123456', 'qwerty', '12345678', 'abc123', 'password123'];
+  if (commonPasswords.includes(key.toLowerCase())) {
+    score = 0;
+    issues.push("{% trans 'strength_issue_common' %}");
+  }
+
+  let level, color, text;
+  if (score < 30) {
+    level = 'danger';
+    text = "{% trans 'strength_very_weak' %}";
+    color = 'var(--danger)';
+  } else if (score < 50) {
+    level = 'warning';
+    text = "{% trans 'strength_weak' %}";
+    color = 'var(--warning)';
+  } else if (score < 75) {
+    level = 'info';
+    text = "{% trans 'strength_moderate' %}";
+    color = 'var(--info)';
+  } else if (score < 90) {
+    level = 'primary';
+    text = "{% trans 'strength_strong' %}";
+    color = 'var(--primary)';
+  } else {
+    level = 'success';
+    text = "{% trans 'strength_very_strong' %}";
+    color = 'var(--success)';
+  }
+
+  badge.className = `badge bg-${level}`;
+  badge.textContent = text;
+  scoreSpan.textContent = `${score}/100`;
+  scoreSpan.style.color = color;
+
+  bar.className = `progress-bar bg-${level}`;
+  bar.style.width = `${score}%`;
+  bar.textContent = `${score}%`;
+
+  let feedbackHTML = '';
+  if (strengths.length > 0) {
+    feedbackHTML += '<div class="mb-2"><i class="fas fa-check-circle me-2" style="color:var(--success)"></i><strong>{% trans "strengths_label" %}:</strong></div><ul class="mb-3" style="color:var(--success)">';
+    strengths.forEach(s => feedbackHTML += `<li>${s}</li>`);
+    feedbackHTML += '</ul>';
+  }
+
+  if (issues.length > 0) {
+    feedbackHTML += '<div class="mb-2"><i class="fas fa-exclamation-triangle me-2" style="color:var(--danger)"></i><strong>{% trans "issues_label" %}:</strong></div><ul style="color:var(--danger)">';
+    issues.forEach(i => feedbackHTML += `<li>${i}</li>`);
+    feedbackHTML += '</ul>';
+  }
+
+  feedback.innerHTML = feedbackHTML;
+  resultDiv.classList.remove('d-none');
+}
+
+function loadQuestion() {
+  if (currentQuestionIndex >= QUIZ_QUESTIONS.length) {
+    currentQuestionIndex = 0;
+  }
+
+  const q = QUIZ_QUESTIONS[currentQuestionIndex];
+  answeredCurrentQuestion = false;
+
+  document.getElementById('questionText').textContent = q.question;
+  document.getElementById('feedback').classList.add('d-none');
+
+  const optionsContainer = document.getElementById('optionsContainer');
+  optionsContainer.innerHTML = '';
+
+  q.options.forEach((option, index) => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-outline-primary text-start';
+    btn.textContent = option.text;
+    btn.onclick = () => checkAnswer(index);
+    optionsContainer.appendChild(btn);
+  });
+}
+
+function checkAnswer(selectedIndex) {
+  if (answeredCurrentQuestion) return;
+
+  answeredCurrentQuestion = true;
+  const q = QUIZ_QUESTIONS[currentQuestionIndex];
+  const isCorrect = q.options[selectedIndex].correct;
+
+  if (isCorrect) {
+    correct++;
+    document.getElementById('scoreCorrect').textContent = correct;
+  } else {
+    wrong++;
+    document.getElementById('scoreWrong').textContent = wrong;
+  }
+
+  const buttons = document.querySelectorAll('#optionsContainer button');
+  buttons.forEach((btn, index) => {
+    btn.disabled = true;
+    if (q.options[index].correct) {
+      btn.classList.remove('btn-outline-primary');
+      btn.classList.add('btn-success');
+    } else if (index === selectedIndex) {
+      btn.classList.remove('btn-outline-primary');
+      btn.classList.add('btn-danger');
+    }
+  });
+
+  const feedbackDiv = document.getElementById('feedback');
+  const messageDiv = document.getElementById('feedbackMessage');
+
+  if (isCorrect) {
+    messageDiv.className = 'alert alert-success mb-3';
+    messageDiv.innerHTML = `<i class="fas fa-check-circle me-2"></i><strong>{% trans "correct_label" %}!</strong> ${q.explanation}`;
+  } else {
+    messageDiv.className = 'alert alert-danger mb-3';
+    messageDiv.innerHTML = `<i class="fas fa-times-circle me-2"></i><strong>{% trans "wrong_label" %}!</strong> ${q.explanation}`;
+  }
+
+  feedbackDiv.classList.remove('d-none');
+}
+
+function nextQuestion() {
+  currentQuestionIndex++;
+  if (currentQuestionIndex >= QUIZ_QUESTIONS.length) {
+    currentQuestionIndex = 0;
+  }
+  loadQuestion();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadQuestion();
+  document.getElementById('testKeyInput').addEventListener('input', testKeyStrength);
+});
+</script>
+{% endblock %}

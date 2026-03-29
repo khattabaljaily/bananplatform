@@ -1,0 +1,629 @@
+{% extends 'encryption_tool/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Secure Notes" %}{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Layout ─────────────────────────────────────────── */
+  .notes-shell   { max-width: 1160px; }
+  .notes-grid    {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.1rem;
+  }
+
+  /* ── Key panel ──────────────────────────────────────── */
+  .key-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+  }
+  .key-badge {
+    background: rgba(var(--bs-success-rgb), .15);
+    color: var(--bs-success);
+    border: 1px solid rgba(var(--bs-success-rgb), .35);
+    border-radius: 99px;
+    padding: .2rem .75rem;
+    font-size: .8rem;
+    font-weight: 600;
+  }
+
+  /* ── Note card ──────────────────────────────────────── */
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.15rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    transition: box-shadow .2s, border-color .2s;
+  }
+  .note-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,.18);
+    border-color: var(--primary, #6c63ff);
+  }
+  .note-card.unlocked {
+    border-color: rgba(var(--bs-success-rgb), .6);
+  }
+
+  .note-card-header {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .note-lock-icon { font-size: 1.3rem; opacity: .6; flex-shrink: 0; }
+  .note-card.unlocked .note-lock-icon { opacity: 1; }
+
+  .note-category-badge {
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    padding: .15rem .6rem;
+    border-radius: 99px;
+    background: rgba(var(--bs-primary-rgb), .15);
+    color: var(--bs-primary);
+    flex-shrink: 0;
+  }
+  .note-date { font-size: .75rem; color: var(--text-muted, #888); margin-inline-start: auto; }
+
+  .note-hint {
+    font-size: .78rem;
+    color: var(--text-muted, #888);
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+  }
+
+  .note-decrypted-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .75rem 1rem;
+    animation: fadeIn .3s ease;
+  }
+  .note-decrypted-title {
+    font-weight: 700;
+    margin-bottom: .4rem;
+    color: var(--text);
+    font-size: 1rem;
+  }
+  .note-decrypted-content {
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: .9rem;
+    line-height: 1.6;
+  }
+
+  .note-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .btn-decrypt { min-width: 90px; }
+
+  /* ── Create panel ───────────────────────────────────── */
+  #createPanel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+  }
+  #createPanel.d-none { display: none !important; }
+  .x-close-btn {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--bs-border-radius-sm);
+    background: transparent;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .85;
+  }
+  .x-close-btn:hover {
+    opacity: 1;
+    background: var(--surface);
+  }
+
+  /* ── Filter bar ─────────────────────────────────────── */
+  .filter-chip {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: .25rem .85rem;
+    font-size: .8rem;
+    transition: background .15s, border-color .15s;
+    user-select: none;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .filter-chip.active, .filter-chip:hover {
+    background: var(--primary, #6c63ff);
+    border-color: var(--primary, #6c63ff);
+    color: #fff;
+  }
+
+  /* ── Animations ─────────────────────────────────────── */
+  @keyframes fadeIn { from {opacity:0; transform:translateY(-6px)} to {opacity:1; transform:none} }
+  .note-card { animation: fadeIn .25s ease; }
+
+  /* ── Empty state ─────────────────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted, #888);
+  }
+  .empty-state i { font-size: 3rem; opacity: .35; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+
+<div class="notes-shell mx-auto px-2 py-4">
+
+  {# ── Page title ────────────────────────────────────── #}
+  <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
+    <h2 class="mb-0 fw-bold">
+      <i class="fas fa-book-lock me-2"></i>{% trans "Secure Notes" %}
+    </h2>
+    <span id="keyStatus" class="{% if has_master_key %}key-badge{% else %}badge bg-secondary{% endif %}">
+      {% if has_master_key %}
+        <i class="fas fa-key me-1"></i>{% trans "Key Active" %}
+      {% else %}
+        <i class="fas fa-lock me-1"></i>{% trans "No Key" %}
+      {% endif %}
+    </span>
+    <div class="ms-auto d-flex gap-2 flex-wrap">
+      <button class="btn btn-sm btn-outline-secondary" onclick="toggleKeyPanel()">
+        <i class="fas fa-key me-1"></i>{% trans "Master Key" %}
+      </button>
+      <button id="btnShowCreate" class="btn btn-sm btn-primary"
+              {% if not has_master_key %}disabled{% endif %}
+              onclick="toggleCreatePanel(true)">
+        <i class="fas fa-plus me-1"></i>{% trans "New Note" %}
+      </button>
+    </div>
+  </div>
+
+  {# ── Master-key panel ──────────────────────────────── #}
+  <div id="keyPanel" class="key-panel mb-4 {% if has_master_key %}d-none{% endif %}">
+    <div id="keySetForm" class="{% if has_master_key %}d-none{% endif %}">
+      <label class="form-label fw-semibold mb-2">
+        <i class="fas fa-key me-1"></i>{% trans "Set Master Key" %}
+      </label>
+      <div class="input-group">
+        <input type="password" id="masterKeyInput" class="form-control"
+               placeholder="{% trans 'Enter master key...' %}"
+               onkeydown="if(event.key==='Enter') setMasterKey()">
+        <button class="btn btn-outline-secondary" type="button"
+                onclick="togglePwd('masterKeyInput', this)">
+          <i class="fas fa-eye"></i>
+        </button>
+        <button class="btn btn-primary" onclick="setMasterKey()">
+          <i class="fas fa-check me-1"></i>{% trans "Set" %}
+        </button>
+      </div>
+      <div id="keySetError" class="text-danger small mt-1 d-none"></div>
+    </div>
+    <div id="keyClearRow" class="d-flex align-items-center gap-3 {% if not has_master_key %}d-none{% endif %}">
+      <span class="key-badge"><i class="fas fa-key me-1"></i>{% trans "Master key is active" %}</span>
+      <button class="btn btn-sm btn-outline-danger" onclick="clearMasterKey()">
+        <i class="fas fa-times-circle me-1"></i>{% trans "Clear Key" %}
+      </button>
+    </div>
+  </div>
+
+  {# ── Create-note panel ─────────────────────────────── #}
+  <div id="createPanel" class="mb-4 d-none">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="mb-0 fw-bold"><i class="fas fa-edit me-2"></i>{% trans "New Encrypted Note" %}</h6>
+      <button type="button" class="x-close-btn" onclick="toggleCreatePanel(false)" aria-label="{% trans 'Close' %}">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="row g-3">
+      <div class="col-12 col-md-8">
+        <input type="text" id="newNoteTitle" class="form-control"
+               placeholder="{% trans 'Title (will be encrypted)' %}">
+      </div>
+      <div class="col-12 col-md-4">
+        <select id="newNoteCategory" class="form-select">
+          {% for val, label in categories %}
+            <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12">
+        <input type="text" id="newNoteKeyHint" class="form-control"
+               placeholder="{% trans 'Key hint (optional, visible unencrypted)' %}">
+      </div>
+      <div class="col-12">
+        <textarea id="newNoteContent" class="form-control" rows="4"
+                  placeholder="{% trans 'Note content (will be encrypted)...' %}"></textarea>
+      </div>
+    </div>
+    <div id="createError" class="text-danger small mt-2 d-none"></div>
+    <div class="d-flex gap-2 mt-3 flex-wrap">
+      <button class="btn btn-primary" onclick="createNote()">
+        <i class="fas fa-lock me-1"></i>{% trans "Encrypt & Save" %}
+      </button>
+      <button class="btn btn-outline-secondary" onclick="toggleCreatePanel(false)">
+        {% trans "Cancel" %}
+      </button>
+    </div>
+  </div>
+
+  {# ── Filter chips ──────────────────────────────────── #}
+  <div class="d-flex flex-wrap gap-2 mb-4" id="filterChips">
+    <span class="filter-chip active" data-cat="">{% trans "All" %}</span>
+    {% for val, label in categories %}
+      <span class="filter-chip" data-cat="{{ val }}">{{ label }}</span>
+    {% endfor %}
+  </div>
+
+  {# ── Notes grid ────────────────────────────────────── #}
+  <div id="notesGrid" class="notes-grid"></div>
+  <div id="notesEmpty" class="empty-state d-none">
+    <i class="fas fa-book-open d-block mb-2"></i>
+    <span>{% trans "No notes found." %}</span>
+  </div>
+  <div id="notesLoading" class="text-center py-5">
+    <div class="spinner-border text-secondary" role="status"></div>
+  </div>
+
+{# ── Delete confirmation modal ───────────────────── #}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:var(--surface); border:1px solid var(--border); border-radius:16px;">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" style="color:var(--text)">
+          <i class="fas fa-trash me-2 text-danger"></i>{% trans "Delete Note" %}
+        </h5>
+        <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="color:var(--text)">
+        {% trans "Are you sure you want to permanently delete this note? This action cannot be undone." %}
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          {% trans "Cancel" %}
+        </button>
+        <button type="button" class="btn btn-danger" id="deleteConfirmBtn">
+          <i class="fas fa-trash me-1"></i>{% trans "Delete" %}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>{# /notes-shell #}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+"use strict";
+
+const CSRF = document.querySelector('[name=csrfmiddlewaretoken]').value;
+const URL_LIST    = "{% url 'encryption_tool:api_notes_list' %}";
+const URL_SET_KEY = "{% url 'encryption_tool:api_notes_set_key' %}";
+const URL_CLR_KEY = "{% url 'encryption_tool:api_notes_clear_key' %}";
+const URL_CREATE  = "{% url 'encryption_tool:api_notes_create' %}";
+const URL_DECRYPT = "{% url 'encryption_tool:api_notes_decrypt' %}";
+const URL_DELETE  = "{% url 'encryption_tool:api_notes_delete' %}";
+
+let hasKey = {{ has_master_key|yesno:"true,false" }};
+let activeCategory = '';
+const decryptedCache = {};
+
+// ── Helpers ─────────────────────────────────────────────────────────────
+
+async function api(url, body=null) {
+  const opts = {
+    method: body !== null ? 'POST' : 'GET',
+    headers: { 'X-CSRFToken': CSRF, 'Content-Type': 'application/json' },
+  };
+  if (body !== null) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  return r.json();
+}
+
+function togglePwd(id, btn) {
+  const el = document.getElementById(id);
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  btn.innerHTML = show ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+}
+
+function showError(elId, msg) {
+  const el = document.getElementById(elId);
+  el.textContent = msg;
+  el.classList.remove('d-none');
+}
+function clearError(elId) {
+  const el = document.getElementById(elId);
+  el.textContent = '';
+  el.classList.add('d-none');
+}
+
+function updateKeyUI(active) {
+  hasKey = active;
+  const status    = document.getElementById('keyStatus');
+  const setForm   = document.getElementById('keySetForm');
+  const clearRow  = document.getElementById('keyClearRow');
+  const btnCreate = document.getElementById('btnShowCreate');
+  if (active) {
+    status.className = 'key-badge';
+    status.innerHTML = '<i class="fas fa-key me-1"></i>{% trans "Key Active" %}';
+    setForm.classList.add('d-none');
+    clearRow.classList.remove('d-none');
+    btnCreate.disabled = false;
+  } else {
+    status.className = 'badge bg-secondary';
+    status.innerHTML = '<i class="fas fa-lock me-1"></i>{% trans "No Key" %}';
+    setForm.classList.remove('d-none');
+    clearRow.classList.add('d-none');
+    btnCreate.disabled = true;
+  }
+}
+
+// ── Key panel ────────────────────────────────────────────────────────────
+
+function toggleKeyPanel() {
+  document.getElementById('keyPanel').classList.toggle('d-none');
+}
+
+async function setMasterKey() {
+  clearError('keySetError');
+  const key = document.getElementById('masterKeyInput').value.trim();
+  if (!key) { showError('keySetError', '{% trans "Please enter a master key." %}'); return; }
+  const res = await api(URL_SET_KEY, { master_key: key });
+  if (res.success) {
+    document.getElementById('masterKeyInput').value = '';
+    updateKeyUI(true);
+    document.getElementById('keyPanel').classList.add('d-none');
+    loadNotes();
+  } else {
+    showError('keySetError', res.error || '{% trans "Error setting key." %}');
+  }
+}
+
+async function clearMasterKey() {
+  const res = await api(URL_CLR_KEY, {});
+  if (res.success) {
+    updateKeyUI(false);
+    document.querySelectorAll('.note-decrypted-box').forEach(b => b.remove());
+    document.querySelectorAll('.note-card').forEach(c => c.classList.remove('unlocked'));
+    Object.keys(decryptedCache).forEach(k => delete decryptedCache[k]);
+    loadNotes();
+  }
+}
+
+// ── Create panel ─────────────────────────────────────────────────────────
+
+function toggleCreatePanel(open) {
+  const p = document.getElementById('createPanel');
+  if (open) p.classList.remove('d-none');
+  else { p.classList.add('d-none'); clearError('createError'); }
+}
+
+async function createNote() {
+  clearError('createError');
+  const title    = document.getElementById('newNoteTitle').value.trim();
+  const category = document.getElementById('newNoteCategory').value;
+  const key_hint = document.getElementById('newNoteKeyHint').value.trim();
+  const content  = document.getElementById('newNoteContent').value.trim();
+
+  if (!title || !content) {
+    showError('createError', '{% trans "Title and note content are required." %}');
+    return;
+  }
+
+  const btn = document.querySelector('#createPanel .btn-primary');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>{% trans "Saving..." %}';
+
+  const res = await api(URL_CREATE, { title, category, key_hint, content });
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-lock me-1"></i>{% trans "Encrypt & Save" %}';
+
+  if (res.success) {
+    document.getElementById('newNoteTitle').value   = '';
+    document.getElementById('newNoteKeyHint').value = '';
+    document.getElementById('newNoteContent').value = '';
+    toggleCreatePanel(false);
+    const grid = document.getElementById('notesGrid');
+    grid.insertAdjacentElement('afterbegin', buildCard(res.note));
+    document.getElementById('notesEmpty').classList.add('d-none');
+  } else {
+    showError('createError', res.error || '{% trans "Failed to save note." %}');
+  }
+}
+
+// ── Load notes ───────────────────────────────────────────────────────────
+
+async function loadNotes() {
+  document.getElementById('notesLoading').classList.remove('d-none');
+  document.getElementById('notesGrid').innerHTML = '';
+  document.getElementById('notesEmpty').classList.add('d-none');
+
+  const url = activeCategory
+    ? `${URL_LIST}?category=${encodeURIComponent(activeCategory)}`
+    : URL_LIST;
+  const res = await api(url);
+
+  document.getElementById('notesLoading').classList.add('d-none');
+  if (!res.success) { console.error(res); return; }
+
+  const grid = document.getElementById('notesGrid');
+  if (!res.notes.length) {
+    document.getElementById('notesEmpty').classList.remove('d-none');
+    return;
+  }
+  res.notes.forEach(n => grid.appendChild(buildCard(n)));
+}
+
+// ── Build card ───────────────────────────────────────────────────────────
+
+function buildCard(note) {
+  const card = document.createElement('div');
+  card.className = 'note-card';
+  card.id = `card-${note.id}`;
+
+  const cached = decryptedCache[note.id];
+
+  card.innerHTML = `
+    <div class="note-card-header">
+      <span class="note-lock-icon">${cached ? '🔓' : '🔒'}</span>
+      <span class="note-category-badge">${escHtml(note.category_display)}</span>
+      <span class="note-date">${escHtml(note.updated_at)}</span>
+    </div>
+    ${note.key_hint
+      ? `<div class="note-hint"><i class="fas fa-info-circle"></i> ${escHtml(note.key_hint)}</div>`
+      : ''}
+    <div id="dec-box-${note.id}" class="${cached ? '' : 'd-none'}">
+      ${cached
+        ? `<div class="note-decrypted-box">
+             <div class="note-decrypted-title">${escHtml(cached.title)}</div>
+             <div class="note-decrypted-content">${escHtml(cached.content)}</div>
+           </div>`
+        : ''}
+    </div>
+    <div id="dec-err-${note.id}" class="text-danger small d-none"></div>
+    <div class="note-actions mt-1">
+      ${hasKey
+        ? `<button class="btn btn-sm btn-outline-primary btn-decrypt" id="btn-dec-${note.id}"
+                onclick="decryptNote(${note.id})">
+             ${cached
+               ? '<i class="fas fa-eye-slash me-1"></i>{% trans "Hide" %}'
+               : '<i class="fas fa-unlock me-1"></i>{% trans "Decrypt" %}'}
+           </button>`
+        : ''}
+      <button class="btn btn-sm btn-outline-danger ms-auto"
+              onclick="deleteNote(${note.id})">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>
+  `;
+
+  if (cached) card.classList.add('unlocked');
+  return card;
+}
+
+// ── Decrypt ──────────────────────────────────────────────────────────────
+
+async function decryptNote(id) {
+  const boxEl  = document.getElementById(`dec-box-${id}`);
+  const errEl  = document.getElementById(`dec-err-${id}`);
+  const btnEl  = document.getElementById(`btn-dec-${id}`);
+  const cardEl = document.getElementById(`card-${id}`);
+
+  if (decryptedCache[id]) {
+    delete decryptedCache[id];
+    boxEl.innerHTML = '';
+    boxEl.classList.add('d-none');
+    cardEl.classList.remove('unlocked');
+    btnEl.innerHTML = '<i class="fas fa-unlock me-1"></i>{% trans "Decrypt" %}';
+    cardEl.querySelector('.note-lock-icon').textContent = '🔒';
+    return;
+  }
+
+  errEl.classList.add('d-none');
+  btnEl.disabled = true;
+  btnEl.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+  const res = await api(URL_DECRYPT, { note_id: id });
+  btnEl.disabled = false;
+
+  if (res.success) {
+    decryptedCache[id] = { title: res.title, content: res.content };
+    boxEl.innerHTML = `
+      <div class="note-decrypted-box">
+        <div class="note-decrypted-title">${escHtml(res.title)}</div>
+        <div class="note-decrypted-content">${escHtml(res.content)}</div>
+      </div>`;
+    boxEl.classList.remove('d-none');
+    cardEl.classList.add('unlocked');
+    cardEl.querySelector('.note-lock-icon').textContent = '🔓';
+    btnEl.innerHTML = '<i class="fas fa-eye-slash me-1"></i>{% trans "Hide" %}';
+  } else {
+    errEl.textContent = res.error || '{% trans "Decryption failed." %}';
+    errEl.classList.remove('d-none');
+    btnEl.innerHTML = '<i class="fas fa-unlock me-1"></i>{% trans "Decrypt" %}';
+  }
+}
+
+// ── Delete ───────────────────────────────────────────────────────────────
+
+let _pendingDeleteId = null;
+let _deleteModal = null;
+
+function getDeleteModal() {
+  if (!_deleteModal) {
+    _deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+  }
+  return _deleteModal;
+}
+
+function deleteNote(id) {
+  _pendingDeleteId = id;
+  getDeleteModal().show();
+}
+
+document.getElementById('deleteConfirmBtn').addEventListener('click', async () => {
+  const id = _pendingDeleteId;
+  if (!id) return;
+  const btn = document.getElementById('deleteConfirmBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>{% trans "Deleting..." %}';
+
+  const res = await api(URL_DELETE, { note_id: id });
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-trash me-1"></i>{% trans "Delete" %}';
+  getDeleteModal().hide();
+  _pendingDeleteId = null;
+
+  if (res.success) {
+    const card = document.getElementById(`card-${id}`);
+    if (card) card.remove();
+    delete decryptedCache[id];
+    if (!document.querySelectorAll('.note-card').length) {
+      document.getElementById('notesEmpty').classList.remove('d-none');
+    }
+  } else {
+    // show inline error briefly
+    const errEl = document.getElementById(`dec-err-${id}`);
+    if (errEl) { errEl.textContent = res.error; errEl.classList.remove('d-none'); }
+  }
+});
+
+// ── Filter chips ──────────────────────────────────────────────────────────
+
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeCategory = chip.dataset.cat;
+    loadNotes();
+  });
+});
+
+// ── HTML escape ────────────────────────────────────────────────────────────
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+loadNotes();
+</script>
+{% endblock extra_js %}

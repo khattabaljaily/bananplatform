@@ -1,0 +1,711 @@
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" {% if LANGUAGE_CODE == 'ar' %}dir="rtl"{% else %}dir="ltr"{% endif %}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{% trans "site_name" %}{% endblock %} | {% trans "site_name" %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/{% if LANGUAGE_CODE == 'ar' %}bootstrap.rtl.min.css{% else %}bootstrap.min.css{% endif %}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #6c3fc5;
+      --primary-dark: #4e2d99;
+      --secondary: #f0c040;
+      --bg: #0e0e1a;
+      --surface: #16162a;
+      --surface2: #1e1e38;
+      --text: #e8e8f5;
+      --text-muted: #9090bb;
+      --border: #2e2e50;
+      --success: #3ecf8e;
+      --danger: #f55;
+      --card-bg: #1e1e38;
+      --primary-rgb: 108, 63, 197;
+      --success-rgb: 62, 207, 142;
+      --danger-rgb: 255, 85, 85;
+      --warning: #ffc107;
+      --warning-rgb: 255, 193, 7;
+      --info: #17a2b8;
+      --bs-border-radius: 12px;
+      --bs-border-radius-sm: 10px;
+      --bs-border-radius-lg: 16px;
+    }
+
+    /* Light Mode */
+    [data-theme="light"] {
+      --primary: #6c3fc5;
+      --primary-dark: #4e2d99;
+      --secondary: #d4a017;
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface2: #f8f9fa;
+      --text: #1a1a2e;
+      --text-muted: #6c757d;
+      --border: #dee2e6;
+      --success: #28a745;
+      --danger: #dc3545;
+      --card-bg: #f8f9fa;
+      --primary-rgb: 108, 63, 197;
+      --success-rgb: 40, 167, 69;
+      --danger-rgb: 220, 53, 69;
+      --warning: #ffc107;
+      --warning-rgb: 255, 193, 7;
+      --info: #17a2b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      --bs-body-color: var(--text);
+      --bs-emphasis-color: var(--text);
+      --bs-secondary-color: var(--text-muted);
+      --bs-tertiary-color: var(--text-muted);
+      --bs-heading-color: var(--text);
+      font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Keep muted text readable in both dark/light themes. */
+    .text-muted {
+      color: var(--text-muted) !important;
+    }
+
+    .small,
+    small,
+    .text-secondary,
+    .text-body-secondary {
+      color: var(--text-muted) !important;
+    }
+
+    .text-body,
+    .text-body-emphasis,
+    .h1,
+    .h2,
+    .h3,
+    .h4,
+    .h5,
+    .h6 {
+      color: var(--text) !important;
+    }
+
+    [data-theme="dark"] .text-dark,
+    [data-theme="dark"] .link-dark,
+    [data-theme="dark"] .text-black {
+      color: var(--text) !important;
+    }
+
+    [data-theme="dark"] .text-bg-secondary {
+      background-color: #45556c !important;
+      color: #f2f6ff !important;
+    }
+
+    [data-theme="dark"] .text-bg-success {
+      background-color: #1f8f5f !important;
+      color: #f2fff8 !important;
+    }
+
+    [data-theme="dark"] .text-bg-warning {
+      background-color: #d6a200 !important;
+      color: #1a1a1a !important;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--surface) !important;
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+    }
+    .navbar-brand {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--secondary) !important;
+      letter-spacing: 2px;
+      font-family: 'Cairo', sans-serif;
+    }
+    .brand-accent { color: var(--primary); }
+    .lang-switcher-wrap {
+      position: relative;
+      min-width: 120px;
+    }
+    .lang-switcher-icon {
+      position: absolute;
+      inset-inline-start: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .lang-switcher-field {
+      border-radius: var(--bs-border-radius-sm) !important;
+      height: 32px;
+      min-height: 32px;
+      padding-inline-start: 30px;
+      font-size: 0.85rem;
+    }
+
+    html[dir="rtl"] .me-0 { margin-left: 0 !important; margin-right: 0 !important; }
+    html[dir="rtl"] .me-1 { margin-left: 0.25rem !important; margin-right: 0 !important; }
+    html[dir="rtl"] .me-2 { margin-left: 0.5rem !important; margin-right: 0 !important; }
+    html[dir="rtl"] .me-3 { margin-left: 1rem !important; margin-right: 0 !important; }
+    html[dir="rtl"] .me-4 { margin-left: 1.5rem !important; margin-right: 0 !important; }
+    html[dir="rtl"] .me-5 { margin-left: 3rem !important; margin-right: 0 !important; }
+    html[dir="rtl"] .me-auto { margin-left: auto !important; margin-right: 0 !important; }
+    .navbar-brand span { color: var(--primary); }
+    .nav-link {
+      color: var(--text-muted) !important;
+      font-size: 0.95rem;
+      padding: 0.4rem 0.8rem !important;
+      border-radius: var(--bs-border-radius-sm);
+      transition: all 0.2s;
+    }
+    .nav-link:hover {
+      color: var(--text) !important;
+      background: var(--primary);
+    }
+    .nav-link.active {
+      color: #ffffff !important;
+      background: var(--primary);
+      font-weight: 500;
+    }
+
+    .dropdown-menu {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.4rem;
+      min-width: 220px;
+    }
+
+    .dropdown-item {
+      color: var(--text);
+      border-radius: var(--bs-border-radius-sm);
+      padding: 0.45rem 0.7rem;
+    }
+
+    .dropdown-item:hover,
+    .dropdown-item:focus {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .dropdown-item.active,
+    .dropdown-item:active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .dropdown-divider {
+      border-color: var(--border);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .card-header {
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      border-radius: 16px 16px 0 0 !important;
+      padding: 1rem 1.5rem;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .fw-bold { color: var(--secondary); }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--primary);
+      border: none;
+      padding: 0.6rem 1.5rem;
+      border-radius: var(--bs-border-radius);
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-outline-primary {
+      border-color: var(--primary);
+      color: var(--primary);
+      border-radius: var(--bs-border-radius);
+    }
+    .btn-outline-primary:hover { background: var(--primary); color: #fff; }
+    .btn-warning {
+      background: var(--secondary);
+      border: none;
+      color: #111;
+      border-radius: var(--bs-border-radius);
+      font-weight: 700;
+    }
+
+    .btn,
+    .form-control,
+    .form-select,
+    .input-group-text,
+    .badge,
+    .alert,
+    .modal-content {
+      border-radius: var(--bs-border-radius);
+    }
+
+    /* Textarea & inputs */
+    textarea, .form-control, .form-select {
+      background: var(--surface2) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text) !important;
+      border-radius: 12px !important;
+      resize: vertical;
+    }
+
+    html[dir="rtl"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    html[dir="rtl"] textarea,
+    html[dir="rtl"] select,
+    html[dir="rtl"] .form-control,
+    html[dir="rtl"] .form-select {
+      direction: rtl !important;
+      text-align: right !important;
+    }
+
+    html[dir="ltr"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    html[dir="ltr"] textarea,
+    html[dir="ltr"] select,
+    html[dir="ltr"] .form-control,
+    html[dir="ltr"] .form-select {
+      direction: ltr !important;
+      text-align: left !important;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      text-align: inherit;
+      direction: inherit;
+    }
+
+    textarea:focus, .form-control:focus, .form-select:focus {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(108,63,197,0.25) !important;
+    }
+    textarea::placeholder { color: var(--text-muted) !important; }
+
+    /* Code blocks */
+    .code-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      color: var(--success);
+      word-break: break-all;
+      min-height: 80px;
+    }
+
+    /* Badge */
+    .badge-lang {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Table */
+    .table { color: var(--text); }
+    .table th { color: var(--secondary); border-color: var(--border) !important; }
+    .table td { border-color: var(--border) !important; }
+    .table-hover tbody tr:hover td { background: var(--surface2); }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 0 3rem;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 4rem;
+      font-weight: 900;
+      color: var(--secondary);
+      letter-spacing: 4px;
+    }
+    .hero p { color: var(--text-muted); font-size: 1.15rem; max-width: 580px; margin: auto; }
+
+    /* Glow effect */
+    .glow { text-shadow: 0 0 20px rgba(240,192,64,0.6); }
+
+    /* Toast */
+    .toast-container {
+      z-index: 9999;
+      width: min(92vw, 420px);
+    }
+
+    .app-dialog .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .app-dialog .modal-header,
+    .app-dialog .modal-footer {
+      border-color: var(--border);
+    }
+
+    html[data-theme="dark"] .app-dialog .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    /* Letter chip */
+    .letter-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-width: 70px;
+      transition: all 0.2s;
+      cursor: default;
+    }
+    h3, h4, h5, .form-label{ color: var(--secondary);}
+    .letter-chip:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      background: var(--surface);
+    }
+    .letter-chip .ar { font-size: 1.4rem; font-weight: 700; color: var(--secondary); }
+    .letter-chip .cd { font-size: 0.85rem; font-family: monospace; color: var(--success); margin-top: 4px; }
+
+    /* Practice card */
+    .practice-card {
+      background: linear-gradient(135deg, var(--surface), var(--surface2));
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      padding: 2.5rem;
+      text-align: center;
+      max-width: 480px;
+      margin: auto;
+    }
+    .practice-question { font-size: 3.5rem; font-weight: 900; color: var(--secondary); }
+    .practice-answer { font-size: 2rem; font-weight: 700; color: var(--success); font-family: monospace; }
+
+    footer {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 1.5rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand glow" href="{% url 'encryption_tool:home' %}">
+      THE<span>H</span>UB
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
+      <i class="fas fa-bars" style="color:var(--text)"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="navmenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-2">
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.namespace == 'encryption_tool' and request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'encryption_tool:home' %}">
+            <i class="fas fa-house me-1"></i> {% trans "Home" %}
+          </a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle {% if request.resolver_match.namespace == 'qrtool' or request.resolver_match.url_name == 'translate' or request.resolver_match.namespace == 'todo' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-toolbox me-1"></i> {% trans "Tools" %}
+          </a>
+          <ul class="dropdown-menu">
+            <li>
+              <a class="dropdown-item {% if request.resolver_match.namespace == 'qrtool' %}active{% endif %}" href="{% url 'qrtool:home' %}">
+                <i class="fas fa-qrcode me-2"></i> {% trans "QR Generator" %}
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item {% if request.resolver_match.url_name == 'translate' %}active{% endif %}" href="{% url 'encryption_tool:translate' %}">
+                <i class="fas fa-exchange-alt me-2"></i> {% trans "Encryption Tool" %}
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item {% if request.resolver_match.namespace == 'todo' %}active{% endif %}" href="{% url 'todo:home' %}">
+                <i class="fas fa-list-check me-2"></i> {% trans "Smart To-Do" %}
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        {% if request.resolver_match.namespace == 'encryption_tool' and request.resolver_match.url_name == 'translate' or request.resolver_match.namespace == 'encryption_tool' and request.resolver_match.url_name == 'learn' or request.resolver_match.namespace == 'encryption_tool' and request.resolver_match.url_name == 'practice' or request.resolver_match.namespace == 'encryption_tool' and request.resolver_match.url_name == 'history' %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'learn' %}active{% endif %}" href="{% url 'encryption_tool:learn' %}">
+              <i class="fas fa-book me-1"></i> {% trans "Learn" %}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'practice' %}active{% endif %}" href="{% url 'encryption_tool:practice' %}">
+              <i class="fas fa-dumbbell me-1"></i> {% trans "Practice" %}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}" href="{% url 'encryption_tool:history' %}">
+              <i class="fas fa-clock-rotate-left me-1"></i> {% trans "History" %}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'notes' %}active{% endif %}" href="{% url 'encryption_tool:notes' %}">
+              <i class="fas fa-note-sticky me-1"></i> {% trans "Secure Notes" %}
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        {% if request.user.is_authenticated %}
+          <span class="small text-muted d-none d-md-inline">{{ request.user.username }}</span>
+          <form method="post" action="{% url 'accounts:logout' %}" class="mb-0">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger btn-sm" type="submit">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </form>
+        {% endif %}
+
+        <form method="post" action="{% url 'set_language' %}" class="mb-0 mx-2" id="languageForm">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}" id="languageNext" />
+          <div class="lang-switcher-wrap">
+            <i class="fas fa-language lang-switcher-icon"></i>
+            <select
+              name="language"
+              class="form-select form-select-sm lang-switcher-field"
+              aria-label="Language switcher"
+              onchange="submitLanguageForm(this.form)"
+            >
+              <option value="ar" {% if LANGUAGE_CODE == 'ar' %}selected{% endif %}>العربية</option>
+              <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
+            </select>
+          </div>
+        </form>
+
+        <button id="themeToggle" class="btn btn-outline-secondary btn-sm rounded" type="button" title="Toggle theme">
+          <i class="fas fa-circle-half-stroke"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="toast-container position-fixed top-50 start-50 translate-middle">
+  <div id="copyToast" class="toast align-items-center text-white border-0" role="alert" style="background:var(--primary)">
+    <div class="d-flex">
+      <div class="toast-body"><i class="fas fa-check me-2"></i>{% trans "copied_toast" %}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade app-dialog" id="appDialogModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="appDialogTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="appDialogBody"></div>
+      <div class="modal-footer" id="appDialogFooter">
+        <button type="button" class="btn btn-outline-secondary" id="appDialogCancelBtn">{% trans "cancel" %}</button>
+        <button type="button" class="btn btn-primary" id="appDialogOkBtn">{% trans "ok" %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block content %}{% endblock %}
+
+<footer>
+  THEHUB | developed by <span style="color:var(--secondary)">Khattab Aljaily</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+const themeToggle = document.getElementById('themeToggle');
+const html = document.documentElement;
+const icon = themeToggle.querySelector('i');
+const dialogNoticeTitle = "{% trans 'notice' %}";
+const dialogConfirmTitle = "{% trans 'confirm' %}";
+
+const savedTheme = localStorage.getItem('theme') || 'dark';
+html.setAttribute('data-theme', savedTheme);
+updateThemeIcon(savedTheme);
+
+themeToggle.addEventListener('click', () => {
+  const currentTheme = html.getAttribute('data-theme');
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+  updateThemeIcon(newTheme);
+});
+
+function updateThemeIcon(theme) {
+  icon.className = 'fas fa-circle-half-stroke';
+}
+
+function submitLanguageForm(form) {
+  const nextInput = form.querySelector('input[name="next"]');
+  if (nextInput) {
+    const neutralPath = window.location.pathname.replace(/^\/(ar|en)(?=\/|$)/, '') || '/';
+    nextInput.value = `${neutralPath}${window.location.search}${window.location.hash}`;
+  }
+  form.submit();
+}
+
+const appDialogEl = document.getElementById('appDialogModal');
+const appDialogTitleEl = document.getElementById('appDialogTitle');
+const appDialogBodyEl = document.getElementById('appDialogBody');
+const appDialogCancelBtn = document.getElementById('appDialogCancelBtn');
+const appDialogOkBtn = document.getElementById('appDialogOkBtn');
+const appDialogInstance = new bootstrap.Modal(appDialogEl);
+
+function appAlert(message, title = dialogNoticeTitle) {
+  return new Promise((resolve) => {
+    appDialogTitleEl.textContent = title;
+    appDialogBodyEl.textContent = String(message ?? '');
+    appDialogCancelBtn.classList.add('d-none');
+
+    let resolved = false;
+    const finish = () => {
+      if (resolved) {
+        return;
+      }
+      resolved = true;
+      resolve(true);
+    };
+
+    const onHidden = () => {
+      appDialogEl.removeEventListener('hidden.bs.modal', onHidden);
+      finish();
+    };
+
+    appDialogOkBtn.onclick = () => {
+      finish();
+      appDialogInstance.hide();
+    };
+
+    appDialogEl.addEventListener('hidden.bs.modal', onHidden);
+    appDialogInstance.show();
+  });
+}
+
+function appConfirm(message, title = dialogConfirmTitle) {
+  return new Promise((resolve) => {
+    appDialogTitleEl.textContent = title;
+    appDialogBodyEl.textContent = String(message ?? '');
+    appDialogCancelBtn.classList.remove('d-none');
+
+    let resolved = false;
+    const finish = (value) => {
+      if (resolved) {
+        return;
+      }
+      resolved = true;
+      resolve(value);
+    };
+
+    const onHidden = () => {
+      appDialogEl.removeEventListener('hidden.bs.modal', onHidden);
+      finish(false);
+    };
+
+    appDialogCancelBtn.onclick = () => {
+      finish(false);
+      appDialogInstance.hide();
+    };
+
+    appDialogOkBtn.onclick = () => {
+      finish(true);
+      appDialogInstance.hide();
+    };
+
+    appDialogEl.addEventListener('hidden.bs.modal', onHidden);
+    appDialogInstance.show();
+  });
+}
+
+window.appAlert = appAlert;
+window.appConfirm = appConfirm;
+
+function showCopyToast() {
+  const toast = new bootstrap.Toast(document.getElementById('copyToast'));
+  toast.show();
+}
+
+function fallbackCopyText(text) {
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+  textArea.style.position = 'fixed';
+  textArea.style.left = '-9999px';
+  textArea.style.top = '0';
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch (error) {
+    copied = false;
+  }
+
+  document.body.removeChild(textArea);
+  return copied;
+}
+
+async function copyToClipboard(text) {
+  const value = String(text ?? '');
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      showCopyToast();
+      return true;
+    }
+
+    const copied = fallbackCopyText(value);
+    if (copied) {
+      showCopyToast();
+    }
+    return copied;
+  } catch (error) {
+    const copied = fallbackCopyText(value);
+    if (copied) {
+      showCopyToast();
+    }
+    return copied;
+  }
+}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

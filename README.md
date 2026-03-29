@@ -3,20 +3,18 @@
 THEHUB is a Django-based multi-tools platform.
 
 Current status:
-- The existing encryption tool remains available in the `translator` app.
-- A new platform entry app `hub` is added to host and list all tools.
-- Future ideas can be implemented as separate Django apps and registered in the hub.
+- The platform now uses a single custom app: `encryption_tool`.
+- Home, encryption, learning, practice, history, and chat are all served by the same app.
 
 ## Project Structure
 
-- `remaz/`: Django project configuration (settings, root urls, wsgi/asgi).
-- `hub/`: Platform home and tools catalog.
-- `translator/`: Current encryption, translation flow, file processing, and chat features.
+- `PROJECT/`: Django project configuration (settings, root urls, wsgi/asgi).
+- `apps/encryption_tool/`: Home + encryption features + chat and related pages.
 
 ## Routing
 
-- `/hub/`: THEHUB platform home.
-- `/`: existing translator tool routes (kept for compatibility).
+- `/`: THEHUB platform home.
+- `/translate/`, `/learn/`, `/practice/`, ...: encryption_tool routes.
 
 ## First-Time Setup
 
@@ -43,6 +41,6 @@ Current status:
 For each new tool idea:
 
 1. Create a new app.
-2. Add it to `INSTALLED_APPS`.
-3. Add app URLs under `remaz/urls.py`.
-4. Add a card/link from `hub` home to that tool.
+2. Place it under `apps/` and add it to `INSTALLED_APPS`.
+3. Add app URLs under `PROJECT/urls.py`.
+4. Add a card/link from the home page to that tool.

@@ -1534,6 +1534,240 @@ msgstr "تحميل الصورة"
 msgid "Enter text or URL to generate QR"
 msgstr "أدخل نصًا أو رابطًا لإنشاء QR"
 
+msgid "Survey Builder"
+msgstr "منشئ الاستبيانات"
+
+msgid "Create surveys, share them, and track responses in one place."
+msgstr "أنشئ الاستبيانات وشاركها وتابع الردود من مكان واحد."
+
+msgid "Create your survey, share the link, and check responses."
+msgstr "أنشئ الاستبيان وشارك الرابط وتابع الردود."
+
+msgid "Create a new survey"
+msgstr "إنشاء استبيان جديد"
+
+msgid "Survey title"
+msgstr "عنوان الاستبيان"
+
+msgid "For example: Customer satisfaction survey"
+msgstr "مثال: استبيان رضا العملاء"
+
+msgid "Short intro that appears before answering."
+msgstr "مقدمة قصيرة تظهر قبل بدء الإجابة."
+
+msgid "Survey is active"
+msgstr "الاستبيان متاح الآن"
+
+msgid "Allow responses without login"
+msgstr "السماح بالإجابة بدون تسجيل دخول"
+
+msgid "Create survey"
+msgstr "إنشاء الاستبيان"
+
+msgid "My surveys"
+msgstr "استبياناتي"
+
+msgid "surveys"
+msgstr "استبيان"
+
+msgid "No description yet."
+msgstr "لا يوجد وصف بعد."
+
+msgid "questions"
+msgstr "أسئلة"
+
+msgid "responses"
+msgstr "ردود"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Paused"
+msgstr "متوقف"
+
+msgid "Manage"
+msgstr "إدارة"
+
+msgid "Results"
+msgstr "النتائج"
+
+msgid "Open form"
+msgstr "فتح النموذج"
+
+msgid "You have not created any surveys yet."
+msgstr "لم تنشئ أي استبيان بعد."
+
+msgid "Create surveys, share public forms, and review responses in a clean dashboard."
+msgstr "أنشئ الاستبيانات وشارك النماذج العامة وراجع الردود من لوحة مرتبة."
+
+msgid "Create a survey, share its link, and see responses."
+msgstr "أنشئ استبيانًا وشارك رابطه وشاهد الردود."
+
+msgid "Manage questions, share the link, and follow new responses."
+msgstr "أدر الأسئلة وشارك الرابط وتابع الردود الجديدة."
+
+msgid "Edit questions, copy the link, and watch responses."
+msgstr "عدّل الأسئلة وانسخ الرابط وتابع الردود."
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Preview form"
+msgstr "معاينة النموذج"
+
+msgid "View results"
+msgstr "عرض النتائج"
+
+msgid "Survey settings"
+msgstr "إعدادات الاستبيان"
+
+msgid "Share link"
+msgstr "رابط المشاركة"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Delete this survey?"
+msgstr "هل تريد حذف هذا الاستبيان؟"
+
+msgid "Delete survey"
+msgstr "حذف الاستبيان"
+
+msgid "Add question"
+msgstr "إضافة سؤال"
+
+msgid "Question text"
+msgstr "نص السؤال"
+
+msgid "Help text"
+msgstr "نص مساعد"
+
+msgid "Optional note for respondents"
+msgstr "ملاحظة اختيارية للمجيبين"
+
+msgid "Question type"
+msgstr "نوع السؤال"
+
+msgid "Short text"
+msgstr "نص قصير"
+
+msgid "Long text"
+msgstr "نص طويل"
+
+msgid "Single choice"
+msgstr "اختيار واحد"
+
+msgid "Multiple choice"
+msgstr "اختيارات متعددة"
+
+msgid "Rating"
+msgstr "تقييم"
+
+msgid "Yes / No"
+msgstr "نعم / لا"
+
+msgid "Required"
+msgstr "إجباري"
+
+msgid "Questions"
+msgstr "الأسئلة"
+
+msgid "Optional"
+msgstr "اختياري"
+
+msgid "Delete this question?"
+msgstr "هل تريد حذف هذا السؤال؟"
+
+msgid "Choices"
+msgstr "الخيارات"
+
+msgid "Add a new choice"
+msgstr "أضف خيارًا جديدًا"
+
+msgid "Add choice"
+msgstr "إضافة خيار"
+
+msgid "Start by adding your first question."
+msgstr "ابدأ بإضافة أول سؤال في الاستبيان."
+
+msgid "Latest responses"
+msgstr "أحدث الردود"
+
+msgid "Anonymous respondent"
+msgstr "مشارك بدون اسم"
+
+msgid "No email"
+msgstr "لا يوجد بريد"
+
+msgid "No responses yet."
+msgstr "لا توجد ردود بعد."
+
+msgid "Saved successfully"
+msgstr "تم الحفظ بنجاح"
+
+msgid "Something went wrong. Please try again."
+msgstr "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+
+msgid "Response submitted successfully"
+msgstr "تم إرسال الرد بنجاح"
+
+msgid "Thank you. Your response has been recorded."
+msgstr "شكرًا لك. تم تسجيل ردك بنجاح."
+
+msgid "Send another response"
+msgstr "إرسال رد آخر"
+
+msgid "Public survey"
+msgstr "استبيان عام"
+
+msgid "Your name"
+msgstr "اسمك"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Choose rating"
+msgstr "اختر التقييم"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "No"
+msgstr "لا"
+
+msgid "Submit response"
+msgstr "إرسال الرد"
+
+msgid "Survey results"
+msgstr "نتائج الاستبيان"
+
+msgid "Survey results and response summaries."
+msgstr "نتائج الاستبيان وملخص الردود."
+
+msgid "Back to builder"
+msgstr "العودة إلى صفحة الإنشاء"
+
+msgid "answers"
+msgstr "إجابات"
+
+msgid "Average rating"
+msgstr "متوسط التقييم"
+
+msgid "No answers yet for this question."
+msgstr "لا توجد إجابات لهذا السؤال بعد."
+
+msgid "This question is required."
+msgstr "هذا السؤال مطلوب."
+
+msgid "Please choose a valid option."
+msgstr "يرجى اختيار خيار صحيح."
+
+msgid "Please choose a valid rating."
+msgstr "يرجى اختيار تقييم صحيح."
+
+msgid "Please choose yes or no."
+msgstr "يرجى اختيار نعم أو لا."
+
 #~ msgid "THEHUB"
 #~ msgstr "ذا هَب"
 
@@ -1599,9 +1833,6 @@ msgstr "أدخل نصًا أو رابطًا لإنشاء QR"
 # Navbar
 #~ msgid "Encrypt"
 #~ msgstr "تشفير"
-
-#~ msgid "Manage"
-#~ msgstr "إدارة اللغة"
 
 #~ msgid "Translator"
 #~ msgstr "مترجم رِماز"

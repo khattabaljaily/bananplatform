@@ -11,6 +11,16 @@
     align-items: center;
     justify-content: center;
   }
+  .home-tool-card {
+    padding: 1rem !important;
+  }
+  .home-tool-card .tool-icon {
+    font-size: 2rem;
+  }
+  .home-tool-card p {
+    font-size: .94rem;
+    margin-bottom: .75rem;
+  }
 </style>
 {% endblock %}
 
@@ -26,16 +36,19 @@
       <a href="{% url 'qrtool:home' %}" class="btn btn-warning btn-lg">
         <i class="fas fa-qrcode me-2"></i> {% trans "QR Generator" %}
       </a>
+      <a href="{% url 'surveys:home' %}" class="btn btn-outline-primary btn-lg">
+        <i class="fas fa-square-poll-vertical me-2"></i> {% trans "Survey Builder" %}
+      </a>
     </div>
   </div>
 </section>
 
 <section class="py-5">
   <div class="container">
-    <div class="row g-4 justify-content-center">
-      <div class="col-md-6 col-lg-5">
-        <div class="card h-100 p-4 text-center">
-          <div style="font-size:2.5rem; color:var(--primary)" class="mb-3"><i class="fas fa-shield-alt"></i></div>
+    <div class="row g-3 justify-content-center">
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:var(--primary)"><i class="fas fa-shield-alt"></i></div>
           <h5 class="fw-bold">{% trans "Encryption Tool" %}</h5>
           <p style="color:var(--text-muted)">{% trans "Encrypt and decrypt text/files with usage history." %}</p>
           <a href="{% url 'encryption_tool:translate' %}" class="btn btn-primary mt-2 home-tool-btn">
@@ -44,12 +57,23 @@
         </div>
       </div>
 
-      <div class="col-md-6 col-lg-5">
-        <div class="card h-100 p-4 text-center">
-          <div style="font-size:2.5rem; color:var(--secondary)" class="mb-3"><i class="fas fa-qrcode"></i></div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:var(--secondary)"><i class="fas fa-qrcode"></i></div>
           <h5 class="fw-bold">{% trans "QR Generator" %}</h5>
           <p style="color:var(--text-muted)">{% trans "Generate QR codes for text and URLs, then download as PNG." %}</p>
           <a href="{% url 'qrtool:home' %}" class="btn btn-warning mt-2 home-tool-btn">
+            {% trans "Open Tool" %}
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:var(--success)"><i class="fas fa-square-poll-vertical"></i></div>
+          <h5 class="fw-bold">{% trans "Survey Builder" %}</h5>
+          <p style="color:var(--text-muted)">{% trans "Create a survey, share its link, and see responses." %}</p>
+          <a href="{% url 'surveys:home' %}" class="btn btn-success mt-2 home-tool-btn">
             {% trans "Open Tool" %}
           </a>
         </div>

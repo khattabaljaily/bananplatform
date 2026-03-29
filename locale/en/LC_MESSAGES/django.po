@@ -1597,6 +1597,240 @@ msgstr ""
 msgid "Enter text or URL to generate QR"
 msgstr ""
 
+msgid "Survey Builder"
+msgstr "Survey Builder"
+
+msgid "Create surveys, share them, and track responses in one place."
+msgstr "Create surveys, share them, and track responses in one place."
+
+msgid "Create your survey, share the link, and check responses."
+msgstr "Create your survey, share the link, and check responses."
+
+msgid "Create a new survey"
+msgstr "Create a new survey"
+
+msgid "Survey title"
+msgstr "Survey title"
+
+msgid "For example: Customer satisfaction survey"
+msgstr "For example: Customer satisfaction survey"
+
+msgid "Short intro that appears before answering."
+msgstr "Short intro that appears before answering."
+
+msgid "Survey is active"
+msgstr "Survey is active"
+
+msgid "Allow responses without login"
+msgstr "Allow responses without login"
+
+msgid "Create survey"
+msgstr "Create survey"
+
+msgid "My surveys"
+msgstr "My surveys"
+
+msgid "surveys"
+msgstr "surveys"
+
+msgid "No description yet."
+msgstr "No description yet."
+
+msgid "questions"
+msgstr "questions"
+
+msgid "responses"
+msgstr "responses"
+
+msgid "Active"
+msgstr "Active"
+
+msgid "Paused"
+msgstr "Paused"
+
+msgid "Manage"
+msgstr "Manage"
+
+msgid "Results"
+msgstr "Results"
+
+msgid "Open form"
+msgstr "Open form"
+
+msgid "You have not created any surveys yet."
+msgstr "You have not created any surveys yet."
+
+msgid "Create surveys, share public forms, and review responses in a clean dashboard."
+msgstr "Create surveys, share public forms, and review responses in a clean dashboard."
+
+msgid "Create a survey, share its link, and see responses."
+msgstr "Create a survey, share its link, and see responses."
+
+msgid "Manage questions, share the link, and follow new responses."
+msgstr "Manage questions, share the link, and follow new responses."
+
+msgid "Edit questions, copy the link, and watch responses."
+msgstr "Edit questions, copy the link, and watch responses."
+
+msgid "Back"
+msgstr "Back"
+
+msgid "Preview form"
+msgstr "Preview form"
+
+msgid "View results"
+msgstr "View results"
+
+msgid "Survey settings"
+msgstr "Survey settings"
+
+msgid "Share link"
+msgstr "Share link"
+
+msgid "Save changes"
+msgstr "Save changes"
+
+msgid "Delete this survey?"
+msgstr "Delete this survey?"
+
+msgid "Delete survey"
+msgstr "Delete survey"
+
+msgid "Add question"
+msgstr "Add question"
+
+msgid "Question text"
+msgstr "Question text"
+
+msgid "Help text"
+msgstr "Help text"
+
+msgid "Optional note for respondents"
+msgstr "Optional note for respondents"
+
+msgid "Question type"
+msgstr "Question type"
+
+msgid "Short text"
+msgstr "Short text"
+
+msgid "Long text"
+msgstr "Long text"
+
+msgid "Single choice"
+msgstr "Single choice"
+
+msgid "Multiple choice"
+msgstr "Multiple choice"
+
+msgid "Rating"
+msgstr "Rating"
+
+msgid "Yes / No"
+msgstr "Yes / No"
+
+msgid "Required"
+msgstr "Required"
+
+msgid "Questions"
+msgstr "Questions"
+
+msgid "Optional"
+msgstr "Optional"
+
+msgid "Delete this question?"
+msgstr "Delete this question?"
+
+msgid "Choices"
+msgstr "Choices"
+
+msgid "Add a new choice"
+msgstr "Add a new choice"
+
+msgid "Add choice"
+msgstr "Add choice"
+
+msgid "Start by adding your first question."
+msgstr "Start by adding your first question."
+
+msgid "Latest responses"
+msgstr "Latest responses"
+
+msgid "Anonymous respondent"
+msgstr "Anonymous respondent"
+
+msgid "No email"
+msgstr "No email"
+
+msgid "No responses yet."
+msgstr "No responses yet."
+
+msgid "Saved successfully"
+msgstr "Saved successfully"
+
+msgid "Something went wrong. Please try again."
+msgstr "Something went wrong. Please try again."
+
+msgid "Response submitted successfully"
+msgstr "Response submitted successfully"
+
+msgid "Thank you. Your response has been recorded."
+msgstr "Thank you. Your response has been recorded."
+
+msgid "Send another response"
+msgstr "Send another response"
+
+msgid "Public survey"
+msgstr "Public survey"
+
+msgid "Your name"
+msgstr "Your name"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Choose rating"
+msgstr "Choose rating"
+
+msgid "Yes"
+msgstr "Yes"
+
+msgid "No"
+msgstr "No"
+
+msgid "Submit response"
+msgstr "Submit response"
+
+msgid "Survey results"
+msgstr "Survey results"
+
+msgid "Survey results and response summaries."
+msgstr "Survey results and response summaries."
+
+msgid "Back to builder"
+msgstr "Back to builder"
+
+msgid "answers"
+msgstr "answers"
+
+msgid "Average rating"
+msgstr "Average rating"
+
+msgid "No answers yet for this question."
+msgstr "No answers yet for this question."
+
+msgid "This question is required."
+msgstr "This question is required."
+
+msgid "Please choose a valid option."
+msgstr "Please choose a valid option."
+
+msgid "Please choose a valid rating."
+msgstr "Please choose a valid rating."
+
+msgid "Please choose yes or no."
+msgstr "Please choose yes or no."
+
 #, fuzzy
 #~| msgid "Secret Key"
 #~ msgid "Secret key"
@@ -1620,9 +1854,6 @@ msgstr ""
 # Navbar
 #~ msgid "Encrypt"
 #~ msgstr "Encrypt"
-
-#~ msgid "Manage"
-#~ msgstr "Manage"
 
 #~ msgid "Translator"
 #~ msgstr "Rimaz Translator"

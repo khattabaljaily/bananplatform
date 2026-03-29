@@ -1,0 +1,184 @@
+{% extends 'encryption_tool/base.html' %}
+{% load i18n %}
+{% block title %}{{ survey.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 860px;" id="surveysPageRoot">
+  <div class="alert d-none mb-3 py-2 px-3" id="surveysStatusMessage" aria-live="polite"></div>
+  {% if submitted %}
+    <div class="card p-5 text-center">
+      <div class="mb-3" style="font-size:3rem; color:var(--success)"><i class="fas fa-circle-check"></i></div>
+      <h3 class="mb-2">{% trans "Response submitted successfully" %}</h3>
+      <p class="text-muted mb-4">{% trans "Thank you. Your response has been recorded." %}</p>
+      <a class="btn btn-primary" href="{% url 'surveys:take' survey.public_slug %}">{% trans "Send another response" %}</a>
+    </div>
+  {% else %}
+    <div class="card p-4 p-lg-5">
+      <div class="mb-4">
+        <div class="small text-muted mb-2">{% trans "Public survey" %}</div>
+        <h2 class="mb-2">{{ survey.title }}</h2>
+        {% if survey.description %}<p class="text-muted mb-0">{{ survey.description }}</p>{% endif %}
+      </div>
+
+      <form method="post" class="row g-4">
+        {% csrf_token %}
+        <div class="col-md-6">
+          <label class="form-label">{% trans "Your name" %}</label>
+          <input type="text" class="form-control" name="respondent_name" value="{{ request.POST.respondent_name|default:'' }}" placeholder="{% trans 'Optional' %}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{% trans "Email" %}</label>
+          <input type="email" class="form-control" name="respondent_email" value="{{ request.POST.respondent_email|default:'' }}" placeholder="{% trans 'Optional' %}">
+        </div>
+
+        {% for question in questions %}
+          <div class="col-12">
+            <label class="form-label fw-bold">
+              {{ forloop.counter }}. {{ question.prompt }}
+              {% if question.is_required %}<span class="text-danger">*</span>{% endif %}
+            </label>
+            {% if question.help_text %}
+              <div class="small text-muted mb-2">{{ question.help_text }}</div>
+            {% endif %}
+
+            {% if question.question_type == 'text' %}
+              <input type="text" class="form-control" name="question_{{ question.id }}">
+            {% elif question.question_type == 'textarea' %}
+              <textarea class="form-control" rows="4" name="question_{{ question.id }}"></textarea>
+            {% elif question.question_type == 'single' %}
+              <div class="d-grid gap-2">
+                {% for choice in question.choices.all %}
+                  <label class="form-check border rounded-3 p-3" style="border-color:var(--border)!important;">
+                    <input class="form-check-input" type="radio" name="question_{{ question.id }}" value="{{ choice.id }}">
+                    <span class="form-check-label">{{ choice.text }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            {% elif question.question_type == 'multiple' %}
+              <div class="d-grid gap-2">
+                {% for choice in question.choices.all %}
+                  <label class="form-check border rounded-3 p-3" style="border-color:var(--border)!important;">
+                    <input class="form-check-input" type="checkbox" name="question_{{ question.id }}" value="{{ choice.id }}">
+                    <span class="form-check-label">{{ choice.text }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            {% elif question.question_type == 'rating' %}
+              <select class="form-select" name="question_{{ question.id }}">
+                <option value="">{% trans "Choose rating" %}</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            {% elif question.question_type == 'boolean' %}
+              <div class="d-flex gap-3 flex-wrap">
+                <label class="form-check border rounded-3 p-3" style="border-color:var(--border)!important; min-width:140px;">
+                  <input class="form-check-input" type="radio" name="question_{{ question.id }}" value="yes">
+                  <span class="form-check-label">{% trans "Yes" %}</span>
+                </label>
+                <label class="form-check border rounded-3 p-3" style="border-color:var(--border)!important; min-width:140px;">
+                  <input class="form-check-input" type="radio" name="question_{{ question.id }}" value="no">
+                  <span class="form-check-label">{% trans "No" %}</span>
+                </label>
+              </div>
+            {% endif %}
+
+            {% if question.form_error %}
+              <div class="text-danger small mt-2">{{ question.form_error }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <div class="col-12">
+          <button class="btn btn-primary btn-lg" type="submit">
+            <i class="fas fa-paper-plane me-2"></i>{% trans "Submit response" %}
+          </button>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function showSurveysStatus(message, isError = false) {
+    const statusBox = document.getElementById('surveysStatusMessage');
+    if (!statusBox) {
+      return;
+    }
+    statusBox.textContent = message || '';
+    statusBox.className = isError ? 'alert alert-danger mb-3 py-2 px-3' : 'alert alert-success mb-3 py-2 px-3';
+  }
+
+  function bindSurveysAjaxForms() {
+    const pageRoot = document.getElementById('surveysPageRoot');
+    if (!pageRoot) {
+      return;
+    }
+
+    const forms = pageRoot.querySelectorAll('form[method="post"]');
+    forms.forEach((form) => {
+      if (form.dataset.ajaxBound === '1') {
+        return;
+      }
+
+      form.dataset.ajaxBound = '1';
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const successText = form.dataset.successMessage || "{% trans 'Response submitted successfully' %}";
+        const errorText = form.dataset.errorMessage || "{% trans 'Something went wrong. Please try again.' %}";
+
+        const action = form.getAttribute('action') || window.location.href;
+        const formData = new FormData(form);
+
+        try {
+          const response = await fetch(action, {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin',
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+          });
+
+          const htmlText = await response.text();
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(htmlText, 'text/html');
+          const nextRoot = doc.getElementById('surveysPageRoot');
+
+          if (!nextRoot) {
+            window.location.href = response.url || action;
+            return;
+          }
+
+          const currentRoot = document.getElementById('surveysPageRoot');
+          if (!currentRoot) {
+            window.location.href = response.url || action;
+            return;
+          }
+
+          currentRoot.outerHTML = nextRoot.outerHTML;
+          if (doc.title) {
+            document.title = doc.title;
+          }
+          if (response.url) {
+            history.replaceState(null, '', response.url);
+          }
+
+          bindSurveysAjaxForms();
+          showSurveysStatus(successText, false);
+        } catch (error) {
+          showSurveysStatus(errorText, true);
+          window.location.href = action;
+        }
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', bindSurveysAjaxForms);
+</script>
+{% endblock %}

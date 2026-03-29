@@ -13,5 +13,6 @@ urlpatterns += i18n_patterns(
     path('accounts/', include('apps.accounts.urls', namespace='accounts')),
     path('', include('apps.encryption_tool.urls', namespace='encryption_tool')),
     path('tools/qr/', include('apps.qrtool.urls', namespace='qrtool')),
+    path('tools/surveys/', include('apps.surveys.urls', namespace='surveys')),
     path('tools/todo/', include('apps.todo.urls', namespace='todo')),
 )

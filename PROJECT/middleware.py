@@ -40,6 +40,7 @@ class LoginRequiredMiddleware:
             '/accounts/logout/',
             '/i18n/',
             '/ddQ9r/',
+            '/tools/surveys/f/',
             '/static/',
             '/favicon.ico',
         )

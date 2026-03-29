@@ -436,7 +436,7 @@
         </li>
 
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle {% if request.resolver_match.namespace == 'qrtool' or request.resolver_match.url_name == 'translate' or request.resolver_match.namespace == 'todo' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <a class="nav-link dropdown-toggle {% if request.resolver_match.namespace == 'qrtool' or request.resolver_match.url_name == 'translate' or request.resolver_match.namespace == 'todo' or request.resolver_match.namespace == 'surveys' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="fas fa-toolbox me-1"></i> {% trans "Tools" %}
           </a>
           <ul class="dropdown-menu">
@@ -453,6 +453,11 @@
             <li>
               <a class="dropdown-item {% if request.resolver_match.namespace == 'todo' %}active{% endif %}" href="{% url 'todo:home' %}">
                 <i class="fas fa-list-check me-2"></i> {% trans "Smart To-Do" %}
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item {% if request.resolver_match.namespace == 'surveys' %}active{% endif %}" href="{% url 'surveys:home' %}">
+                <i class="fas fa-square-poll-vertical me-2"></i> {% trans "Survey Builder" %}
               </a>
             </li>
           </ul>

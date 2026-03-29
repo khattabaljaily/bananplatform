@@ -1,0 +1,341 @@
+{% extends 'encryption_tool/base.html' %}
+{% load i18n %}
+{% block title %}{{ survey.title }}{% endblock %}
+
+{% block extra_head %}
+<style>
+  .builder-wrap { max-width: 1040px; margin: 0 auto; }
+  .builder-section { margin-bottom: 1rem; }
+  .builder-item { border-color: var(--border)!important; background: color-mix(in srgb, var(--surface) 86%, transparent); }
+  .share-link-row { display: flex; gap: .5rem; align-items: center; }
+  .share-link-row .share-link-input { border-radius: .6rem; }
+  .share-link-row .share-link-btn { border-radius: .6rem; white-space: nowrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 builder-wrap" id="surveysPageRoot">
+  <div class="alert d-none mb-3 py-2 px-3" id="surveysStatusMessage" aria-live="polite"></div>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h3 class="mb-1"><i class="fas fa-pen-ruler me-2"></i>{{ survey.title }}</h3>
+      <p class="text-muted mb-0">{% trans "Edit questions, copy the link, and watch responses." %}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-outline-secondary" href="{% url 'surveys:home' %}">{% trans "Back" %}</a>
+      <a class="btn btn-outline-warning" href="{% url 'surveys:take' survey.public_slug %}" target="_blank" rel="noopener">{% trans "Preview form" %}</a>
+      <a class="btn btn-primary" href="{% url 'surveys:results' survey.id %}">{% trans "View results" %}</a>
+    </div>
+  </div>
+
+  <div class="card p-4 builder-section">
+    <h5 class="mb-3">{% trans "Survey settings" %}</h5>
+    <form method="post" class="row g-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_survey">
+      <div class="col-md-6">
+        <label class="form-label">{% trans "Survey title" %}</label>
+        <input type="text" class="form-control" name="title" value="{{ survey.title }}" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{% trans "Description" %}</label>
+        <input type="text" class="form-control" name="description" value="{{ survey.description }}">
+      </div>
+      <div class="col-md-6 d-flex flex-wrap gap-3 align-items-center">
+        <label class="form-check mb-0">
+          <input class="form-check-input" type="checkbox" name="is_active" {% if survey.is_active %}checked{% endif %}>
+          <span class="form-check-label">{% trans "Survey is active" %}</span>
+        </label>
+        <label class="form-check mb-0">
+          <input class="form-check-input" type="checkbox" name="allow_anonymous" {% if survey.allow_anonymous %}checked{% endif %}>
+          <span class="form-check-label">{% trans "Allow responses without login" %}</span>
+        </label>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{% trans "Share link" %}</label>
+        <div class="share-link-row">
+          <input type="text" class="form-control share-link-input" id="surveyShareLinkInput" value="{{ public_url }}" readonly>
+          <button type="button" class="btn btn-outline-secondary share-link-btn" id="surveyShareLinkCopyBtn">{% trans "Copy" %}</button>
+        </div>
+        <div class="small mt-2" id="surveyShareLinkMessage" aria-live="polite"></div>
+      </div>
+      <div class="col-12 d-flex gap-2 flex-wrap">
+        <button class="btn btn-primary" type="submit">{% trans "Save changes" %}</button>
+      </div>
+    </form>
+    <form method="post" class="mt-2" data-delete-survey-form data-confirm="{% trans 'Delete this survey?' %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="delete_survey">
+      <button class="btn btn-outline-danger" type="submit">{% trans "Delete survey" %}</button>
+    </form>
+  </div>
+
+  <div class="card p-4 builder-section">
+    <h5 class="mb-3">{% trans "Add question" %}</h5>
+    <form method="post" class="row g-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_question">
+      <div class="col-md-6">
+        <label class="form-label">{% trans "Question text" %}</label>
+        <input type="text" class="form-control" name="prompt" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">{% trans "Help text" %}</label>
+        <input type="text" class="form-control" name="help_text" placeholder="{% trans 'Optional note for respondents' %}">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">{% trans "Question type" %}</label>
+        <select class="form-select" name="question_type">
+          <option value="text">{% trans "Short text" %}</option>
+          <option value="textarea">{% trans "Long text" %}</option>
+          <option value="single">{% trans "Single choice" %}</option>
+          <option value="multiple">{% trans "Multiple choice" %}</option>
+          <option value="rating">{% trans "Rating" %}</option>
+          <option value="boolean">{% trans "Yes / No" %}</option>
+        </select>
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <label class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" name="is_required" checked>
+          <span class="form-check-label">{% trans "Required" %}</span>
+        </label>
+      </div>
+      <div class="col-md-4 d-flex align-items-end justify-content-md-end">
+        <button class="btn btn-primary" type="submit">{% trans "Add question" %}</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card p-4 builder-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">{% trans "Questions" %}</h5>
+          <span class="badge text-bg-secondary">{{ questions|length }}</span>
+        </div>
+        {% if questions %}
+          <div class="d-grid gap-3">
+            {% for question in questions %}
+              <div class="border rounded-4 p-3 builder-item">
+                <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                  <div>
+                    <div class="small text-muted mb-1">#{{ forloop.counter }} · {{ question.type_label }}</div>
+                    <h6 class="fw-bold mb-1">{{ question.prompt }}</h6>
+                    {% if question.help_text %}<p class="small text-muted mb-2">{{ question.help_text }}</p>{% endif %}
+                    <div class="d-flex gap-2 flex-wrap small">
+                      {% if question.is_required %}
+                        <span class="badge" style="background:rgba(240, 192, 64, .15); color:#ffd36b;">{% trans "Required" %}</span>
+                      {% else %}
+                        <span class="badge text-bg-dark">{% trans "Optional" %}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <form method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="move_question">
+                      <input type="hidden" name="question_id" value="{{ question.id }}">
+                      <input type="hidden" name="direction" value="up">
+                      <button class="btn btn-outline-secondary btn-sm" type="submit">↑</button>
+                    </form>
+                    <form method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="move_question">
+                      <input type="hidden" name="question_id" value="{{ question.id }}">
+                      <input type="hidden" name="direction" value="down">
+                      <button class="btn btn-outline-secondary btn-sm" type="submit">↓</button>
+                    </form>
+                    <form method="post" data-confirm="{% trans 'Delete this question?' %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_question">
+                      <input type="hidden" name="question_id" value="{{ question.id }}">
+                      <button class="btn btn-outline-danger btn-sm" type="submit">{% trans "Delete" %}</button>
+                    </form>
+                  </div>
+                </div>
+
+                {% if question.question_type == 'single' or question.question_type == 'multiple' %}
+                  <div class="mt-3 border-top pt-3" style="border-color:var(--border)!important;">
+                    <div class="small text-muted mb-2">{% trans "Choices" %}</div>
+                    {% if question.choices.all %}
+                      <div class="d-flex flex-wrap gap-2 mb-3">
+                        {% for choice in question.choices.all %}
+                          <span class="badge rounded-pill text-bg-dark d-inline-flex align-items-center gap-2">
+                            {{ choice.text }}
+                            <form method="post" class="d-inline-block mb-0">
+                              {% csrf_token %}
+                              <input type="hidden" name="action" value="delete_choice">
+                              <input type="hidden" name="choice_id" value="{{ choice.id }}">
+                              <button class="btn btn-sm p-0 border-0 text-danger bg-transparent" type="submit">×</button>
+                            </form>
+                          </span>
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                    <form method="post" class="row g-2">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="add_choice">
+                      <input type="hidden" name="question_id" value="{{ question.id }}">
+                      <div class="col-sm-8">
+                        <input type="text" class="form-control" name="choice_text" placeholder="{% trans 'Add a new choice' %}" required>
+                      </div>
+                      <div class="col-sm-4">
+                        <button class="btn btn-outline-primary w-100" type="submit">{% trans "Add choice" %}</button>
+                      </div>
+                    </form>
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="fas fa-list fa-2x mb-3"></i>
+            <p class="mb-0">{% trans "Start by adding your first question." %}</p>
+          </div>
+        {% endif %}
+  </div>
+
+  <div class="card p-4 builder-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">{% trans "Latest responses" %}</h5>
+          <span class="badge text-bg-secondary">{{ latest_responses|length }}</span>
+        </div>
+        {% if latest_responses %}
+          <div class="d-grid gap-2">
+            {% for response in latest_responses %}
+              <div class="border rounded-3 p-3" style="border-color:var(--border)!important;">
+                <div class="fw-bold">
+                  {% if response.respondent_name %}
+                    {{ response.respondent_name }}
+                  {% else %}
+                    {% trans "Anonymous respondent" %}
+                  {% endif %}
+                </div>
+                <div class="small text-muted">
+                  {% if response.respondent_email %}
+                    {{ response.respondent_email }}
+                  {% else %}
+                    {% trans "No email" %}
+                  {% endif %}
+                </div>
+                <div class="small text-muted mt-1">{{ response.created_at|date:'Y-m-d H:i' }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">{% trans "No responses yet." %}</p>
+        {% endif %}
+  </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function showSurveysStatus(message, isError = false) {
+    const statusBox = document.getElementById('surveysStatusMessage');
+    if (!statusBox) {
+      return;
+    }
+    statusBox.textContent = message || '';
+    statusBox.className = isError ? 'alert alert-danger mb-3 py-2 px-3' : 'alert alert-success mb-3 py-2 px-3';
+  }
+
+  function bindSurveyCopyButton() {
+    const copyBtn = document.getElementById('surveyShareLinkCopyBtn');
+    const copyInput = document.getElementById('surveyShareLinkInput');
+    const copyMessage = document.getElementById('surveyShareLinkMessage');
+    const copiedText = "{% trans 'Copied' %}";
+    const failedText = "{% trans 'Copy failed' %}";
+
+    if (!copyBtn || !copyInput || !copyMessage || copyBtn.dataset.bound === '1') {
+      return;
+    }
+
+    copyBtn.dataset.bound = '1';
+    copyBtn.addEventListener('click', async () => {
+      const ok = await copyToClipboard(copyInput.value);
+      copyMessage.textContent = ok ? copiedText : failedText;
+      copyMessage.className = ok ? 'small mt-2 text-success' : 'small mt-2 text-danger';
+    });
+  }
+
+  function bindSurveysAjaxForms() {
+    const pageRoot = document.getElementById('surveysPageRoot');
+    if (!pageRoot) {
+      return;
+    }
+
+    const forms = pageRoot.querySelectorAll('form[method="post"]');
+    forms.forEach((form) => {
+      if (form.dataset.ajaxBound === '1') {
+        return;
+      }
+
+      form.dataset.ajaxBound = '1';
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const successText = form.dataset.successMessage || "{% trans 'Saved successfully' %}";
+        const errorText = form.dataset.errorMessage || "{% trans 'Something went wrong. Please try again.' %}";
+
+        if (form.dataset.confirm) {
+          const confirmed = await window.appConfirm(form.dataset.confirm);
+          if (!confirmed) {
+            return;
+          }
+        }
+
+        const action = form.getAttribute('action') || window.location.href;
+        const formData = new FormData(form);
+
+        try {
+          const response = await fetch(action, {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin',
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+          });
+
+          const htmlText = await response.text();
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(htmlText, 'text/html');
+          const nextRoot = doc.getElementById('surveysPageRoot');
+
+          if (!nextRoot) {
+            window.location.href = response.url || action;
+            return;
+          }
+
+          const currentRoot = document.getElementById('surveysPageRoot');
+          if (!currentRoot) {
+            window.location.href = response.url || action;
+            return;
+          }
+
+          currentRoot.outerHTML = nextRoot.outerHTML;
+          if (doc.title) {
+            document.title = doc.title;
+          }
+          if (response.url) {
+            history.replaceState(null, '', response.url);
+          }
+
+          bindSurveyCopyButton();
+          bindSurveysAjaxForms();
+          showSurveysStatus(successText, false);
+        } catch (error) {
+          showSurveysStatus(errorText, true);
+          window.location.href = action;
+        }
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    bindSurveyCopyButton();
+    bindSurveysAjaxForms();
+  });
+</script>
+{% endblock %}

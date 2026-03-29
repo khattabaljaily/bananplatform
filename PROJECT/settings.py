@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'apps.accounts',
     'apps.qrtool',
+    'apps.surveys',
     'apps.todo',
     'apps.encryption_tool',
 ]

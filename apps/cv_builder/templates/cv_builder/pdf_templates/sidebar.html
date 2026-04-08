@@ -282,15 +282,20 @@
 
   /* Two column layout for main content */
   .two-col-grid {
-    display: flex;
-    gap: 28px;
-    margin-top: 8px;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
   }
   .left-col {
-    flex: 1.4;
+    display: table-cell;
+    width: 58%;
+    padding-right: 20px;
+    vertical-align: top;
   }
   .right-col {
-    flex: 1;
+    display: table-cell;
+    width: 42%;
+    vertical-align: top;
   }
 
   /* ATS friendly */
@@ -511,9 +516,9 @@
             </div>
           {% endfor %}
         </div>
-      {% endif %}
     </div>
   </div>
 </div>
+{% include 'cv_builder/pdf_templates/_branding.html' %}
 </body>
 </html>

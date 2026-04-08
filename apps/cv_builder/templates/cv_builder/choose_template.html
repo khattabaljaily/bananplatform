@@ -328,7 +328,51 @@
         </div>
       </div>
 
-    </div><!-- /ai tools -->
+    </div><!-- /ai tools row 1 -->
+
+    <!-- ── AI Tools Row 2 ── -->
+    <div class="row g-3 mb-4">
+
+      <!-- Skills Gap -->
+      <div class="col-md-6">
+        <div class="tpl-tools-card h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="fas fa-ruler-combined" style="color:#f59e0b"></i>
+            <span class="fw-bold" style="color:var(--text);font-size:.9rem">Skills Gap Analysis</span>
+            <span id="gap-score" class="ms-auto fw-bold d-none" style="color:#f59e0b;font-size:1.1rem"></span>
+          </div>
+          <p style="color:var(--text-muted);font-size:.78rem;margin-bottom:.6rem">Paste a job description to find missing skills.</p>
+          <textarea id="gap-jd-text" class="form-control tpl-tools-textarea w-100 mb-2" rows="2" placeholder="Paste a job description for gap analysis…"></textarea>
+          <button type="button" class="btn btn-ai py-1 px-3" style="font-size:.78rem" onclick="runSkillsGap()">
+            <i class="fas fa-ruler-combined me-1"></i> Analyze Gap
+          </button>
+          <span id="gap-loader" class="d-none ms-2"><div class="spinner-border spinner-border-sm" style="color:var(--primary);width:14px;height:14px"></div></span>
+          <div id="gap-result" class="d-none mt-2">
+            <div id="gap-strong" class="mb-1"></div>
+            <div id="gap-missing"></div>
+            <div id="gap-wins" class="mt-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interview Questions -->
+      <div class="col-md-6">
+        <div class="tpl-tools-card h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="fas fa-comments" style="color:#38bdf8"></i>
+            <span class="fw-bold" style="color:var(--text);font-size:.9rem">Interview Questions</span>
+          </div>
+          <p style="color:var(--text-muted);font-size:.78rem;margin-bottom:.6rem">Predict questions you'll likely face for this role.</p>
+          <textarea id="iq-jd-text" class="form-control tpl-tools-textarea w-100 mb-2" rows="2" placeholder="Paste a job description to predict questions…"></textarea>
+          <button type="button" class="btn btn-ai py-1 px-3" style="font-size:.78rem" onclick="runInterviewQs()">
+            <i class="fas fa-comments me-1"></i> Predict Questions
+          </button>
+          <span id="iq-loader" class="d-none ms-2"><div class="spinner-border spinner-border-sm" style="color:var(--primary);width:14px;height:14px"></div></span>
+          <div id="iq-result" class="d-none mt-2" style="max-height:220px;overflow-y:auto"></div>
+        </div>
+      </div>
+
+    </div><!-- /ai tools row 2 -->
 
     {% if templates %}
     <div class="tpl-grid">
@@ -408,14 +452,14 @@
       });
       const data = await resp.json();
       if(data.ok) location.reload();
-      else alert(data.error || 'ATS check failed');
-    } catch(e){ alert('Error checking ATS'); }
+      else showStatus(data.error || 'ATS check failed', true);
+    } catch(e){ showStatus('Error checking ATS', true); }
     finally{ if(loader) loader.classList.add('d-none'); }
   };
 
   window.runJDMatch = async function(){
     const jd = document.getElementById('jd-text')?.value.trim();
-    if(!jd){ alert('Please paste a job description'); return; }
+    if(!jd){ showStatus('Please paste a job description', true); return; }
     const loader = document.getElementById('jd-loader');
     const scoreEl = document.getElementById('jd-score');
     const detailEl = document.getElementById('jd-detail');
@@ -434,9 +478,74 @@
         if(m.matched_keywords?.length) html += `<span class="text-success">✓ ${m.matched_keywords.slice(0,4).join(', ')}</span>`;
         if(m.missing_keywords?.length) html += ` &nbsp;<span class="text-danger">✗ missing: ${m.missing_keywords.slice(0,3).join(', ')}</span>`;
         if(detailEl) detailEl.innerHTML = html;
-      } else { alert(data.error || 'JD match failed'); }
-    } catch(e){ alert('Error checking job match'); }
+      } else { showStatus(data.error || 'JD match failed', true); }
+    } catch(e){ showStatus('Error checking job match', true); }
     finally{ if(loader) loader.classList.add('d-none'); }
+  };
+
+  window.runSkillsGap = async function(){
+    const jd = document.getElementById('gap-jd-text')?.value.trim();
+    if(!jd){ showStatus('Please paste a job description', true); return; }
+    const loader = document.getElementById('gap-loader');
+    const result = document.getElementById('gap-result');
+    const scoreEl = document.getElementById('gap-score');
+    loader.classList.remove('d-none');
+    try{
+      const resp = await fetch("{% url 'cv_builder:ai_skills_gap' %}", {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+        body:JSON.stringify({resume_id: RESUME_ID, job_description: jd})
+      });
+      const data = await resp.json();
+      if(data.ok && data.gap){
+        const g = data.gap;
+        if(scoreEl){ scoreEl.textContent = (g.match_score||0)+'%'; scoreEl.classList.remove('d-none'); }
+        let strongHtml = '', missingHtml = '', winsHtml = '';
+        if(g.strong_areas?.length)
+          strongHtml = `<div class="mb-1"><span class="text-success fw-semibold" style="font-size:.75rem">✓ Strengths: </span><span style="font-size:.75rem;color:var(--text-muted)">${g.strong_areas.join(', ')}</span></div>`;
+        if(g.gap_skills?.length)
+          missingHtml = `<div class="mb-1"><span class="text-danger fw-semibold" style="font-size:.75rem">✗ Missing: </span><span style="font-size:.75rem;color:var(--text-muted)">${g.gap_skills.join(', ')}</span></div>`;
+        if(g.quick_wins?.length)
+          winsHtml = `<div><span class="fw-semibold" style="font-size:.75rem;color:#f59e0b">⚡ Quick wins: </span><span style="font-size:.75rem;color:var(--text-muted)">${g.quick_wins.join(', ')}</span></div>`;
+        document.getElementById('gap-strong').innerHTML = strongHtml;
+        document.getElementById('gap-missing').innerHTML = missingHtml;
+        document.getElementById('gap-wins').innerHTML = winsHtml;
+        result.classList.remove('d-none');
+      } else { showStatus(data.error || 'Skills gap analysis failed', true); }
+    } catch(e){ showStatus('Error running skills gap', true); }
+    finally{ loader.classList.add('d-none'); }
+  };
+
+  window.runInterviewQs = async function(){
+    const jd = document.getElementById('iq-jd-text')?.value.trim();
+    if(!jd){ showStatus('Please paste a job description', true); return; }
+    const loader = document.getElementById('iq-loader');
+    const result = document.getElementById('iq-result');
+    loader.classList.remove('d-none');
+    try{
+      const resp = await fetch("{% url 'cv_builder:ai_interview_questions' %}", {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+        body:JSON.stringify({resume_id: RESUME_ID, job_description: jd})
+      });
+      const data = await resp.json();
+      if(data.ok && data.questions){
+        const q = data.questions;
+        let html = '';
+        const renderGroup = (title, items, color) => {
+          if(!items?.length) return '';
+          return `<div class="mb-2"><div class="fw-semibold mb-1" style="font-size:.75rem;color:${color}">${title}</div>`
+            + items.map(item => `<div class="mb-1" style="font-size:.75rem"><span class="text-info">•</span> <span style="color:var(--text)">${item.question}</span><br><span style="color:var(--text-muted);font-size:.7rem">💡 ${item.tip}</span></div>`).join('')
+            + '</div>';
+        };
+        html += renderGroup('Technical', q.technical, '#38bdf8');
+        html += renderGroup('Behavioral', q.behavioral, '#a78bfa');
+        html += renderGroup('Culture Fit', q.culture_fit, '#34d399');
+        result.innerHTML = html || '<p style="font-size:.78rem;color:var(--text-muted)">No questions generated.</p>';
+        result.classList.remove('d-none');
+      } else { showStatus(data.error || 'Interview question prediction failed', true); }
+    } catch(e){ showStatus('Error predicting interview questions', true); }
+    finally{ loader.classList.add('d-none'); }
   };
 })();
 </script>

@@ -45,6 +45,11 @@ class Resume(models.Model):
     status           = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT)
     ats_score        = models.PositiveSmallIntegerField(null=True, blank=True)
     ats_feedback     = models.JSONField(default=dict, blank=True)
+    section_order    = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='Custom section display order for the editor (list of slugs)'
+    )
     is_public        = models.BooleanField(default=False)
     slug             = models.SlugField(unique=True, blank=True)
     created_at       = models.DateTimeField(auto_now_add=True)
@@ -260,24 +265,32 @@ class SocialLink(models.Model):
 #  AI Log
 # ─────────────────────────────────────────────────────
 class AILog(models.Model):
-    ACTION_SUMMARY     = 'summary'
-    ACTION_HEADLINE    = 'headline'
-    ACTION_EXP_DESC    = 'exp_description'
-    ACTION_SKILL_SUGG  = 'skill_suggestions'
-    ACTION_ATS         = 'ats_score'
-    ACTION_ATS_IMPROVE = 'ats_improve'
-    ACTION_JD_MATCH    = 'jd_match'
-    ACTION_REWRITE     = 'rewrite'
+    ACTION_SUMMARY       = 'summary'
+    ACTION_HEADLINE      = 'headline'
+    ACTION_EXP_DESC      = 'exp_description'
+    ACTION_SKILL_SUGG    = 'skill_suggestions'
+    ACTION_ATS           = 'ats_score'
+    ACTION_ATS_IMPROVE   = 'ats_improve'
+    ACTION_JD_MATCH      = 'jd_match'
+    ACTION_REWRITE       = 'rewrite'
+    ACTION_COVER_LETTER  = 'cover_letter'
+    ACTION_SKILLS_GAP    = 'skills_gap'
+    ACTION_INTERVIEW_QS  = 'interview_questions'
+    ACTION_TRANSLATE     = 'translate'
 
     ACTION_CHOICES = [
-        (ACTION_SUMMARY,     'Generate Summary'),
-        (ACTION_HEADLINE,    'Generate Headline'),
-        (ACTION_EXP_DESC,    'Generate Experience Description'),
-        (ACTION_SKILL_SUGG,  'Suggest Skills'),
-        (ACTION_ATS,         'ATS Score'),
-        (ACTION_ATS_IMPROVE, 'ATS Improvement'),
-        (ACTION_JD_MATCH,    'JD Match'),
-        (ACTION_REWRITE,     'Rewrite Text'),
+        (ACTION_SUMMARY,      'Generate Summary'),
+        (ACTION_HEADLINE,     'Generate Headline'),
+        (ACTION_EXP_DESC,     'Generate Experience Description'),
+        (ACTION_SKILL_SUGG,   'Suggest Skills'),
+        (ACTION_ATS,          'ATS Score'),
+        (ACTION_ATS_IMPROVE,  'ATS Improvement'),
+        (ACTION_JD_MATCH,     'JD Match'),
+        (ACTION_REWRITE,      'Rewrite Text'),
+        (ACTION_COVER_LETTER, 'Generate Cover Letter'),
+        (ACTION_SKILLS_GAP,   'Skills Gap Analysis'),
+        (ACTION_INTERVIEW_QS, 'Interview Questions'),
+        (ACTION_TRANSLATE,    'Translate Resume'),
     ]
 
     resume     = models.ForeignKey(Resume, on_delete=models.CASCADE, related_name='ai_logs')

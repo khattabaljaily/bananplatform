@@ -371,14 +371,20 @@
 
   /* ========== TWO COLUMN OPTION FOR SKILLS + LANGUAGES ========== */
   .two-column-flex {
-    display: flex;
-    gap: 32px;
-    flex-wrap: wrap;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
   }
 
   .col {
-    flex: 1;
-    min-width: 200px;
+    display: table-cell;
+    width: 50%;
+    padding-right: 16px;
+    vertical-align: top;
+  }
+  .col + .col {
+    padding-right: 0;
+    padding-left: 16px;
   }
 
   /* ATS friendly */
@@ -399,7 +405,6 @@
     }
     .timeline-card {
       border: 1px solid #eef2f8;
-      break-inside: avoid;
     }
     .timeline::before {
       background: #cbd5e1;
@@ -637,6 +642,7 @@
   </div>
   {% endif %}
 </div>
+{% include 'cv_builder/pdf_templates/_branding.html' %}
 
 </body>
 </html>

@@ -585,6 +585,12 @@
           <a href="{{ export_pdf_url }}" class="btn btn-outline-light btn-sm py-2">
             <i class="fas fa-download me-1"></i> PDF
           </a>
+          <button type="button" class="btn btn-outline-light btn-sm py-2" data-bs-toggle="modal" data-bs-target="#coverLetterModal">
+            <i class="fas fa-envelope-open-text me-1"></i> Cover Letter
+          </button>
+          <button type="button" class="btn btn-outline-light btn-sm py-2" data-bs-toggle="modal" data-bs-target="#translateModal">
+            <i class="fas fa-language me-1"></i> Translate
+          </button>
         </div>
         <div class="preview-visibility">
           <div>
@@ -671,8 +677,8 @@
           if(wrap) wrap.classList.add('d-none');
         }
       } catch(e){ 
-        btn.innerHTML = oldHtml; 
-        alert('Network error'); 
+        btn.innerHTML = oldHtml;
+        showStatus('Network error', true);
       }
       btn.disabled = false;
     };
@@ -692,15 +698,15 @@
         });
         let data = await resp.json();
         if(data.ok) location.reload();
-        else alert(data.error || 'ATS check failed');
-      } catch(e) { alert('Error checking ATS'); }
+        else showStatus(data.error || 'ATS check failed', true);
+      } catch(e) { showStatus('Error checking ATS', true); }
       finally { if(loader) loader.classList.add('d-none'); }
     };
     
     // JD Match function
     window.runJDMatch = async function(){
       let jd = document.getElementById('jd-text')?.value.trim();
-      if(!jd) { alert('Please paste a job description'); return; }
+      if(!jd) { showStatus('Please paste a job description', true); return; }
       
       let loader = document.getElementById('jd-loader'), 
           resultDiv = document.getElementById('jd-result');
@@ -737,11 +743,152 @@
           if(detailElem) detailElem.innerHTML = html;
           if(resultDiv) resultDiv.classList.remove('d-none');
         } else {
-          alert(data.error || 'JD match analysis failed');
+          showStatus(data.error || 'JD match analysis failed', true);
         }
-      } catch(e) { alert('Error checking job match'); }
+      } catch(e) { showStatus('Error checking job match', true); }
       finally { if(loader) loader.classList.add('d-none'); }
     };
   })();
 </script>
+
+<!-- ── Cover Letter Modal ──────────────────────────────────────── -->
+<div class="modal fade" id="coverLetterModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="background:var(--surface);border:1px solid var(--border);border-radius:20px">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title fw-bold" style="color:var(--text)">
+          <i class="fas fa-envelope-open-text me-2" style="color:var(--primary)"></i>Cover Letter Generator
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold" style="color:var(--text);font-size:.85rem">Position applying for</label>
+            <input id="cl-position" type="text" class="form-control form-control-sm" placeholder="e.g. Senior Software Engineer"
+              style="background:var(--surface2);border-color:var(--border);color:var(--text)"
+              value="{{ resume.target_job_title }}">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold" style="color:var(--text);font-size:.85rem">Company name</label>
+            <input id="cl-company" type="text" class="form-control form-control-sm" placeholder="e.g. Google"
+              style="background:var(--surface2);border-color:var(--border);color:var(--text)">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold" style="color:var(--text);font-size:.85rem">Job description (optional — improves quality)</label>
+            <textarea id="cl-jd" class="form-control form-control-sm" rows="3"
+              placeholder="Paste the job description here…"
+              style="background:var(--surface2);border-color:var(--border);color:var(--text);resize:none"></textarea>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary mb-3" onclick="generateCoverLetter()">
+          <i class="fas fa-wand-magic-sparkles me-1"></i>Generate
+          <span id="cl-loader" class="d-none spinner-border spinner-border-sm ms-1"></span>
+        </button>
+        <div id="cl-result" class="d-none">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <small class="fw-semibold" style="color:var(--text)">Your Cover Letter</small>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="copyCoverLetter()" style="font-size:.75rem">
+              <i class="fas fa-copy me-1"></i>Copy
+            </button>
+          </div>
+          <textarea id="cl-text" class="form-control" rows="14" readonly
+            style="background:var(--surface2);border-color:var(--border);color:var(--text);font-size:.87rem;line-height:1.7;resize:vertical"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Translate Modal ─────────────────────────────────────────── -->
+<div class="modal fade" id="translateModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:var(--surface);border:1px solid var(--border);border-radius:20px">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title fw-bold" style="color:var(--text)">
+          <i class="fas fa-language me-2" style="color:var(--primary)"></i>Translate Resume
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'cv_builder:translate_resume' resume.pk %}" data-no-ajax id="translateForm">
+        {% csrf_token %}
+        <div class="modal-body py-4">
+          <p style="color:var(--text-muted);font-size:.88rem" class="mb-3">
+            AI will create a new copy of this resume with all content translated. The original stays untouched.
+          </p>
+          <label class="form-label fw-semibold" style="color:var(--text)">Target Language</label>
+          <select name="language" class="form-select" style="background:var(--surface2);border-color:var(--border);color:var(--text)" required>
+            <option value="">— Select language —</option>
+            <option value="Arabic">Arabic (العربية)</option>
+            <option value="French">French (Français)</option>
+            <option value="Spanish">Spanish (Español)</option>
+            <option value="German">German (Deutsch)</option>
+            <option value="Turkish">Turkish (Türkçe)</option>
+            <option value="Portuguese">Portuguese (Português)</option>
+            <option value="Italian">Italian (Italiano)</option>
+            <option value="Dutch">Dutch (Nederlands)</option>
+            <option value="Russian">Russian (Русский)</option>
+            <option value="Chinese (Simplified)">Chinese – Simplified (简体中文)</option>
+            <option value="Japanese">Japanese (日本語)</option>
+          </select>
+          <p class="mt-3 mb-0" style="font-size:.77rem;color:var(--text-muted)">
+            <i class="fas fa-clock me-1"></i>Translation takes 30-60 seconds.
+          </p>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid var(--border)">
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="translateSubmitBtn" class="btn btn-sm btn-primary">
+            <i class="fas fa-language me-1"></i>Translate & Create Copy
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const RESUME_ID = {{ resume.pk }};
+  function getCsrf(){ return document.querySelector('[name=csrfmiddlewaretoken]').value; }
+
+  window.generateCoverLetter = async function(){
+    const position = document.getElementById('cl-position').value.trim();
+    const company  = document.getElementById('cl-company').value.trim();
+    const jd       = document.getElementById('cl-jd').value.trim();
+    const loader   = document.getElementById('cl-loader');
+    const result   = document.getElementById('cl-result');
+    const textArea = document.getElementById('cl-text');
+    loader.classList.remove('d-none');
+    try {
+      const resp = await fetch("{% url 'cv_builder:ai_cover_letter' %}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrf()},
+        body: JSON.stringify({resume_id: RESUME_ID, position, company, job_description: jd})
+      });
+      const data = await resp.json();
+      if (data.ok) {
+        textArea.value = data.text;
+        result.classList.remove('d-none');
+      } else {
+        showStatus(data.error || 'Cover letter generation failed.', true);
+      }
+    } catch(e) { showStatus('Network error.', true); }
+    finally { loader.classList.add('d-none'); }
+  };
+
+  window.copyCoverLetter = function(){
+    const t = document.getElementById('cl-text');
+    t.select();
+    document.execCommand('copy');
+    showStatus('Cover letter copied to clipboard!');
+  };
+
+  document.getElementById('translateForm').addEventListener('submit', function(){
+    const btn = document.getElementById('translateSubmitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Translating…';
+  });
+})();
+</script>
+
 {% endblock %}

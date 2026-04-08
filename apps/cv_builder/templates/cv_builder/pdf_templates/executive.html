@@ -42,23 +42,28 @@
 
   /* ========== 2-COLUMN LAYOUT (Flexible grid) ========== */
   .two-columns {
-    display: flex;
-    flex-wrap: wrap;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
   }
 
   /* Left column (accent background) */
   .left-panel {
+    display: table-cell;
     width: 33%;
     background: #fefcf5;
     padding: 28px 20px 32px 24px;
     border-right: 1px solid #f0e9df;
+    vertical-align: top;
   }
 
   /* Right column (main content) */
   .right-panel {
+    display: table-cell;
     width: 67%;
     background: #ffffff;
     padding: 28px 28px 32px 24px;
+    vertical-align: top;
   }
 
   /* ========== LEFT PANEL STYLES ========== */
@@ -530,5 +535,6 @@
     </div>
   </div>
 </div>
+{% include 'cv_builder/pdf_templates/_branding.html' %}
 </body>
 </html>

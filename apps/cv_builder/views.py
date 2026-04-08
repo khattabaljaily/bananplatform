@@ -1,5 +1,6 @@
 import json
 import io
+import base64
 import logging
 
 from django.conf import settings
@@ -26,6 +27,18 @@ from .models import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _build_site_qr_b64():
+    try:
+        import qrcode
+        buf = io.BytesIO()
+        qrcode.make('https://enjazplatform.com').save(buf, format='PNG')
+        return base64.b64encode(buf.getvalue()).decode()
+    except Exception:
+        return ''
+
+_SITE_QR_B64 = _build_site_qr_b64()
 
 
 DEFAULT_TEMPLATE_DEFINITIONS = [
@@ -728,6 +741,7 @@ def preview_resume_document(request, pk, template_id):
         'resume': resume,
         'selected_template': selected_template,
         'for_pdf': False,
+        'site_qr': _SITE_QR_B64,
     })
 
     tpl = f'cv_builder/pdf_templates/{selected_template.template_file}'
@@ -748,6 +762,7 @@ def export_pdf(request, pk, template_id=None):
 
     context = _resume_render_context(resume, selected_template)
     context['for_pdf'] = True
+    context['site_qr'] = _SITE_QR_B64
     html_string = render_to_string(tpl, context, request=request)
     pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
     filename = f"resume_{resume.slug}.pdf"
@@ -898,10 +913,7 @@ def toggle_public(request, pk):
 
 def public_resume(request, slug):
     resume = get_object_or_404(Resume, slug=slug, is_public=True)
-    tpl = 'cv_builder/pdf_templates/modern.html'
-    if resume.template:
-        tpl = f'cv_builder/pdf_templates/{resume.template.template_file}'
-    return render(request, tpl, _resume_render_context(resume, resume.template))
+    return render(request, 'cv_builder/public_resume.html', _resume_render_context(resume, resume.template))
 
 
 # ── AI Endpoints ──────────────────────────────────────────────
@@ -1044,3 +1056,287 @@ def ai_rewrite(request):
         return JsonResponse({'ok': result['ok'], 'text': result['content'], 'error': result['error']})
     except Exception as e:
         return JsonResponse({'ok': False, 'error': str(e)}, status=500)
+
+
+# ── New AI Endpoints ─────────────────────────────────────────────────────────
+
+@login_required
+def ai_cover_letter(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST required'}, status=405)
+    try:
+        body   = json.loads(request.body)
+        resume = _owned_resume(request, body.get('resume_id'))
+        personal = PersonalInfo.objects.filter(resume=resume).first()
+        name     = personal.full_name if personal else resume.title
+        summary  = personal.summary   if personal else ''
+        exp_text = '\n'.join(
+            f"{e.position} at {e.company}: {e.description[:200]}"
+            for e in resume.experiences.all()[:3]
+        )
+        skills_text = ', '.join(s.name for s in resume.skills.all()[:12])
+        result = services.generate_cover_letter(
+            name=name,
+            position=body.get('position', resume.target_job_title),
+            company=body.get('company', ''),
+            summary=summary,
+            exp_text=exp_text,
+            skills_text=skills_text,
+            job_description=body.get('job_description', ''),
+        )
+        if result['ok']:
+            AILog.objects.create(resume=resume, action=AILog.ACTION_COVER_LETTER,
+                prompt=body.get('job_description','')[:500],
+                response=result['content'], tokens_used=result['tokens'])
+        return JsonResponse({'ok': result['ok'], 'text': result['content'], 'error': result['error']})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=500)
+
+
+@login_required
+def ai_skills_gap(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST required'}, status=405)
+    try:
+        body   = json.loads(request.body)
+        resume = _owned_resume(request, body.get('resume_id'))
+        result = services.skills_gap_analysis(_resume_text(resume), body.get('job_description', ''))
+        if result['ok']:
+            AILog.objects.create(resume=resume, action=AILog.ACTION_SKILLS_GAP,
+                prompt=body.get('job_description','')[:500],
+                response=result['content'], tokens_used=result['tokens'])
+        return JsonResponse({'ok': result['ok'], 'gap': result.get('gap', {}), 'error': result['error']})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=500)
+
+
+@login_required
+def ai_interview_questions(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'POST required'}, status=405)
+    try:
+        body   = json.loads(request.body)
+        resume = _owned_resume(request, body.get('resume_id'))
+        result = services.predict_interview_questions(_resume_text(resume), body.get('job_description', ''))
+        if result['ok']:
+            AILog.objects.create(resume=resume, action=AILog.ACTION_INTERVIEW_QS,
+                prompt=body.get('job_description','')[:500],
+                response=result['content'], tokens_used=result['tokens'])
+        return JsonResponse({'ok': result['ok'], 'questions': result.get('questions', {}), 'error': result['error']})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@require_POST
+def reorder_sections(request, pk):
+    resume = _owned_resume(request, pk)
+    try:
+        body  = json.loads(request.body)
+        order = body.get('order', [])
+        if isinstance(order, list):
+            resume.section_order = order
+            resume.save(update_fields=['section_order'])
+        return JsonResponse({'ok': True})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@require_POST
+def translate_resume(request, pk):
+    """Create a translated copy of the resume using AI."""
+    resume  = _owned_resume(request, pk)
+    lang    = request.POST.get('language', '').strip()
+    if not lang:
+        messages.error(request, 'Please select a target language.')
+        return redirect('cv_builder:preview_resume', pk=pk)
+
+    # Build resume_json from current data
+    personal = PersonalInfo.objects.filter(resume=resume).first()
+    resume_json = {
+        'title':           f"{resume.title} ({lang})",
+        'target_job_title': resume.target_job_title,
+        'personal': {
+            'full_name': personal.full_name  if personal else '',
+            'headline':  personal.headline   if personal else '',
+            'summary':   personal.summary    if personal else '',
+            'email':     personal.email      if personal else '',
+            'phone':     personal.phone      if personal else '',
+            'location':  personal.location   if personal else '',
+            'website':   personal.website    if personal else '',
+        } if personal else {},
+        'experiences': [
+            {'company': e.company, 'position': e.position, 'location': e.location,
+             'description': e.description, 'is_current': e.is_current,
+             'start_date': str(e.start_date), 'end_date': str(e.end_date) if e.end_date else None}
+            for e in resume.experiences.all()
+        ],
+        'educations': [
+            {'institution': e.institution, 'degree': e.degree, 'field': e.field,
+             'grade': e.grade, 'description': e.description,
+             'start_date': str(e.start_date), 'end_date': str(e.end_date) if e.end_date else None}
+            for e in resume.educations.all()
+        ],
+        'skills': [{'name': s.name, 'category': s.category, 'level': s.level} for s in resume.skills.all()],
+        'languages': [{'name': l.name, 'level': l.level} for l in resume.languages.all()],
+        'certifications': [
+            {'name': c.name, 'issuer': c.issuer, 'issue_date': str(c.issue_date),
+             'expiry_date': str(c.expiry_date) if c.expiry_date else None, 'credential_url': c.credential_url}
+            for c in resume.certifications.all()
+        ],
+        'projects': [
+            {'name': p.name, 'role': p.role, 'url': p.url, 'description': p.description,
+             'start_date': str(p.start_date) if p.start_date else None,
+             'end_date': str(p.end_date) if p.end_date else None}
+            for p in resume.projects.all()
+        ],
+        'social_links': [{'platform': l.platform, 'url': l.url} for l in resume.social_links.all()],
+    }
+
+    result = services.translate_resume_content(resume_json, lang)
+    if not result['ok']:
+        messages.error(request, f"Translation failed: {result['error']}")
+        return redirect('cv_builder:preview_resume', pk=pk)
+
+    translated = result['translated']
+    AILog.objects.create(resume=resume, action=AILog.ACTION_TRANSLATE,
+        prompt=lang, response=result['content'][:1000], tokens_used=result['tokens'])
+
+    # Create new resume from translated data
+    new_pk = _create_resume_from_data(request.user, translated, template=resume.template)
+    messages.success(request, f'Translated resume ({lang}) created successfully.')
+    return redirect('cv_builder:edit_resume', pk=new_pk)
+
+
+def _create_resume_from_data(user, data, template=None):
+    """Create a full Resume from a parsed data dict. Returns new resume pk."""
+    import datetime
+
+    def _parse_date(val):
+        if not val:
+            return None
+        try:
+            return datetime.date.fromisoformat(str(val)[:10])
+        except Exception:
+            return None
+
+    new_resume = Resume.objects.create(
+        user=user,
+        title=data.get('title', 'Untitled'),
+        target_job_title=data.get('target_job_title', ''),
+        template=template,
+        status=Resume.STATUS_DRAFT,
+    )
+    p = data.get('personal', {})
+    if p:
+        PersonalInfo.objects.create(
+            resume=new_resume,
+            full_name=p.get('full_name', ''),
+            headline=p.get('headline', ''),
+            summary=p.get('summary', ''),
+            email=p.get('email', ''),
+            phone=p.get('phone', ''),
+            location=p.get('location', ''),
+            website=p.get('website', ''),
+        )
+    for i, exp in enumerate(data.get('experiences', [])):
+        sd = _parse_date(exp.get('start_date'))
+        if not sd:
+            continue
+        WorkExperience.objects.create(
+            resume=new_resume,
+            company=exp.get('company', ''), position=exp.get('position', ''),
+            location=exp.get('location', ''), start_date=sd,
+            end_date=_parse_date(exp.get('end_date')),
+            is_current=exp.get('is_current', False),
+            description=exp.get('description', ''), order=i,
+        )
+    for i, edu in enumerate(data.get('educations', [])):
+        sd = _parse_date(edu.get('start_date'))
+        if not sd:
+            continue
+        Education.objects.create(
+            resume=new_resume,
+            institution=edu.get('institution', ''), degree=edu.get('degree', ''),
+            field=edu.get('field', ''), start_date=sd,
+            end_date=_parse_date(edu.get('end_date')),
+            grade=edu.get('grade', ''), description=edu.get('description', ''), order=i,
+        )
+    for i, skill in enumerate(data.get('skills', [])):
+        cat = skill.get('category', 'technical')
+        if cat not in ('technical', 'soft', 'other'):
+            cat = 'other'
+        Skill.objects.create(
+            resume=new_resume, name=skill.get('name', ''),
+            category=cat, level=min(max(int(skill.get('level', 3)), 1), 5), order=i,
+        )
+    for i, lang in enumerate(data.get('languages', [])):
+        lvl = lang.get('level', 'professional')
+        if lvl not in ('basic', 'conversational', 'professional', 'native'):
+            lvl = 'professional'
+        Language.objects.create(resume=new_resume, name=lang.get('name', ''), level=lvl, order=i)
+    for i, cert in enumerate(data.get('certifications', [])):
+        sd = _parse_date(cert.get('issue_date'))
+        if not sd:
+            continue
+        Certification.objects.create(
+            resume=new_resume, name=cert.get('name', ''), issuer=cert.get('issuer', ''),
+            issue_date=sd, expiry_date=_parse_date(cert.get('expiry_date')),
+            credential_url=cert.get('credential_url', ''), order=i,
+        )
+    for i, proj in enumerate(data.get('projects', [])):
+        Project.objects.create(
+            resume=new_resume, name=proj.get('name', ''), role=proj.get('role', ''),
+            url=proj.get('url', ''), description=proj.get('description', ''),
+            start_date=_parse_date(proj.get('start_date')),
+            end_date=_parse_date(proj.get('end_date')), order=i,
+        )
+    for i, link in enumerate(data.get('social_links', [])):
+        plat = link.get('platform', 'other')
+        if plat not in dict(SocialLink.PLATFORM_CHOICES):
+            plat = 'other'
+        SocialLink.objects.create(resume=new_resume, platform=plat, url=link.get('url', ''), order=i)
+    return new_resume.pk
+
+
+@login_required
+@require_POST
+def import_linkedin(request):
+    """Import CV from a public LinkedIn profile URL."""
+    url = request.POST.get('linkedin_url', '').strip()
+    if not url:
+        messages.error(request, 'Please provide a LinkedIn profile URL.')
+        return redirect('cv_builder:dashboard')
+
+    # Fetch page text
+    scrape_result = services.scrape_linkedin_profile(url)
+    if not scrape_result['ok']:
+        messages.error(request, scrape_result['error'])
+        return redirect('cv_builder:dashboard')
+
+    # Parse with AI (same as uploaded CV)
+    parse_result = services.parse_uploaded_cv(scrape_result['text'])
+    if not parse_result['ok']:
+        messages.error(request, f"Could not parse LinkedIn profile: {parse_result['error']}")
+        return redirect('cv_builder:dashboard')
+
+    new_pk = _create_resume_from_data(request.user, parse_result['data'])
+    messages.success(request, 'LinkedIn profile imported successfully! Review and complete your resume.')
+    return redirect('cv_builder:choose_template', pk=new_pk)
+
+
+def public_resume_qr(request, slug):
+    """Return a QR code PNG for the public resume URL."""
+    import qrcode
+    from io import BytesIO
+
+    resume = get_object_or_404(Resume, slug=slug, is_public=True)
+    public_url = request.build_absolute_uri(
+        reverse('cv_builder:public_resume', kwargs={'slug': slug})
+    )
+    img = qrcode.make(public_url)
+    buf = BytesIO()
+    img.save(buf, format='PNG')
+    buf.seek(0)
+    return HttpResponse(buf.read(), content_type='image/png')

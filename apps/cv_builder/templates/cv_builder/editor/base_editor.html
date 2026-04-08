@@ -52,46 +52,62 @@
             <p class="fw-bold mb-0 text-truncate" style="color:var(--text);font-size:.9rem" title="{{ resume.title }}">{{ resume.title }}</p>
           </div>
 
-          <!-- Navigation -->
+          <!-- Navigation (Sortable) -->
           {% with sections=section %}
-          <nav class="d-flex flex-column gap-1 editor-sidebar-nav">
+          <nav class="d-flex flex-column gap-1 editor-sidebar-nav" id="editor-sortable-nav">
 
             <a href="{% url 'cv_builder:edit_personal' resume.pk %}"
-               class="editor-nav-link {% if section == 'personal' %}active{% endif %}">
+               class="editor-nav-link {% if section == 'personal' %}active{% endif %}"
+               data-section="personal">
+              <i class="fas fa-grip-vertical drag-handle" style="opacity:.3;cursor:grab;margin-right:.35rem;font-size:.75rem" title="Drag to reorder"></i>
               <i class="fas fa-user w-icon"></i>Personal Info
             </a>
             <a href="{% url 'cv_builder:edit_experience' resume.pk %}"
-               class="editor-nav-link {% if section == 'experience' %}active{% endif %}">
+               class="editor-nav-link {% if section == 'experience' %}active{% endif %}"
+               data-section="experience">
+              <i class="fas fa-grip-vertical drag-handle" style="opacity:.3;cursor:grab;margin-right:.35rem;font-size:.75rem" title="Drag to reorder"></i>
               <i class="fas fa-briefcase w-icon"></i>Experience
               {% with c=resume.experiences.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
             </a>
             <a href="{% url 'cv_builder:edit_education' resume.pk %}"
-               class="editor-nav-link {% if section == 'education' %}active{% endif %}">
+               class="editor-nav-link {% if section == 'education' %}active{% endif %}"
+               data-section="education">
+              <i class="fas fa-grip-vertical drag-handle" style="opacity:.3;cursor:grab;margin-right:.35rem;font-size:.75rem" title="Drag to reorder"></i>
               <i class="fas fa-graduation-cap w-icon"></i>Education
               {% with c=resume.educations.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
             </a>
             <a href="{% url 'cv_builder:edit_skills' resume.pk %}"
-               class="editor-nav-link {% if section == 'skills' %}active{% endif %}">
+               class="editor-nav-link {% if section == 'skills' %}active{% endif %}"
+               data-section="skills">
+              <i class="fas fa-grip-vertical drag-handle" style="opacity:.3;cursor:grab;margin-right:.35rem;font-size:.75rem" title="Drag to reorder"></i>
               <i class="fas fa-tools w-icon"></i>Skills
               {% with c=resume.skills.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
             </a>
             <a href="{% url 'cv_builder:edit_certifications' resume.pk %}"
-               class="editor-nav-link {% if section == 'certifications' %}active{% endif %}">
+               class="editor-nav-link {% if section == 'certifications' %}active{% endif %}"
+               data-section="certifications">
+              <i class="fas fa-grip-vertical drag-handle" style="opacity:.3;cursor:grab;margin-right:.35rem;font-size:.75rem" title="Drag to reorder"></i>
               <i class="fas fa-certificate w-icon"></i>Certifications
               {% with c=resume.certifications.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
             </a>
             <a href="{% url 'cv_builder:edit_languages' resume.pk %}"
-               class="editor-nav-link {% if section == 'languages' %}active{% endif %}">
+               class="editor-nav-link {% if section == 'languages' %}active{% endif %}"
+               data-section="languages">
+              <i class="fas fa-grip-vertical drag-handle" style="opacity:.3;cursor:grab;margin-right:.35rem;font-size:.75rem" title="Drag to reorder"></i>
               <i class="fas fa-language w-icon"></i>Languages
               {% with c=resume.languages.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
             </a>
             <a href="{% url 'cv_builder:edit_projects' resume.pk %}"
-               class="editor-nav-link {% if section == 'projects' %}active{% endif %}">
+               class="editor-nav-link {% if section == 'projects' %}active{% endif %}"
+               data-section="projects">
+              <i class="fas fa-grip-vertical drag-handle" style="opacity:.3;cursor:grab;margin-right:.35rem;font-size:.75rem" title="Drag to reorder"></i>
               <i class="fas fa-folder-open w-icon"></i>Projects
               {% with c=resume.projects.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
             </a>
             <a href="{% url 'cv_builder:edit_social' resume.pk %}"
-               class="editor-nav-link {% if section == 'social' %}active{% endif %}">
+               class="editor-nav-link {% if section == 'social' %}active{% endif %}"
+               data-section="social">
+              <i class="fas fa-grip-vertical drag-handle" style="opacity:.3;cursor:grab;margin-right:.35rem;font-size:.75rem" title="Drag to reorder"></i>
               <i class="fas fa-share-nodes w-icon"></i>Social Links
               {% with c=resume.social_links.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
             </a>
@@ -161,6 +177,13 @@
 
 .editor-sidebar-nav {
   min-height: 0;
+}
+
+.drag-ghost {
+  opacity: .45;
+  background: var(--surface);
+  border: 2px dashed var(--primary);
+  border-radius: 8px;
 }
 
 .editor-mobile-toolbar {
@@ -562,6 +585,32 @@ textarea.cv-input { resize: vertical; min-height: 90px; line-height: 1.5; }
     document.getElementById('viewRecordBody').innerHTML = el.innerHTML;
     new bootstrap.Modal(document.getElementById('viewRecordModal')).show();
   };
+}());
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+// Drag-and-drop section reorder
+(function () {
+  var nav = document.getElementById('editor-sortable-nav');
+  if (!nav || typeof Sortable === 'undefined') return;
+  Sortable.create(nav, {
+    handle: '.drag-handle',
+    animation: 150,
+    ghostClass: 'drag-ghost',
+    onEnd: function () {
+      var order = Array.from(nav.querySelectorAll('[data-section]'))
+                      .map(function (el) { return el.dataset.section; });
+      fetch('{% url "cv_builder:reorder_sections" resume.pk %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({ order: order })
+      });
+    }
+  });
 }());
 </script>
 {% endblock %}

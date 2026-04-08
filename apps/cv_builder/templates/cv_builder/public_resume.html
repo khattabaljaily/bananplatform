@@ -34,6 +34,13 @@
   <i class="fas fa-file-alt me-1"></i> This resume was created with <a href="/">ENJAZPLATFORM CV Builder</a>
 </div>
 
+{% if resume.is_public %}
+<div style="text-align:center;padding:10px;background:#f5f0ff">
+  <img src="{% url 'cv_builder:public_resume_qr' resume.slug %}" alt="QR Code" style="width:80px;height:80px">
+  <p style="font-size:.72rem;color:#6c3fc5;margin:.25rem 0 0">Scan to view this resume online</p>
+</div>
+{% endif %}
+
 <div class="container">
   <div class="resume-card">
 

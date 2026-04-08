@@ -212,6 +212,17 @@ def match_jd(resume_text: str, job_description: str) -> dict:
 # ─────────────────────────────────────────────────────
 #  7. Rewrite / Improve Text
 # ─────────────────────────────────────────────────────
+def rewrite_text(text: str, context: str = '') -> dict:
+    system = (
+        "You are an expert CV writer. Rewrite the provided text to be more professional, "
+        "impactful, and ATS-friendly. Use strong action verbs, concise language, and "
+        "quantify achievements where possible."
+    )
+    user = (
+        (f"Context: {context}\n\n" if context else '')
+        + f"Rewrite this text:\n{text}\n\n"
+        + "Return ONLY the rewritten text, no commentary."
+    )
     return _chat(system, user, temperature=0.7)
 
 
@@ -273,3 +284,175 @@ def parse_uploaded_cv(text: str) -> dict:
     else:
         result['data'] = {}
     return result
+
+
+# ─────────────────────────────────────────────────────
+#  9. Generate Cover Letter
+# ─────────────────────────────────────────────────────
+def generate_cover_letter(name: str, position: str, company: str,
+                          summary: str, exp_text: str,
+                          skills_text: str, job_description: str) -> dict:
+    system = (
+        "You are an expert career coach and professional cover letter writer. "
+        "Write compelling, personalized cover letters that get interviews. "
+        "Be specific, enthusiastic, and professional. No generic filler."
+    )
+    user = (
+        f"Write a cover letter for {name} applying for the position of {position} at {company}.\n\n"
+        f"Candidate Profile:\n- Summary: {summary[:400] if summary else 'N/A'}\n"
+        f"- Experience highlights: {exp_text[:600] if exp_text else 'N/A'}\n"
+        f"- Key skills: {skills_text[:300] if skills_text else 'N/A'}\n\n"
+        f"Job Description:\n{job_description[:1500]}\n\n"
+        "Write a 3-paragraph cover letter. Include:\n"
+        "1. Opening: why this role and company specifically\n"
+        "2. Middle: 2-3 concrete achievements relevant to the JD\n"
+        "3. Closing: call to action\n"
+        "Return ONLY the cover letter text. No subject line, no date, no address."
+    )
+    return _chat(system, user, temperature=0.8, timeout=60)
+
+
+# ─────────────────────────────────────────────────────
+#  10. Skills Gap Analysis
+# ─────────────────────────────────────────────────────
+def skills_gap_analysis(resume_text: str, job_description: str) -> dict:
+    system = (
+        "You are a career coach and hiring expert. Analyze the gap between a candidate's "
+        "skills and a job description. Be specific and actionable."
+    )
+    user = (
+        f"Job Description:\n{job_description[:2000]}\n\n"
+        f"Candidate CV:\n{resume_text[:3000]}\n\n"
+        "Return a JSON object with:\n"
+        "- match_score (0-100)\n"
+        "- strong_areas (array of 4 strings: skills candidate already has that match)\n"
+        "- gap_skills (array of 6 strings: skills missing from CV but required by JD)\n"
+        "- quick_wins (array of 3 strings: easiest gaps to fill fast)\n"
+        "- learning_resources (array of 3 strings: specific courses/certifications to get)\n"
+        "- summary (string, 2 sentences)\n"
+        "Return ONLY the JSON object."
+    )
+    result = _chat(system, user, temperature=0.3, timeout=60)
+    if result['ok']:
+        try:
+            text  = result['content']
+            start = text.find('{')
+            end   = text.rfind('}') + 1
+            result['gap'] = json.loads(text[start:end])
+        except Exception:
+            result['gap'] = {}
+    return result
+
+
+# ─────────────────────────────────────────────────────
+#  11. Predict Interview Questions
+# ─────────────────────────────────────────────────────
+def predict_interview_questions(resume_text: str, job_description: str) -> dict:
+    system = (
+        "You are a senior interviewer and career coach. Based on a CV and job description, "
+        "predict the most likely interview questions and provide strong answer tips."
+    )
+    user = (
+        f"Job Description:\n{job_description[:1500]}\n\n"
+        f"Candidate CV:\n{resume_text[:2500]}\n\n"
+        "Return a JSON object with:\n"
+        "- technical (array of 4 objects: {question, tip})\n"
+        "- behavioral (array of 4 objects: {question, tip})\n"
+        "- culture_fit (array of 2 objects: {question, tip})\n"
+        "Return ONLY the JSON object."
+    )
+    result = _chat(system, user, temperature=0.5, timeout=60)
+    if result['ok']:
+        try:
+            text  = result['content']
+            start = text.find('{')
+            end   = text.rfind('}') + 1
+            result['questions'] = json.loads(text[start:end])
+        except Exception:
+            result['questions'] = {}
+    return result
+
+
+# ─────────────────────────────────────────────────────
+#  12. Translate Resume Content
+# ─────────────────────────────────────────────────────
+def translate_resume_content(resume_json: dict, target_language: str) -> dict:
+    """
+    Translate all human-readable text fields in the resume dict.
+    resume_json is the same structure used/returned by parse_uploaded_cv.
+    """
+    system = (
+        f"You are a professional translator. Translate all human-readable text fields "
+        f"in the provided JSON to {target_language}. "
+        "Keep proper nouns (company names, product names, URLs, dates, technical terms) in their original form. "
+        "Return the entire JSON object with the same structure but translated values."
+    )
+    user = (
+        f"Translate the following resume JSON to {target_language}.\n\n"
+        f"{json.dumps(resume_json, ensure_ascii=False)[:8000]}\n\n"
+        "Return ONLY the translated JSON object."
+    )
+    result = _chat(system, user, temperature=0.2, timeout=120)
+    if result['ok']:
+        try:
+            text  = result['content']
+            start = text.find('{')
+            end   = text.rfind('}') + 1
+            result['translated'] = json.loads(text[start:end])
+        except Exception:
+            result['translated'] = {}
+            result['ok'] = False
+            result['error'] = 'Could not parse translated JSON.'
+    return result
+
+
+# ─────────────────────────────────────────────────────
+#  13. LinkedIn Profile Scraper
+# ─────────────────────────────────────────────────────
+def scrape_linkedin_profile(url: str) -> dict:
+    """
+    Attempt to fetch a public LinkedIn profile page and extract text.
+    Note: LinkedIn heavily restricts scraping. This works for publicly
+    accessible pages when not logged in.  Falls back gracefully.
+    """
+    from bs4 import BeautifulSoup
+
+    headers = {
+        'User-Agent': (
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+            'AppleWebKit/537.36 (KHTML, like Gecko) '
+            'Chrome/124.0.0.0 Safari/537.36'
+        ),
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    }
+    try:
+        resp = requests.get(url, headers=headers, timeout=15, allow_redirects=True)
+        if resp.status_code == 999:
+            return {'ok': False, 'text': '', 'error': 'LinkedIn blocked the request. Please export your LinkedIn PDF and use "Import CV" instead.'}
+        if resp.status_code != 200:
+            return {'ok': False, 'text': '', 'error': f'Could not fetch profile (HTTP {resp.status_code}). Try exporting your LinkedIn PDF and using Import CV.'}
+
+        soup = BeautifulSoup(resp.text, 'html.parser')
+        # Remove scripts and styles
+        for tag in soup(['script', 'style', 'meta', 'link']):
+            tag.decompose()
+
+        # Try to extract structured sections
+        text_parts = []
+        for elem in soup.find_all(['h1', 'h2', 'h3', 'p', 'span', 'li']):
+            t = elem.get_text(strip=True)
+            if t and len(t) > 3:
+                text_parts.append(t)
+
+        raw_text = '\n'.join(dict.fromkeys(text_parts))  # deduplicate
+        if len(raw_text) < 200:
+            return {'ok': False, 'text': '', 'error': 'LinkedIn requires login to view this profile. Export your LinkedIn PDF and use "Import CV" instead.'}
+
+        return {'ok': True, 'text': raw_text[:12000], 'error': None}
+
+    except requests.Timeout:
+        return {'ok': False, 'text': '', 'error': 'Request timed out.'}
+    except Exception as e:
+        logger.exception('LinkedIn scrape error')
+        return {'ok': False, 'text': '', 'error': str(e)}

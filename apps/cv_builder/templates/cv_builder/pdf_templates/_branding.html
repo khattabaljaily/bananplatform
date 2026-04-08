@@ -1,0 +1,55 @@
+{% comment %}
+  Branding footer — injected into every PDF template.
+  Uses WeasyPrint's running element API so the footer lives in the @page margin area —
+  zero impact on content layout, no overlap, no extra blank space.
+  `site_qr` must be a base64-encoded PNG string (set by export_pdf view).
+{% endcomment %}
+<style>
+  /*
+   * Global WeasyPrint pagination safety net:
+   * Section-level containers must never be marked unbreakable — only individual
+   * small items (cards, rows) should use break-inside: avoid.
+   */
+  .section-block, .section-accent, .section-row,
+  .two-col-layout, .two-columns, .two-col-grid, .two-column-flex {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+  /* Running element — removed from normal flow, placed in @page margin box */
+  #enjaz-footer-running {
+    position: running(enjazFooter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border-top: 1px solid rgba(108,63,197,0.18);
+    padding: 2px 0 1px;
+  }
+  .enjaz-footer-label {
+    font-size: 6pt;
+    color: rgba(108,63,197,0.5);
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .enjaz-footer-qr {
+    width: 16px;
+    height: 16px;
+    opacity: 0.65;
+  }
+  /* Place the running element in the @page bottom-left margin box */
+  @page {
+    @bottom-left {
+      content: element(enjazFooter);
+      width: 100%;
+    }
+  }
+</style>
+
+<!-- Running footer element (removed from flow by WeasyPrint) -->
+<div id="enjaz-footer-running">
+  <span class="enjaz-footer-label">Created on enjazplatform.com</span>
+  {% if site_qr %}
+  <img class="enjaz-footer-qr" src="data:image/png;base64,{{ site_qr }}" alt="">
+  {% endif %}
+</div>

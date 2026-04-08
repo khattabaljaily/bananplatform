@@ -105,23 +105,26 @@
 
   /* ========== TWO COLUMN BODY ========== */
   .two-col-layout {
-    display: flex;
-    flex-wrap: wrap;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
   }
 
   .main-col {
-    flex: 2;
-    min-width: 60%;
+    display: table-cell;
+    width: 62%;
     padding: 28px 28px 28px 32px;
     background: #ffffff;
+    vertical-align: top;
   }
 
   .side-col {
-    flex: 1;
-    min-width: 35%;
+    display: table-cell;
+    width: 38%;
     background: #f8fafc;
     padding: 28px 24px 28px 24px;
     border-left: 1px solid #e2e8f0;
+    vertical-align: top;
   }
 
   /* ========== SECTION HEADINGS ========== */
@@ -538,5 +541,6 @@
     </div>
   </div>
 </div>
+{% include 'cv_builder/pdf_templates/_branding.html' %}
 </body>
 </html>

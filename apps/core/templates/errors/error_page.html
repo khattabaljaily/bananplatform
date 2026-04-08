@@ -1,0 +1,251 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ error_code }} — {{ error_title }}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/app.css' %}" />
+  <style>
+    /* ── error page layout ─────────────────────────────────────────── */
+    .err-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+
+    /* large glowing code */
+    .err-code {
+      font-size: clamp(5rem, 22vw, 10rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -4px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 32px rgba(108,63,197,.45));
+      user-select: none;
+    }
+
+    .err-icon {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .err-title {
+      font-size: clamp(1.3rem, 4vw, 2rem);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .err-message {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 420px;
+      margin: 0 auto 0.6rem;
+    }
+
+    .err-hint {
+      color: var(--text-muted);
+      font-size: .85rem;
+      max-width: 380px;
+      margin: 0 auto 2rem;
+      padding: .6rem 1rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .err-divider {
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 99px;
+      margin: 1rem auto 1.5rem;
+    }
+
+    /* glowing ring animation around the code */
+    .err-ring {
+      position: relative;
+      display: inline-block;
+    }
+    .err-ring::before {
+      content: '';
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(108,63,197,.18) 0%, transparent 70%);
+      pointer-events: none;
+      animation: err-pulse 3s ease-in-out infinite;
+    }
+    @keyframes err-pulse {
+      0%, 100% { opacity: .4; transform: scale(.95); }
+      50%       { opacity: 1;  transform: scale(1.05); }
+    }
+
+    /* floating dots */
+    .err-dots {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .err-dot {
+      position: absolute;
+      border-radius: 50%;
+      opacity: .07;
+      background: var(--primary);
+      animation: err-float linear infinite;
+    }
+    @keyframes err-float {
+      0%   { transform: translateY(0)   rotate(0deg); opacity: .07; }
+      50%  { opacity: .13; }
+      100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+    }
+
+    .err-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      justify-content: center;
+    }
+    .err-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .55rem 1.4rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: .9rem;
+      text-decoration: none;
+      transition: all .18s;
+    }
+    .err-btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+    }
+    .err-btn-primary:hover  { background: var(--primary-dark); color: #fff; transform: translateY(-1px); }
+    .err-btn-outline {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .err-btn-outline:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
+
+    .err-card {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3rem 2.5rem;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 32px 80px rgba(0,0,0,.35);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Theme restore -->
+<script>
+  (function () {
+    var t = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+
+<!-- Floating background dots (static — no template tags inside style attrs) -->
+<div class="err-dots" aria-hidden="true">
+  <div class="err-dot" style="width:120px;height:120px;left:10%;bottom:-120px;animation-duration:16s;animation-delay:-3s"></div>
+  <div class="err-dot" style="width:70px;height:70px;left:35%;bottom:-70px;animation-duration:14s;animation-delay:-5s"></div>
+  <div class="err-dot" style="width:90px;height:90px;left:65%;bottom:-90px;animation-duration:18s;animation-delay:-7s"></div>
+  <div class="err-dot" style="width:50px;height:50px;left:80%;bottom:-50px;animation-duration:12s;animation-delay:-2s"></div>
+  <div class="err-dot" style="width:140px;height:140px;left:20%;bottom:-140px;animation-duration:20s;animation-delay:-9s"></div>
+  <div class="err-dot" style="width:60px;height:60px;left:55%;bottom:-60px;animation-duration:13s;animation-delay:-4s"></div>
+  <div class="err-dot" style="width:100px;height:100px;left:75%;bottom:-100px;animation-duration:17s;animation-delay:-6s"></div>
+  <div class="err-dot" style="width:80px;height:80px;left:45%;bottom:-80px;animation-duration:15s;animation-delay:-8s"></div>
+  <div class="err-dot" style="width:55px;height:55px;left:15%;bottom:-55px;animation-duration:11s;animation-delay:-1s"></div>
+  <div class="err-dot" style="width:110px;height:110px;left:70%;bottom:-110px;animation-duration:19s;animation-delay:-10s"></div>
+</div>
+
+<div class="err-shell">
+  <div class="err-card">
+
+    <!-- icon per status -->
+    <div class="err-icon" aria-hidden="true">
+      {% if error_code == '404' %}
+        <i class="fas fa-compass" style="color:var(--primary)"></i>
+      {% elif error_code == '403' %}
+        <i class="fas fa-shield-halved" style="color:var(--secondary)"></i>
+      {% elif error_code == '400' %}
+        <i class="fas fa-triangle-exclamation" style="color:var(--secondary)"></i>
+      {% elif error_code == '500' %}
+        <i class="fas fa-server" style="color:var(--danger)"></i>
+      {% else %}
+        <i class="fas fa-circle-exclamation" style="color:var(--primary)"></i>
+      {% endif %}
+    </div>
+
+    <!-- glowing code -->
+    <div class="err-ring">
+      <div class="err-code">{{ error_code }}</div>
+    </div>
+
+    <div class="err-divider"></div>
+
+    <h1 class="err-title">{{ error_title }}</h1>
+    <p class="err-message">{{ error_message }}</p>
+    <div class="err-hint">
+      <i class="fas fa-lightbulb me-1" style="color:var(--secondary)"></i>{{ error_hint }}
+    </div>
+
+    <!-- brand footer -->
+    <p class="mt-4 mb-0" style="font-size:.72rem;color:var(--text-muted);letter-spacing:.05em">
+      I<span style="color:var(--primary);font-weight:900">TOOLS</span>
+      &nbsp;·&nbsp; Research Platform
+    </p>
+
+  </div>
+</div>
+
+<!-- theme toggle (top-right corner) -->
+<button id="themeToggle"
+        title="Toggle theme"
+        style="position:fixed;top:1rem;right:1rem;z-index:9999;
+               background:var(--surface);border:1px solid var(--border);
+               color:var(--text-muted);border-radius:10px;
+               padding:.4rem .7rem;cursor:pointer;transition:all .18s"
+        onmouseenter="this.style.borderColor='var(--primary)';this.style.color='var(--primary)'"
+        onmouseleave="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">
+  <i class="fas fa-circle-half-stroke"></i>
+</button>
+
+<script>
+  (function () {
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var cur  = document.documentElement.getAttribute('data-theme') || 'dark';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+  })();
+</script>
+
+</body>
+</html>

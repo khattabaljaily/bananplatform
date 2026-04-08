@@ -1,0 +1,216 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}THEHUB{% endblock %} | THEHUB</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/app.css' %}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'core:home' %}">
+      THE<span class="brand-accent">H</span>UB
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
+      <i class="fas fa-bars" style="color:var(--text)"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="navmenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-2">
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.namespace == 'core' %}active{% endif %}" href="{% url 'core:home' %}">
+            <i class="fas fa-house me-1"></i> Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.resolver_match.namespace == 'cv_builder' %}active{% endif %}" href="{% url 'cv_builder:dashboard' %}">
+            <i class="fas fa-file-pen me-1"></i> CV Builder
+          </a>
+        </li>
+
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        {% if request.user.is_authenticated %}
+          {% if request.user.is_staff %}
+            <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded">Dashboard</a>
+          {% endif %}
+          <a href="{% url 'accounts:logout' %}" class="btn btn-outline-secondary btn-sm rounded">Logout</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm rounded">Sign In</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm rounded">Sign Up</a>
+        {% endif %}
+        <button id="themeToggle" class="btn btn-outline-secondary btn-sm rounded" type="button" title="Toggle theme">
+          <i class="fas fa-circle-half-stroke"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endblock %}
+
+{% if messages %}
+<div class="container" style="margin-top:1rem">
+  {% for msg in messages %}
+    <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags|default:'success' }}{% endif %} alert-dismissible fade show d-flex align-items-center gap-2" role="alert" style="font-size:.88rem">
+      <i class="fas {% if msg.tags == 'error' %}fa-circle-xmark{% elif msg.tags == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+      <span>{{ msg }}</span>
+      <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+{% block footer %}
+<footer class="text-center py-4 mt-5" style="border-top: 1px solid var(--border); color: var(--text-muted)">
+  <p style="font-size:1.05rem;font-weight:600">Developed by <a href="https://khattabaljaily.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Khattab Aljaily</a></p>
+</footer>
+{% endblock %}
+
+<div id="appLoader" class="app-loader">
+  <div class="app-loader-box">
+    <div class="spinner-border text-secondary" role="status"><span class="visually-hidden">Loading…</span></div>
+    <span id="appLoaderMsg">Loading…</span>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+  function __escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function showStatus(message, isError = false, targetId = 'statusBox') {
+    const box = document.getElementById(targetId);
+    if (!box) return;
+    const type = isError ? 'danger' : 'success';
+    const icon = isError ? 'fa-circle-xmark' : 'fa-circle-check';
+    box.innerHTML = `
+      <div class="alert alert-${type} alert-dismissible fade show d-flex align-items-center gap-2 mt-2" role="alert" style="font-size:.88rem">
+        <i class="fas ${icon}"></i>
+        <span>${__escapeHtml(message)}</span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>`;
+  }
+
+  async function copyToClipboard(value) {
+    const text = String(value ?? '').trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      showStatus('Link copied to clipboard.');
+    } catch (error) {
+      try {
+        const input = document.createElement('textarea');
+        input.value = text;
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.focus();
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+        showStatus('Link copied to clipboard.');
+      } catch (_err) {
+        showStatus('Copy failed.', true);
+      }
+    }
+  }
+
+  function initThemeToggle() {
+    const themeToggle = document.getElementById('themeToggle');
+    const currentTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+
+    if (!themeToggle) return;
+
+    themeToggle.addEventListener('click', function() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+  }
+  initThemeToggle();
+
+  // ── Global page loader ──────────────────────────────────────────────
+  const _loader = document.getElementById('appLoader');
+  const _loaderMsg = document.getElementById('appLoaderMsg');
+
+  function showLoader(msg) {
+    if (!_loader) return;
+    _loaderMsg.textContent = msg || 'Loading…';
+    _loader.classList.add('show');
+  }
+
+  function hideLoader() {
+    if (_loader) _loader.classList.remove('show');
+  }
+
+  // Page-transition: show loader on internal link clicks
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('javascript') || href.startsWith('mailto') || href.startsWith('tel')) return;
+    if (a.target === '_blank' || a.hasAttribute('data-bs-toggle') || a.hasAttribute('data-no-loader')) return;
+    try {
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+    } catch (_) { return; }
+    showLoader('Loading…');
+  });
+
+  // Form-submit: show loader on form submissions (skip AJAX forms)
+  document.addEventListener('submit', function (e) {
+    const form = e.target;
+    if (form.hasAttribute('data-no-loader')) return;
+    showLoader('Processing…');
+  });
+
+  // Hide on back/forward navigation restore
+  window.addEventListener('pageshow', hideLoader);
+
+  // Auto-dismiss any .alert.alert-dismissible after 6 seconds —
+  // covers both Django messages (static) and JS-injected alerts (dynamic).
+  function scheduleAlertDismiss(el) {
+    if (el._autoDismissScheduled) return;
+    el._autoDismissScheduled = true;
+    setTimeout(function () {
+      if (!document.body.contains(el)) return;
+      try { bootstrap.Alert.getOrCreateInstance(el).close(); } catch (_) { el.remove(); }
+    }, 6000);
+  }
+
+  // Existing alerts on page load
+  document.querySelectorAll('.alert.alert-dismissible').forEach(scheduleAlertDismiss);
+
+  // Future alerts injected by JavaScript (showStatus, AJAX responses, etc.)
+  new MutationObserver(function (mutations) {
+    mutations.forEach(function (m) {
+      m.addedNodes.forEach(function (node) {
+        if (node.nodeType !== 1) return;
+        if (node.matches('.alert.alert-dismissible')) { scheduleAlertDismiss(node); }
+        node.querySelectorAll && node.querySelectorAll('.alert.alert-dismissible').forEach(scheduleAlertDismiss);
+      });
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

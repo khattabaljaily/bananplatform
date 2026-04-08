@@ -1,0 +1,132 @@
+{% extends 'core/base.html' %}
+{% block title %}Activity Log{% endblock %}
+
+{% block extra_head %}
+<style>
+  .audit-action-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .audit-action-badge.is-success   { background: rgba(42,200,100,0.13); color: #2ac864; }
+  .audit-action-badge.is-danger    { background: rgba(220,53,69,0.13);  color: #e05a68; }
+  .audit-action-badge.is-warning   { background: rgba(255,190,50,0.13); color: #c8952a; }
+  .audit-action-badge.is-info      { background: rgba(80,160,230,0.13); color: #4aa0e0; }
+  .audit-action-badge.is-neutral   { background: rgba(150,150,170,0.13); color: var(--text-muted); }
+  .audit-action-badge.is-muted     { background: rgba(140,100,220,0.13); color: #9a7cd8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-3 py-lg-4">
+  <div class="container">
+
+    <div class="access-shell mb-4">
+      <div>
+        <span class="access-kicker">Administration</span>
+        <h1 class="h3 fw-bold mb-2 access-heading">Activity Log</h1>
+        <p class="mb-0 access-subtitle">Recent authentication and account-management activity.</p>
+      </div>
+      <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary access-action-btn">Back</a>
+    </div>
+
+    <div class="card access-table-card p-2 p-md-3 mb-3">
+      <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+        <div style="min-width:220px;flex:1">
+          <label class="form-label mb-1" style="font-size:0.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.06em">Filter by Action</label>
+          <select class="form-select form-select-sm" name="action" style="height:31px;padding-top:0;padding-bottom:0">
+            <option value="">All actions</option>
+            {% for value, label in action_choices %}
+              <option value="{{ value }}" {% if current_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="min-width:220px;flex:1">
+          <label class="form-label mb-1" style="font-size:0.8rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.06em">Filter by User</label>
+          <select class="form-select form-select-sm" name="user" style="height:31px;padding-top:0;padding-bottom:0">
+            <option value="">All users</option>
+            <option value="unknown" {% if current_user_filter == 'unknown' %}selected{% endif %}>Unknown</option>
+            {% for u in user_filter_options %}
+              <option value="{{ u.id }}" {% if current_user_filter == u.id|stringformat:'s' %}selected{% endif %}>{{ u.username }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="d-flex gap-2 flex-shrink-0 align-self-end">
+          <button class="btn btn-sm btn-primary access-mini-btn" type="submit" style="height:31px;padding-top:0;padding-bottom:0">Apply</button>
+          <a href="{% url 'accounts:admin_audit_logs' %}" class="btn btn-sm btn-outline-secondary access-mini-btn" style="height:31px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;justify-content:center">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="card access-table-card p-2 p-md-3">
+      <div class="table-responsive">
+        <table class="table access-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>User</th>
+              <th>Action</th>
+              <th>IP Address</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in logs %}
+              <tr>
+                <td><span class="access-date">{{ log.timestamp|date:'Y-m-d H:i:s' }}</span></td>
+                <td>
+                  {% if log.user %}
+                    <strong class="access-user-name">{{ log.user.username }}</strong>
+                  {% else %}
+                    <span class="access-muted">Unknown</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% with action=log.action %}
+                  {% if action == 'login_success' %}
+                    <span class="audit-action-badge is-success"><i class="fas fa-circle-check fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% elif action == 'login_failure' %}
+                    <span class="audit-action-badge is-danger"><i class="fas fa-circle-xmark fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% elif action == 'login_locked' %}
+                    <span class="audit-action-badge is-warning"><i class="fas fa-lock fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% elif action == 'logout' %}
+                    <span class="audit-action-badge is-neutral"><i class="fas fa-right-from-bracket fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% elif action == 'user_created' %}
+                    <span class="audit-action-badge is-info"><i class="fas fa-user-plus fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% elif action == 'user_deleted' %}
+                    <span class="audit-action-badge is-danger"><i class="fas fa-user-minus fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% elif action == 'user_updated' %}
+                    <span class="audit-action-badge is-info"><i class="fas fa-pen fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% elif action == 'user_reset' %}
+                    <span class="audit-action-badge is-warning"><i class="fas fa-rotate-right fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% elif action == 'user_activated' %}
+                    <span class="audit-action-badge is-success"><i class="fas fa-toggle-on fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% elif action == 'user_deactivated' %}
+                    <span class="audit-action-badge is-muted"><i class="fas fa-toggle-off fa-xs"></i>{{ log.get_action_display }}</span>
+                  {% else %}
+                    <span class="audit-action-badge is-neutral">{{ log.get_action_display }}</span>
+                  {% endif %}
+                  {% endwith %}
+                </td>
+                <td><span class="access-date">{{ log.ip_address|default:'—' }}</span></td>
+                <td><span class="access-user-meta">{{ log.details|default:'—' }}</span></td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center py-4 access-muted">No activity recorded.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

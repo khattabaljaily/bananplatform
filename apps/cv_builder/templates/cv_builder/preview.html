@@ -1,0 +1,267 @@
+{% extends 'core/base.html' %}
+{% block title %}Preview – {{ resume.title }}{% endblock %}
+
+{% block head_extra %}
+<style>
+.resume-preview {
+  background: #fff;
+  color: #222;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 48px 56px;
+  border-radius: 8px;
+  line-height: 1.5;
+  box-shadow: 0 4px 32px rgba(0,0,0,.18);
+}
+.rp-name { font-size: 2rem; font-weight: 700; color: #1a1a2e; margin: 0 0 2px; }
+.rp-headline { font-size: 1rem; color: #6c3fc5; margin: 0 0 8px; }
+.rp-contact { font-size: .82rem; color: #555; display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 4px; }
+.rp-section-title { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #6c3fc5; border-bottom: 2px solid #6c3fc5; padding-bottom: 4px; margin: 24px 0 12px; }
+.rp-section-title.first { margin-top: 20px; }
+.rp-job-title { font-weight: 700; font-size: .95rem; color: #1a1a2e; }
+.rp-company { color: #444; font-size: .875rem; }
+.rp-dates { color: #888; font-size: .8rem; }
+.rp-description { font-size: .875rem; color: #333; white-space: pre-line; margin: 6px 0 0; }
+.rp-skill-chip { display: inline-block; background: #f0eafa; color: #6c3fc5; border-radius: 4px; padding: 2px 10px; font-size: .8rem; margin: 2px 4px 2px 0; }
+.rp-lang-chip { display: inline-block; background: #f4f4f4; color: #444; border-radius: 4px; padding: 2px 10px; font-size: .8rem; margin: 2px 4px 2px 0; }
+.rp-divider { border: none; border-top: 1px solid #eee; margin: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="max-width:1300px">
+  <div class="row g-4">
+
+    <!-- Left: Preview -->
+    <div class="col-xl-8">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <a href="{% url 'cv_builder:edit_personal' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+          <i class="fas fa-edit me-1"></i>Edit
+        </a>
+        <a href="{% url 'cv_builder:export_pdf' resume.pk %}" class="btn btn-sm btn-primary">
+          <i class="fas fa-file-pdf me-1"></i>Download PDF
+        </a>
+        <span style="color:var(--text-muted);font-size:.85rem"><i class="fas fa-eye me-1"></i>Preview</span>
+        <div class="ms-auto">
+          <form method="post" action="{% url 'cv_builder:toggle_public' resume.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+              {% if resume.is_public %}<i class="fas fa-lock-open me-1" style="color:var(--primary)"></i>Public{% else %}<i class="fas fa-lock me-1"></i>Private{% endif %}
+            </button>
+          </form>
+          {% if resume.is_public %}
+          <small class="ms-2"><a href="{% url 'cv_builder:public_resume' resume.slug %}" target="_blank" style="color:var(--primary)"><i class="fas fa-external-link me-1"></i>Public link</a></small>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Resume body -->
+      <div class="resume-preview">
+        {% if personal %}
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <p class="rp-name">{{ personal.full_name }}</p>
+            {% if personal.headline %}<p class="rp-headline">{{ personal.headline }}</p>{% endif %}
+            <div class="rp-contact">
+              {% if personal.email %}<span><i class="fas fa-envelope me-1"></i>{{ personal.email }}</span>{% endif %}
+              {% if personal.phone %}<span><i class="fas fa-phone me-1"></i>{{ personal.phone }}</span>{% endif %}
+              {% if personal.location %}<span><i class="fas fa-map-pin me-1"></i>{{ personal.location }}</span>{% endif %}
+              {% if personal.website %}<span><i class="fas fa-globe me-1"></i>{{ personal.website }}</span>{% endif %}
+            </div>
+            {% if social_links %}
+            <div class="rp-contact">
+              {% for link in social_links %}
+              <span>{% if link.platform == 'linkedin' %}<i class="fab fa-linkedin me-1"></i>{% elif link.platform == 'github' %}<i class="fab fa-github me-1"></i>{% else %}<i class="fas fa-link me-1"></i>{% endif %}{{ link.url }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% if personal.photo %}
+          <img src="{{ personal.photo.url }}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #6c3fc5">
+          {% endif %}
+        </div>
+
+        {% if personal.summary %}
+        <div class="rp-section-title first">Professional Summary</div>
+        <p class="rp-description">{{ personal.summary }}</p>
+        {% endif %}
+        {% endif %}
+
+        {% if experiences %}
+        <div class="rp-section-title">Work Experience</div>
+        {% for exp in experiences %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <span class="rp-job-title">{{ exp.position }}</span>
+              <span class="rp-company ms-2">@ {{ exp.company }}</span>
+              {% if exp.location %}<span class="rp-dates ms-2">· {{ exp.location }}</span>{% endif %}
+            </div>
+            <span class="rp-dates">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</span>
+          </div>
+          {% if exp.description %}<p class="rp-description">{{ exp.description }}</p>{% endif %}
+        </div>
+        {% if not forloop.last %}<hr class="rp-divider">{% endif %}
+        {% endfor %}
+        {% endif %}
+
+        {% if educations %}
+        <div class="rp-section-title">Education</div>
+        {% for edu in educations %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between">
+            <div>
+              <span class="rp-job-title">{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</span><br>
+              <span class="rp-company">{{ edu.institution }}</span>
+              {% if edu.grade %}<span class="rp-dates ms-2">· {{ edu.grade }}</span>{% endif %}
+            </div>
+            <span class="rp-dates">{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% endif %}</span>
+          </div>
+          {% if edu.description %}<p class="rp-description mt-1">{{ edu.description }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if skills %}
+        <div class="rp-section-title">Skills</div>
+        {% regroup skills by get_category_display as skill_groups %}
+        {% for group in skill_groups %}
+        <div class="mb-2">
+          <small style="color:#888;font-size:.75rem">{{ group.grouper }}: </small>
+          {% for skill in group.list %}<span class="rp-skill-chip">{{ skill.name }}</span>{% endfor %}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if certifications %}
+        <div class="rp-section-title">Certifications</div>
+        {% for cert in certifications %}
+        <div class="mb-2">
+          <span class="rp-job-title">{{ cert.name }}</span>
+          <span class="rp-company ms-2">{{ cert.issuer }}</span>
+          {% if cert.issue_date %}<span class="rp-dates ms-2">· {{ cert.issue_date|date:"M Y" }}</span>{% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if projects %}
+        <div class="rp-section-title">Projects</div>
+        {% for proj in projects %}
+        <div class="mb-3">
+          <span class="rp-job-title">{{ proj.name }}</span>
+          {% if proj.role %}<span class="rp-company ms-2">{{ proj.role }}</span>{% endif %}
+          {% if proj.description %}<p class="rp-description">{{ proj.description }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if languages %}
+        <div class="rp-section-title">Languages</div>
+        {% for lang in languages %}
+        <span class="rp-lang-chip">{{ lang.name }} <span style="color:#aaa">({{ lang.get_level_display }})</span></span>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right: AI Panel -->
+    <div class="col-xl-4">
+
+      <!-- ATS Score card -->
+      <div class="p-4 mb-3" style="background:var(--surface);border:1px solid var(--border);border-radius:12px">
+        <h6 class="fw-bold mb-3" style="color:var(--text)"><i class="fas fa-chart-simple me-2" style="color:var(--primary)"></i>ATS Score</h6>
+        {% if resume.ats_score %}
+        <div class="text-center mb-3">
+          <div style="font-size:2.5rem;font-weight:800;color:{% if resume.ats_score >= 80 %}#22c55e{% elif resume.ats_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %}">{{ resume.ats_score }}</div>
+          <div style="color:var(--text-muted);font-size:.85rem">out of 100</div>
+        </div>
+        {% if resume.ats_feedback %}
+        <div class="mb-2">
+          <small class="fw-bold" style="color:#22c55e"><i class="fas fa-check me-1"></i>Strengths</small>
+          {% for s in resume.ats_feedback.strengths %}<div style="font-size:.8rem;color:var(--text);padding-left:1rem">{{ s }}</div>{% endfor %}
+        </div>
+        <div class="mb-2">
+          <small class="fw-bold" style="color:#ef4444"><i class="fas fa-times me-1"></i>Issues</small>
+          {% for w in resume.ats_feedback.weaknesses %}<div style="font-size:.8rem;color:var(--text);padding-left:1rem">{{ w }}</div>{% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+        <button class="btn w-100 btn-ai mt-2" onclick="runATS()"><i class="fas fa-robot me-1"></i>{% if resume.ats_score %}Re-run{% else %}Run{% endif %} ATS Check</button>
+        <div id="ats-loader" class="text-center mt-2 d-none">
+          <div class="spinner-border spinner-border-sm" style="color:var(--primary)"></div>
+          <small style="color:var(--text-muted)"> Analyzing resume...</small>
+        </div>
+      </div>
+
+      <!-- JD Match card -->
+      <div class="p-4" style="background:var(--surface);border:1px solid var(--border);border-radius:12px">
+        <h6 class="fw-bold mb-3" style="color:var(--text)"><i class="fas fa-bullseye me-2" style="color:var(--primary)"></i>Job Description Match</h6>
+        <form id="jd-form">
+          {% csrf_token %}
+          <textarea id="jd-text" placeholder="Paste a job description here to check how well your resume matches..." class="form-control mb-2" rows="5" style="font-size:.85rem"></textarea>
+          <button type="button" class="btn w-100 btn-ai" onclick="runJDMatch()"><i class="fas fa-percent me-1"></i>Check Match</button>
+        </form>
+        <div id="jd-result" class="mt-3 d-none">
+          <div class="text-center mb-2">
+            <span id="jd-score" style="font-size:2rem;font-weight:800;color:var(--primary)"></span>
+            <div style="color:var(--text-muted);font-size:.85rem">match score</div>
+          </div>
+          <div id="jd-detail" style="font-size:.82rem;color:var(--text)"></div>
+        </div>
+        <div id="jd-loader" class="text-center mt-2 d-none">
+          <div class="spinner-border spinner-border-sm" style="color:var(--primary)"></div>
+          <small style="color:var(--text-muted)"> Analyzing...</small>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const RESUME_ID = {{ resume.pk }};
+function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]').value; }
+
+async function runATS() {
+  document.getElementById('ats-loader').classList.remove('d-none');
+  try {
+    const r = await fetch("{% url 'cv_builder:ai_ats_score' %}", {
+      method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+      body: JSON.stringify({resume_id:RESUME_ID})
+    });
+    const data = await r.json();
+    if (data.ok) location.reload();
+    else alert(data.error || 'ATS check failed.');
+  } finally {
+    document.getElementById('ats-loader').classList.add('d-none');
+  }
+}
+
+async function runJDMatch() {
+  const jd = document.getElementById('jd-text').value.trim();
+  if (!jd) { alert('Please paste a job description.'); return; }
+  document.getElementById('jd-loader').classList.remove('d-none');
+  document.getElementById('jd-result').classList.add('d-none');
+  try {
+    const r = await fetch("{% url 'cv_builder:ai_jd_match' %}", {
+      method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+      body: JSON.stringify({resume_id:RESUME_ID, job_description:jd})
+    });
+    const data = await r.json();
+    if (data.ok && data.result) {
+      const res = data.result;
+      document.getElementById('jd-score').textContent = (res.match_score || 0) + '%';
+      let html = '';
+      if (res.matched_keywords?.length) html += `<div class="mb-2"><strong style="color:#22c55e">Matched:</strong> ${res.matched_keywords.join(', ')}</div>`;
+      if (res.missing_keywords?.length) html += `<div class="mb-2"><strong style="color:#ef4444">Missing:</strong> ${res.missing_keywords.join(', ')}</div>`;
+      if (res.recommendation) html += `<div style="color:var(--text-muted)">${res.recommendation}</div>`;
+      document.getElementById('jd-detail').innerHTML = html;
+      document.getElementById('jd-result').classList.remove('d-none');
+    } else alert(data.error || 'Match analysis failed.');
+  } finally {
+    document.getElementById('jd-loader').classList.add('d-none');
+  }
+}
+</script>
+{% endblock %}

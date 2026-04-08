@@ -1,0 +1,168 @@
+{% extends 'cv_builder/editor/base_editor.html' %}
+{% block title %}Personal Info – {{ resume.title }}{% endblock %}
+
+{% block editor_content %}
+<div class="editor-section-card">
+
+  <div class="mb-4">
+    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-user me-2" style="color:var(--primary)"></i>Personal Info</h5>
+    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Your contact details and professional profile.</p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" id="personal-form">
+    {% csrf_token %}
+
+    <!-- Photo + Name/Headline row -->
+    <div class="d-flex align-items-start gap-4 mb-4 flex-wrap flex-sm-nowrap">
+
+      <!-- Photo upload -->
+      <div class="flex-shrink-0 text-center" style="width:88px">
+        <div id="photo-wrap" style="width:88px;height:88px;border-radius:50%;border:2px solid var(--border);overflow:hidden;background:var(--surface);position:relative;cursor:pointer" onclick="document.getElementById('id_photo').click()" title="Click to change photo">
+          {% if form.instance.photo %}
+          <img id="photo-preview" src="{{ form.instance.photo.url }}" style="width:100%;height:100%;object-fit:cover">
+          {% else %}
+          <div id="photo-placeholder" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-muted)">
+            <i class="fas fa-user" style="font-size:1.6rem"></i>
+          </div>
+          {% endif %}
+          <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.45);padding:4px;text-align:center">
+            <i class="fas fa-camera" style="color:#fff;font-size:.65rem"></i>
+          </div>
+        </div>
+        <small style="color:var(--text-muted);font-size:.7rem;display:block;margin-top:.35rem">Click to upload</small>
+        {{ form.photo }}
+      </div>
+
+      <!-- Name + Headline -->
+      <div class="flex-grow-1 row g-3" style="min-width:0">
+        <div class="col-12 col-sm-6">
+          <div class="cv-label-row"><label class="cv-label" style="margin-bottom:0">Full Name *</label></div>
+          {{ form.full_name }}
+          {% if form.full_name.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.full_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-sm-6">
+          <div class="cv-label-row">
+            <label class="cv-label" style="margin-bottom:0">Professional Headline</label>
+            <button type="button" class="btn-ai-inline" onclick="aiField('headline')">
+              <i class="fas fa-wand-magic-sparkles"></i> AI
+            </button>
+          </div>
+          <div class="field-ai-wrap" id="wrap-headline">{{ form.headline }}</div>
+          {% if form.headline.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.headline.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="mb-3">
+      <div class="cv-label-row">
+        <label class="cv-label" style="margin-bottom:0">Professional Summary</label>
+        <button type="button" class="btn-ai-inline" onclick="aiField('summary')">
+          <i class="fas fa-wand-magic-sparkles"></i> Generate with AI
+        </button>
+      </div>
+      <div class="field-ai-wrap mt-1" id="wrap-summary">{{ form.summary }}</div>
+      <small style="color:var(--text-muted);font-size:.78rem">3–4 sentences about your experience and goals.</small>
+      {% if form.summary.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.summary.errors.0 }}</div>{% endif %}
+    </div>
+
+    <!-- Contact row -->
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-sm-6">
+        <label class="cv-label">Email</label>{{ form.email }}
+        {% if form.email.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-12 col-sm-6">
+        <label class="cv-label">Phone</label>{{ form.phone }}
+      </div>
+      <div class="col-12 col-sm-6">
+        <label class="cv-label">Location</label>{{ form.location }}
+      </div>
+      <div class="col-12 col-sm-6">
+        <label class="cv-label">Website / Portfolio</label>{{ form.website }}
+      </div>
+    </div>
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2 mb-3" style="font-size:.85rem;border-radius:6px">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="editor-actions">
+      <a href="{% url 'cv_builder:dashboard' %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+        <i class="fas fa-arrow-left me-1"></i>Dashboard
+      </a>
+      <div class="d-flex gap-2">
+        <a href="{% url 'cv_builder:edit_experience' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+          Experience <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+        <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px">
+          <i class="fas fa-check me-1"></i>Save
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+const RESUME_ID = {{ resume.pk }};
+const JOB_TITLE = "{{ resume.target_job_title|escapejs }}";
+function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]').value; }
+
+document.getElementById('id_photo').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wrap = document.getElementById('photo-wrap');
+    const ph = document.getElementById('photo-placeholder');
+    let img = document.getElementById('photo-preview');
+    if (!img) {
+      img = document.createElement('img');
+      img.id = 'photo-preview';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;position:absolute;inset:0';
+      if (ph) ph.replaceWith(img); else wrap.prepend(img);
+    }
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+async function aiField(field) {
+  const btn = event.target.closest('button');
+  const wrap = document.getElementById('wrap-' + field);
+  const input = document.getElementById('id_' + field);
+  if (!input) return;
+
+  const origHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  btn.disabled = true;
+  wrap.classList.add('field-ai-loading');
+
+  const url = field === 'headline'
+    ? "{% url 'cv_builder:ai_generate_headline' %}"
+    : "{% url 'cv_builder:ai_generate_summary' %}";
+
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrf()},
+      body: JSON.stringify({resume_id: RESUME_ID, job_title: JOB_TITLE, years_exp: '', skills: []})
+    });
+    const data = await r.json();
+    if (data.ok) {
+      input.value = data.text;
+      input.focus();
+      input.style.borderColor = 'var(--primary)';
+      setTimeout(() => { input.style.borderColor = ''; }, 2000);
+    } else {
+      alert('AI error: ' + (data.error || 'Unknown'));
+    }
+  } catch(e) { alert('Network error.'); }
+  finally {
+    btn.innerHTML = origHtml;
+    btn.disabled = false;
+    wrap.classList.remove('field-ai-loading');
+  }
+}
+</script>
+{% endblock %}

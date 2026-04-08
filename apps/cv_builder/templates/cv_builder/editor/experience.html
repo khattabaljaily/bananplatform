@@ -1,0 +1,150 @@
+{% extends 'cv_builder/editor/base_editor.html' %}
+{% block title %}Experience – {{ resume.title }}{% endblock %}
+
+{% block editor_content %}
+<div class="editor-section-card">
+
+  <div class="mb-4">
+    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-briefcase me-2" style="color:var(--primary)"></i>Work Experience</h5>
+    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Add your work history, most recent first.</p>
+  </div>
+
+  {% if experiences %}
+  <div class="mb-4">
+    {% for exp in experiences %}
+    <div class="entry-card">
+      <div class="entry-card-header">
+        <div style="min-width:0">
+          <p class="entry-card-title">{{ exp.position }}</p>
+          <p class="entry-card-sub">{{ exp.company }}{% if exp.location %} · {{ exp.location }}{% endif %}</p>
+          <p class="entry-card-dates">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</p>
+          {% if exp.description %}<p class="entry-card-desc">{{ exp.description|truncatechars:180 }}</p>{% endif %}
+        </div>
+        <form method="post" action="{% url 'cv_builder:delete_experience' resume.pk exp.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-delete-entry" onclick="return confirm('Delete this entry?')" title="Delete">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="form-section">
+    <p class="form-section-title">Add Experience</p>
+    <form method="post" id="exp-form">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-sm-6">
+          <label class="cv-label">Position / Job Title *</label>
+          {{ form.position }}
+          {% if form.position.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.position.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-sm-6">
+          <label class="cv-label">Company *</label>
+          {{ form.company }}
+          {% if form.company.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.company.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-sm-4">
+          <label class="cv-label">Location</label>
+          {{ form.location }}
+        </div>
+        <div class="col-6 col-sm-4">
+          <label class="cv-label">Start Date *</label>
+          {{ form.start_date }}
+          {% if form.start_date.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.start_date.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-6 col-sm-4">
+          <label class="cv-label">End Date</label>
+          {{ form.end_date }}
+          <div class="d-flex align-items-center gap-1 mt-1">
+            {{ form.is_current }}
+            <label for="id_is_current" style="color:var(--text-muted);font-size:.8rem;cursor:pointer">Currently working here</label>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="cv-label-row">
+            <label class="cv-label" style="margin-bottom:0">Description</label>
+            <button type="button" class="btn-ai-inline" onclick="aiExpDesc()">
+              <i class="fas fa-wand-magic-sparkles"></i> AI Generate
+            </button>
+          </div>
+          <div class="field-ai-wrap mt-1" id="wrap-description">
+            {{ form.description }}
+          </div>
+          <small style="color:var(--text-muted);font-size:.78rem">Describe responsibilities & achievements. AI can write this for you.</small>
+          {% if form.description.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.description.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger mt-3 py-2" style="font-size:.85rem;border-radius:6px">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="editor-actions">
+        <a href="{% url 'cv_builder:edit_personal' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+          <i class="fas fa-arrow-left me-1"></i>Personal
+        </a>
+        <div class="d-flex gap-2">
+          <a href="{% url 'cv_builder:edit_education' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+            Education <i class="fas fa-arrow-right ms-1"></i>
+          </a>
+          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px">
+            <i class="fas fa-plus me-1"></i>Add Entry
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const RESUME_ID = {{ resume.pk }};
+function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]').value; }
+
+document.getElementById('id_is_current').addEventListener('change', function() {
+  const endDate = document.getElementById('id_end_date');
+  endDate.disabled = this.checked;
+  if (this.checked) endDate.value = '';
+});
+
+async function aiExpDesc() {
+  const btn = event.target.closest('button');
+  const wrap = document.getElementById('wrap-description');
+  const textarea = document.getElementById('id_description');
+  const position = document.getElementById('id_position')?.value || '';
+  const company  = document.getElementById('id_company')?.value  || '';
+
+  if (!position) { alert('Please enter the Position/Job Title first.'); return; }
+
+  const origHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  btn.disabled = true;
+  wrap.classList.add('field-ai-loading');
+
+  try {
+    const r = await fetch("{% url 'cv_builder:ai_generate_exp_desc' %}", {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrf()},
+      body: JSON.stringify({resume_id: RESUME_ID, position, company, responsibilities: textarea.value})
+    });
+    const data = await r.json();
+    if (data.ok) {
+      textarea.value = data.text;
+      textarea.focus();
+      textarea.style.borderColor = 'var(--primary)';
+      setTimeout(() => { textarea.style.borderColor = ''; }, 2000);
+    } else {
+      alert('AI error: ' + (data.error || 'Unknown'));
+    }
+  } catch(e) { alert('Network error.'); }
+  finally {
+    btn.innerHTML = origHtml;
+    btn.disabled = false;
+    wrap.classList.remove('field-ai-loading');
+  }
+}
+</script>
+{% endblock %}

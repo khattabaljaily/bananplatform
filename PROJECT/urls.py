@@ -1,18 +1,19 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path, include
-from django.conf.urls.i18n import i18n_patterns
-from django.views.generic import RedirectView
+from django.urls import include, path
+
+handler400 = 'PROJECT.error_views.bad_request'
+handler403 = 'PROJECT.error_views.permission_denied'
+handler404 = 'PROJECT.error_views.page_not_found'
+handler500 = 'PROJECT.error_views.server_error'
 
 urlpatterns = [
-    path('i18n/', include('django.conf.urls.i18n')),
-    path('ddQ9r/', admin.site.urls),
+    path('', include('apps.core.urls')),
+    path('auth/', include('apps.accounts.urls')),
+    path('cv/', include('apps.cv_builder.urls', namespace='cv_builder')),
+    path(f"{settings.SECRET_URL_PREFIX}/", admin.site.urls),
 ]
 
-urlpatterns += i18n_patterns(
-    path('ddQ9r/', RedirectView.as_view(pattern_name='admin:index', permanent=False)),
-    path('accounts/', include('apps.accounts.urls', namespace='accounts')),
-    path('', include('apps.encryption_tool.urls', namespace='encryption_tool')),
-    path('tools/qr/', include('apps.qrtool.urls', namespace='qrtool')),
-    path('tools/surveys/', include('apps.surveys.urls', namespace='surveys')),
-    path('tools/todo/', include('apps.todo.urls', namespace='todo')),
-)
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

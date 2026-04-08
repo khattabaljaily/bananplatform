@@ -8,8 +8,8 @@ SECRETS_FILE = BASE_DIR / 'secrets.json'
 
 def load_secrets() -> dict:
     try:
-        with SECRETS_FILE.open(encoding='utf-8') as secrets_file:
-            return json.load(secrets_file)
+        with SECRETS_FILE.open(encoding='utf-8') as f:
+            return json.load(f)
     except FileNotFoundError as exc:
         raise ImproperlyConfigured('Create secrets.json in the project root.') from exc
 
@@ -25,43 +25,36 @@ def get_secret(key: str, default=None):
     raise ImproperlyConfigured(f'Missing "{key}" in secrets.json')
 
 
-
 SECRET_KEY = get_secret('SECRET_KEY')
 DEBUG = get_secret('DEBUG', False)
 ALLOWED_HOSTS = get_secret('ALLOWED_HOSTS', [])
+SECRET_URL_PREFIX = get_secret('SECRET_URL_PREFIX')
 
 
 def _build_default_csrf_trusted_origins(hosts):
     trusted_origins = []
-
     for host in hosts:
         host = str(host).strip()
         if not host or host == '*':
             continue
-
         if '://' in host:
             trusted_origins.append(host)
             continue
-
         if host.startswith('.'):
             host = f'*.{host[1:]}'
-
         trusted_origins.append(f'https://{host}')
         trusted_origins.append(f'http://{host}')
-
     return list(dict.fromkeys(trusted_origins))
 
 
 CSRF_TRUSTED_ORIGINS = get_secret(
     'CSRF_TRUSTED_ORIGINS',
-    _build_default_csrf_trusted_origins(ALLOWED_HOSTS)
+    _build_default_csrf_trusted_origins(ALLOWED_HOSTS),
 )
 
 if get_secret('USE_REVERSE_PROXY_SSL_HEADER', False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     USE_X_FORWARDED_HOST = True
-
-CSRF_FAILURE_VIEW = 'apps.encryption_tool.views.api_csrf_failure'
 
 
 INSTALLED_APPS = [
@@ -71,23 +64,21 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # ── project apps ───────────────────────────────────────────────
+    'apps.core',
     'apps.accounts',
-    'apps.qrtool',
-    'apps.surveys',
-    'apps.todo',
-    'apps.encryption_tool',
+    'apps.cv_builder',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'PROJECT.middleware.LoginRequiredMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'PROJECT.middleware.LoginRequiredMiddleware',
 ]
 
 ROOT_URLCONF = 'PROJECT.urls'
@@ -119,44 +110,57 @@ DATABASES = {
         'PASSWORD': DATABASE_CONFIG.get('PASSWORD', ''),
         'HOST': DATABASE_CONFIG.get('HOST', 'localhost'),
         'PORT': DATABASE_CONFIG.get('PORT', '3306'),
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+        },
     }
 }
 
 
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 8}},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-
-from django.utils.translation import gettext_lazy as _
-
-LANGUAGE_CODE = 'ar'
-
-LANGUAGES = [
-    ('ar', _('Arabic')),
-    ('en', _('English')),
-]
-
-LOCALE_PATHS = [
-    BASE_DIR / 'locale',
-]
-
+LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
-USE_I18N = True
-USE_L10N = True
+USE_I18N = False
 USE_TZ = True
-STATIC_URL = 'static/'
 
+STATIC_URL  = '/static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+MEDIA_URL   = 'media/'
+MEDIA_ROOT  = BASE_DIR / 'media'
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# ── Authentication ─────────────────────────────────────────────
 LOGIN_URL = 'accounts:login'
-LOGIN_REDIRECT_URL = 'encryption_tool:home'
+LOGIN_REDIRECT_URL = 'core:home'
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30   # 30 days
+SESSION_SAVE_EVERY_REQUEST = True
+
+CSRF_FAILURE_VIEW = 'PROJECT.error_views.csrf_failure'
+
+# ── Email ──────────────────────────────────────────────────────
+_email_cfg     = get_secret('EMAIL', {})
+_email_noreply = _email_cfg.get('NOREPLY', {})
+EMAIL_BACKEND       = _email_cfg.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST          = _email_noreply.get('HOST', '')
+EMAIL_PORT          = int(_email_noreply.get('PORT', 465))
+EMAIL_HOST_USER     = _email_noreply.get('USER', '')
+EMAIL_HOST_PASSWORD = _email_noreply.get('PASSWORD', '')
+EMAIL_USE_SSL       = str(_email_cfg.get('EMAIL_USE_SSL', 'True')).lower() == 'true'
+EMAIL_USE_TLS       = False
+DEFAULT_FROM_EMAIL  = f'THEHUB <{EMAIL_HOST_USER}>'
+
+# Recipient for link-tracker visit notifications
+LINK_TRACKER_NOTIFY_EMAIL = get_secret('LINK_TRACKER_NOTIFY_EMAIL', 'khattabaljaily@gmail.com')
+
+# ── AI / DeepSeek ──────────────────────────────────────────────
+DEEPSEEK_API_KEY = get_secret('DEEPSEEK_API_KEY', '')
+DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
+DEEPSEEK_MODEL   = 'deepseek-chat'

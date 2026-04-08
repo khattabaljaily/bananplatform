@@ -1,0 +1,296 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row g-0">
+
+    <!-- ── Sidebar ─────────────────────────────── -->
+    <div class="col-lg-2 col-md-3 pe-3 mb-4 mb-md-0">
+      <div class="card sticky-top" style="top:80px;border:1px solid var(--border);background:var(--card)">
+        <div class="card-body p-3">
+
+          <!-- Resume title -->
+          <div class="mb-3 pb-3" style="border-bottom:1px solid var(--border)">
+            <small style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px">Resume</small>
+            <p class="fw-bold mb-0 text-truncate" style="color:var(--text);font-size:.9rem" title="{{ resume.title }}">{{ resume.title }}</p>
+          </div>
+
+          <!-- Navigation -->
+          {% with sections=section %}
+          <nav class="d-flex flex-column gap-1">
+
+            <a href="{% url 'cv_builder:edit_personal' resume.pk %}"
+               class="editor-nav-link {% if section == 'personal' %}active{% endif %}">
+              <i class="fas fa-user w-icon"></i>Personal Info
+            </a>
+            <a href="{% url 'cv_builder:edit_experience' resume.pk %}"
+               class="editor-nav-link {% if section == 'experience' %}active{% endif %}">
+              <i class="fas fa-briefcase w-icon"></i>Experience
+              {% with c=resume.experiences.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
+            </a>
+            <a href="{% url 'cv_builder:edit_education' resume.pk %}"
+               class="editor-nav-link {% if section == 'education' %}active{% endif %}">
+              <i class="fas fa-graduation-cap w-icon"></i>Education
+              {% with c=resume.educations.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
+            </a>
+            <a href="{% url 'cv_builder:edit_skills' resume.pk %}"
+               class="editor-nav-link {% if section == 'skills' %}active{% endif %}">
+              <i class="fas fa-tools w-icon"></i>Skills
+              {% with c=resume.skills.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
+            </a>
+            <a href="{% url 'cv_builder:edit_certifications' resume.pk %}"
+               class="editor-nav-link {% if section == 'certifications' %}active{% endif %}">
+              <i class="fas fa-certificate w-icon"></i>Certifications
+              {% with c=resume.certifications.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
+            </a>
+            <a href="{% url 'cv_builder:edit_languages' resume.pk %}"
+               class="editor-nav-link {% if section == 'languages' %}active{% endif %}">
+              <i class="fas fa-language w-icon"></i>Languages
+              {% with c=resume.languages.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
+            </a>
+            <a href="{% url 'cv_builder:edit_projects' resume.pk %}"
+               class="editor-nav-link {% if section == 'projects' %}active{% endif %}">
+              <i class="fas fa-folder-open w-icon"></i>Projects
+              {% with c=resume.projects.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
+            </a>
+            <a href="{% url 'cv_builder:edit_social' resume.pk %}"
+               class="editor-nav-link {% if section == 'social' %}active{% endif %}">
+              <i class="fas fa-share-nodes w-icon"></i>Social Links
+              {% with c=resume.social_links.count %}{% if c %}<span class="count-badge">{{ c }}</span>{% endif %}{% endwith %}
+            </a>
+
+          </nav>
+          {% endwith %}
+
+          <!-- Divider -->
+          <div class="my-3" style="border-top:1px solid var(--border)"></div>
+
+          <!-- Quick actions -->
+          <div class="d-flex flex-column gap-2">
+            <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm w-100" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+              <i class="fas fa-eye me-1"></i>Preview
+            </a>
+            <a href="{% url 'cv_builder:export_pdf' resume.pk %}" class="btn btn-sm btn-primary w-100">
+              <i class="fas fa-file-pdf me-1"></i>Export PDF
+            </a>
+          </div>
+
+          <!-- ATS score widget -->
+          {% if resume.ats_score is not None %}
+          <div class="mt-3 pt-3" style="border-top:1px solid var(--border)">
+            <small style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase">ATS Score</small>
+            <div class="d-flex align-items-center gap-2 mt-1">
+              <div class="progress flex-fill" style="height:6px;background:var(--border)">
+                <div class="progress-bar
+                  {% if resume.ats_score >= 70 %}bg-success
+                  {% elif resume.ats_score >= 50 %}bg-warning
+                  {% else %}bg-danger{% endif %}"
+                  style="width:{{ resume.ats_score }}%"></div>
+              </div>
+              <span class="fw-bold
+                {% if resume.ats_score >= 70 %}text-success
+                {% elif resume.ats_score >= 50 %}text-warning
+                {% else %}text-danger{% endif %}"
+                style="font-size:.85rem">{{ resume.ats_score }}</span>
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Main content ───────────────────────── -->
+    <div class="col-lg-10 col-md-9">
+      {% block editor_content %}{% endblock %}
+    </div>
+
+  </div>
+</div>
+
+<style>
+/* ── Nav links ─────────────────────────────── */
+.editor-nav-link {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .42rem .6rem;
+  border-radius: 6px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 500;
+  transition: background .15s, color .15s;
+}
+.editor-nav-link:hover { background: var(--surface); color: var(--text); }
+.editor-nav-link.active { background: rgba(108,63,197,.15); color: var(--primary); }
+.w-icon { width: 16px; text-align: center; flex-shrink: 0; }
+.count-badge {
+  margin-left: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 4px;
+  font-size: .7rem;
+  padding: 1px 6px;
+}
+.editor-nav-link.active .count-badge { border-color: var(--primary); color: var(--primary); }
+
+/* ── AI inline button ───────────────────────── */
+.btn-ai-inline {
+  background: linear-gradient(135deg, #6c3fc5, #4a90d9);
+  color: #fff !important;
+  border: none;
+  font-size: .75rem;
+  padding: .2rem .55rem;
+  border-radius: 5px;
+  line-height: 1.4;
+  transition: opacity .2s;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-ai-inline:hover { opacity: .85; }
+.btn-ai-inline:disabled { opacity: .55; }
+
+/* ── Section card ──────────────────────────── */
+.editor-section-card {
+  background: var(--card, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+/* ── Form controls ─────────────────────────── */
+.cv-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: .5rem .75rem;
+  font-size: .9rem;
+  transition: border-color .15s;
+  outline: none;
+}
+.cv-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(108,63,197,.12); }
+.cv-input::placeholder { color: var(--text-muted); }
+.cv-input option { background: var(--surface); color: var(--text); }
+
+textarea.cv-input { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+/* override Django auto-generated field classes */
+.editor-section-card input[type="text"],
+.editor-section-card input[type="email"],
+.editor-section-card input[type="url"],
+.editor-section-card input[type="tel"],
+.editor-section-card input[type="number"],
+.editor-section-card input[type="month"],
+.editor-section-card input[type="date"],
+.editor-section-card select,
+.editor-section-card textarea {
+  width: 100%;
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  border-radius: 6px !important;
+  padding: .5rem .75rem !important;
+  font-size: .9rem !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: border-color .15s;
+}
+.editor-section-card input:focus,
+.editor-section-card select:focus,
+.editor-section-card textarea:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(108,63,197,.12) !important;
+}
+.editor-section-card textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+.editor-section-card select { cursor: pointer; }
+
+/* file input */
+.editor-section-card input[type="file"] { display: none; }
+
+/* form label */
+.cv-label {
+  display: block;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  margin-bottom: .35rem;
+}
+.cv-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .35rem;
+}
+.cv-label-row .cv-label { margin-bottom: 0; }
+
+/* entry card (experience/education/etc items) */
+.entry-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .85rem 1rem;
+  margin-bottom: .65rem;
+  transition: border-color .15s;
+}
+.entry-card:hover { border-color: rgba(108,63,197,.35); }
+.entry-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.entry-card-title { font-weight: 700; font-size: .92rem; color: var(--text); margin: 0 0 2px; }
+.entry-card-sub { font-size: .82rem; color: var(--text-muted); margin: 0; }
+.entry-card-dates { font-size: .78rem; color: var(--text-muted); white-space: nowrap; margin-top: 2px; }
+.entry-card-desc { font-size: .82rem; color: var(--text); margin-top: .4rem; white-space: pre-line; opacity: .85; }
+
+.btn-delete-entry {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: .2rem .45rem;
+  font-size: .8rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all .15s;
+}
+.btn-delete-entry:hover { border-color: #dc354555; color: #dc3545; background: rgba(220,53,69,.06); }
+
+/* form section divider */
+.form-section { border-top: 1px solid var(--border); padding-top: 1.25rem; margin-top: 1rem; }
+.form-section-title { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-bottom: 1rem; }
+
+/* action bar */
+.editor-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.1rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+/* AI loading indicator on textarea */
+.field-ai-wrap { position: relative; }
+.field-ai-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  border: 2px solid var(--primary);
+  pointer-events: none;
+  animation: ai-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes ai-pulse { from { opacity: .35; } to { opacity: 1; } }
+
+@media (max-width: 767px) {
+  .editor-section-card { padding: 1rem; }
+  .editor-actions { gap: .5rem; }
+  .editor-actions .btn { font-size: .85rem; padding: .4rem .75rem; }
+}
+</style>
+{% endblock %}

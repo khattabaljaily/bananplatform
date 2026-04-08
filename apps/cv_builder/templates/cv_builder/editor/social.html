@@ -1,0 +1,56 @@
+{% extends 'cv_builder/editor/base_editor.html' %}
+{% block title %}Social Links – {{ resume.title }}{% endblock %}
+{% block editor_content %}
+<div class="editor-section-card">
+  <div class="mb-4">
+    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-share-alt me-2" style="color:var(--primary)"></i>Social Links</h5>
+    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">LinkedIn, GitHub, portfolio, and other online profiles.</p>
+  </div>
+
+  {% if social_links %}
+  <div class="mb-4">
+    {% for link in social_links %}
+    <div class="entry-card">
+      <div class="entry-card-header">
+        <div style="min-width:0;display:flex;align-items:center;gap:10px">
+          <span style="font-size:1.2rem;color:var(--primary)">
+            {% if link.platform == 'linkedin' %}<i class="fab fa-linkedin"></i>
+            {% elif link.platform == 'github' %}<i class="fab fa-github"></i>
+            {% elif link.platform == 'twitter' %}<i class="fab fa-twitter"></i>
+            {% elif link.platform == 'portfolio' %}<i class="fas fa-globe"></i>
+            {% else %}<i class="fas fa-link"></i>{% endif %}
+          </span>
+          <div style="min-width:0">
+            <p class="entry-card-title" style="margin:0">{{ link.get_platform_display }}</p>
+            <a href="{{ link.url }}" target="_blank" style="color:var(--text-muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:260px">{{ link.url }}</a>
+          </div>
+        </div>
+        <form method="post" action="{% url 'cv_builder:delete_social' resume.pk link.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-delete-entry" onclick="return confirm('Delete?')" title="Delete"><i class="fas fa-trash-alt"></i></button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="form-section">
+    <p class="form-section-title">Add Link</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-sm-4"><label class="cv-label">Platform *</label>{{ form.platform }}</div>
+        <div class="col-12 col-sm-8"><label class="cv-label">URL *</label>{{ form.url }}{% if form.url.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.url.errors.0 }}</div>{% endif %}</div>
+      </div>
+      <div class="editor-actions">
+        <a href="{% url 'cv_builder:edit_projects' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>Projects</a>
+        <div class="d-flex gap-2">
+          <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-eye me-1"></i>Preview</a>
+          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px"><i class="fas fa-plus me-1"></i>Add</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

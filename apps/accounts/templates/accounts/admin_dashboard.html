@@ -1,0 +1,420 @@
+{% extends 'core/base.html' %}
+{% block title %}Access Control{% endblock %}
+
+{% block content %}
+<section class="py-3 py-lg-4">
+  <div class="container">
+    <div class="access-shell mb-4">
+      <div>
+        <span class="access-kicker">Administration</span>
+        <h1 class="h3 fw-bold mb-2 access-heading">Access Control</h1>
+        <p class="mb-0 access-subtitle">Manage authorized users, update account details, regenerate credentials, and remove old entries safely.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'accounts:admin_audit_logs' %}" class="btn btn-outline-secondary access-action-btn">Activity Log</a>
+        <button class="btn btn-primary access-action-btn" type="button" onclick="createUser()">Create User</button>
+      </div>
+    </div>
+
+    <div id="statusBox" class="mb-3"></div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="access-stat-card">
+          <span class="access-stat-label">Total users</span>
+          <strong class="access-stat-value" id="stat-total">{{ total_users }}</strong>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="access-stat-card">
+          <span class="access-stat-label">Active users</span>
+          <strong class="access-stat-value" id="stat-active">{{ active_users_count }}</strong>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="access-stat-card">
+          <span class="access-stat-label">Manager</span>
+          <strong class="access-stat-value">{{ request.user.username }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card access-table-card p-2 p-md-3 p-lg-4">
+      <div class="table-responsive">
+        <table class="table access-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Status</th>
+              <th>Security</th>
+              <th>Last login</th>
+              <th>Created</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+              <tr id="user-row-{{ user.id }}">
+                <td>
+                  <div class="access-user-cell">
+                    <div class="access-user-avatar">{{ user.username|slice:":2"|upper }}</div>
+                    <div>
+                      <strong class="access-user-name">{{ user.username }}</strong>
+                      <div class="access-user-meta">
+                        {% if user.is_staff %}Manager account{% else %}Standard account{% endif %}{% if user.email %} · {{ user.email }}{% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="access-status-badge {% if user.is_active %}is-active{% else %}is-disabled{% endif %}" id="status-{{ user.id }}">
+                    {% if user.is_active %}Active{% else %}Disabled{% endif %}
+                  </span>
+                </td>
+                <td>
+                  {% if user.is_staff %}
+                    <span class="access-security-text">Protected</span>
+                  {% else %}
+                    <span class="access-security-text">Code: {{ user.access_profile.secret_token }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if user.last_login %}
+                    <span class="access-date">{{ user.last_login|date:'Y-m-d H:i' }}</span>
+                  {% else %}
+                    <span class="access-muted">Never</span>
+                  {% endif %}
+                </td>
+                <td><span class="access-date">{{ user.date_joined|date:'Y-m-d H:i' }}</span></td>
+                <td class="text-end">
+                  <div class="d-flex flex-wrap justify-content-end gap-2">
+                    {% if not user.is_staff %}
+                      <button class="btn btn-sm btn-outline-secondary access-mini-btn" type="button" data-user-id="{{ user.id }}" data-username="{{ user.username }}" data-email="{{ user.email|default:'' }}" data-secret-token="{{ user.access_profile.secret_token }}" data-is-active="{% if user.is_active %}true{% else %}false{% endif %}" onclick="openUpdateModal(this)">Update</button>
+                      <button class="btn btn-sm btn-outline-primary access-mini-btn" type="button" onclick="resetUser({{ user.id }})">Reset</button>
+                      <button class="btn btn-sm btn-outline-danger access-mini-btn" type="button" data-user-id="{{ user.id }}" data-username="{{ user.username }}" onclick="openDeleteModal(this)">Delete</button>
+                    {% else %}
+                      <span class="access-muted">Protected</span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-5 access-muted">No users found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal fade" id="credentialsModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content access-modal-content">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Generated Credentials</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-4 align-items-center">
+          <div class="col-md-5 text-center">
+            <img id="qrCodeImage" src="" alt="QR Code" class="img-fluid rounded border p-2 bg-white">
+          </div>
+          <div class="col-md-7">
+            <pre id="credentialsText" class="p-3 rounded access-pre"></pre>
+            <div class="d-flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-primary" onclick="copyCredentials()">Copy</button>
+              <button type="button" class="btn btn-outline-secondary" onclick="printCredentials()">Print</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="updateUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content access-modal-content">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Update User</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="updateUserForm" autocomplete="off">
+          <input type="hidden" id="updateUserId">
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-control" id="updateUsername" maxlength="6">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Security Code</label>
+            <input type="text" class="form-control" id="updateSecretToken" maxlength="6">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="updateEmail" placeholder="Optional email">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New Password</label>
+            <input type="password" class="form-control" id="updatePassword" placeholder="Leave blank to keep current password">
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch" id="updateIsActive">
+            <label class="form-check-label" for="updateIsActive">Keep this account active</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitUserUpdate()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content access-modal-content">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title">Delete User</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="deleteUserId">
+        <p class="mb-2">This will permanently remove the selected user.</p>
+        <p class="mb-0 access-delete-target">User: <strong id="deleteUsername"></strong></p>
+      </div>
+      <div class="modal-footer border-secondary">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">Delete User</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  /* ── URL map (honours SECRET_URL_PREFIX via Django reverse) ── */
+  const _BASE_RESET  = "{% url 'accounts:admin_reset_user'  user_id=0 %}";
+  const _BASE_UPDATE = "{% url 'accounts:admin_update_user' user_id=0 %}";
+  const _BASE_DELETE = "{% url 'accounts:admin_delete_user' user_id=0 %}";
+  const urlReset  = id => _BASE_RESET .replace('/0/', `/${id}/`);
+  const urlUpdate = id => _BASE_UPDATE.replace('/0/', `/${id}/`);
+  const urlDelete = id => _BASE_DELETE.replace('/0/', `/${id}/`);
+
+  function getCsrfToken() {
+    return document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1] || '';
+  }
+
+  function showCredentials(data) {
+    document.getElementById('qrCodeImage').src = data.qr_code;
+    document.getElementById('credentialsText').textContent = data.credentials_text;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('credentialsModal')).show();
+  }
+
+  function buildUserRow(id, username, secretToken, email, isActive) {
+    const initials = username.slice(0, 2).toUpperCase();
+    const statusClass = isActive ? 'is-active' : 'is-disabled';
+    const statusText  = isActive ? 'Active' : 'Disabled';
+    const emailMeta   = email ? ` · ${email}` : '';
+    const updateAttrs = `data-user-id="${id}" data-username="${username}" data-email="${email}" data-secret-token="${secretToken}" data-is-active="${isActive}"`;
+    return `
+      <tr id="user-row-${id}">
+        <td>
+          <div class="access-user-cell">
+            <div class="access-user-avatar">${initials}</div>
+            <div>
+              <strong class="access-user-name">${username}</strong>
+              <div class="access-user-meta">Standard account${emailMeta}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="access-status-badge ${statusClass}" id="status-${id}">${statusText}</span></td>
+        <td><span class="access-security-text">Code: ${secretToken}</span></td>
+        <td><span class="access-muted">Never</span></td>
+        <td><span class="access-date">${new Date().toISOString().slice(0,16).replace('T',' ')}</span></td>
+        <td class="text-end">
+          <div class="d-flex flex-wrap justify-content-end gap-2">
+            <button class="btn btn-sm btn-outline-secondary access-mini-btn" type="button" ${updateAttrs} onclick="openUpdateModal(this)">Update</button>
+            <button class="btn btn-sm btn-outline-primary access-mini-btn" type="button" onclick="resetUser(${id})">Reset</button>
+            <button class="btn btn-sm btn-outline-danger access-mini-btn" type="button" data-user-id="${id}" data-username="${username}" onclick="openDeleteModal(this)">Delete</button>
+          </div>
+        </td>
+      </tr>`;
+  }
+
+  async function createUser() {
+    showLoader('Creating user…');
+    try {
+      const response = await fetch("{% url 'accounts:admin_add_user' %}", {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrfToken() }
+      });
+      const data = await response.json();
+      hideLoader();
+      if (!data.ok) { showStatus(data.error || 'Create failed.', true); return; }
+
+      // Inject new row at top of table without reload
+      const tbody = document.querySelector('.access-table tbody');
+      const emptyRow = tbody.querySelector('td[colspan]')?.closest('tr');
+      if (emptyRow) emptyRow.remove();
+      tbody.insertAdjacentHTML('afterbegin', buildUserRow(data.id || 0, data.username, data.secret_token, '', true));
+
+      // Update counters
+      const total  = document.getElementById('stat-total');
+      const active = document.getElementById('stat-active');
+      if (total)  total.textContent  = parseInt(total.textContent  || 0) + 1;
+      if (active) active.textContent = parseInt(active.textContent || 0) + 1;
+
+      showStatus('User created successfully.');
+      showCredentials(data);
+    } catch (error) {
+      hideLoader();
+      showStatus('Create failed.', true);
+    }
+  }
+
+  async function resetUser(userId) {
+    const response = await fetch(urlReset(userId), {
+      method: 'POST',
+      headers: { 'X-CSRFToken': getCsrfToken() }
+    });
+    const data = await response.json();
+    if (!data.ok) {
+      showStatus(data.error || 'Reset failed.', true);
+      return;
+    }
+    showStatus('Credentials regenerated successfully.');
+    showCredentials(data);
+  }
+
+  function openUpdateModal(button) {
+    document.getElementById('updateUserId').value = button.dataset.userId;
+    document.getElementById('updateUsername').value = button.dataset.username || '';
+    document.getElementById('updateSecretToken').value = button.dataset.secretToken || '';
+    document.getElementById('updateEmail').value = button.dataset.email || '';
+    document.getElementById('updatePassword').value = '';
+    document.getElementById('updateIsActive').checked = button.dataset.isActive === 'true';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('updateUserModal')).show();
+  }
+
+  async function submitUserUpdate() {
+    const userId = document.getElementById('updateUserId').value;
+    const payload = {
+      username: document.getElementById('updateUsername').value.trim(),
+      secret_token: document.getElementById('updateSecretToken').value.trim(),
+      email: document.getElementById('updateEmail').value.trim(),
+      password: document.getElementById('updatePassword').value,
+      is_active: document.getElementById('updateIsActive').checked,
+    };
+
+    const response = await fetch(urlUpdate(userId), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCsrfToken(),
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+    if (!data.ok) { showStatus(data.error || 'Update failed.', true); return; }
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('updateUserModal')).hide();
+
+    // Update row in-place
+    const u = data.user;
+    const row = document.getElementById(`user-row-${u.id}`);
+    if (row) {
+      const updateBtn = row.querySelector('[onclick="openUpdateModal(this)"]');
+      // Capture old active state BEFORE overwriting dataset
+      const wasActive = updateBtn?.dataset.isActive === 'true';
+
+      const initials = u.username.slice(0, 2).toUpperCase();
+      row.querySelector('.access-user-avatar').textContent = initials;
+      row.querySelector('.access-user-name').textContent   = u.username;
+      const meta = row.querySelector('.access-user-meta');
+      meta.textContent = 'Standard account' + (u.email ? ` · ${u.email}` : '');
+      const badge = row.querySelector('.access-status-badge');
+      badge.textContent = u.is_active ? 'Active' : 'Disabled';
+      badge.className   = `access-status-badge ${u.is_active ? 'is-active' : 'is-disabled'}`;
+      row.querySelector('.access-security-text').textContent = `Code: ${u.secret_token}`;
+      // Refresh data-* attrs on Update button for next edit
+      if (updateBtn) {
+        updateBtn.dataset.username    = u.username;
+        updateBtn.dataset.email       = u.email || '';
+        updateBtn.dataset.secretToken = u.secret_token;
+        updateBtn.dataset.isActive    = u.is_active;
+      }
+      // Update active counter if status changed
+      if (wasActive !== u.is_active) {
+        const active = document.getElementById('stat-active');
+        if (active) active.textContent = Math.max(0, parseInt(active.textContent || 0) + (u.is_active ? 1 : -1));
+      }
+    }
+
+    showStatus(data.message || 'User updated successfully.');
+  }
+
+  function openDeleteModal(button) {
+    document.getElementById('deleteUserId').value = button.dataset.userId;
+    document.getElementById('deleteUsername').textContent = button.dataset.username || '';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteUserModal')).show();
+  }
+
+  async function confirmDeleteUser() {
+    const userId = document.getElementById('deleteUserId').value;
+    const modal  = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteUserModal'));
+    modal.hide();
+    showLoader('Deleting user…');
+    try {
+      const response = await fetch(urlDelete(userId), {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrfToken() }
+      });
+      const data = await response.json();
+      hideLoader();
+      if (!data.ok) { showStatus(data.error || 'Delete failed.', true); return; }
+
+      // Remove row from DOM without reload
+      const deletedName = document.getElementById('deleteUsername').textContent;
+      const row = document.getElementById(`user-row-${userId}`);
+      if (row) {
+        const wasActive = row.querySelector('.access-status-badge')?.classList.contains('is-active');
+        row.remove();
+        const total  = document.getElementById('stat-total');
+        const active = document.getElementById('stat-active');
+        if (total)  total.textContent  = Math.max(0, parseInt(total.textContent  || 0) - 1);
+        if (active && wasActive) active.textContent = Math.max(0, parseInt(active.textContent || 0) - 1);
+        // Show empty state if no rows left
+        const tbody = document.querySelector('.access-table tbody');
+        if (!tbody.querySelector('tr')) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5 access-muted">No users found.</td></tr>';
+        }
+      }
+      showStatus(`User "${deletedName}" has been permanently deleted.`);
+    } catch (error) {
+      hideLoader();
+      showStatus('Delete failed — check console for details.', true);
+      console.error('Delete user error:', error);
+    }
+  }
+
+  function copyCredentials() {
+    copyToClipboard(document.getElementById('credentialsText').textContent);
+  }
+
+  function printCredentials() {
+    const content = document.getElementById('credentialsText').textContent;
+    const win = window.open('', '_blank');
+    win.document.write(`<pre>${content}</pre>`);
+    win.document.close();
+    win.print();
+  }
+</script>
+{% endblock %}

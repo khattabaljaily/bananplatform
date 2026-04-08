@@ -1,0 +1,52 @@
+{% extends 'cv_builder/editor/base_editor.html' %}
+{% block title %}Certifications – {{ resume.title }}{% endblock %}
+{% block editor_content %}
+<div class="editor-section-card">
+  <div class="mb-4">
+    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-certificate me-2" style="color:var(--primary)"></i>Certifications</h5>
+    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Professional certifications, licenses, and credentials.</p>
+  </div>
+
+  {% if certifications %}
+  <div class="mb-4">
+    {% for cert in certifications %}
+    <div class="entry-card">
+      <div class="entry-card-header">
+        <div style="min-width:0">
+          <p class="entry-card-title">{{ cert.name }}</p>
+          <p class="entry-card-sub">{{ cert.issuer }}</p>
+          <p class="entry-card-dates">{% if cert.issue_date %}{{ cert.issue_date|date:"M Y" }}{% endif %}{% if cert.expiry_date %} → {{ cert.expiry_date|date:"M Y" }}{% endif %}</p>
+          {% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank" style="color:var(--primary);font-size:.8rem"><i class="fas fa-link me-1"></i>Credential</a>{% endif %}
+        </div>
+        <form method="post" action="{% url 'cv_builder:delete_certification' resume.pk cert.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-delete-entry" onclick="return confirm('Delete?')" title="Delete"><i class="fas fa-trash-alt"></i></button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="form-section">
+    <p class="form-section-title">Add Certification</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-sm-6"><label class="cv-label">Certification Name *</label>{{ form.name }}{% if form.name.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.name.errors.0 }}</div>{% endif %}</div>
+        <div class="col-12 col-sm-6"><label class="cv-label">Issuer *</label>{{ form.issuer }}{% if form.issuer.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.issuer.errors.0 }}</div>{% endif %}</div>
+        <div class="col-6 col-sm-4"><label class="cv-label">Issue Date</label>{{ form.issue_date }}</div>
+        <div class="col-6 col-sm-4"><label class="cv-label">Expiry Date</label>{{ form.expiry_date }}</div>
+        <div class="col-12 col-sm-4"><label class="cv-label">Credential URL</label>{{ form.credential_url }}</div>
+      </div>
+      <div class="editor-actions">
+        <a href="{% url 'cv_builder:edit_skills' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>Skills</a>
+        <div class="d-flex gap-2">
+          <a href="{% url 'cv_builder:edit_languages' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">Languages <i class="fas fa-arrow-right ms-1"></i></a>
+          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px"><i class="fas fa-plus me-1"></i>Add</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

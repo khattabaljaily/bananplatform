@@ -1,0 +1,247 @@
+{% extends 'core/base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1 class="mb-3">THE<span class="brand-accent">H</span>UB</h1>
+    <p class="mb-4">Your hub for online services and tools.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <h5 class="fw-bold mb-4" style="color:var(--text)">Services</h5>
+    <div class="row g-3">
+
+      <!-- CV Builder -->
+      <div class="col-md-6 col-lg-4">
+        <a href="{% url 'cv_builder:dashboard' %}" class="text-decoration-none">
+          <div class="p-4 h-100" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;transition:border-color .2s,transform .2s" onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
+            <div style="width:48px;height:48px;background:rgba(108,63,197,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
+              <i class="fas fa-file-pen fa-lg" style="color:var(--primary)"></i>
+            </div>
+            <h6 class="fw-bold mb-1" style="color:var(--text)">CV Builder</h6>
+            <p style="color:var(--text-muted);font-size:.875rem;margin:0">Create professional resumes with AI-powered content. ATS scoring, PDF export, and public sharing.</p>
+          </div>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+  .btn-home-lt { background: #6c3fc5 !important; border: none !important; color: #fff !important; }
+  .btn-home-lt:hover { background: #5530a3 !important; color: #fff !important; }
+  .btn-home-18 { background: #c0602a !important; border: none !important; color: #fff !important; }
+  .btn-home-18:hover { background: #9f4f22 !important; color: #fff !important; }
+  .btn-home-19 { background: #2a7ac0 !important; border: none !important; color: #fff !important; }
+  .btn-home-19:hover { background: #22649d !important; color: #fff !important; }
+  .btn-home-20 { background: #5a3a9e !important; border: none !important; color: #fff !important; }
+  .btn-home-20:hover { background: #482f7f !important; color: #fff !important; }
+  .btn-home-21 { background: #c04a7c !important; border: none !important; color: #fff !important; }
+  .btn-home-21:hover { background: #9a3b60 !important; color: #fff !important; }
+  .btn-home-22 { background: #1e7e5e !important; border: none !important; color: #fff !important; }
+  .btn-home-22:hover { background: #175f47 !important; color: #fff !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1 class="mb-3">I<span class="brand-accent">TOOLS</span></h1>
+    <p class="mb-4">Comprehensive online research and data analysis toolkit.</p>
+  </div>
+</section>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-3 justify-content-center">
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#6c3fc5"><i class="fas fa-map-pin"></i></div>
+          <h5 class="fw-bold">Link Tracker</h5>
+          <p style="color:var(--text-muted)">Create trackable links and monitor visitor geolocation, device info, and GPS coordinates in real time.</p>
+          <a href="{% url 'link_tracker:index' %}" class="btn btn-home-lt mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#2a9d8f"><i class="fas fa-globe"></i></div>
+          <h5 class="fw-bold">Web Intel Aggregator</h5>
+          <p style="color:var(--text-muted)">Collect news and trends from public feeds with keyword filtering and quick review.</p>
+          <a href="{% url 'web_intel_aggregator:index' %}" class="btn btn-home-1 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#b07d3a"><i class="fas fa-network-wired"></i></div>
+          <h5 class="fw-bold">Domain DNS Toolkit</h5>
+          <p style="color:var(--text-muted)">Check WHOIS (RDAP), DNS records (A/AAAA/CNAME/MX/TXT/NS), and SSL certificate details for any domain.</p>
+          <a href="{% url 'domain_dns_toolkit:index' %}" class="btn btn-home-2 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#4a7fcb"><i class="fas fa-layer-group"></i></div>
+          <h5 class="fw-bold">Web Surface Analyzer</h5>
+          <p style="color:var(--text-muted)">Unified URL inspection, technology fingerprinting, and link intent classification from a single analysis workspace.</p>
+          <a href="{% url 'web_surface_analyzer:index' %}" class="btn btn-home-3 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#2e86ab"><i class="fas fa-box-archive"></i></div>
+          <h5 class="fw-bold">Webpage Archiver</h5>
+          <p style="color:var(--text-muted)">Capture and preserve live snapshots of webpages with full content archiving and recent archive browsing.</p>
+          <a href="{% url 'webpage_archiver:index' %}" class="btn btn-home-3 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#b06040"><i class="fas fa-location-dot"></i></div>
+          <h5 class="fw-bold">IP Geo ASN Lookup</h5>
+          <p style="color:var(--text-muted)">Lookup geolocation, ASN, ISP, timezone, and reverse DNS details for IPv4 and IPv6 addresses.</p>
+          <a href="{% url 'ip_geo_asn_lookup:index' %}" class="btn btn-home-5 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#7258a8"><i class="fas fa-bullhorn"></i></div>
+          <h5 class="fw-bold">Paste Social Monitor</h5>
+          <p style="color:var(--text-muted)">Monitor public feeds for keywords and surface relevant mentions for research purposes.</p>
+          <a href="{% url 'paste_social_monitor:index' %}" class="btn btn-home-6 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#a8546a"><i class="fas fa-fingerprint"></i></div>
+          <h5 class="fw-bold">Tech Stack Fingerprinter</h5>
+          <p style="color:var(--text-muted)">Identify technologies used by websites from headers, scripts, and metadata signatures.</p>
+          <a href="{% url 'tech_stack_fingerprinter:index' %}" class="btn btn-home-7 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#3a7fa0"><i class="fas fa-id-card"></i></div>
+          <h5 class="fw-bold">Identity Radar</h5>
+          <p style="color:var(--text-muted)">Search for usernames and identifiers across public web and open sources.</p>
+          <a href="{% url 'identity_radar:index' %}" class="btn btn-home-8 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#5d8f52"><i class="fas fa-image"></i></div>
+          <h5 class="fw-bold">Screenshot to Text OCR Inspector</h5>
+          <p style="color:var(--text-muted)">Extract text and data elements from images using optical character recognition.</p>
+          <a href="{% url 'screenshot_to_text_ocr_inspector:index' %}" class="btn btn-home-10 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#8d5e78"><i class="fas fa-mask"></i></div>
+          <h5 class="fw-bold">Brand Impersonation Checker</h5>
+          <p style="color:var(--text-muted)">Generate domain variants and analyze their properties for research purposes.</p>
+          <a href="{% url 'brand_impersonation_checker:index' %}" class="btn btn-home-11 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#6a9d47"><i class="fas fa-gauge-high"></i></div>
+          <h5 class="fw-bold">Domain Risk Score Engine</h5>
+          <p style="color:var(--text-muted)">Analyze domains using lexical, DNS, and web accessibility signals for assessment.</p>
+          <a href="{% url 'domain_risk_score_engine:index' %}" class="btn btn-home-12 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#8d6246"><i class="fas fa-user-secret"></i></div>
+          <h5 class="fw-bold">Email Fraud Investigation Suite</h5>
+          <p style="color:var(--text-muted)">Analyze email headers (SPF/DKIM/DMARC), links, attachments, and sender infrastructure for research.</p>
+          <a href="{% url 'email_fraud_investigation_suite:index' %}" class="btn btn-home-13 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#c84e40"><i class="fas fa-file-shield"></i></div>
+          <h5 class="fw-bold">Malicious Document Analyzer</h5>
+          <p style="color:var(--text-muted)">Analyze documents for embedded content, scripts, macros, and structural patterns.</p>
+          <a href="{% url 'malicious_document_analyzer:index' %}" class="btn btn-home-15 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#d4a520"><i class="fas fa-credit-card"></i></div>
+          <h5 class="fw-bold">Payment Fraud Surface Checker</h5>
+          <p style="color:var(--text-muted)">Analyze merchant domains for DNS configuration, SSL certificates, and infrastructure properties.</p>
+          <a href="{% url 'payment_fraud_surface_checker:index' %}" class="btn btn-home-16 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#6b8a4f"><i class="fas fa-fingerprint"></i></div>
+          <h5 class="fw-bold">Sensitive Data Footprint Finder</h5>
+          <p style="color:var(--text-muted)">Search public sources for data exposure and collection records for monitoring purposes.</p>
+          <a href="{% url 'sensitive_data_footprint_finder:index' %}" class="btn btn-home-17 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#c0602a"><i class="fas fa-camera"></i></div>
+          <h5 class="fw-bold">EXIF Metadata Extractor</h5>
+          <p style="color:var(--text-muted)">Extract GPS coordinates, camera make/model, timestamps, and privacy risk indicators from image EXIF metadata.</p>
+          <a href="{% url 'exif_metadata_extractor:index' %}" class="btn btn-home-18 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#2a7ac0"><i class="fas fa-qrcode"></i></div>
+          <h5 class="fw-bold">QR Code Analyzer</h5>
+          <p style="color:var(--text-muted)">Decode QR codes and barcodes, identify content types, and extract embedded data.</p>
+          <a href="{% url 'qr_code_analyzer:index' %}" class="btn btn-home-19 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#5a3a9e"><i class="fas fa-sitemap"></i></div>
+          <h5 class="fw-bold">Subdomain Enumerator</h5>
+          <p style="color:var(--text-muted)">Discover subdomains using Certificate Transparency logs and DNS queries for domain research.</p>
+          <a href="{% url 'subdomain_enumerator:index' %}" class="btn btn-home-20 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#c04a7c"><i class="fas fa-user-check"></i></div>
+          <h5 class="fw-bold">Social Media Verification Validator</h5>
+          <p style="color:var(--text-muted)">Analyze social media account profiles and characteristics for research purposes.</p>
+          <a href="{% url 'social_media_verification_validator:index' %}" class="btn btn-home-21 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center home-tool-card">
+          <div class="mb-2 tool-icon" style="color:#7e57c2"><i class="fas fa-code"></i></div>
+          <h5 class="fw-bold">JSON Explorer</h5>
+          <p style="color:var(--text-muted)">Paste or upload JSON to explore, search, format, convert to table, and analyze structure &mdash; entirely in the browser.</p>
+          <a href="{% url 'json_explorer:index' %}" class="btn btn-home-22 mt-2 home-tool-btn">Open Tool</a>
+        </div>
+      </div>
+
+{% endblock %}

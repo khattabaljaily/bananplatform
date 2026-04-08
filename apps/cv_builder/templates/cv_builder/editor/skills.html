@@ -1,0 +1,131 @@
+{% extends 'cv_builder/editor/base_editor.html' %}
+{% block title %}Skills – {{ resume.title }}{% endblock %}
+
+{% block editor_content %}
+<div class="editor-section-card">
+
+  <div class="d-flex align-items-start justify-content-between mb-4 gap-2 flex-wrap">
+    <div>
+      <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-tools me-2" style="color:var(--primary)"></i>Skills</h5>
+      <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Technical and soft skills relevant to your target role.</p>
+    </div>
+    <button type="button" class="btn-ai-inline" style="padding:.3rem .7rem" onclick="aiSuggestSkills()">
+      <i class="fas fa-wand-magic-sparkles"></i> Suggest Skills
+    </button>
+  </div>
+
+  {% if skills %}
+  <div class="mb-4">
+    {% regroup skills by get_category_display as skill_groups %}
+    {% for group in skill_groups %}
+    <div class="mb-3">
+      <small class="cv-label">{{ group.grouper }}</small>
+      <div class="d-flex flex-wrap gap-2 mt-1">
+        {% for skill in group.list %}
+        <div class="d-flex align-items-center gap-1" style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);border-radius:5px;padding:3px 10px">
+          <span class="skill-name" style="color:var(--text);font-size:.85rem">{{ skill.name }}</span>
+          <span style="color:var(--text-muted);font-size:.72rem;margin-left:4px">{{ skill.level }}/5</span>
+          <form method="post" action="{% url 'cv_builder:delete_skill' resume.pk skill.pk %}" class="d-inline ms-1">
+            {% csrf_token %}
+            <button type="submit" style="background:none;border:none;color:var(--text-muted);padding:0 2px;font-size:.7rem;cursor:pointer;line-height:1" title="Remove">
+              <i class="fas fa-times"></i>
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- AI Suggestions -->
+  <div id="ai-skills-area" class="d-none mb-4 p-3" style="background:rgba(108,63,197,.06);border:1px solid rgba(108,63,197,.25);border-radius:8px">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <i class="fas fa-robot" style="color:var(--primary);font-size:.85rem"></i>
+      <small class="fw-bold" style="color:var(--primary)">AI Suggestions — click to fill form</small>
+      <button type="button" style="background:none;border:none;color:var(--text-muted);margin-left:auto;font-size:.8rem;cursor:pointer" onclick="document.getElementById('ai-skills-area').classList.add('d-none')">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div id="ai-skills-chips" class="d-flex flex-wrap gap-2"></div>
+  </div>
+
+  <div class="form-section">
+    <p class="form-section-title">Add Skill</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-sm-5">
+          <label class="cv-label">Skill Name *</label>{{ form.name }}
+          {% if form.name.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-sm-4">
+          <label class="cv-label">Category</label>{{ form.category }}
+        </div>
+        <div class="col-12 col-sm-3">
+          <label class="cv-label">Level (1–5)</label>{{ form.level }}
+        </div>
+      </div>
+
+      <div class="editor-actions">
+        <a href="{% url 'cv_builder:edit_education' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+          <i class="fas fa-arrow-left me-1"></i>Education
+        </a>
+        <div class="d-flex gap-2">
+          <a href="{% url 'cv_builder:edit_certifications' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+            Certifications <i class="fas fa-arrow-right ms-1"></i>
+          </a>
+          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px">
+            <i class="fas fa-plus me-1"></i>Add
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const RESUME_ID = {{ resume.pk }};
+const JOB_TITLE = "{{ resume.target_job_title|escapejs }}";
+function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]').value; }
+
+async function aiSuggestSkills() {
+  const btn = event.target.closest('button');
+  const existing = [...document.querySelectorAll('.skill-name')].map(e => e.textContent.trim());
+  const origHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  btn.disabled = true;
+  try {
+    const r = await fetch("{% url 'cv_builder:ai_suggest_skills' %}", {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrf()},
+      body: JSON.stringify({resume_id: RESUME_ID, job_title: JOB_TITLE, existing_skills: existing})
+    });
+    const data = await r.json();
+    if (data.ok && data.skills?.length) {
+      const chips = document.getElementById('ai-skills-chips');
+      chips.innerHTML = '';
+      data.skills.forEach(s => {
+        const btn2 = document.createElement('button');
+        btn2.type = 'button';
+        btn2.style.cssText = 'background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:5px;padding:3px 10px;font-size:.82rem;cursor:pointer;transition:all .15s';
+        btn2.textContent = s;
+        btn2.onclick = () => {
+          document.getElementById('id_name').value = s;
+          document.querySelectorAll('#ai-skills-chips button').forEach(b => b.style.borderColor = 'var(--border)');
+          btn2.style.borderColor = 'var(--primary)';
+          btn2.style.color = 'var(--primary)';
+        };
+        chips.appendChild(btn2);
+      });
+      document.getElementById('ai-skills-area').classList.remove('d-none');
+    } else { alert(data.error || 'No suggestions returned.'); }
+  } catch(e) { alert('Network error.'); }
+  finally {
+    btn.innerHTML = origHtml;
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

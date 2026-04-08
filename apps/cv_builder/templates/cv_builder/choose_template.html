@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+{% block title %}Choose Template – CV Builder{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold" style="color:var(--text)">Choose a Template</h2>
+      <p style="color:var(--text-muted)">Select a design for your resume. You can change it anytime.</p>
+    </div>
+
+    {% if templates %}
+    <div class="row g-4 justify-content-center">
+      {% for tpl in templates %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 template-card" style="border:2px solid var(--border);background:var(--card);cursor:pointer;transition:border-color .2s,transform .2s"
+             onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-4px)'"
+             onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
+          <!-- Preview image -->
+          <div class="text-center p-3" style="height:220px;background:var(--surface);border-radius:8px 8px 0 0;overflow:hidden">
+            {% if tpl.preview_image %}
+            <img src="{{ tpl.preview_image.url }}" alt="{{ tpl.name }}" style="max-height:200px;object-fit:contain">
+            {% else %}
+            <div class="d-flex align-items-center justify-content-center h-100" style="color:var(--text-muted)">
+              <div>
+                <i class="fas fa-file-alt fa-4x mb-2 d-block"></i>
+                <small>{{ tpl.name }}</small>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          <div class="card-body text-center">
+            <h5 class="fw-bold mb-1" style="color:var(--text)">{{ tpl.name }}</h5>
+            {% if tpl.description %}
+            <p style="color:var(--text-muted);font-size:.85rem">{{ tpl.description }}</p>
+            {% endif %}
+            <a href="{% url 'cv_builder:create_resume' tpl.pk %}" class="btn btn-primary w-100 mt-2">
+              Use This Template
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- No templates in DB yet – offer a default -->
+    <div class="row g-4 justify-content-center">
+      {% for style in default_styles %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 text-center p-4" style="border:2px solid var(--border);background:var(--card)">
+          <i class="fas fa-file-alt fa-4x mb-3" style="color:var(--primary)"></i>
+          <h5 class="fw-bold" style="color:var(--text)">{{ style }}</h5>
+          <p style="color:var(--text-muted);font-size:.85rem">A clean, professional layout.</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <p style="color:var(--text-muted)">No templates configured yet. Please add templates via the admin panel.</p>
+      <a href="{% url 'cv_builder:dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

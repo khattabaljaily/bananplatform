@@ -1,0 +1,77 @@
+{% extends 'cv_builder/editor/base_editor.html' %}
+{% block title %}Projects – {{ resume.title }}{% endblock %}
+{% block editor_content %}
+<div class="editor-section-card">
+  <div class="mb-4">
+    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-code me-2" style="color:var(--primary)"></i>Projects</h5>
+    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Highlight personal or professional projects you have worked on.</p>
+  </div>
+
+  {% if projects %}
+  <div class="mb-4">
+    {% for proj in projects %}
+    <div class="entry-card">
+      <div class="entry-card-header">
+        <div style="min-width:0">
+          <p class="entry-card-title">{{ proj.name }}</p>
+          {% if proj.role %}<p class="entry-card-sub">{{ proj.role }}</p>{% endif %}
+          <p class="entry-card-dates">{% if proj.start_date %}{{ proj.start_date|date:"M Y" }}{% endif %}{% if proj.end_date %} → {{ proj.end_date|date:"M Y" }}{% endif %}</p>
+          {% if proj.description %}<p class="entry-card-desc">{{ proj.description|truncatechars:120 }}</p>{% endif %}
+          {% if proj.url %}<a href="{{ proj.url }}" target="_blank" style="color:var(--primary);font-size:.8rem"><i class="fas fa-external-link-alt me-1"></i>View Project</a>{% endif %}
+        </div>
+        <form method="post" action="{% url 'cv_builder:delete_project' resume.pk proj.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-delete-entry" onclick="return confirm('Delete?')" title="Delete"><i class="fas fa-trash-alt"></i></button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="form-section">
+    <p class="form-section-title">Add Project</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-sm-6"><label class="cv-label">Project Name *</label>{{ form.name }}{% if form.name.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.name.errors.0 }}</div>{% endif %}</div>
+        <div class="col-12 col-sm-6"><label class="cv-label">Your Role</label>{{ form.role }}</div>
+        <div class="col-12"><label class="cv-label">Project URL</label>{{ form.url }}</div>
+        <div class="col-6 col-sm-4"><label class="cv-label">Start Date</label>{{ form.start_date }}</div>
+        <div class="col-6 col-sm-4"><label class="cv-label">End Date</label>{{ form.end_date }}</div>
+        <div class="col-12">
+          <div class="cv-label-row">
+            <label class="cv-label">Description</label>
+            <button type="button" class="btn-ai-inline" onclick="aiProjDesc()"><i class="fas fa-magic"></i> AI</button>
+          </div>
+          <div class="field-ai-wrap"><textarea id="id_description" name="description" rows="3">{{ form.description.value|default:'' }}</textarea></div>
+        </div>
+      </div>
+      <div class="editor-actions">
+        <a href="{% url 'cv_builder:edit_languages' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>Languages</a>
+        <div class="d-flex gap-2">
+          <a href="{% url 'cv_builder:edit_social' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">Social <i class="fas fa-arrow-right ms-1"></i></a>
+          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px"><i class="fas fa-plus me-1"></i>Add</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function aiProjDesc() {
+  const name = document.getElementById('id_name')?.value || '';
+  const role = document.getElementById('id_role')?.value || '';
+  const ta = document.getElementById('id_description');
+  if (!ta) return;
+  const wrap = ta.closest('.field-ai-wrap');
+  if (wrap) wrap.classList.add('field-ai-loading');
+  fetch("{% url 'cv_builder:ai_generate_proj_desc' %}", {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+    body: JSON.stringify({field:'project_description', project_name: name, role: role})
+  }).then(r=>r.json()).then(d=>{
+    if (d.text) { ta.value = d.text; ta.style.borderColor='#6c3fc5'; setTimeout(()=>{ta.style.borderColor='';},2000); }
+  }).finally(()=>{ if(wrap) wrap.classList.remove('field-ai-loading'); });
+}
+</script>
+{% endblock %}

@@ -1,56 +1,53 @@
-{% load i18n %}
-{% get_current_language as LANGUAGE_CODE %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" {% if LANGUAGE_CODE == 'ar' %}dir="rtl"{% else %}dir="ltr"{% endif %}>
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% trans "Login" %} | THEHUB</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/{% if LANGUAGE_CODE == 'ar' %}bootstrap.rtl.min.css{% else %}bootstrap.min.css{% endif %}" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <style>
-    body { background:#0e0e1a; color:#e8e8f5; font-family:'Cairo','Segoe UI',sans-serif; min-height:100vh; display:flex; align-items:center; }
-    .auth-card { background:#16162a; border:1px solid #2e2e50; border-radius:16px; }
-    .form-control { background:#1e1e38; border:1px solid #2e2e50; color:#e8e8f5; }
-    .form-control:focus { background:#1e1e38; color:#e8e8f5; border-color:#6c3fc5; box-shadow:0 0 0 .2rem rgba(108,63,197,.25); }
-    .btn-primary { background:#6c3fc5; border-color:#6c3fc5; }
-    .muted { color:#9090bb; font-size:.9rem; }
-  </style>
-</head>
-<body>
-  <div class="container py-4">
-    <div class="row justify-content-center">
-      <div class="col-12 col-sm-10 col-md-7 col-lg-5">
-        <div class="auth-card p-4 p-md-5">
-          <h4 class="mb-2 text-center"><i class="fas fa-user-shield me-2"></i>THEHUB</h4>
-          <p class="muted text-center mb-4">{% trans "Simple login: if username is new, account will be created automatically." %}</p>
+{% extends 'core/base.html' %}
+{% block title %}Sign In{% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
 
-          {% if messages %}
-            {% for message in messages %}
-              <div class="alert alert-danger py-2">{{ message }}</div>
-            {% endfor %}
-          {% endif %}
-
-          <form method="post" autocomplete="off">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ next }}">
-
-            <div class="mb-3">
-              <label class="form-label">{% trans "Username" %}</label>
-              <input type="text" name="username" class="form-control" required minlength="3" autofocus>
-            </div>
-            <div class="mb-4">
-              <label class="form-label">{% trans "Password" %}</label>
-              <input type="password" name="password" class="form-control" required minlength="4">
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100">
-              <i class="fas fa-right-to-bracket me-1"></i> {% trans "Continue" %}
-            </button>
-          </form>
-        </div>
+{% block content %}
+<section class="login-screen py-5">
+  <div class="container" style="max-width: 460px;">
+    <div class="card login-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <a href="/" class="text-decoration-none">
+          <h1 class="h2 fw-bold mb-1" style="color:var(--secondary)">THE<span class="brand-accent">H</span>UB</h1>
+        </a>
+        <p class="mb-0" style="color:var(--text-muted);font-size:.9rem">Welcome back. Sign in to continue.</p>
       </div>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+
+        <div class="mb-3">
+          <label class="form-label">Email address</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:', ' }}</div>{% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Password</label>
+          {{ form.password }}
+          {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:', ' }}</div>{% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Sign In</button>
+      </form>
+
+      <p class="text-center mt-2 mb-1" style="font-size:.9rem">
+        <a href="{% url 'accounts:password_reset' %}">Forgot your password?</a>
+      </p>
+
+      <p class="text-center mt-3 mb-0" style="font-size:.9rem;color:var(--text-muted)">
+        Don&rsquo;t have an account? <a href="{% url 'accounts:register' %}">Create one</a>
+      </p>
     </div>
   </div>
-</body>
-</html>
+</section>
+{% endblock %}
+

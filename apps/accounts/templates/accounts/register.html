@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+{% block title %}Create Account{% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="login-screen py-5">
+  <div class="container" style="max-width: 460px;">
+    <div class="card login-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <a href="/" class="text-decoration-none">
+          <h1 class="h2 fw-bold mb-1" style="color:var(--secondary)">THE<span class="brand-accent">H</span>UB</h1>
+        </a>
+        <p class="mb-0" style="color:var(--text-muted);font-size:.9rem">Create your free account.</p>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2">
+          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">Email address</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:', ' }}</div>{% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          {{ form.password }}
+          {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:', ' }}</div>{% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Confirm password</label>
+          {{ form.password_confirm }}
+          {% if form.password_confirm.errors %}<div class="text-danger small mt-1">{{ form.password_confirm.errors|join:', ' }}</div>{% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Create Account</button>
+      </form>
+
+      <p class="text-center mt-3 mb-0" style="font-size:.9rem;color:var(--text-muted)">
+        Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

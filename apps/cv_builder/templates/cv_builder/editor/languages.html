@@ -1,0 +1,43 @@
+{% extends 'cv_builder/editor/base_editor.html' %}
+{% block title %}Languages – {{ resume.title }}{% endblock %}
+{% block editor_content %}
+<div class="editor-section-card">
+  <div class="mb-4">
+    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-language me-2" style="color:var(--primary)"></i>Languages</h5>
+    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Languages you speak and your proficiency level.</p>
+  </div>
+
+  {% if languages %}
+  <div class="mb-4 d-flex flex-wrap gap-2">
+    {% for lang in languages %}
+    <div class="d-flex align-items-center gap-2" style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 12px">
+      <span style="font-weight:600;color:var(--text);font-size:.88rem">{{ lang.name }}</span>
+      <span style="background:rgba(108,63,197,.1);color:var(--primary);border-radius:4px;padding:1px 7px;font-size:.75rem">{{ lang.get_level_display }}</span>
+      <form method="post" action="{% url 'cv_builder:delete_language' resume.pk lang.pk %}">
+        {% csrf_token %}
+        <button type="submit" style="background:none;border:none;color:var(--text-muted);padding:0;font-size:.75rem;cursor:pointer" title="Remove"><i class="fas fa-times"></i></button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="form-section">
+    <p class="form-section-title">Add Language</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-sm-6"><label class="cv-label">Language *</label>{{ form.name }}{% if form.name.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.name.errors.0 }}</div>{% endif %}</div>
+        <div class="col-12 col-sm-6"><label class="cv-label">Level *</label>{{ form.level }}</div>
+      </div>
+      <div class="editor-actions">
+        <a href="{% url 'cv_builder:edit_certifications' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>Certifications</a>
+        <div class="d-flex gap-2">
+          <a href="{% url 'cv_builder:edit_projects' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">Projects <i class="fas fa-arrow-right ms-1"></i></a>
+          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px"><i class="fas fa-plus me-1"></i>Add</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

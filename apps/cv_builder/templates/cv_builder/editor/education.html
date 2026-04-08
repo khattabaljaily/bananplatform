@@ -1,0 +1,92 @@
+{% extends 'cv_builder/editor/base_editor.html' %}
+{% block title %}Education – {{ resume.title }}{% endblock %}
+
+{% block editor_content %}
+<div class="editor-section-card">
+
+  <div class="mb-4">
+    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-graduation-cap me-2" style="color:var(--primary)"></i>Education</h5>
+    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Degrees, diplomas, and academic background.</p>
+  </div>
+
+  {% if educations %}
+  <div class="mb-4">
+    {% for edu in educations %}
+    <div class="entry-card">
+      <div class="entry-card-header">
+        <div style="min-width:0">
+          <p class="entry-card-title">{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</p>
+          <p class="entry-card-sub">{{ edu.institution }}{% if edu.grade %} · {{ edu.grade }}{% endif %}</p>
+          <p class="entry-card-dates">{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% endif %}</p>
+          {% if edu.description %}<p class="entry-card-desc">{{ edu.description|truncatechars:160 }}</p>{% endif %}
+        </div>
+        <form method="post" action="{% url 'cv_builder:delete_education' resume.pk edu.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-delete-entry" onclick="return confirm('Delete this entry?')" title="Delete">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="form-section">
+    <p class="form-section-title">Add Education</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-sm-6">
+          <label class="cv-label">Institution *</label>
+          {{ form.institution }}
+          {% if form.institution.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.institution.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-sm-6">
+          <label class="cv-label">Degree / Certificate *</label>
+          {{ form.degree }}
+          {% if form.degree.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.degree.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-12 col-sm-6">
+          <label class="cv-label">Field of Study</label>
+          {{ form.field }}
+        </div>
+        <div class="col-12 col-sm-6">
+          <label class="cv-label">Grade / GPA</label>
+          {{ form.grade }}
+        </div>
+        <div class="col-6 col-sm-3">
+          <label class="cv-label">Start Year</label>
+          {{ form.start_date }}
+        </div>
+        <div class="col-6 col-sm-3">
+          <label class="cv-label">End Year</label>
+          {{ form.end_date }}
+        </div>
+        <div class="col-12 col-sm-6">
+          <label class="cv-label">Description / Notes</label>
+          {{ form.description }}
+        </div>
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger mt-3 py-2" style="font-size:.85rem;border-radius:6px">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="editor-actions">
+        <a href="{% url 'cv_builder:edit_experience' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+          <i class="fas fa-arrow-left me-1"></i>Experience
+        </a>
+        <div class="d-flex gap-2">
+          <a href="{% url 'cv_builder:edit_skills' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+            Skills <i class="fas fa-arrow-right ms-1"></i>
+          </a>
+          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px">
+            <i class="fas fa-plus me-1"></i>Add Entry
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,337 +1,443 @@
 {% extends 'core/base.html' %}
-{% block title %}Choose Template – {{ resume.title }}{% endblock %}
+{% block title %}Templates – {{ resume.title }}{% endblock %}
 
 {% block content %}
-<section class="py-5">
-  <div class="container">
-    <div class="text-center mb-5">
-      <h2 class="fw-bold" style="color:var(--text)">Choose a Template</h2>
-      <p style="color:var(--text-muted)">Pick a design for <strong style="color:var(--text)">{{ resume.title }}</strong> each time you want to preview or download. All active templates below are available for both live preview and PDF export.</p>
+<style>
+  .tpl-page {
+    min-height: 100vh;
+    background: var(--bg-app);
+    position: relative;
+  }
+
+  .tpl-page::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 420px;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(99,102,241,.13), transparent 52%),
+      radial-gradient(circle at 80% 60%, rgba(139,92,246,.1), transparent 48%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .tpl-shell {
+    position: relative;
+    z-index: 2;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+
+  /* ── Header ── */
+  .tpl-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .tpl-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: .35rem .85rem;
+    border-radius: 60px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: color .18s, border-color .18s;
+    margin-bottom: .9rem;
+  }
+
+  .tpl-back:hover { color: var(--primary); border-color: var(--primary); }
+
+  .tpl-header-copy h1 {
+    font-size: clamp(1.5rem, 4vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    background: linear-gradient(135deg, var(--text), color-mix(in srgb, var(--text) 65%, transparent));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    margin: 0 0 .45rem;
+  }
+
+  .tpl-header-copy p {
+    color: var(--text-muted);
+    font-size: .9rem;
+    margin: 0;
+  }
+
+  .tpl-count-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .4rem 1rem;
+    border-radius: 60px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--primary);
+    font-size: .78rem;
+    font-weight: 700;
+    border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+    white-space: nowrap;
+    align-self: flex-start;
+    margin-top: .2rem;
+  }
+
+  /* ── Grid ── */
+  .tpl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.4rem;
+  }
+
+  @media (max-width: 992px) { .tpl-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 576px) { .tpl-grid { grid-template-columns: 1fr; } }
+
+  /* ── Card ── */
+  .tpl-card {
+    position: relative;
+    border-radius: 24px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s, transform .25s, box-shadow .25s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tpl-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px -12px rgba(99,102,241,.25);
+  }
+
+  .tpl-card.tpl-active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent);
+  }
+
+  .tpl-active-ribbon {
+    display: none;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: .28rem .75rem;
+    border-radius: 60px;
+    background: var(--primary);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    z-index: 3;
+    box-shadow: 0 2px 8px rgba(99,102,241,.4);
+  }
+
+  .tpl-card.tpl-active .tpl-active-ribbon { display: block; }
+
+  .tpl-thumb {
+    height: 270px;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 auto;
+  }
+
+  .tpl-thumb-frame {
+    width: 794px;
+    height: 1123px;
+    border: none;
+    transform-origin: top left;
+    pointer-events: none;
+    display: block;
+  }
+
+  .tpl-thumb-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f9fafb;
+    z-index: 2;
+    transition: opacity .3s;
+  }
+
+  .tpl-card-body {
+    padding: 1.2rem 1.3rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    flex: 1;
+  }
+
+  .tpl-card-meta h5 {
+    font-size: 1rem;
+    font-weight: 800;
+    margin: 0 0 .3rem;
+    color: var(--text);
+  }
+
+  .tpl-card-meta p {
+    font-size: .8rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .tpl-card-actions .btn {
+    border-radius: 60px;
+    font-size: .82rem;
+    font-weight: 600;
+    padding: .5rem 1.1rem;
+    width: 100%;
+  }
+
+  .tpl-empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    border-radius: 28px;
+    border: 1.5px dashed var(--border);
+    background: var(--card);
+    color: var(--text-muted);
+  }
+
+  .tpl-empty i { font-size: 2.5rem; margin-bottom: 1rem; color: var(--primary); opacity: .6; }
+
+  /* ── AI Tools strip ── */
+  .tpl-tools-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1rem 1.2rem;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .tpl-tools-card:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgba(0,0,0,.2); }
+  .tpl-tools-card .card-label {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: .55rem;
+  }
+  .btn-ai {
+    background: linear-gradient(105deg,#4f46e5,#7c3aed);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 60px;
+    transition: all .2s;
+    font-size: .82rem;
+  }
+  .btn-ai:hover { background: linear-gradient(105deg,#4338ca,#6d28d9); transform: scale(.98); box-shadow: 0 8px 18px rgba(79,70,229,.3); }
+  .tpl-tools-textarea {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: .82rem;
+    color: var(--text);
+    resize: none;
+  }
+  .tpl-tools-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); outline: none; }
+
+  [data-theme="light"] .tpl-tools-card {
+    background: #ffffff;
+    border-color: #ffffff;
+    box-shadow: 0 2px 12px rgba(0,0,0,.08);
+  }
+</style>
+
+<div class="tpl-page">
+  <div class="tpl-shell">
+
+    <div class="tpl-header">
+      <div class="tpl-header-copy">
+        <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="tpl-back">
+          <i class="fas fa-arrow-left"></i> Back to Preview
+        </a>
+        <h1>Choose a Template</h1>
+        <p>Pick a design for <strong style="color:var(--text)">{{ resume.title }}</strong></p>
+      </div>
+      {% if templates %}
+      <div class="tpl-count-badge">
+        <i class="fas fa-layer-group"></i>
+        {{ templates|length }} template{{ templates|length|pluralize }} available
+      </div>
+      {% endif %}
     </div>
 
-    {% if templates %}
-    <div class="row g-4 justify-content-center">
-      {% for tpl in templates %}
-      <div class="col-md-6 col-lg-4">
-        <div class="card h-100 template-card" style="border:2px solid var(--border);background:var(--card);cursor:pointer;transition:border-color .2s,transform .2s"
-             onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-4px)'"
-             onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)'">
-          <!-- Preview image -->
-          <div class="text-center p-3" style="height:260px;background:var(--surface);border-radius:8px 8px 0 0;overflow:hidden">
-            {% if tpl.preview_image %}
-            <img src="{{ tpl.preview_image.url }}" alt="{{ tpl.name }}" style="max-height:200px;object-fit:contain">
-            {% elif tpl.slug == 'modern' %}
-            <div style="height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #fff 12%), var(--surface));padding:8px">
-              <div style="width:170px;height:224px;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.18);overflow:hidden;transform:scale(1);position:relative">
-                <div style="height:100%;padding:14px 14px 10px;text-align:left;color:#1a1a2e">
-                  <div style="border-bottom:2px solid #6c3fc5;padding-bottom:8px;margin-bottom:10px">
-                    <div style="font-size:13px;font-weight:800;line-height:1.15;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                      {% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}
-                    </div>
-                    {% if personal and personal.headline %}
-                    <div style="font-size:6.5px;color:#6c3fc5;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ personal.headline }}</div>
-                    {% else %}
-                    <div style="font-size:6.5px;color:#6c3fc5;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ resume.target_job_title|default:'Professional Resume' }}</div>
-                    {% endif %}
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;color:#555;font-size:5.5px;line-height:1.2">
-                      {% if personal and personal.email %}<span>{{ personal.email|truncatechars:18 }}</span>{% endif %}
-                      {% if personal and personal.phone %}<span>{{ personal.phone }}</span>{% endif %}
-                      {% if personal and personal.location %}<span>{{ personal.location|truncatechars:14 }}</span>{% endif %}
-                    </div>
-                  </div>
+    <!-- ── AI Tools ── -->
+    <div class="row g-3 mb-4">
 
-                  {% if personal and personal.summary %}
-                  <div style="font-size:5.3px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6c3fc5;border-bottom:1px solid #6c3fc5;padding-bottom:2px;margin-bottom:5px">Summary</div>
-                  <div style="font-size:5.8px;color:#444;line-height:1.35;height:20px;overflow:hidden;margin-bottom:7px">{{ personal.summary|truncatechars:80 }}</div>
-                  {% endif %}
-
-                  <div style="font-size:5.3px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6c3fc5;border-bottom:1px solid #6c3fc5;padding-bottom:2px;margin-bottom:5px">Experience</div>
-                  {% if experiences %}
-                    {% for exp in experiences|slice:':2' %}
-                    <div style="margin-bottom:5px">
-                      <div style="font-size:6px;font-weight:700;color:#1a1a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.position }}</div>
-                      <div style="font-size:5.5px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.company }}</div>
-                    </div>
-                    {% endfor %}
-                  {% else %}
-                  <div style="font-size:5.7px;color:#777;margin-bottom:7px">Experience preview</div>
-                  {% endif %}
-
-                  <div style="font-size:5.3px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6c3fc5;border-bottom:1px solid #6c3fc5;padding-bottom:2px;margin-bottom:5px">Skills</div>
-                  <div style="display:flex;flex-wrap:wrap;gap:3px">
-                    {% for skill in skills|slice:':5' %}
-                    <span style="display:inline-block;background:#f0eafa;color:#6c3fc5;border-radius:999px;padding:1px 4px;font-size:5.4px">{{ skill.name|truncatechars:10 }}</span>
-                    {% empty %}
-                    <span style="display:inline-block;background:#f0eafa;color:#6c3fc5;border-radius:999px;padding:1px 4px;font-size:5.4px">Python</span>
-                    <span style="display:inline-block;background:#f0eafa;color:#6c3fc5;border-radius:999px;padding:1px 4px;font-size:5.4px">Django</span>
-                    <span style="display:inline-block;background:#f0eafa;color:#6c3fc5;border-radius:999px;padding:1px 4px;font-size:5.4px">APIs</span>
-                    {% endfor %}
-                  </div>
-                </div>
-              </div>
-            </div>
-            {% elif tpl.slug == 'executive' %}
-            <div style="height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 90%, #fff 10%), var(--surface));padding:8px">
-              <div style="width:170px;height:224px;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.18);overflow:hidden;position:relative">
-                <div style="height:6px;background:#0f766e"></div>
-                <div style="padding:9px 10px 7px;text-align:left;color:#0f172a;border-bottom:1px solid #e7edf2;background:#f8fafb">
-                  <div style="font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}</div>
-                  <div style="font-size:5.9px;color:#0f766e;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.headline %}{{ personal.headline }}{% else %}{{ resume.target_job_title|default:'Executive Profile' }}{% endif %}</div>
-                </div>
-                <div style="display:flex;height:calc(100% - 44px)">
-                  <div style="width:67%;padding:8px 8px 7px 9px;text-align:left;color:#1f2937;border-right:1px solid #e7edf2">
-                    <div style="font-size:4.9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#0f766e;margin-bottom:4px">Experience</div>
-                    {% for exp in experiences|slice:':2' %}
-                    <div style="margin-bottom:5px">
-                      <div style="font-size:5.8px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.position }}</div>
-                      <div style="font-size:5.2px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.company }}</div>
-                    </div>
-                    {% empty %}
-                    <div style="margin-bottom:5px">
-                      <div style="font-size:5.8px;font-weight:700">Operations Lead</div>
-                      <div style="font-size:5.2px;color:#64748b">Company Name</div>
-                    </div>
-                    {% endfor %}
-                    <div style="font-size:4.9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#0f766e;margin:6px 0 3px">Education</div>
-                    <div style="font-size:5.3px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if educations %}{{ educations.0.degree|truncatechars:18 }}{% else %}Bachelor Degree{% endif %}</div>
-                  </div>
-                  <div style="width:33%;padding:8px 6px 7px;text-align:left;color:#334155;background:#fcfdfd">
-                    <div style="font-size:4.9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#0f766e;margin-bottom:4px">Skills</div>
-                    {% for skill in skills|slice:':4' %}
-                    <div style="display:inline-block;margin:0 2px 3px 0;padding:1px 4px;border-radius:999px;border:1px solid #cfe4e1;background:#f5fbfa;color:#0f5f58;font-size:4.9px">{{ skill.name|truncatechars:8 }}</div>
-                    {% empty %}
-                    <div style="display:inline-block;margin:0 2px 3px 0;padding:1px 4px;border-radius:999px;border:1px solid #cfe4e1;background:#f5fbfa;color:#0f5f58;font-size:4.9px">Leadership</div>
-                    <div style="display:inline-block;margin:0 2px 3px 0;padding:1px 4px;border-radius:999px;border:1px solid #cfe4e1;background:#f5fbfa;color:#0f5f58;font-size:4.9px">Planning</div>
-                    {% endfor %}
-                  </div>
-                </div>
-              </div>
-            </div>
-            {% elif tpl.slug == 'classic' %}
-            <div style="height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #fff 12%), var(--surface));padding:8px">
-              <div style="width:170px;height:224px;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.18);overflow:hidden;position:relative;color:#111">
-                <div style="padding:11px 10px 9px">
-                  <div style="display:flex;gap:9px;border-bottom:1.5px solid #444;padding-bottom:8px;margin-bottom:8px">
-                    <div style="width:34px;height:44px;background:#e5e7eb;border-radius:2px;flex:0 0 auto"></div>
-                    <div style="min-width:0;flex:1">
-                      <div style="font-size:9px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}</div>
-                      <div style="font-size:5.4px;color:#555;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.headline %}{{ personal.headline }}{% else %}{{ resume.target_job_title|default:'Professional Resume' }}{% endif %}</div>
-                      <div style="font-size:4.8px;color:#666;margin-top:4px;line-height:1.35">
-                        {% if personal and personal.email %}<div>{{ personal.email|truncatechars:18 }}</div>{% endif %}
-                        {% if personal and personal.phone %}<div>{{ personal.phone }}</div>{% endif %}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div style="display:flex;gap:8px">
-                    <div style="width:39px;text-align:right;flex:0 0 auto">
-                      <div style="font-size:4.8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#444;margin-bottom:20px">Summary</div>
-                      <div style="font-size:4.8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#444;margin-bottom:18px">Experience</div>
-                      <div style="font-size:4.8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#444">Skills</div>
-                    </div>
-                    <div style="flex:1;border-left:1px solid #d1d5db;padding-left:7px;text-align:left">
-                      <div style="font-size:5.1px;color:#555;line-height:1.35;height:18px;overflow:hidden;margin-bottom:8px">{% if personal and personal.summary %}{{ personal.summary|truncatechars:60 }}{% else %}Professional summary preview text for this layout.{% endif %}</div>
-                      {% for exp in experiences|slice:':2' %}
-                      <div style="margin-bottom:5px">
-                        <div style="font-size:5.7px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.position }}</div>
-                        <div style="font-size:5px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.company }}</div>
-                      </div>
-                      {% empty %}
-                      <div style="margin-bottom:5px">
-                        <div style="font-size:5.7px;font-weight:700">Role Title</div>
-                        <div style="font-size:5px;color:#666">Company</div>
-                      </div>
-                      {% endfor %}
-                      <div style="margin-top:6px">
-                        {% for skill in skills|slice:':3' %}
-                        <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px">
-                          <div style="font-size:4.9px;color:#444;min-width:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ skill.name|truncatechars:8 }}</div>
-                          <div style="height:3px;background:#e5e7eb;border-radius:99px;flex:1"><div style="height:3px;background:#555;border-radius:99px;width:{% if skill.level == 1 %}20%{% elif skill.level == 2 %}40%{% elif skill.level == 3 %}60%{% elif skill.level == 4 %}80%{% else %}100%{% endif %}"></div></div>
-                        </div>
-                        {% empty %}
-                        <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px"><div style="font-size:4.9px;color:#444;min-width:26px">Python</div><div style="height:3px;background:#e5e7eb;border-radius:99px;flex:1"><div style="height:3px;background:#555;border-radius:99px;width:80%"></div></div></div>
-                        {% endfor %}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            {% elif tpl.slug == 'clean' %}
-            <div style="height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 90%, #fff 10%), var(--surface));padding:8px">
-              <div style="width:170px;height:224px;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.18);overflow:hidden;position:relative;color:#111;padding:10px 11px 9px">
-                <div style="border:1px solid #555;padding:7px 8px 6px;margin-bottom:8px;text-align:left">
-                  <div style="font-size:9px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}</div>
-                  <div style="font-size:5.3px;color:#555;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.headline %}{{ personal.headline }}{% else %}{{ resume.target_job_title|default:'Clean Resume' }}{% endif %}</div>
-                  <div style="margin-top:5px;padding-top:4px;border-top:1px dashed #aaa;font-size:4.9px;color:#666;line-height:1.35">{% if personal and personal.email %}{{ personal.email|truncatechars:16 }}{% endif %} {% if personal and personal.phone %}| {{ personal.phone }}{% endif %}</div>
-                </div>
-
-                <div style="font-size:4.9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#333;border-bottom:1px solid #444;padding-bottom:2px;margin-bottom:5px;text-align:left">Experience</div>
-                <div style="padding-left:9px;text-align:left;margin-bottom:7px">
-                  {% for exp in experiences|slice:':2' %}
-                  <div style="margin-bottom:4px">
-                    <div style="font-size:5.6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">• {{ exp.position }}</div>
-                    <div style="font-size:5px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:6px">{{ exp.company }}</div>
-                  </div>
-                  {% empty %}
-                  <div style="margin-bottom:4px">
-                    <div style="font-size:5.6px;font-weight:700">• Product Manager</div>
-                    <div style="font-size:5px;color:#666;margin-left:6px">Company</div>
-                  </div>
-                  {% endfor %}
-                </div>
-
-                <div style="font-size:4.9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#333;border-bottom:1px solid #444;padding-bottom:2px;margin-bottom:5px;text-align:left">Skills</div>
-                <div style="text-align:left;padding-left:9px">
-                  {% for skill in skills|slice:':3' %}
-                  <div style="margin-bottom:4px">
-                    <div style="font-size:5px;font-weight:700;color:#444;margin-bottom:2px">{{ skill.name|truncatechars:14 }}</div>
-                    <div style="height:3px;background:#e5e7eb;border-radius:99px"><div style="height:3px;background:#555;border-radius:99px;width:{% if skill.level == 1 %}20%{% elif skill.level == 2 %}40%{% elif skill.level == 3 %}60%{% elif skill.level == 4 %}80%{% else %}100%{% endif %}"></div></div>
-                  </div>
-                  {% empty %}
-                  <div style="margin-bottom:4px"><div style="font-size:5px;font-weight:700;color:#444;margin-bottom:2px">Communication</div><div style="height:3px;background:#e5e7eb;border-radius:99px"><div style="height:3px;background:#555;border-radius:99px;width:70%"></div></div></div>
-                  {% endfor %}
-                </div>
-              </div>
-            </div>
-            {% elif tpl.slug == 'sidebar' %}
-            <div style="height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, #fff 12%), var(--surface));padding:8px">
-              <div style="width:170px;height:224px;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.18);overflow:hidden;position:relative;color:#111;padding:10px 10px 8px">
-                <div style="display:flex;gap:8px;border-bottom:1px solid #d1d5db;padding-bottom:7px;margin-bottom:8px;text-align:left">
-                  <div style="width:33px;height:40px;background:#e5e7eb;flex:0 0 auto"></div>
-                  <div style="min-width:0;flex:1">
-                    <div style="font-size:8.7px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}</div>
-                    <div style="font-size:5.2px;color:#555;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.headline %}{{ personal.headline }}{% else %}{{ resume.target_job_title|default:'Structured Resume' }}{% endif %}</div>
-                  </div>
-                </div>
-
-                <div style="display:flex;gap:8px;text-align:left">
-                  <div style="width:42px;flex:0 0 auto">
-                    <div style="font-size:4.8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#333;margin-bottom:22px">Summary</div>
-                    <div style="font-size:4.8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#333;margin-bottom:22px">Work</div>
-                    <div style="font-size:4.8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#333">Skills</div>
-                  </div>
-                  <div style="flex:1;border-left:1px solid #999;padding-left:7px">
-                    <div style="font-size:5px;color:#555;line-height:1.35;height:18px;overflow:hidden;margin-bottom:8px">{% if personal and personal.summary %}{{ personal.summary|truncatechars:58 }}{% else %}Summary text preview for this template.{% endif %}</div>
-                    {% for exp in experiences|slice:':2' %}
-                    <div style="margin-bottom:5px">
-                      <div style="font-size:5.6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.position }}</div>
-                      <div style="font-size:5px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.company }}</div>
-                    </div>
-                    {% empty %}
-                    <div style="margin-bottom:5px">
-                      <div style="font-size:5.6px;font-weight:700">Designer</div>
-                      <div style="font-size:5px;color:#666">Studio</div>
-                    </div>
-                    {% endfor %}
-                    <div style="margin-top:8px">
-                      {% for skill in skills|slice:':3' %}
-                      <div style="margin-bottom:4px">
-                        <div style="font-size:4.9px;font-weight:700;color:#444;margin-bottom:2px">{{ skill.name|truncatechars:12 }}</div>
-                        <div style="height:3px;background:#e5e7eb;border-radius:99px"><div style="height:3px;background:#555;border-radius:99px;width:{% if skill.level == 1 %}20%{% elif skill.level == 2 %}40%{% elif skill.level == 3 %}60%{% elif skill.level == 4 %}80%{% else %}100%{% endif %}"></div></div>
-                      </div>
-                      {% empty %}
-                      <div style="margin-bottom:4px"><div style="font-size:4.9px;font-weight:700;color:#444;margin-bottom:2px">Figma</div><div style="height:3px;background:#e5e7eb;border-radius:99px"><div style="height:3px;background:#555;border-radius:99px;width:75%"></div></div></div>
-                      {% endfor %}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            {% elif tpl.slug == 'timeline' %}
-            <div style="height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 90%, #fff 10%), var(--surface));padding:8px">
-              <div style="width:170px;height:224px;background:#fff;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.18);overflow:hidden;position:relative;color:#111;padding:10px 11px 8px;text-align:left">
-                <div style="text-align:center;background:#f7f7f7;border-bottom:1.5px solid #444;padding:8px 6px 7px;margin:-10px -11px 8px">
-                  <div style="font-size:9.2px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}</div>
-                  <div style="font-size:5.4px;color:#555;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{% if personal and personal.headline %}{{ personal.headline }}{% else %}{{ resume.target_job_title|default:'Timeline Resume' }}{% endif %}</div>
-                </div>
-
-                <div style="font-size:4.9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#222;border-bottom:1px solid #444;padding-bottom:2px;margin-bottom:6px">Experience</div>
-                <div style="padding-left:10px">
-                  {% for exp in experiences|slice:':2' %}
-                  <div style="position:relative;margin-bottom:8px">
-                    <div style="position:absolute;left:-10px;top:2px;width:5px;height:5px;border-radius:50%;background:#444"></div>
-                    <div style="position:absolute;left:-8px;top:8px;bottom:-8px;width:1px;background:#d1d5db"></div>
-                    <div style="font-size:5.7px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.position }}</div>
-                    <div style="font-size:5px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ exp.company }}</div>
-                  </div>
-                  {% empty %}
-                  <div style="position:relative;margin-bottom:8px">
-                    <div style="position:absolute;left:-10px;top:2px;width:5px;height:5px;border-radius:50%;background:#444"></div>
-                    <div style="position:absolute;left:-8px;top:8px;bottom:-8px;width:1px;background:#d1d5db"></div>
-                    <div style="font-size:5.7px;font-weight:700">Engineer</div>
-                    <div style="font-size:5px;color:#666">Company</div>
-                  </div>
-                  {% endfor %}
-                </div>
-
-                <div style="font-size:4.9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#222;border-bottom:1px solid #444;padding-bottom:2px;margin:6px 0 6px">Languages</div>
-                {% for lang in languages|slice:':2' %}
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:5px;color:#444">
-                  <span>{{ lang.name|truncatechars:10 }}</span>
-                  <span style="color:#e5a817;letter-spacing:1px">{% if lang.level == 'basic' %}★★☆☆☆{% elif lang.level == 'conversational' %}★★★☆☆{% elif lang.level == 'professional' %}★★★★☆{% else %}★★★★★{% endif %}</span>
-                </div>
-                {% empty %}
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:5px;color:#444"><span>English</span><span style="color:#e5a817;letter-spacing:1px">★★★★★</span></div>
-                {% endfor %}
-              </div>
-            </div>
-            {% else %}
-            <div class="d-flex align-items-center justify-content-center h-100" style="color:var(--text-muted)">
-              <div style="width:170px;height:224px;background:linear-gradient(180deg, var(--surface2), var(--surface));border:1px solid var(--border);border-radius:8px;padding:14px;text-align:left;box-shadow:0 12px 28px rgba(0,0,0,.12)">
-                <div style="height:10px;width:60%;background:color-mix(in srgb, var(--primary) 32%, transparent);border-radius:999px;margin-bottom:10px"></div>
-                <div style="height:5px;width:40%;background:color-mix(in srgb, var(--text-muted) 42%, transparent);border-radius:999px;margin-bottom:14px"></div>
-                <div style="height:6px;width:34%;background:color-mix(in srgb, var(--primary) 28%, transparent);border-radius:999px;margin-bottom:6px"></div>
-                <div style="height:4px;width:100%;background:color-mix(in srgb, var(--text-muted) 20%, transparent);border-radius:999px;margin-bottom:4px"></div>
-                <div style="height:4px;width:92%;background:color-mix(in srgb, var(--text-muted) 20%, transparent);border-radius:999px;margin-bottom:12px"></div>
-                <div style="height:6px;width:28%;background:color-mix(in srgb, var(--primary) 28%, transparent);border-radius:999px;margin-bottom:6px"></div>
-                <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px">
-                  <span style="height:10px;width:42px;background:color-mix(in srgb, var(--primary) 18%, transparent);border-radius:999px;display:inline-block"></span>
-                  <span style="height:10px;width:36px;background:color-mix(in srgb, var(--primary) 18%, transparent);border-radius:999px;display:inline-block"></span>
-                  <span style="height:10px;width:30px;background:color-mix(in srgb, var(--primary) 18%, transparent);border-radius:999px;display:inline-block"></span>
-                </div>
-                <div style="margin-top:auto;font-size:11px;font-weight:700;color:var(--text);text-align:center;padding-top:30px">{{ tpl.name }}</div>
-              </div>
-            </div>
+      <!-- ATS Health -->
+      <div class="col-md-6">
+        <div class="tpl-tools-card h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="fas fa-chart-line" style="color:#10b981"></i>
+            <span class="fw-bold" style="color:var(--text);font-size:.9rem">ATS Health</span>
+            {% if resume.ats_score %}
+            <span class="ms-auto fw-bold" style="color:{% if resume.ats_score >= 80 %}#22c55e{% elif resume.ats_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %};font-size:1.1rem">{{ resume.ats_score }}<small class="text-muted fw-normal" style="font-size:.65rem">/100</small></span>
             {% endif %}
           </div>
-          <div class="card-body text-center">
-            <h5 class="fw-bold mb-1" style="color:var(--text)">{{ tpl.name }}</h5>
-            {% if tpl.description %}
-            <p style="color:var(--text-muted);font-size:.85rem">{{ tpl.description }}</p>
-            {% endif %}
-            <div class="d-grid gap-2 mt-2">
-              <a href="{% url 'cv_builder:preview_resume_with_template' resume.pk tpl.pk %}" class="btn py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-                <i class="fas fa-eye me-2"></i>Preview with This Template
-              </a>
-              <a href="{% url 'cv_builder:export_pdf_with_template' resume.pk tpl.pk %}" class="btn btn-primary py-2">
-                <i class="fas fa-file-pdf me-2"></i>Download with This Template
-              </a>
-            </div>
+          {% if resume.ats_score %}
+          <div class="progress mb-2" style="height:5px;border-radius:999px;background:var(--surface)">
+            <div class="progress-bar" style="width:{{ resume.ats_score }}%;background:{% if resume.ats_score >= 80 %}#22c55e{% elif resume.ats_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %};border-radius:999px"></div>
           </div>
+          {% if resume.ats_feedback %}
+          <div class="d-flex gap-3 mb-2" style="font-size:.75rem">
+            <div><span class="text-success fw-semibold">✓ </span>{% for s in resume.ats_feedback.strengths|slice:":2" %}{{ s }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="small text-muted mb-2" style="font-size:.78rem">No ATS data yet.</p>
+          {% endif %}
+          <button class="btn btn-ai py-1 px-3" style="font-size:.78rem" onclick="runATS()">
+            <i class="fas fa-microchip me-1"></i>{% if resume.ats_score %}Re-run{% else %}Run{% endif %} ATS Scan
+          </button>
+          <span id="ats-loader" class="d-none ms-2"><div class="spinner-border spinner-border-sm" style="color:var(--primary);width:14px;height:14px"></div></span>
         </div>
       </div>
+
+      <!-- JD Match -->
+      <div class="col-md-6">
+        <div class="tpl-tools-card h-100">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="fas fa-bullseye" style="color:#8b5cf6"></i>
+            <span class="fw-bold" style="color:var(--text);font-size:.9rem">JD Match</span>
+            <span id="jd-score" class="ms-auto fw-bold d-none" style="color:#a78bfa;font-size:1.1rem"></span>
+          </div>
+          <form id="jd-form">{% csrf_token %}
+            <textarea id="jd-text" class="form-control tpl-tools-textarea w-100 mb-2" rows="2" placeholder="Paste a job description to check match…"></textarea>
+            <button type="button" class="btn btn-ai py-1 px-3" style="font-size:.78rem" onclick="runJDMatch()">
+              <i class="fas fa-percent me-1"></i> Check Match
+            </button>
+            <span id="jd-loader" class="d-none ms-2"><div class="spinner-border spinner-border-sm" style="color:var(--primary);width:14px;height:14px"></div></span>
+          </form>
+          <div id="jd-detail" class="small mt-2" style="color:var(--text);font-size:.75rem"></div>
+        </div>
+      </div>
+
+    </div><!-- /ai tools -->
+
+    {% if templates %}
+    <div class="tpl-grid">
+      {% for tpl in templates %}
+
+      <div class="tpl-card {% if resume.template.pk == tpl.pk %}tpl-active{% endif %}">
+        <span class="tpl-active-ribbon"><i class="fas fa-check me-1"></i>Current</span>
+
+        <!-- Thumbnail -->
+        <div class="tpl-thumb" data-thumb>
+          <iframe
+            class="tpl-thumb-frame"
+            src="{% url 'cv_builder:preview_resume_document' resume.pk tpl.pk %}"
+            scrolling="no"
+            loading="lazy"></iframe>
+        </div><!-- /tpl-thumb -->
+
+        <!-- Card body -->
+        <div class="tpl-card-body">
+          <div class="tpl-card-meta">
+            <h5>{{ tpl.name }}</h5>
+            {% if tpl.description %}<p>{{ tpl.description }}</p>{% endif %}
+          </div>
+          <div class="tpl-card-actions">
+            <a href="{% url 'cv_builder:preview_resume_with_template' resume.pk tpl.pk %}"
+               class="btn {% if resume.template.pk == tpl.pk %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+              <i class="fas fa-eye me-1"></i>
+              {% if resume.template.pk == tpl.pk %}Previewing{% else %}Use Template{% endif %}
+            </a>
+          </div>
+        </div>
+      </div><!-- /tpl-card -->
+
       {% endfor %}
-    </div>
+    </div><!-- /tpl-grid -->
 
     {% else %}
-    <div class="card text-center py-5" style="border:1px solid var(--border);background:var(--card)">
-      <div class="mb-3" style="font-size:3rem;color:var(--primary)">
-        <i class="fas fa-file-pdf"></i>
-      </div>
-      <h4 style="color:var(--text)">Default template ready</h4>
-      <p style="color:var(--text-muted)">No extra templates are configured yet. You can still download this resume using the built-in Modern template.</p>
-      <div class="d-flex gap-2 justify-content-center mt-2">
-        <a href="{% url 'cv_builder:export_pdf' resume.pk %}" class="btn btn-primary py-2">
-          <i class="fas fa-download me-2"></i>Download PDF
-        </a>
-        <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-          Back to Preview
-        </a>
-      </div>
+    <div class="tpl-empty">
+      <i class="fas fa-layer-group d-block"></i>
+      <h5 class="fw-bold mb-2" style="color:var(--text)">No templates configured</h5>
+      <p class="mb-4">Run <code>python manage.py seed_cv_templates</code> to load the default templates.</p>
+      <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-primary py-2 px-4">
+        <i class="fas fa-arrow-left me-2"></i>Back to Preview
+      </a>
     </div>
     {% endif %}
 
-  </div>
-</section>
+  </div><!-- /tpl-shell -->
+</div><!-- /tpl-page -->
+
+<script>
+(function(){
+  /* ── Thumbnail iframe scaling ── */
+  function scaleThumbs() {
+    document.querySelectorAll('[data-thumb]').forEach(function(wrap) {
+      const frame = wrap.querySelector('.tpl-thumb-frame');
+      if (!frame) return;
+      const scale = wrap.clientWidth / 794;
+      frame.style.transform = 'scale(' + scale + ')';
+    });
+  }
+  scaleThumbs();
+  window.addEventListener('resize', scaleThumbs);
+
+  /* ── Resume / AI ── */
+  const RESUME_ID = {{ resume.pk }};
+  function getCsrf(){ return document.querySelector('[name=csrfmiddlewaretoken]').value; }
+
+  window.runATS = async function(){
+    const loader = document.getElementById('ats-loader');
+    if(loader) loader.classList.remove('d-none');
+    try{
+      const resp = await fetch("{% url 'cv_builder:ai_ats_score' %}", {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+        body:JSON.stringify({resume_id: RESUME_ID})
+      });
+      const data = await resp.json();
+      if(data.ok) location.reload();
+      else alert(data.error || 'ATS check failed');
+    } catch(e){ alert('Error checking ATS'); }
+    finally{ if(loader) loader.classList.add('d-none'); }
+  };
+
+  window.runJDMatch = async function(){
+    const jd = document.getElementById('jd-text')?.value.trim();
+    if(!jd){ alert('Please paste a job description'); return; }
+    const loader = document.getElementById('jd-loader');
+    const scoreEl = document.getElementById('jd-score');
+    const detailEl = document.getElementById('jd-detail');
+    if(loader) loader.classList.remove('d-none');
+    try{
+      const resp = await fetch("{% url 'cv_builder:ai_jd_match' %}", {
+        method:'POST',
+        headers:{'Content-Type':'application/json','X-CSRFToken':getCsrf()},
+        body:JSON.stringify({resume_id: RESUME_ID, job_description: jd})
+      });
+      const data = await resp.json();
+      if(data.ok && data.match){
+        const m = data.match;
+        if(scoreEl){ scoreEl.textContent = (m.match_score||0)+'%'; scoreEl.classList.remove('d-none'); }
+        let html = '';
+        if(m.matched_keywords?.length) html += `<span class="text-success">✓ ${m.matched_keywords.slice(0,4).join(', ')}</span>`;
+        if(m.missing_keywords?.length) html += ` &nbsp;<span class="text-danger">✗ missing: ${m.missing_keywords.slice(0,3).join(', ')}</span>`;
+        if(detailEl) detailEl.innerHTML = html;
+      } else { alert(data.error || 'JD match failed'); }
+    } catch(e){ alert('Error checking job match'); }
+    finally{ if(loader) loader.classList.add('d-none'); }
+  };
+})();
+</script>
 {% endblock %}

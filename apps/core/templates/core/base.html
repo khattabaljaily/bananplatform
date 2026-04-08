@@ -43,7 +43,7 @@
           {% if request.user.is_staff %}
             <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded">Dashboard</a>
           {% endif %}
-          <a href="{% url 'accounts:logout' %}" class="btn btn-outline-secondary btn-sm rounded">Logout</a>
+          <a href="{% url 'accounts:logout' %}" class="btn btn-outline-secondary btn-sm rounded" data-no-ajax>Logout</a>
         {% else %}
           <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm rounded">Sign In</a>
           <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm rounded">Sign Up</a>
@@ -74,8 +74,8 @@
 </main>
 
 {% block footer %}
-<footer class="text-center py-4 mt-5" style="border-top: 1px solid var(--border); color: var(--text-muted)">
-  <p style="font-size:1.05rem;font-weight:600">Developed by <a href="https://khattabaljaily.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Khattab Aljaily</a></p>
+<footer class="text-center pt-3 pb-2 mt-auto" style="border-top: 1px solid var(--border); color: var(--text-muted)">
+  <p style="font-size:1.05rem;font-weight:600">Developed by <a href="https://khattabaljaily.com" target="_blank" rel="noopener" style="color:var(--secondary);text-decoration:underline">Khattab Aljaily</a></p>
 </footer>
 {% endblock %}
 

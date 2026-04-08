@@ -10,9 +10,14 @@
         <h2 class="fw-bold mb-1" style="color:var(--text)">My Resumes</h2>
         <p style="color:var(--text-muted);font-size:.9rem">Build, manage and export your professional CVs.</p>
       </div>
-      <a href="{% url 'cv_builder:create_resume' %}" class="btn btn-primary py-2">
-        <i class="fas fa-plus me-2"></i>New Resume
-      </a>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary py-2" data-bs-toggle="modal" data-bs-target="#uploadCvModal">
+          <i class="fas fa-upload me-2"></i>Import CV
+        </button>
+        <a href="{% url 'cv_builder:create_resume' %}" class="btn btn-primary py-2">
+          <i class="fas fa-plus me-2"></i>New Resume
+        </a>
+      </div>
     </div>
 
     {% if resumes %}
@@ -91,9 +96,6 @@
               </button>
               <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
                 <i class="fas fa-eye"></i>
-              </a>
-              <a href="{% url 'cv_builder:choose_template' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" title="Choose template and download PDF">
-                <i class="fas fa-file-pdf"></i>
               </a>
               <form method="post" action="{% url 'cv_builder:duplicate_resume' resume.pk %}" class="d-inline duplicate-resume-form" data-no-ajax data-no-loader>
                 {% csrf_token %}
@@ -463,4 +465,86 @@
   });
 }());
 </script>
+
+<!-- ── Upload CV Modal ──────────────────────────────────────────── -->
+<div class="modal fade" id="uploadCvModal" tabindex="-1" aria-labelledby="uploadCvModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:var(--surface);border:1px solid var(--border);border-radius:20px">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title fw-bold" id="uploadCvModalLabel" style="color:var(--text)">
+          <i class="fas fa-file-import me-2" style="color:var(--primary)"></i>Import Existing CV
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" action="{% url 'cv_builder:upload_cv' %}" enctype="multipart/form-data" id="uploadCvForm" data-no-ajax>
+        {% csrf_token %}
+        <div class="modal-body py-4">
+          <p style="color:var(--text-muted);font-size:.88rem" class="mb-3">
+            Upload your existing CV and our AI will automatically extract all your information — experience, education, skills, and more.
+          </p>
+
+          <!-- Drop zone -->
+          <label for="cvFileInput" id="dropZone"
+            style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;
+                   border:2px dashed var(--border);border-radius:16px;padding:2rem 1rem;
+                   cursor:pointer;transition:border-color .2s,background .2s;
+                   background:var(--surface)">
+            <i class="fas fa-cloud-upload-alt" style="font-size:2rem;color:var(--primary)"></i>
+            <span class="fw-semibold" style="color:var(--text);font-size:.92rem">Click to choose a file</span>
+            <span style="color:var(--text-muted);font-size:.78rem">PDF or Word (.doc / .docx) — max 10 MB</span>
+            <span id="uploadFileName" class="badge mt-1" style="background:color-mix(in srgb,var(--primary) 15%,transparent);color:var(--primary);display:none"></span>
+          </label>
+          <input type="file" id="cvFileInput" name="cv_file"
+            accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            class="d-none" required>
+
+          <p class="mt-3 mb-0" style="font-size:.78rem;color:var(--text-muted)">
+            <i class="fas fa-robot me-1"></i>
+            AI will pre-fill all CV sections. Review and edit everything before publishing.
+          </p>
+        </div>
+        <div class="modal-footer" style="border-top:1px solid var(--border)">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="uploadSubmitBtn" class="btn btn-primary btn-sm" disabled>
+            <i class="fas fa-magic me-1"></i>Import & Parse
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const input     = document.getElementById('cvFileInput');
+  const zone      = document.getElementById('dropZone');
+  const nameTag   = document.getElementById('uploadFileName');
+  const submitBtn = document.getElementById('uploadSubmitBtn');
+
+  function onFileChosen(file) {
+    if (!file) return;
+    nameTag.textContent = file.name;
+    nameTag.style.display = '';
+    submitBtn.disabled = false;
+    zone.style.borderColor = 'var(--primary)';
+    zone.style.background  = 'color-mix(in srgb,var(--primary) 6%,var(--surface))';
+  }
+
+  input.addEventListener('change', () => onFileChosen(input.files[0]));
+
+  zone.addEventListener('dragover',  e => { e.preventDefault(); zone.style.borderColor = 'var(--primary)'; });
+  zone.addEventListener('dragleave', () => { zone.style.borderColor = 'var(--border)'; });
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file) { input.files = e.dataTransfer.files; onFileChosen(file); }
+  });
+
+  document.getElementById('uploadCvForm').addEventListener('submit', () => {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Parsing…';
+  });
+})();
+</script>
+
 {% endblock %}

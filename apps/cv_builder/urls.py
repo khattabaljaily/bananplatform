@@ -9,6 +9,7 @@ urlpatterns = [
 
     # ── Create / Choose template ───────────────────────────────
     path('new/', views.create_resume, name='create_resume'),
+    path('new/upload/', views.upload_cv, name='upload_cv'),
     path('new/template/<int:template_id>/', views.create_resume, name='create_resume_with_template'),
     path('<int:pk>/template/', views.choose_template, name='choose_template'),
 

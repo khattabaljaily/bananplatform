@@ -22,7 +22,7 @@ _TIMEOUT = 30   # seconds
 # ─────────────────────────────────────────────────────
 #  Internal helper
 # ─────────────────────────────────────────────────────
-def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.7) -> dict:
+def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.7, timeout: int = _TIMEOUT) -> dict:
     payload = {
         'model': _MODEL,
         'temperature': temperature,
@@ -32,7 +32,7 @@ def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.7) -> dic
         ],
     }
     try:
-        resp = requests.post(_API_URL, headers=_HEADERS, json=payload, timeout=_TIMEOUT)
+        resp = requests.post(_API_URL, headers=_HEADERS, json=payload, timeout=timeout)
         resp.raise_for_status()
         data = resp.json()
         content = data['choices'][0]['message']['content'].strip()
@@ -212,16 +212,64 @@ def match_jd(resume_text: str, job_description: str) -> dict:
 # ─────────────────────────────────────────────────────
 #  7. Rewrite / Improve Text
 # ─────────────────────────────────────────────────────
-def rewrite_text(text: str, context: str = '', style: str = 'professional') -> dict:
-    system = (
-        "You are an expert CV writer. Rewrite the given text to be more professional, "
-        "impactful, and ATS-friendly. Keep the core meaning. "
-        "Use active voice and strong action verbs."
-    )
-    user = (
-        f"Context: {context or 'CV content'}\n"
-        f"Style: {style}\n\n"
-        f"Original text:\n{text}\n\n"
-        "Return ONLY the rewritten text, no explanation."
-    )
     return _chat(system, user, temperature=0.7)
+
+
+# ─────────────────────────────────────────────────────
+#  8. Parse Uploaded CV File (PDF / DOCX)
+# ─────────────────────────────────────────────────────
+def parse_uploaded_cv(text: str) -> dict:
+    """
+    Send raw CV text to DeepSeek and return structured JSON matching our models.
+    Returns {'ok': bool, 'data': dict, 'error': str|None}
+    """
+    system = (
+        "You are an expert CV parser. Extract all information from the provided CV text "
+        "and return a single JSON object with this exact structure (omit fields that are not found):\n"
+        "{\n"
+        '  "title": "Resume title (job title or person name + role)",\n'
+        '  "target_job_title": "Target job title if apparent",\n'
+        '  "personal": {\n'
+        '    "full_name": "", "headline": "", "summary": "",\n'
+        '    "email": "", "phone": "", "location": "", "website": ""\n'
+        '  },\n'
+        '  "experiences": [{\n'
+        '    "company": "", "position": "", "location": "",\n'
+        '    "start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD or null",\n'
+        '    "is_current": false, "description": ""\n'
+        '  }],\n'
+        '  "educations": [{\n'
+        '    "institution": "", "degree": "", "field": "",\n'
+        '    "start_date": "YYYY-MM-DD", "end_date": "YYYY-MM-DD or null",\n'
+        '    "grade": "", "description": ""\n'
+        '  }],\n'
+        '  "skills": [{"name": "", "category": "technical|soft|other", "level": 3}],\n'
+        '  "languages": [{"name": "", "level": "basic|conversational|professional|native"}],\n'
+        '  "certifications": [{\n'
+        '    "name": "", "issuer": "", "issue_date": "YYYY-MM-DD",\n'
+        '    "expiry_date": "YYYY-MM-DD or null", "credential_url": ""\n'
+        '  }],\n'
+        '  "projects": [{\n'
+        '    "name": "", "role": "", "url": "",\n'
+        '    "start_date": "YYYY-MM-DD or null", "end_date": "YYYY-MM-DD or null",\n'
+        '    "description": ""\n'
+        '  }],\n'
+        '  "social_links": [{"platform": "linkedin|github|twitter|portfolio|behance|dribbble|other", "url": ""}]\n'
+        "}\n"
+        "Return ONLY valid JSON. No markdown, no explanation."
+    )
+    result = _chat(system, f"CV TEXT:\n\n{text[:12000]}", temperature=0.1, timeout=120)
+    if result['ok']:
+        try:
+            content = result['content']
+            start = content.find('{')
+            end   = content.rfind('}') + 1
+            result['data'] = json.loads(content[start:end])
+        except Exception as e:
+            logger.error('CV parse JSON decode error: %s', e)
+            result['ok']   = False
+            result['data'] = {}
+            result['error'] = 'Could not parse AI response as JSON.'
+    else:
+        result['data'] = {}
+    return result

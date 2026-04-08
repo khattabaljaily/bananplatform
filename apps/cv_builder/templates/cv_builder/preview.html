@@ -9,23 +9,7 @@
     --card-elevation: 0 20px 35px -12px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
     --transition-smooth: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
   }
-
-  .preview-page {
-    position: relative;
-    background: var(--bg-app);
-    min-height: 100vh;
-  }
-
-  .preview-page::before {
-    content: '';
-    position: absolute;
-    inset: -2rem 0 auto;
-    height: 380px;
-    background: var(--bg-glow);
-    pointer-events: none;
-    z-index: 0;
-  }
-
+  
   .preview-shell {
     position: relative;
     z-index: 2;
@@ -175,6 +159,19 @@
     font-size: 0.85rem;
   }
 
+  [data-theme="light"] .preview-action-grid .btn-outline-light {
+    color: var(--text);
+    border-color: var(--border);
+    background: transparent;
+  }
+
+  [data-theme="light"] .preview-action-grid .btn-outline-light:hover,
+  [data-theme="light"] .preview-action-grid .btn-outline-light:focus {
+    color: #fff;
+    background: var(--text);
+    border-color: var(--text);
+  }
+
   .preview-visibility {
     display: flex;
     align-items: center;
@@ -280,78 +277,30 @@
     }
   }
 
-  .doc-viewer-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.8rem;
-    margin-bottom: 0.9rem;
-    flex-wrap: wrap;
-  }
-
-  .doc-viewer-title {
-    color: rgba(255,255,255,0.88);
-    font-size: 0.86rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-
-  .doc-zoom-controls {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.35rem;
-    border-radius: 999px;
-    background: rgba(0,0,0,0.45);
-    border: 1px solid rgba(255,255,255,0.18);
-  }
-
-  .doc-zoom-btn {
-    min-width: 34px;
-    height: 34px;
-    border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 999px;
-    background: rgba(255,255,255,0.08);
-    color: #fff;
-    font-size: 0.82rem;
-    font-weight: 700;
-  }
-
-  .doc-zoom-label {
-    min-width: 52px;
-    text-align: center;
-    color: rgba(255,255,255,0.86);
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
   .doc-viewer-wrap {
     position: relative;
-    min-height: 560px;
-    max-height: 78vh;
-    overflow: auto;
+    overflow: hidden;          /* always clip — one page simulation */
     padding: 0.7rem;
     border-radius: 18px;
-    border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(5,8,15,0.5);
+    border: 1px solid var(--border);
+    background: #ffffff;
+    /* height is set by JS after scale is computed */
   }
 
   .cv-document-frame {
     display: block;
     width: 794px;
     height: 1123px;
-    margin: 0 auto;
+    margin: 0;                 /* left-aligned so transform-origin:top left works correctly */
     border: 1px solid rgba(255,255,255,0.14);
     border-radius: 10px;
     background: #fff;
-    transform-origin: top center;
+    transform-origin: top left;
     transition: transform 0.18s ease;
   }
 
   @media (max-width: 768px) {
     .doc-viewer-wrap {
-      min-height: 62vh;
-      max-height: 72vh;
       padding: 0.5rem;
     }
   }
@@ -657,94 +606,11 @@
     <!-- ── CV Viewer ─────────────────────────────────────────── -->
     <div class="preview-stage mb-4">
       <div class="paper-preview-shell">
-        <div class="doc-viewer-toolbar">
-          <div class="doc-viewer-title"><i class="fas fa-file-lines me-1"></i>Full CV Viewer</div>
-          <div class="doc-zoom-controls">
-            <button id="zoom-out-btn" type="button" class="doc-zoom-btn" aria-label="Zoom out">−</button>
-            <span id="zoom-label" class="doc-zoom-label">100%</span>
-            <button id="zoom-in-btn" type="button" class="doc-zoom-btn" aria-label="Zoom in">+</button>
-            <button id="fit-width-btn" type="button" class="doc-zoom-btn" aria-label="Fit width">Fit</button>
-            <button id="reset-zoom-btn" type="button" class="doc-zoom-btn" aria-label="Reset zoom">1:1</button>
-          </div>
-        </div>
         <div id="doc-viewer-wrap" class="doc-viewer-wrap">
           <iframe id="cv-document-frame" class="cv-document-frame" src="{{ preview_document_url }}" title="Full CV document"></iframe>
         </div>
       </div>
     </div>
-
-    <!-- ── Tools below CV ────────────────────────────────────── -->
-    <div class="row g-4 mb-4">
-
-      <!-- ATS Health -->
-      <div class="col-md-6">
-        <div class="preview-side-card p-4 h-100">
-          <div class="d-flex align-items-center gap-2 mb-3">
-            <i class="fas fa-chart-line fs-5" style="color:#10b981"></i>
-            <h6 class="fw-bold mb-0" style="color:var(--text)">ATS Health</h6>
-          </div>
-          {% if resume.ats_score %}
-            <div class="d-flex align-items-center gap-3 mb-3">
-              <div style="font-size:2.6rem;font-weight:900;line-height:1;color:{% if resume.ats_score >= 80 %}#22c55e{% elif resume.ats_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %}">{{ resume.ats_score }}</div>
-              <div style="flex:1">
-                <div class="progress" style="height:8px;border-radius:999px;background:var(--surface)">
-                  <div class="progress-bar" style="width:{{ resume.ats_score }}%;border-radius:999px;background:{% if resume.ats_score >= 80 %}#22c55e{% elif resume.ats_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %}"></div>
-                </div>
-                <div class="small text-muted mt-1">out of 100</div>
-              </div>
-            </div>
-            {% if resume.ats_feedback %}
-              <div class="mb-2">
-                <small class="fw-semibold text-success"><i class="fas fa-check-circle me-1"></i>Strengths</small>
-                {% for s in resume.ats_feedback.strengths|slice:":3" %}<div class="small ps-2" style="color:var(--text)">• {{ s }}</div>{% endfor %}
-              </div>
-              <div class="mb-3">
-                <small class="fw-semibold text-danger"><i class="fas fa-exclamation-triangle me-1"></i>Issues</small>
-                {% for w in resume.ats_feedback.weaknesses|slice:":3" %}<div class="small ps-2" style="color:var(--text)">• {{ w }}</div>{% endfor %}
-              </div>
-            {% endif %}
-          {% else %}
-            <p class="small text-muted mb-3">No ATS data yet. Run a scan to score your resume.</p>
-          {% endif %}
-          <button class="btn btn-ai w-100 py-2" onclick="runATS()">
-            <i class="fas fa-microchip me-1"></i>{% if resume.ats_score %}Re-run{% else %}Run{% endif %} ATS Scan
-          </button>
-          <div id="ats-loader" class="text-center mt-2 d-none">
-            <div class="spinner-border spinner-border-sm" style="color:var(--primary)"></div>
-            <span class="small ms-2 text-muted">Scanning…</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- JD Intelligence -->
-      <div class="col-md-6">
-        <div class="preview-side-card p-4 h-100">
-          <div class="d-flex align-items-center gap-2 mb-3">
-            <i class="fas fa-bullseye fs-5" style="color:#8b5cf6"></i>
-            <h6 class="fw-bold mb-0" style="color:var(--text)">JD Intelligence</h6>
-          </div>
-          <form id="jd-form">
-            {% csrf_token %}
-            <textarea id="jd-text" class="form-control mb-3" rows="5" placeholder="Paste a job description to check how well your resume matches…"></textarea>
-            <button type="button" class="btn btn-ai w-100 py-2" onclick="runJDMatch()">
-              <i class="fas fa-percent me-1"></i> Check Match
-            </button>
-          </form>
-          <div id="jd-result" class="mt-3 d-none">
-            <div class="text-center mb-2">
-              <span id="jd-score" style="font-size:2.4rem;font-weight:900;color:#a78bfa"></span>
-              <div class="small text-muted">match score</div>
-            </div>
-            <div id="jd-detail" class="small" style="color:var(--text)"></div>
-          </div>
-          <div id="jd-loader" class="text-center mt-2 d-none">
-            <div class="spinner-border spinner-border-sm" style="color:var(--primary)"></div>
-            <span class="small ms-2 text-muted">Analysing…</span>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /tools row -->
   </div><!-- /shell -->
 </div><!-- /preview-page -->
 
@@ -752,96 +618,28 @@
   (function(){
     const RESUME_ID = {{ resume.pk }};
     const TOGGLE_URL = "{% url 'cv_builder:toggle_public' resume.pk %}";
-    const PREVIEW_DOCUMENT_URL = "{{ preview_document_url }}";
     const BASE_DOC_WIDTH = 794;
+    const A4_H = 1123;
 
     function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]').value; }
 
-    const zoom = {
-      value: 1,
-      min: 0.6,
-      max: 1.8,
-      step: 0.1,
-      baseHeight: 1123,
-    };
-
-    function getViewerNodes() {
-      return {
-        wrap: document.getElementById('doc-viewer-wrap'),
-        frame: document.getElementById('cv-document-frame'),
-        label: document.getElementById('zoom-label'),
-      };
-    }
-
-    function applyZoom() {
-      const { wrap, frame, label } = getViewerNodes();
-      if (!wrap || !frame || !label) return;
-
-      frame.style.width = BASE_DOC_WIDTH + 'px';
-      frame.style.height = zoom.baseHeight + 'px';
-      frame.style.transform = `scale(${zoom.value})`;
-      wrap.style.minHeight = Math.max(420, Math.round(zoom.baseHeight * zoom.value) + 24) + 'px';
-      label.textContent = Math.round(zoom.value * 100) + '%';
-    }
-
     function fitWidth() {
-      const { wrap } = getViewerNodes();
-      if (!wrap) return;
-      const available = Math.max(420, wrap.clientWidth - 24);
-      zoom.value = Math.max(zoom.min, Math.min(zoom.max, available / BASE_DOC_WIDTH));
-      applyZoom();
-    }
-
-    function wireZoomControls() {
-      document.getElementById('zoom-in-btn')?.addEventListener('click', () => {
-        zoom.value = Math.min(zoom.max, zoom.value + zoom.step);
-        applyZoom();
-      });
-
-      document.getElementById('zoom-out-btn')?.addEventListener('click', () => {
-        zoom.value = Math.max(zoom.min, zoom.value - zoom.step);
-        applyZoom();
-      });
-
-      document.getElementById('reset-zoom-btn')?.addEventListener('click', () => {
-        zoom.value = 1;
-        applyZoom();
-      });
-
-      document.getElementById('fit-width-btn')?.addEventListener('click', fitWidth);
+      const wrap  = document.getElementById('doc-viewer-wrap');
+      const frame = document.getElementById('cv-document-frame');
+      if (!wrap || !frame) return;
+      const scale = (wrap.clientWidth - (window.innerWidth <= 768 ? 16 : 24)) / BASE_DOC_WIDTH;
+      frame.style.width  = BASE_DOC_WIDTH + 'px';
+      frame.style.height = A4_H + 'px';
+      frame.style.transform = `scale(${scale})`;
+      const padding = window.innerWidth <= 768 ? 16 : 24;
+      wrap.style.height = Math.round(A4_H * scale) + padding + 'px';
     }
 
     function initDocumentViewer() {
-      const { frame } = getViewerNodes();
-      if (!frame || !PREVIEW_DOCUMENT_URL) return;
-
-      frame.src = PREVIEW_DOCUMENT_URL;
-      frame.addEventListener('load', () => {
-        try {
-          const doc = frame.contentDocument;
-          const measuredHeight = Math.max(
-            doc?.body?.scrollHeight || 0,
-            doc?.documentElement?.scrollHeight || 0,
-            1123,
-          );
-          zoom.baseHeight = measuredHeight;
-        } catch (e) {
-          zoom.baseHeight = 1123;
-        }
-
-        if (window.innerWidth < 992) {
-          fitWidth();
-        } else {
-          applyZoom();
-        }
-      });
-
-      wireZoomControls();
-      window.addEventListener('resize', () => {
-        if (window.innerWidth < 992) {
-          fitWidth();
-        }
-      });
+      const frame = document.getElementById('cv-document-frame');
+      if (!frame) return;
+      frame.addEventListener('load', fitWidth);
+      window.addEventListener('resize', fitWidth);
     }
 
     initDocumentViewer();

@@ -1,4 +1,5 @@
 import json
+import io
 import logging
 
 from django.conf import settings
@@ -9,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_POST
 from weasyprint import HTML
 
@@ -42,6 +44,38 @@ DEFAULT_TEMPLATE_DEFINITIONS = [
         'template_file': 'executive.html',
         'is_active': True,
         'order': 2,
+    },
+    {
+        'name': 'Classic',
+        'slug': 'classic',
+        'description': 'Traditional layout with photo, narrow section-label column on the left, and progress-bar skills.',
+        'template_file': 'classic.html',
+        'is_active': True,
+        'order': 3,
+    },
+    {
+        'name': 'Clean',
+        'slug': 'clean',
+        'description': 'Bordered header box, bulleted list sections, and progress-bar skills. Crisp and minimal.',
+        'template_file': 'clean.html',
+        'is_active': True,
+        'order': 4,
+    },
+    {
+        'name': 'Sidebar',
+        'slug': 'sidebar',
+        'description': 'Photo float with definition-list layout: section labels on the left, content on the right.',
+        'template_file': 'sidebar.html',
+        'is_active': True,
+        'order': 5,
+    },
+    {
+        'name': 'Timeline',
+        'slug': 'timeline',
+        'description': 'Centered header with single-column timeline design and star-rated languages.',
+        'template_file': 'timeline.html',
+        'is_active': True,
+        'order': 6,
     },
 ]
 
@@ -151,6 +185,190 @@ def create_resume(request, template_id=None):
         resume.save()
         return redirect('cv_builder:edit_personal', pk=resume.pk)
     return render(request, 'cv_builder/create_resume.html', {'form': form, 'template': template})
+
+
+@login_required
+@require_POST
+def upload_cv(request):
+    """Accept a PDF or DOCX file, parse it with AI, and create a fully populated resume."""
+    uploaded = request.FILES.get('cv_file')
+    if not uploaded:
+        messages.error(request, 'No file uploaded.')
+        return redirect('cv_builder:dashboard')
+
+    ext = uploaded.name.rsplit('.', 1)[-1].lower()
+    if ext not in ('pdf', 'doc', 'docx'):
+        messages.error(request, 'Only PDF and Word (.doc/.docx) files are accepted.')
+        return redirect('cv_builder:dashboard')
+
+    # ── Extract raw text ──────────────────────────────────────
+    raw_text = ''
+    try:
+        if ext == 'pdf':
+            from pypdf import PdfReader
+            reader = PdfReader(io.BytesIO(uploaded.read()))
+            raw_text = '\n'.join(
+                page.extract_text() or '' for page in reader.pages
+            )
+        else:  # docx / doc
+            import docx
+            doc = docx.Document(io.BytesIO(uploaded.read()))
+            raw_text = '\n'.join(p.text for p in doc.paragraphs)
+    except Exception as e:
+        logger.error('CV file extraction error: %s', e)
+        messages.error(request, 'Could not read the file. Make sure it is a valid PDF or Word document.')
+        return redirect('cv_builder:dashboard')
+
+    if not raw_text.strip():
+        messages.error(request, 'The uploaded file appears to be empty or image-only (scanned PDF). Please use a text-based PDF or Word file.')
+        return redirect('cv_builder:dashboard')
+
+    # ── Call AI parser ────────────────────────────────────────
+    result = services.parse_uploaded_cv(raw_text)
+    if not result['ok']:
+        messages.error(request, f'AI parsing failed: {result.get("error", "Unknown error")}')
+        return redirect('cv_builder:dashboard')
+
+    data = result['data']
+
+    # ── Helper: safe date parse ───────────────────────────────
+    from datetime import date
+    def _date(val):
+        if not val or val in ('null', 'None', ''):
+            return None
+        try:
+            from datetime import datetime
+            return datetime.strptime(str(val)[:10], '%Y-%m-%d').date()
+        except Exception:
+            return None
+
+    # ── Create Resume ─────────────────────────────────────────
+    title = (data.get('title') or uploaded.name.rsplit('.', 1)[0])[:120]
+    resume = Resume.objects.create(
+        user=request.user,
+        title=title,
+        target_job_title=(data.get('target_job_title') or '')[:120],
+    )
+
+    # Personal info
+    p = data.get('personal') or {}
+    if any(p.values()):
+        PersonalInfo.objects.create(
+            resume=resume,
+            full_name=(p.get('full_name') or '')[:120],
+            headline=(p.get('headline') or '')[:160],
+            summary=p.get('summary') or '',
+            email=(p.get('email') or '')[:254],
+            phone=(p.get('phone') or '')[:30],
+            location=(p.get('location') or '')[:120],
+            website=(p.get('website') or '')[:200],
+        )
+
+    # Experiences
+    for i, exp in enumerate(data.get('experiences') or []):
+        sd = _date(exp.get('start_date')) or date(2020, 1, 1)
+        WorkExperience.objects.create(
+            resume=resume,
+            company=(exp.get('company') or '')[:120],
+            position=(exp.get('position') or '')[:120],
+            location=(exp.get('location') or '')[:100],
+            start_date=sd,
+            end_date=_date(exp.get('end_date')),
+            is_current=bool(exp.get('is_current', False)),
+            description=exp.get('description') or '',
+            order=i,
+        )
+
+    # Educations
+    for i, edu in enumerate(data.get('educations') or []):
+        sd = _date(edu.get('start_date')) or date(2015, 1, 1)
+        Education.objects.create(
+            resume=resume,
+            institution=(edu.get('institution') or '')[:150],
+            degree=(edu.get('degree') or '')[:100],
+            field=(edu.get('field') or '')[:100],
+            start_date=sd,
+            end_date=_date(edu.get('end_date')),
+            grade=(edu.get('grade') or '')[:30],
+            description=edu.get('description') or '',
+            order=i,
+        )
+
+    # Skills
+    valid_cats = {'technical', 'soft', 'other'}
+    for i, sk in enumerate(data.get('skills') or []):
+        cat = sk.get('category', 'technical')
+        if cat not in valid_cats:
+            cat = 'technical'
+        level = sk.get('level', 3)
+        try:
+            level = max(1, min(5, int(level)))
+        except Exception:
+            level = 3
+        Skill.objects.create(
+            resume=resume,
+            name=(sk.get('name') or '')[:80],
+            category=cat,
+            level=level,
+            order=i,
+        )
+
+    # Languages
+    valid_levels = {'basic', 'conversational', 'professional', 'native'}
+    for i, lang in enumerate(data.get('languages') or []):
+        lvl = lang.get('level', 'professional')
+        if lvl not in valid_levels:
+            lvl = 'professional'
+        Language.objects.create(
+            resume=resume,
+            name=(lang.get('name') or '')[:60],
+            level=lvl,
+            order=i,
+        )
+
+    # Certifications
+    for i, cert in enumerate(data.get('certifications') or []):
+        issue = _date(cert.get('issue_date')) or date(2020, 1, 1)
+        Certification.objects.create(
+            resume=resume,
+            name=(cert.get('name') or '')[:150],
+            issuer=(cert.get('issuer') or '')[:120],
+            issue_date=issue,
+            expiry_date=_date(cert.get('expiry_date')),
+            credential_url=(cert.get('credential_url') or '')[:200],
+            order=i,
+        )
+
+    # Projects
+    for i, proj in enumerate(data.get('projects') or []):
+        Project.objects.create(
+            resume=resume,
+            name=(proj.get('name') or '')[:120],
+            role=(proj.get('role') or '')[:100],
+            url=(proj.get('url') or '')[:200],
+            start_date=_date(proj.get('start_date')),
+            end_date=_date(proj.get('end_date')),
+            description=proj.get('description') or '',
+            order=i,
+        )
+
+    # Social links
+    valid_platforms = {'linkedin', 'github', 'twitter', 'portfolio', 'behance', 'dribbble', 'other'}
+    for i, link in enumerate(data.get('social_links') or []):
+        plat = link.get('platform', 'other')
+        if plat not in valid_platforms:
+            plat = 'other'
+        url = (link.get('url') or '').strip()
+        if url:
+            SocialLink.objects.create(
+                resume=resume,
+                platform=plat,
+                url=url[:200],
+                order=i,
+            )
+
+    messages.success(request, f'"{resume.title}" imported successfully! Review and choose a template.')
+    return redirect('cv_builder:choose_template', pk=resume.pk)
 
 
 @login_required
@@ -500,6 +718,7 @@ def preview_resume(request, pk, template_id=None):
 
 
 @login_required
+@xframe_options_exempt
 def preview_resume_document(request, pk, template_id):
     resume = _owned_resume(request, pk)
     selected_template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)

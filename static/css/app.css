@@ -38,6 +38,12 @@ body {
   color: var(--text);
   font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#appContent {
+  flex: 1;
 }
 
 .login-screen {

@@ -8,9 +8,11 @@
   </div>
 
   {% if social_links %}
-  <div class="mb-4">
+  {% with total=social_links|length %}
+  <div class="row g-2 mb-4">
     {% for link in social_links %}
-    <div class="entry-card">
+    <div class="{% if total == 1 %}col-12{% elif total == 2 %}col-12 col-md-6{% elif total == 3 %}col-12 col-md-6 col-lg-4{% else %}col-12 col-md-6 col-lg-3{% endif %}">
+    <div class="entry-card h-100">
       <div class="entry-card-header">
         <div style="min-width:0;display:flex;align-items:center;gap:10px">
           <span style="font-size:1.2rem;color:var(--primary)">
@@ -22,32 +24,47 @@
           </span>
           <div style="min-width:0">
             <p class="entry-card-title" style="margin:0">{{ link.get_platform_display }}</p>
-            <a href="{{ link.url }}" target="_blank" style="color:var(--text-muted);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:260px">{{ link.url }}</a>
           </div>
         </div>
-        <form method="post" action="{% url 'cv_builder:delete_social' resume.pk link.pk %}">
-          {% csrf_token %}
-          <button type="submit" class="btn-delete-entry" onclick="return confirm('Delete?')" title="Delete"><i class="fas fa-trash-alt"></i></button>
-        </form>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" class="btn-view-entry" onclick="openViewById('link-{{ link.pk }}')" title="View"><i class="fas fa-eye"></i></button>
+          <a href="{% url 'cv_builder:edit_social' resume.pk %}?edit={{ link.pk }}" class="btn-delete-entry" title="Edit"><i class="fas fa-pen"></i></a>
+          <form method="post" action="{% url 'cv_builder:delete_social' resume.pk link.pk %}">
+            {% csrf_token %}
+            <button type="button" class="btn-delete-entry" onclick="openDeleteModal(this)" data-label="{{ link.get_platform_display }}" title="Delete"><i class="fas fa-trash-alt"></i></button>
+          </form>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div id="view-data-link-{{ link.pk }}" class="d-none" data-title="{{ link.get_platform_display }}">
+      <div class="row g-3">
+        <div class="col-12 col-sm-4"><span class="cv-label d-block">Platform</span><span>{{ link.get_platform_display }}</span></div>
+        <div class="col-12 col-sm-8"><span class="cv-label d-block">URL</span><a href="{{ link.url }}" target="_blank" style="color:var(--primary);font-size:.88rem;word-break:break-all">{{ link.url }}</a></div>
       </div>
     </div>
     {% endfor %}
   </div>
+  {% endwith %}
   {% endif %}
 
   <div class="form-section">
-    <p class="form-section-title">Add Link</p>
+    <p class="form-section-title">{% if editing %}Edit Link{% else %}Add Link{% endif %}</p>
     <form method="post">
       {% csrf_token %}
+      {% if editing %}<input type="hidden" name="item_id" value="{{ editing.pk }}">{% endif %}
       <div class="row g-3">
         <div class="col-12 col-sm-4"><label class="cv-label">Platform *</label>{{ form.platform }}</div>
         <div class="col-12 col-sm-8"><label class="cv-label">URL *</label>{{ form.url }}{% if form.url.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.url.errors.0 }}</div>{% endif %}</div>
       </div>
       <div class="editor-actions">
-        <a href="{% url 'cv_builder:edit_projects' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>Projects</a>
+        <a href="{% url 'cv_builder:edit_projects' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>Projects</a>
         <div class="d-flex gap-2">
-          <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-eye me-1"></i>Preview</a>
-          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px"><i class="fas fa-plus me-1"></i>Add</button>
+          {% if editing %}
+          <a href="{% url 'cv_builder:edit_social' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">Cancel Edit</a>
+          {% endif %}
+          <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-eye me-1"></i>Preview</a>
+          <button type="submit" class="btn btn-sm btn-primary py-2" style="border-radius:6px"><i class="fas {% if editing %}fa-check{% else %}fa-plus{% endif %} me-1"></i>{% if editing %}Update{% else %}Add{% endif %}</button>
         </div>
       </div>
     </form>

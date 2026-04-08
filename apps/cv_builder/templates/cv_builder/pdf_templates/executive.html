@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ personal.full_name|default:resume.title }} – Resume</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; color: #1f2937; font-size: 9.6pt; line-height: 1.46; background: #fff; }
+  .sheet { border: 1px solid #d6dde7; border-top: 6px solid #155e75; }
+  .header { padding: 16px 18px 12px; background: #f7fbff; border-bottom: 1px solid #e6edf5; }
+  .name { font-size: 25pt; font-weight: 800; color: #0f172a; letter-spacing: -0.4px; line-height: 1.04; }
+  .headline { margin-top: 4px; font-size: 10.4pt; font-weight: 700; color: #155e75; }
+  .contact-line { margin-top: 8px; font-size: 8.3pt; color: #475569; word-break: break-word; }
+  .contact-line span { margin-right: 10px; }
+  .summary { margin-top: 10px; padding: 8px 10px; border-left: 3px solid #155e75; background: #f3f9fc; color: #334155; font-size: 8.9pt; white-space: pre-line; }
+  .body { display: table; width: 100%; table-layout: fixed; }
+  .main, .side { display: table-cell; vertical-align: top; }
+  .main { width: 69%; padding: 12px 14px 14px; border-right: 1px solid #e6edf5; }
+  .side { width: 31%; padding: 12px 12px 14px; background: #fbfdff; }
+  .section { margin-top: 12px; }
+  .section:first-child { margin-top: 0; }
+  .section-title { font-size: 8pt; text-transform: uppercase; letter-spacing: 1.5px; color: #155e75; font-weight: 700; margin-bottom: 8px; }
+  .section-title:before { content: ''; display: inline-block; width: 12px; height: 2px; background: #155e75; margin-right: 6px; vertical-align: middle; }
+  .timeline { padding-left: 8px; border-left: 1.2px solid #c9d7e8; }
+  .entry { position: relative; margin-bottom: 9px; padding-left: 10px; }
+  .entry:before { content: ''; position: absolute; left: -14px; top: 4px; width: 7px; height: 7px; border-radius: 50%; background: #155e75; }
+  .entry-head { display: table; width: 100%; table-layout: fixed; }
+  .entry-left, .entry-right { display: table-cell; vertical-align: top; }
+  .entry-right { width: 108px; text-align: right; }
+  .entry-title { font-size: 10pt; font-weight: 700; color: #0f172a; }
+  .entry-sub { margin-top: 1px; font-size: 8.8pt; color: #4b5563; }
+  .entry-meta { font-size: 8pt; color: #6b7280; }
+  .entry-desc { margin-top: 4px; font-size: 8.6pt; color: #374151; white-space: pre-line; }
+  .project-link { margin-top: 2px; font-size: 8.3pt; color: #155e75; word-break: break-word; }
+  .chip { display: inline-block; margin: 0 4px 4px 0; padding: 2px 7px; border-radius: 999px; border: 1px solid #cde2e8; background: #f4fafc; color: #0f586d; font-size: 8pt; }
+  .side-item { margin-bottom: 7px; font-size: 8.4pt; color: #334155; word-break: break-word; }
+  .muted { color: #64748b; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="header">
+      <div class="name">{% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}</div>
+      {% if personal and personal.headline %}<div class="headline">{{ personal.headline }}</div>{% elif resume.target_job_title %}<div class="headline">{{ resume.target_job_title }}</div>{% endif %}
+      <div class="contact-line">
+        {% if personal and personal.email %}<span>{{ personal.email }}</span>{% endif %}
+        {% if personal and personal.phone %}<span>{{ personal.phone }}</span>{% endif %}
+        {% if personal and personal.location %}<span>{{ personal.location }}</span>{% endif %}
+        {% if personal and personal.website %}<span>{{ personal.website }}</span>{% endif %}
+      </div>
+      {% if personal and personal.summary %}<div class="summary">{{ personal.summary }}</div>{% endif %}
+    </div>
+
+    <div class="body">
+      <div class="main">
+        {% if experiences %}
+        <div class="section">
+        <div class="section-title">Professional Experience</div>
+        <div class="timeline">
+        {% for exp in experiences %}
+        <div class="entry">
+          <div class="entry-head">
+            <div class="entry-left">
+              <div class="entry-title">{{ exp.position }}</div>
+              <div class="entry-sub">{{ exp.company }}{% if exp.location %} · {{ exp.location }}{% endif %}</div>
+            </div>
+            <div class="entry-right">
+              <div class="entry-meta">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</div>
+            </div>
+          </div>
+          {% if exp.description %}<div class="entry-desc">{{ exp.description }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        </div>
+        </div>
+        {% endif %}
+
+        {% if educations %}
+        <div class="section">
+        <div class="section-title">Education</div>
+        <div class="timeline">
+        {% for edu in educations %}
+        <div class="entry">
+          <div class="entry-head">
+            <div class="entry-left">
+              <div class="entry-title">{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</div>
+              <div class="entry-sub">{{ edu.institution }}{% if edu.grade %} · {{ edu.grade }}{% endif %}</div>
+            </div>
+            <div class="entry-right">
+              <div class="entry-meta">{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% endif %}</div>
+            </div>
+          </div>
+          {% if edu.description %}<div class="entry-desc">{{ edu.description }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        </div>
+        </div>
+        {% endif %}
+
+        {% if projects %}
+        <div class="section">
+        <div class="section-title">Projects</div>
+        <div class="timeline">
+        {% for proj in projects %}
+        <div class="entry">
+          <div class="entry-head">
+            <div class="entry-left">
+              <div class="entry-title">{{ proj.name }}</div>
+              {% if proj.role %}<div class="entry-sub">{{ proj.role }}</div>{% endif %}
+            </div>
+            <div class="entry-right">
+              {% if proj.start_date %}<div class="entry-meta">{{ proj.start_date|date:"M Y" }}{% if proj.end_date %} – {{ proj.end_date|date:"M Y" }}{% endif %}</div>{% endif %}
+            </div>
+          </div>
+          {% if proj.description %}<div class="entry-desc">{{ proj.description }}</div>{% endif %}
+          {% if proj.url %}<div class="project-link">{{ proj.url }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="side">
+        {% if social_links %}
+        <div class="section">
+        <div class="section-title">Links</div>
+        {% for link in social_links %}
+        <div class="side-item"><strong>{{ link.get_platform_display }}:</strong> <span class="muted">{{ link.url }}</span></div>
+        {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if skills %}
+        <div class="section">
+        <div class="section-title">Core Skills</div>
+        <div>
+          {% for skill in skills %}
+          <span class="chip">{{ skill.name }}</span>
+          {% endfor %}
+        </div>
+        </div>
+        {% endif %}
+
+        {% if certifications %}
+        <div class="section">
+        <div class="section-title">Certifications</div>
+        {% for cert in certifications %}
+        <div class="side-item">
+          <strong>{{ cert.name }}</strong><br>
+          <span class="muted">{{ cert.issuer }}{% if cert.issue_date %} · {{ cert.issue_date|date:"M Y" }}{% endif %}</span>
+        </div>
+        {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if languages %}
+        <div class="section">
+        <div class="section-title">Languages</div>
+        {% for lang in languages %}
+        <div class="side-item">{{ lang.name }} <span class="muted">({{ lang.get_level_display }})</span></div>
+        {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

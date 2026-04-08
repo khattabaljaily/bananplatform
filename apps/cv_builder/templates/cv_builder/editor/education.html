@@ -10,32 +10,54 @@
   </div>
 
   {% if educations %}
-  <div class="mb-4">
+  {% with total=educations|length %}
+  <div class="row g-2 mb-4">
     {% for edu in educations %}
-    <div class="entry-card">
+    <div class="{% if total == 1 %}col-12{% elif total == 2 %}col-12 col-md-6{% elif total == 3 %}col-12 col-md-6 col-lg-4{% else %}col-12 col-md-6 col-lg-3{% endif %}">
+    <div class="entry-card h-100">
       <div class="entry-card-header">
         <div style="min-width:0">
           <p class="entry-card-title">{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</p>
           <p class="entry-card-sub">{{ edu.institution }}{% if edu.grade %} · {{ edu.grade }}{% endif %}</p>
           <p class="entry-card-dates">{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% endif %}</p>
-          {% if edu.description %}<p class="entry-card-desc">{{ edu.description|truncatechars:160 }}</p>{% endif %}
         </div>
-        <form method="post" action="{% url 'cv_builder:delete_education' resume.pk edu.pk %}">
-          {% csrf_token %}
-          <button type="submit" class="btn-delete-entry" onclick="return confirm('Delete this entry?')" title="Delete">
-            <i class="fas fa-trash-alt"></i>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" class="btn-view-entry" onclick="openViewById('edu-{{ edu.pk }}')" title="View">
+            <i class="fas fa-eye"></i>
           </button>
-        </form>
+          <a href="{% url 'cv_builder:edit_education' resume.pk %}?edit={{ edu.pk }}" class="btn-delete-entry" title="Edit">
+            <i class="fas fa-pen"></i>
+          </a>
+          <form method="post" action="{% url 'cv_builder:delete_education' resume.pk edu.pk %}">
+            {% csrf_token %}
+            <button type="button" class="btn-delete-entry" onclick="openDeleteModal(this)" data-label="{{ edu.degree }}" title="Delete">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div id="view-data-edu-{{ edu.pk }}" class="d-none"
+         data-title="{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}">
+      <div class="row g-3">
+        <div class="col-12 col-sm-6"><span class="cv-label d-block">Institution</span><span>{{ edu.institution }}</span></div>
+        <div class="col-12 col-sm-6"><span class="cv-label d-block">Degree</span><span>{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</span></div>
+        {% if edu.grade %}<div class="col-6"><span class="cv-label d-block">Grade / GPA</span><span>{{ edu.grade }}</span></div>{% endif %}
+        <div class="col-6"><span class="cv-label d-block">Period</span><span>{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% endif %}</span></div>
+        {% if edu.description %}<div class="col-12"><span class="cv-label d-block">Notes</span><p style="font-size:.88rem;white-space:pre-line;margin:0">{{ edu.description }}</p></div>{% endif %}
       </div>
     </div>
     {% endfor %}
   </div>
+  {% endwith %}
   {% endif %}
 
   <div class="form-section">
-    <p class="form-section-title">Add Education</p>
+    <p class="form-section-title">{% if editing %}Edit Education{% else %}Add Education{% endif %}</p>
     <form method="post">
       {% csrf_token %}
+      {% if editing %}<input type="hidden" name="item_id" value="{{ editing.pk }}">{% endif %}
       <div class="row g-3">
         <div class="col-12 col-sm-6">
           <label class="cv-label">Institution *</label>
@@ -74,15 +96,20 @@
       {% endif %}
 
       <div class="editor-actions">
-        <a href="{% url 'cv_builder:edit_experience' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+        <a href="{% url 'cv_builder:edit_experience' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
           <i class="fas fa-arrow-left me-1"></i>Experience
         </a>
         <div class="d-flex gap-2">
-          <a href="{% url 'cv_builder:edit_skills' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+          {% if editing %}
+          <a href="{% url 'cv_builder:edit_education' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+            Cancel Edit
+          </a>
+          {% endif %}
+          <a href="{% url 'cv_builder:edit_skills' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
             Skills <i class="fas fa-arrow-right ms-1"></i>
           </a>
-          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px">
-            <i class="fas fa-plus me-1"></i>Add Entry
+          <button type="submit" class="btn btn-sm btn-primary py-2" style="border-radius:6px">
+            <i class="fas {% if editing %}fa-check{% else %}fa-plus{% endif %} me-1"></i>{% if editing %}Update Entry{% else %}Add Entry{% endif %}
           </button>
         </div>
       </div>

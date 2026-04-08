@@ -10,21 +10,21 @@
         <h2 class="fw-bold mb-1" style="color:var(--text)">My Resumes</h2>
         <p style="color:var(--text-muted);font-size:.9rem">Build, manage and export your professional CVs.</p>
       </div>
-      <a href="{% url 'cv_builder:choose_template' %}" class="btn btn-primary">
+      <a href="{% url 'cv_builder:create_resume' %}" class="btn btn-primary py-2">
         <i class="fas fa-plus me-2"></i>New Resume
       </a>
     </div>
 
     {% if resumes %}
-    <div class="row g-3">
+    <div class="row g-3" id="resumeGrid">
       {% for resume in resumes %}
-      <div class="col-md-6 col-lg-4">
+      <div class="col-md-6 col-lg-4" id="resume-card-col-{{ resume.pk }}">
         <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
           <div class="card-body">
             <!-- Header -->
             <div class="d-flex align-items-start justify-content-between mb-2">
               <div style="flex:1;min-width:0">
-                <h5 class="fw-bold mb-1 text-truncate" style="color:var(--text)" title="{{ resume.title }}">{{ resume.title }}</h5>
+                <h5 id="resume-title-{{ resume.pk }}" class="fw-bold mb-1 text-truncate" style="color:var(--text)" title="{{ resume.title }}">{{ resume.title }}</h5>
                 {% if resume.target_job_title %}
                 <p class="mb-0" style="color:var(--text-muted);font-size:.85rem">
                   <i class="fas fa-briefcase me-1"></i>{{ resume.target_job_title }}
@@ -66,7 +66,7 @@
 
             <!-- Template & visibility -->
             <div class="d-flex align-items-center gap-2 mb-3" style="font-size:.8rem;color:var(--text-muted)">
-              <span><i class="fas fa-layer-group me-1"></i>{{ resume.template.name|default:"No template" }}</span>
+              <span><i class="fas fa-layer-group me-1"></i>{{ resume.template.name|default:"Default template" }}</span>
               <span class="ms-auto">
                 {% if resume.is_public %}
                 <i class="fas fa-globe text-success"></i> Public
@@ -83,25 +83,27 @@
 
             <!-- Actions -->
             <div class="d-flex gap-2 flex-wrap">
-              <a href="{% url 'cv_builder:edit_resume' resume.pk %}" class="btn btn-sm btn-primary flex-fill">
+              <a href="{% url 'cv_builder:edit_resume' resume.pk %}" class="btn btn-sm btn-primary py-2 flex-fill">
                 <i class="fas fa-pen me-1"></i>Edit
               </a>
-              <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+              <button type="button" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" title="Rename" onclick="openRenameResumeModal('{{ resume.pk }}', '{{ resume.title|escapejs }}')">
+                <i class="fas fa-i-cursor"></i>
+              </button>
+              <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
                 <i class="fas fa-eye"></i>
               </a>
-              <a href="{% url 'cv_builder:export_pdf' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" title="Download PDF">
+              <a href="{% url 'cv_builder:choose_template' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" title="Choose template and download PDF">
                 <i class="fas fa-file-pdf"></i>
               </a>
-              <form method="post" action="{% url 'cv_builder:duplicate_resume' resume.pk %}" class="d-inline">
+              <form method="post" action="{% url 'cv_builder:duplicate_resume' resume.pk %}" class="d-inline duplicate-resume-form" data-no-ajax data-no-loader>
                 {% csrf_token %}
-                <button type="submit" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" title="Duplicate">
+                <button type="submit" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" title="Duplicate">
                   <i class="fas fa-copy"></i>
                 </button>
               </form>
-              <form method="post" action="{% url 'cv_builder:delete_resume' resume.pk %}" class="d-inline"
-                    onsubmit="return confirm('Delete this resume? This cannot be undone.')">
+              <form method="post" action="{% url 'cv_builder:delete_resume' resume.pk %}" class="d-inline">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                <button type="button" class="btn btn-sm btn-danger py-2" title="Delete" onclick="openDeleteResumeModal('{{ resume.pk }}', '{{ resume.title|escapejs }}', this)">
                   <i class="fas fa-trash"></i>
                 </button>
               </form>
@@ -113,13 +115,13 @@
     </div>
 
     {% else %}
-    <div class="card text-center py-5" style="border:1px solid var(--border);background:var(--card)">
+    <div id="emptyResumeState" class="card text-center py-5" style="border:1px solid var(--border);background:var(--card)">
       <div class="mb-3" style="font-size:3rem;color:var(--text-muted)">
         <i class="fas fa-file-user"></i>
       </div>
       <h4 style="color:var(--text)">No resumes yet</h4>
       <p style="color:var(--text-muted)">Create your first professional resume in minutes.</p>
-      <a href="{% url 'cv_builder:choose_template' %}" class="btn btn-primary mt-2">
+      <a href="{% url 'cv_builder:create_resume' %}" class="btn btn-primary py-2 mt-2">
         <i class="fas fa-plus me-2"></i>Create Resume
       </a>
     </div>
@@ -127,4 +129,338 @@
 
   </div>
 </section>
+
+<div class="modal fade" id="deleteResumeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+      <div class="modal-body text-center p-4">
+        <div class="mb-3" style="font-size:2.1rem;color:#dc3545"><i class="fas fa-trash-alt"></i></div>
+        <h6 class="fw-bold mb-2" style="color:var(--text)">Delete CV</h6>
+        <p id="deleteResumeMsg" style="margin:0;color:var(--text-muted);font-size:.88rem"></p>
+      </div>
+      <div class="d-flex" style="border-top:1px solid var(--border)">
+        <button type="button" class="btn w-50 py-2 rounded-0" style="color:var(--text-muted)" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="confirmDeleteResumeBtn" class="btn btn-danger w-50 py-2 rounded-0">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="renameResumeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h6 class="modal-title fw-bold" style="color:var(--text)">Rename CV</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <label class="form-label" style="color:var(--text);font-weight:600">CV Title</label>
+        <input id="renameResumeInput" type="text" class="form-control" maxlength="120" placeholder="Enter CV title">
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border)">
+        <button type="button" class="btn" style="background:var(--surface2);border:1px solid var(--border);color:var(--text)" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="confirmRenameResumeBtn" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var pendingDelete = null;
+  var pendingRename = null;
+
+  function escapeHtml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function jsSafe(value) {
+    return String(value || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'");
+  }
+
+  function statusBadgeClass(status) {
+    if (status === 'complete') return 'bg-success';
+    if (status === 'archived') return 'bg-secondary';
+    return 'bg-warning text-dark';
+  }
+
+  function scoreClass(score) {
+    if (score >= 70) return 'text-success';
+    if (score >= 50) return 'text-warning';
+    return 'text-danger';
+  }
+
+  function progressClass(score) {
+    if (score >= 70) return 'bg-success';
+    if (score >= 50) return 'bg-warning';
+    return 'bg-danger';
+  }
+
+  function ensureGrid() {
+    var grid = document.getElementById('resumeGrid');
+    if (grid) return grid;
+    var empty = document.getElementById('emptyResumeState');
+    if (empty) empty.remove();
+    var container = document.querySelector('section.py-5 .container');
+    if (!container) return null;
+    container.insertAdjacentHTML('beforeend', '<div class="row g-3" id="resumeGrid"></div>');
+    return document.getElementById('resumeGrid');
+  }
+
+  function buildResumeCard(resume, csrfToken) {
+    var titleEsc = escapeHtml(resume.title);
+    var targetEsc = escapeHtml(resume.target_job_title);
+    var templateEsc = escapeHtml(resume.template_name || 'Default template');
+    var statusEsc = escapeHtml(resume.status_display || 'Draft');
+    var updatedEsc = escapeHtml(resume.updated_at || '');
+    var titleJs = jsSafe(resume.title);
+    var hasScore = resume.ats_score !== null && resume.ats_score !== undefined;
+    var score = Number(resume.ats_score || 0);
+
+    var atsBlock = hasScore
+      ? `
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <small style="color:var(--text-muted)">ATS Score</small>
+            <small class="fw-bold ${scoreClass(score)}">${score}%</small>
+          </div>
+          <div class="progress" style="height:5px;background:var(--border)">
+            <div class="progress-bar ${progressClass(score)}" style="width:${score}%"></div>
+          </div>
+        </div>`
+      : `
+        <div class="mb-3">
+          <small style="color:var(--text-muted)"><i class="fas fa-robot me-1"></i>ATS score not checked yet</small>
+        </div>`;
+
+    var targetBlock = targetEsc
+      ? `<p class="mb-0" style="color:var(--text-muted);font-size:.85rem"><i class="fas fa-briefcase me-1"></i>${targetEsc}</p>`
+      : '';
+
+    var visibilityBlock = resume.is_public
+      ? '<i class="fas fa-globe text-success"></i> Public'
+      : '<i class="fas fa-lock"></i> Private';
+
+    return `
+      <div class="col-md-6 col-lg-4" id="resume-card-col-${resume.id}">
+        <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+          <div class="card-body">
+            <div class="d-flex align-items-start justify-content-between mb-2">
+              <div style="flex:1;min-width:0">
+                <h5 id="resume-title-${resume.id}" class="fw-bold mb-1 text-truncate" style="color:var(--text)" title="${titleEsc}">${titleEsc}</h5>
+                ${targetBlock}
+              </div>
+              <span class="badge ms-2 flex-shrink-0 ${statusBadgeClass(resume.status)}">${statusEsc}</span>
+            </div>
+
+            ${atsBlock}
+
+            <div class="d-flex align-items-center gap-2 mb-3" style="font-size:.8rem;color:var(--text-muted)">
+              <span><i class="fas fa-layer-group me-1"></i>${templateEsc}</span>
+              <span class="ms-auto">${visibilityBlock}</span>
+            </div>
+
+            <p style="font-size:.8rem;color:var(--text-muted)" class="mb-3">
+              <i class="fas fa-clock me-1"></i>Updated ${updatedEsc}
+            </p>
+
+            <div class="d-flex gap-2 flex-wrap">
+              <a href="${resume.urls.edit}" class="btn btn-sm btn-primary py-2 flex-fill">
+                <i class="fas fa-pen me-1"></i>Edit
+              </a>
+              <button type="button" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" title="Rename" onclick="openRenameResumeModal('${resume.id}', '${titleJs}')">
+                <i class="fas fa-i-cursor"></i>
+              </button>
+              <a href="${resume.urls.preview}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+                <i class="fas fa-eye"></i>
+              </a>
+              <a href="${resume.urls.choose_template}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" title="Choose template and download PDF">
+                <i class="fas fa-file-pdf"></i>
+              </a>
+              <form method="post" action="${resume.urls.duplicate}" class="d-inline duplicate-resume-form" data-no-ajax data-no-loader>
+                <input type="hidden" name="csrfmiddlewaretoken" value="${escapeHtml(csrfToken)}">
+                <button type="submit" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" title="Duplicate">
+                  <i class="fas fa-copy"></i>
+                </button>
+              </form>
+              <form method="post" action="${resume.urls.delete}" class="d-inline">
+                <input type="hidden" name="csrfmiddlewaretoken" value="${escapeHtml(csrfToken)}">
+                <button type="button" class="btn btn-sm btn-danger py-2" title="Delete" onclick="openDeleteResumeModal('${resume.id}', '${titleJs}', this)">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function ensureEmptyState() {
+    var grid = document.getElementById('resumeGrid');
+    if (!grid || grid.children.length) return;
+    if (document.getElementById('emptyResumeState')) return;
+    var container = grid.parentElement;
+    grid.remove();
+    container.insertAdjacentHTML('beforeend', `
+      <div id="emptyResumeState" class="card text-center py-5" style="border:1px solid var(--border);background:var(--card)">
+        <div class="mb-3" style="font-size:3rem;color:var(--text-muted)">
+          <i class="fas fa-file-user"></i>
+        </div>
+        <h4 style="color:var(--text)">No resumes yet</h4>
+        <p style="color:var(--text-muted)">Create your first professional resume in minutes.</p>
+        <a href="{% url 'cv_builder:create_resume' %}" class="btn btn-primary py-2 mt-2">
+          <i class="fas fa-plus me-2"></i>Create Resume
+        </a>
+      </div>
+    `);
+  }
+
+  window.openDeleteResumeModal = function (resumeId, title, btn) {
+    pendingDelete = { id: resumeId, title: title, button: btn, form: btn.closest('form') };
+    document.getElementById('deleteResumeMsg').textContent = 'Delete "' + title + '"? This action cannot be undone.';
+    new bootstrap.Modal(document.getElementById('deleteResumeModal')).show();
+  };
+
+  document.getElementById('confirmDeleteResumeBtn').addEventListener('click', async function () {
+    if (!pendingDelete || !pendingDelete.form) return;
+    var modal = bootstrap.Modal.getInstance(document.getElementById('deleteResumeModal'));
+    if (modal) modal.hide();
+    var btn = this;
+    var orig = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btn.disabled = true;
+    try {
+      var formData = new FormData(pendingDelete.form);
+      var response = await fetch(pendingDelete.form.action, {
+        method: 'POST',
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+        body: formData,
+        credentials: 'same-origin'
+      });
+      var data = await response.json();
+      if (!response.ok || !data.ok) {
+        showStatus((data && data.error) || 'Delete failed.', true);
+        return;
+      }
+      var col = document.getElementById('resume-card-col-' + pendingDelete.id);
+      if (col) col.remove();
+      ensureEmptyState();
+      showStatus(data.message || 'CV deleted.');
+    } catch (e) {
+      showStatus('Network error while deleting.', true);
+    } finally {
+      btn.innerHTML = orig;
+      btn.disabled = false;
+      pendingDelete = null;
+    }
+  });
+
+  window.openRenameResumeModal = function (resumeId, title) {
+    pendingRename = { id: resumeId };
+    document.getElementById('renameResumeInput').value = title;
+    new bootstrap.Modal(document.getElementById('renameResumeModal')).show();
+  };
+
+  document.getElementById('confirmRenameResumeBtn').addEventListener('click', async function () {
+    if (!pendingRename) return;
+    var input = document.getElementById('renameResumeInput');
+    var title = input.value.trim();
+    if (!title) {
+      showStatus('CV title is required.', true);
+      input.focus();
+      return;
+    }
+    var btn = this;
+    var orig = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btn.disabled = true;
+    try {
+      var formData = new FormData();
+      formData.append('title', title);
+      formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+      var response = await fetch(`/cv/${pendingRename.id}/rename/`, {
+        method: 'POST',
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+        body: formData,
+        credentials: 'same-origin'
+      });
+      var data = await response.json();
+      if (!response.ok || !data.ok) {
+        showStatus((data && data.error) || 'Rename failed.', true);
+        return;
+      }
+      var titleNode = document.getElementById('resume-title-' + pendingRename.id);
+      if (titleNode) {
+        titleNode.textContent = data.title;
+        titleNode.title = data.title;
+      }
+      var deleteBtn = document.querySelector(`#resume-card-col-${pendingRename.id} button[title="Delete"]`);
+      if (deleteBtn) deleteBtn.setAttribute('onclick', `openDeleteResumeModal('${pendingRename.id}', '${data.title.replace(/'/g, "\\'")}', this)`);
+      var renameModal = bootstrap.Modal.getInstance(document.getElementById('renameResumeModal'));
+      if (renameModal) renameModal.hide();
+      showStatus(data.message || 'CV renamed.');
+    } catch (e) {
+      showStatus('Network error while renaming.', true);
+    } finally {
+      btn.innerHTML = orig;
+      btn.disabled = false;
+      pendingRename = null;
+    }
+  });
+
+  document.addEventListener('submit', async function (event) {
+    var form = event.target.closest('form.duplicate-resume-form');
+    if (!form) return;
+    event.preventDefault();
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var originalHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    }
+
+    try {
+      var csrfInput = form.querySelector('[name=csrfmiddlewaretoken]');
+      var csrfToken = csrfInput ? csrfInput.value : '';
+      var formData = new FormData(form);
+      var response = await fetch(form.action, {
+        method: 'POST',
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+        body: formData,
+        credentials: 'same-origin'
+      });
+      var data = await response.json();
+      if (!response.ok || !data.ok || !data.resume) {
+        showStatus((data && data.error) || 'Duplicate failed.', true);
+        return;
+      }
+
+      var grid = ensureGrid();
+      if (!grid) {
+        showStatus('Could not update CV list.', true);
+        return;
+      }
+      grid.insertAdjacentHTML('beforeend', buildResumeCard(data.resume, csrfToken));
+      showStatus(data.message || 'CV duplicated.');
+    } catch (e) {
+      showStatus('Network error while duplicating.', true);
+    } finally {
+      if (typeof hideLoader === 'function') {
+        hideLoader();
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+      }
+    }
+  });
+}());
+</script>
 {% endblock %}

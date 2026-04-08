@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}THEHUB{% endblock %} | THEHUB</title>
+  <title>{% block title %}ENJAZPLATFORM{% endblock %} | ENJAZPLATFORM</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,10 +16,10 @@
 <body>
 
 {% block navbar %}
-<nav class="navbar navbar-expand-lg">
-  <div class="container">
+<nav id="appNavbar" class="navbar navbar-expand-lg">
+  <div class="container-fluid px-3 px-lg-4">
     <a class="navbar-brand" href="{% url 'core:home' %}">
-      THE<span class="brand-accent">H</span>UB
+      ENJAZ<span class="brand-accent">PLATFORM</span>
     </a>
     <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
       <i class="fas fa-bars" style="color:var(--text)"></i>
@@ -57,19 +57,21 @@
 </nav>
 {% endblock %}
 
-{% if messages %}
-<div class="container" style="margin-top:1rem">
-  {% for msg in messages %}
-    <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags|default:'success' }}{% endif %} alert-dismissible fade show d-flex align-items-center gap-2" role="alert" style="font-size:.88rem">
-      <i class="fas {% if msg.tags == 'error' %}fa-circle-xmark{% elif msg.tags == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-check{% endif %}"></i>
-      <span>{{ msg }}</span>
-      <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-  {% endfor %}
+<div id="flashMessageViewport" class="flash-message-viewport" aria-live="polite" aria-atomic="true">
+  {% if messages %}
+    {% for msg in messages %}
+      <div class="alert alert-{% if 'error' in msg.tags %}danger{% elif 'warning' in msg.tags %}warning{% elif 'info' in msg.tags %}info{% else %}success{% endif %} alert-dismissible fade show global-flash-message d-flex align-items-center gap-2" role="alert">
+        <i class="fas {% if 'error' in msg.tags %}fa-circle-xmark{% elif 'warning' in msg.tags %}fa-triangle-exclamation{% elif 'info' in msg.tags %}fa-circle-info{% else %}fa-circle-check{% endif %}"></i>
+        <span>{{ msg }}</span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
 </div>
-{% endif %}
 
+<main id="appContent">
 {% block content %}{% endblock %}
+</main>
 
 {% block footer %}
 <footer class="text-center py-4 mt-5" style="border-top: 1px solid var(--border); color: var(--text-muted)">
@@ -85,6 +87,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<div id="pageExtraJs" style="display:none">{% block extra_js %}{% endblock %}</div>
 <script>
   function __escapeHtml(value) {
     return String(value ?? '')
@@ -96,16 +99,27 @@
   }
 
   function showStatus(message, isError = false, targetId = 'statusBox') {
-    const box = document.getElementById(targetId);
-    if (!box) return;
     const type = isError ? 'danger' : 'success';
     const icon = isError ? 'fa-circle-xmark' : 'fa-circle-check';
-    box.innerHTML = `
-      <div class="alert alert-${type} alert-dismissible fade show d-flex align-items-center gap-2 mt-2" role="alert" style="font-size:.88rem">
+    const viewport = document.getElementById('flashMessageViewport');
+
+    if (!viewport) return;
+
+    const html = `
+      <div class="alert alert-${type} alert-dismissible fade show global-flash-message d-flex align-items-center gap-2" role="alert">
         <i class="fas ${icon}"></i>
         <span>${__escapeHtml(message)}</span>
         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>`;
+    viewport.insertAdjacentHTML('afterbegin', html);
+
+    const latest = viewport.firstElementChild;
+    if (latest) scheduleAlertDismiss(latest);
+
+    const box = document.getElementById(targetId);
+    if (box) {
+      box.innerHTML = '';
+    }
   }
 
   async function copyToClipboard(value) {
@@ -138,6 +152,8 @@
     document.documentElement.setAttribute('data-theme', currentTheme);
 
     if (!themeToggle) return;
+    if (themeToggle.dataset.bound === '1') return;
+    themeToggle.dataset.bound = '1';
 
     themeToggle.addEventListener('click', function() {
       const current = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -147,6 +163,183 @@
     });
   }
   initThemeToggle();
+
+  function executeScriptsWithin(root) {
+    if (!root) return;
+    root.querySelectorAll('script').forEach(function (oldScript) {
+      const newScript = document.createElement('script');
+      Array.from(oldScript.attributes).forEach(function (attr) {
+        newScript.setAttribute(attr.name, attr.value);
+      });
+      newScript.textContent = oldScript.textContent;
+      oldScript.parentNode.replaceChild(newScript, oldScript);
+    });
+  }
+
+  async function loadPartial(url, options = {}) {
+    const contentRoot = document.getElementById('appContent');
+    if (!contentRoot) {
+      window.location.href = url;
+      return;
+    }
+
+    showLoader(options.loaderMessage || 'Loading...');
+    try {
+      const response = await fetch(url, {
+        method: options.method || 'GET',
+        body: options.body,
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          ...(options.headers || {}),
+        },
+        credentials: 'same-origin',
+      });
+
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('text/html')) {
+        if (options.fallbackSubmit) {
+          options.fallbackSubmit();
+        } else {
+          window.location.href = url;
+        }
+        return;
+      }
+
+      const html = await response.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nextContent = doc.getElementById('appContent');
+      if (!nextContent) {
+        window.location.href = url;
+        return;
+      }
+
+      const nextNavbar = doc.getElementById('appNavbar');
+      const currentNavbar = document.getElementById('appNavbar');
+      if (nextNavbar && currentNavbar) {
+        currentNavbar.replaceWith(nextNavbar);
+      }
+
+      const nextViewport = doc.getElementById('flashMessageViewport');
+      const currentViewport = document.getElementById('flashMessageViewport');
+      if (nextViewport && currentViewport) {
+        currentViewport.replaceWith(nextViewport);
+      }
+
+      contentRoot.replaceWith(nextContent);
+
+      const nextExtraJs = doc.getElementById('pageExtraJs');
+      const currentExtraJs = document.getElementById('pageExtraJs');
+      if (nextExtraJs && currentExtraJs) {
+        currentExtraJs.replaceWith(nextExtraJs);
+      }
+
+      executeScriptsWithin(nextContent);
+      executeScriptsWithin(document.getElementById('pageExtraJs'));
+
+      if (doc.title) {
+        document.title = doc.title;
+      }
+
+      if (!options.noHistory) {
+        window.history.pushState({}, '', url);
+      }
+
+      initThemeToggle();
+      document.querySelectorAll('.global-flash-message.alert-dismissible').forEach(scheduleAlertDismiss);
+    } catch (_) {
+      if (options.fallbackSubmit) {
+        options.fallbackSubmit();
+      } else {
+        window.location.href = url;
+      }
+    } finally {
+      hideLoader();
+    }
+  }
+
+  function shouldUsePartialNavigation(url, trigger) {
+    if (!url) return false;
+    if (trigger && trigger.hasAttribute('data-no-ajax')) return false;
+    if (url.startsWith('#') || url.startsWith('javascript:') || url.startsWith('mailto:') || url.startsWith('tel:')) return false;
+    try {
+      const parsed = new URL(url, window.location.href);
+      if (parsed.origin !== window.location.origin) return false;
+      if (/\/(pdf|export)\//i.test(parsed.pathname)) return false;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isDownloadNavigation(url, trigger) {
+    if (!url) return false;
+    if (trigger && (trigger.hasAttribute('download') || trigger.hasAttribute('data-no-loader'))) return true;
+    try {
+      const parsed = new URL(url, window.location.href);
+      if (parsed.origin !== window.location.origin) return false;
+      return /\/(pdf|export)\//i.test(parsed.pathname);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function initPartialNavigation() {
+    if (document.body.dataset.partialNavBound === '1') return;
+    document.body.dataset.partialNavBound = '1';
+
+    document.addEventListener('click', function (e) {
+      const a = e.target.closest('a[href]');
+      if (!a) return;
+      if (a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-bs-toggle')) return;
+
+      const href = a.getAttribute('href');
+      if (!shouldUsePartialNavigation(href, a)) return;
+
+      e.preventDefault();
+      const fullUrl = new URL(href, window.location.href).toString();
+      loadPartial(fullUrl, { loaderMessage: 'Loading...' });
+    });
+
+    document.addEventListener('submit', function (e) {
+      const form = e.target;
+      if (!form || form.hasAttribute('data-no-ajax')) return;
+      if ((form.getAttribute('target') || '').toLowerCase() === '_blank') return;
+
+      const action = form.getAttribute('action') || window.location.href;
+      if (!shouldUsePartialNavigation(action, form)) return;
+
+      const method = (form.getAttribute('method') || 'GET').toUpperCase();
+      const formData = new FormData(form);
+      let url = new URL(action, window.location.href).toString();
+      let body;
+      const headers = {};
+
+      if (method === 'GET') {
+        const qs = new URLSearchParams(formData).toString();
+        if (qs) {
+          const u = new URL(url);
+          u.search = qs;
+          url = u.toString();
+        }
+      } else {
+        body = formData;
+      }
+
+      e.preventDefault();
+      loadPartial(url, {
+        method,
+        body,
+        headers,
+        loaderMessage: 'Processing...',
+        fallbackSubmit: function () { form.submit(); },
+      });
+    });
+
+    window.addEventListener('popstate', function () {
+      loadPartial(window.location.href, { noHistory: true, loaderMessage: 'Loading...' });
+    });
+  }
+  initPartialNavigation();
 
   // ── Global page loader ──────────────────────────────────────────────
   const _loader = document.getElementById('appLoader');
@@ -173,44 +366,55 @@
       const url = new URL(href, window.location.href);
       if (url.origin !== window.location.origin) return;
     } catch (_) { return; }
-    showLoader('Loading…');
+    if (isDownloadNavigation(href, a)) {
+      hideLoader();
+      return;
+    }
+    if (!shouldUsePartialNavigation(href, a)) {
+      showLoader('Loading…');
+    }
   });
 
   // Form-submit: show loader on form submissions (skip AJAX forms)
   document.addEventListener('submit', function (e) {
     const form = e.target;
     if (form.hasAttribute('data-no-loader')) return;
-    showLoader('Processing…');
+    const action = form.getAttribute('action') || window.location.href;
+    if (isDownloadNavigation(action, form)) {
+      hideLoader();
+      return;
+    }
+    if (!shouldUsePartialNavigation(action, form)) {
+      showLoader('Processing…');
+    }
   });
 
   // Hide on back/forward navigation restore
   window.addEventListener('pageshow', hideLoader);
 
-  // Auto-dismiss any .alert.alert-dismissible after 6 seconds —
-  // covers both Django messages (static) and JS-injected alerts (dynamic).
+  // Auto-dismiss floating flash messages after 5 seconds.
   function scheduleAlertDismiss(el) {
     if (el._autoDismissScheduled) return;
     el._autoDismissScheduled = true;
     setTimeout(function () {
       if (!document.body.contains(el)) return;
       try { bootstrap.Alert.getOrCreateInstance(el).close(); } catch (_) { el.remove(); }
-    }, 6000);
+    }, 5000);
   }
 
-  // Existing alerts on page load
-  document.querySelectorAll('.alert.alert-dismissible').forEach(scheduleAlertDismiss);
+  // Existing flash messages on page load
+  document.querySelectorAll('.global-flash-message.alert-dismissible').forEach(scheduleAlertDismiss);
 
-  // Future alerts injected by JavaScript (showStatus, AJAX responses, etc.)
+  // Future flash messages injected by JavaScript (showStatus, AJAX responses, etc.)
   new MutationObserver(function (mutations) {
     mutations.forEach(function (m) {
       m.addedNodes.forEach(function (node) {
         if (node.nodeType !== 1) return;
-        if (node.matches('.alert.alert-dismissible')) { scheduleAlertDismiss(node); }
-        node.querySelectorAll && node.querySelectorAll('.alert.alert-dismissible').forEach(scheduleAlertDismiss);
+        if (node.matches('.global-flash-message.alert-dismissible')) { scheduleAlertDismiss(node); }
+        node.querySelectorAll && node.querySelectorAll('.global-flash-message.alert-dismissible').forEach(scheduleAlertDismiss);
       });
     });
   }).observe(document.body, { childList: true, subtree: true });
 </script>
-{% block extra_js %}{% endblock %}
 </body>
 </html>

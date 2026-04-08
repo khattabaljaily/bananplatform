@@ -319,6 +319,118 @@ footer {
   min-width: 135px;
 }
 
+.flash-message-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  pointer-events: none;
+  padding: 1rem;
+}
+
+.global-flash-message {
+  pointer-events: auto;
+  width: min(92vw, 560px);
+  max-width: 560px;
+  margin: 0;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  box-shadow: 0 14px 34px rgba(8, 12, 22, 0.24);
+  backdrop-filter: none;
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: #fff;
+  padding: 0.8rem 0.95rem;
+  animation: flash-slide-in 0.22s ease-out;
+}
+
+.global-flash-message span,
+.global-flash-message i {
+  color: inherit;
+}
+
+.global-flash-message.alert-success {
+  background: #15803d;
+  border-color: #15803d;
+  color: #fff;
+}
+
+.global-flash-message.alert-danger {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
+.global-flash-message.alert-warning {
+  background: #b45309;
+  border-color: #b45309;
+  color: #fff;
+}
+
+.global-flash-message.alert-info {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+[data-theme="light"] .global-flash-message.alert-success {
+  background: #15803d;
+  border-color: #15803d;
+  color: #fff;
+}
+
+[data-theme="light"] .global-flash-message.alert-danger {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
+[data-theme="light"] .global-flash-message.alert-warning {
+  background: #b45309;
+  border-color: #b45309;
+  color: #fff;
+}
+
+[data-theme="light"] .global-flash-message.alert-info {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.global-flash-message .btn-close {
+  filter: invert(1);
+  opacity: 0.8;
+}
+
+[data-theme="light"] .global-flash-message .btn-close {
+  filter: none;
+}
+
+@keyframes flash-slide-in {
+  from {
+    transform: translateY(-8px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .flash-message-viewport { padding: 0.85rem; }
+
+  .global-flash-message {
+    width: min(94vw, 560px);
+    padding: 0.72rem 0.82rem;
+    font-size: 0.9rem;
+  }
+}
+
 .access-stat-card {
   height: 100%;
   padding: 0.7rem 1rem;
@@ -927,4 +1039,42 @@ footer {
   color: #111;
   padding: 0 0.2rem;
   border-radius: 4px;
+}
+
+/* ── Dark mode: fix invisible icons ───────────────────────────── */
+
+/* Bootstrap .btn-close uses a dark SVG — invert it in dark mode */
+:root .btn-close {
+  filter: invert(1) grayscale(1) brightness(1.8);
+  opacity: 0.75;
+}
+[data-theme="light"] .btn-close {
+  filter: none;
+  opacity: 0.55;
+}
+/* Exception: flash messages already handle their own btn-close */
+:root .global-flash-message .btn-close {
+  filter: invert(1);
+  opacity: 0.8;
+}
+[data-theme="light"] .global-flash-message .btn-close {
+  filter: none;
+  opacity: 0.8;
+}
+
+/* Browser-native date/month/time picker icons — set color-scheme so
+   the calendar/clock icon uses the light variant on dark backgrounds */
+:root input[type="date"],
+:root input[type="month"],
+:root input[type="time"],
+:root input[type="datetime-local"],
+:root input[type="week"] {
+  color-scheme: dark;
+}
+[data-theme="light"] input[type="date"],
+[data-theme="light"] input[type="month"],
+[data-theme="light"] input[type="time"],
+[data-theme="light"] input[type="datetime-local"],
+[data-theme="light"] input[type="week"] {
+  color-scheme: light;
 }

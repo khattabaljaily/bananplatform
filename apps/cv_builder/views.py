@@ -7,6 +7,8 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 from weasyprint import HTML
 
@@ -24,8 +26,70 @@ from .models import (
 logger = logging.getLogger(__name__)
 
 
+DEFAULT_TEMPLATE_DEFINITIONS = [
+    {
+        'name': 'Modern',
+        'slug': 'modern',
+        'description': 'A clean, modern resume with a strong hierarchy and ATS-friendly layout.',
+        'template_file': 'modern.html',
+        'is_active': True,
+        'order': 1,
+    },
+    {
+        'name': 'Executive',
+        'slug': 'executive',
+        'description': 'A polished executive layout with a structured side panel and ATS-friendly content flow.',
+        'template_file': 'executive.html',
+        'is_active': True,
+        'order': 2,
+    },
+]
+
+
 def _owned_resume(request, pk):
     return get_object_or_404(Resume, pk=pk, user=request.user)
+
+
+def _is_ajax_request(request):
+    return request.headers.get('x-requested-with') == 'XMLHttpRequest'
+
+
+def _ensure_default_resume_templates():
+    created_templates = []
+    for template_data in DEFAULT_TEMPLATE_DEFINITIONS:
+        template, _ = ResumeTemplate.objects.get_or_create(
+            slug=template_data['slug'],
+            defaults={k: v for k, v in template_data.items() if k != 'slug'},
+        )
+        changed = False
+        for field, value in template_data.items():
+            if getattr(template, field) != value:
+                setattr(template, field, value)
+                changed = True
+        if changed:
+            template.save()
+        created_templates.append(template)
+    return created_templates
+
+
+def _active_resume_templates():
+    _ensure_default_resume_templates()
+    return ResumeTemplate.objects.filter(is_active=True).order_by('order', 'pk')
+
+
+def _resume_render_context(resume, selected_template=None):
+    return {
+        'resume': resume,
+        'template': selected_template or resume.template,
+        'personal': PersonalInfo.objects.filter(resume=resume).first(),
+        'experiences': resume.experiences.all(),
+        'educations': resume.educations.all(),
+        'skills': resume.skills.all(),
+        'certifications': resume.certifications.all(),
+        'languages': resume.languages.all(),
+        'projects': resume.projects.all(),
+        'social_links': resume.social_links.all(),
+    }
 
 
 def _resume_text(resume):
@@ -57,23 +121,32 @@ def _resume_text(resume):
 
 @login_required
 def dashboard(request):
-    resumes = Resume.objects.filter(user=request.user).select_related('template')
+    resumes = Resume.objects.filter(user=request.user).select_related('template').order_by('created_at', 'pk')
     return render(request, 'cv_builder/dashboard.html', {'resumes': resumes})
 
 
 @login_required
-def choose_template(request):
-    templates = ResumeTemplate.objects.filter(is_active=True)
-    return render(request, 'cv_builder/choose_template.html', {'templates': templates})
+def choose_template(request, pk):
+    resume = _owned_resume(request, pk)
+    templates = _active_resume_templates()
+    context = _resume_render_context(resume, templates.first())
+    context.update({
+        'resume': resume,
+        'templates': templates,
+    })
+    return render(request, 'cv_builder/choose_template.html', context)
 
 
 @login_required
-def create_resume(request, template_id):
-    template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
+def create_resume(request, template_id=None):
+    template = None
+    if template_id is not None:
+        template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
+
     form = ResumeCreateForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         resume = form.save(commit=False)
-        resume.user     = request.user
+        resume.user = request.user
         resume.template = template
         resume.save()
         return redirect('cv_builder:edit_personal', pk=resume.pk)
@@ -104,15 +177,32 @@ def edit_personal(request, pk):
 @login_required
 def edit_experience(request, pk):
     resume = _owned_resume(request, pk)
-    form   = WorkExperienceForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        exp = form.save(commit=False)
-        exp.resume = resume
-        exp.order  = resume.experiences.count()
-        exp.save()
-        return redirect('cv_builder:edit_experience', pk=pk)
+    editing = None
+    if request.GET.get('edit'):
+        editing = WorkExperience.objects.filter(pk=request.GET.get('edit'), resume=resume).first()
+
+    if request.method == 'POST':
+        item_id = request.POST.get('item_id')
+        instance = WorkExperience.objects.filter(pk=item_id, resume=resume).first() if item_id else None
+        form = WorkExperienceForm(request.POST, instance=instance)
+        if form.is_valid():
+            exp = form.save(commit=False)
+            exp.resume = resume
+            if not instance:
+                exp.order = resume.experiences.count()
+            exp.save()
+            messages.success(request, 'Experience updated.' if instance else 'Experience added.')
+            return redirect('cv_builder:edit_experience', pk=pk)
+        editing = instance
+    else:
+        form = WorkExperienceForm(instance=editing)
+
     return render(request, 'cv_builder/editor/experience.html', {
-        'resume': resume, 'form': form, 'experiences': resume.experiences.all(), 'section': 'experience'
+        'resume': resume,
+        'form': form,
+        'experiences': resume.experiences.all(),
+        'editing': editing,
+        'section': 'experience',
     })
 
 
@@ -121,21 +211,40 @@ def edit_experience(request, pk):
 def delete_experience(request, pk, exp_id):
     resume = _owned_resume(request, pk)
     WorkExperience.objects.filter(pk=exp_id, resume=resume).delete()
+    if _is_ajax_request(request):
+        return JsonResponse({'ok': True, 'message': 'Experience deleted.'})
     return redirect('cv_builder:edit_experience', pk=pk)
 
 
 @login_required
 def edit_education(request, pk):
     resume = _owned_resume(request, pk)
-    form   = EducationForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        edu = form.save(commit=False)
-        edu.resume = resume
-        edu.order  = resume.educations.count()
-        edu.save()
-        return redirect('cv_builder:edit_education', pk=pk)
+    editing = None
+    if request.GET.get('edit'):
+        editing = Education.objects.filter(pk=request.GET.get('edit'), resume=resume).first()
+
+    if request.method == 'POST':
+        item_id = request.POST.get('item_id')
+        instance = Education.objects.filter(pk=item_id, resume=resume).first() if item_id else None
+        form = EducationForm(request.POST, instance=instance)
+        if form.is_valid():
+            edu = form.save(commit=False)
+            edu.resume = resume
+            if not instance:
+                edu.order = resume.educations.count()
+            edu.save()
+            messages.success(request, 'Education updated.' if instance else 'Education added.')
+            return redirect('cv_builder:edit_education', pk=pk)
+        editing = instance
+    else:
+        form = EducationForm(instance=editing)
+
     return render(request, 'cv_builder/editor/education.html', {
-        'resume': resume, 'form': form, 'educations': resume.educations.all(), 'section': 'education'
+        'resume': resume,
+        'form': form,
+        'educations': resume.educations.all(),
+        'editing': editing,
+        'section': 'education',
     })
 
 
@@ -144,21 +253,40 @@ def edit_education(request, pk):
 def delete_education(request, pk, edu_id):
     resume = _owned_resume(request, pk)
     Education.objects.filter(pk=edu_id, resume=resume).delete()
+    if _is_ajax_request(request):
+        return JsonResponse({'ok': True, 'message': 'Education deleted.'})
     return redirect('cv_builder:edit_education', pk=pk)
 
 
 @login_required
 def edit_skills(request, pk):
     resume = _owned_resume(request, pk)
-    form   = SkillForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        skill = form.save(commit=False)
-        skill.resume = resume
-        skill.order  = resume.skills.count()
-        skill.save()
-        return redirect('cv_builder:edit_skills', pk=pk)
+    editing = None
+    if request.GET.get('edit'):
+        editing = Skill.objects.filter(pk=request.GET.get('edit'), resume=resume).first()
+
+    if request.method == 'POST':
+        item_id = request.POST.get('item_id')
+        instance = Skill.objects.filter(pk=item_id, resume=resume).first() if item_id else None
+        form = SkillForm(request.POST, instance=instance)
+        if form.is_valid():
+            skill = form.save(commit=False)
+            skill.resume = resume
+            if not instance:
+                skill.order = resume.skills.count()
+            skill.save()
+            messages.success(request, 'Skill updated.' if instance else 'Skill added.')
+            return redirect('cv_builder:edit_skills', pk=pk)
+        editing = instance
+    else:
+        form = SkillForm(instance=editing)
+
     return render(request, 'cv_builder/editor/skills.html', {
-        'resume': resume, 'form': form, 'skills': resume.skills.all(), 'section': 'skills'
+        'resume': resume,
+        'form': form,
+        'skills': resume.skills.all(),
+        'editing': editing,
+        'section': 'skills',
     })
 
 
@@ -167,21 +295,40 @@ def edit_skills(request, pk):
 def delete_skill(request, pk, skill_id):
     resume = _owned_resume(request, pk)
     Skill.objects.filter(pk=skill_id, resume=resume).delete()
+    if _is_ajax_request(request):
+        return JsonResponse({'ok': True, 'message': 'Skill deleted.'})
     return redirect('cv_builder:edit_skills', pk=pk)
 
 
 @login_required
 def edit_certifications(request, pk):
     resume = _owned_resume(request, pk)
-    form   = CertificationForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        cert = form.save(commit=False)
-        cert.resume = resume
-        cert.order  = resume.certifications.count()
-        cert.save()
-        return redirect('cv_builder:edit_certifications', pk=pk)
+    editing = None
+    if request.GET.get('edit'):
+        editing = Certification.objects.filter(pk=request.GET.get('edit'), resume=resume).first()
+
+    if request.method == 'POST':
+        item_id = request.POST.get('item_id')
+        instance = Certification.objects.filter(pk=item_id, resume=resume).first() if item_id else None
+        form = CertificationForm(request.POST, instance=instance)
+        if form.is_valid():
+            cert = form.save(commit=False)
+            cert.resume = resume
+            if not instance:
+                cert.order = resume.certifications.count()
+            cert.save()
+            messages.success(request, 'Certification updated.' if instance else 'Certification added.')
+            return redirect('cv_builder:edit_certifications', pk=pk)
+        editing = instance
+    else:
+        form = CertificationForm(instance=editing)
+
     return render(request, 'cv_builder/editor/certifications.html', {
-        'resume': resume, 'form': form, 'certifications': resume.certifications.all(), 'section': 'certifications'
+        'resume': resume,
+        'form': form,
+        'certifications': resume.certifications.all(),
+        'editing': editing,
+        'section': 'certifications',
     })
 
 
@@ -190,21 +337,40 @@ def edit_certifications(request, pk):
 def delete_certification(request, pk, cert_id):
     resume = _owned_resume(request, pk)
     Certification.objects.filter(pk=cert_id, resume=resume).delete()
+    if _is_ajax_request(request):
+        return JsonResponse({'ok': True, 'message': 'Certification deleted.'})
     return redirect('cv_builder:edit_certifications', pk=pk)
 
 
 @login_required
 def edit_languages(request, pk):
     resume = _owned_resume(request, pk)
-    form   = LanguageForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        lang = form.save(commit=False)
-        lang.resume = resume
-        lang.order  = resume.languages.count()
-        lang.save()
-        return redirect('cv_builder:edit_languages', pk=pk)
+    editing = None
+    if request.GET.get('edit'):
+        editing = Language.objects.filter(pk=request.GET.get('edit'), resume=resume).first()
+
+    if request.method == 'POST':
+        item_id = request.POST.get('item_id')
+        instance = Language.objects.filter(pk=item_id, resume=resume).first() if item_id else None
+        form = LanguageForm(request.POST, instance=instance)
+        if form.is_valid():
+            lang = form.save(commit=False)
+            lang.resume = resume
+            if not instance:
+                lang.order = resume.languages.count()
+            lang.save()
+            messages.success(request, 'Language updated.' if instance else 'Language added.')
+            return redirect('cv_builder:edit_languages', pk=pk)
+        editing = instance
+    else:
+        form = LanguageForm(instance=editing)
+
     return render(request, 'cv_builder/editor/languages.html', {
-        'resume': resume, 'form': form, 'languages': resume.languages.all(), 'section': 'languages'
+        'resume': resume,
+        'form': form,
+        'languages': resume.languages.all(),
+        'editing': editing,
+        'section': 'languages',
     })
 
 
@@ -213,21 +379,40 @@ def edit_languages(request, pk):
 def delete_language(request, pk, lang_id):
     resume = _owned_resume(request, pk)
     Language.objects.filter(pk=lang_id, resume=resume).delete()
+    if _is_ajax_request(request):
+        return JsonResponse({'ok': True, 'message': 'Language deleted.'})
     return redirect('cv_builder:edit_languages', pk=pk)
 
 
 @login_required
 def edit_projects(request, pk):
     resume = _owned_resume(request, pk)
-    form   = ProjectForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        proj = form.save(commit=False)
-        proj.resume = resume
-        proj.order  = resume.projects.count()
-        proj.save()
-        return redirect('cv_builder:edit_projects', pk=pk)
+    editing = None
+    if request.GET.get('edit'):
+        editing = Project.objects.filter(pk=request.GET.get('edit'), resume=resume).first()
+
+    if request.method == 'POST':
+        item_id = request.POST.get('item_id')
+        instance = Project.objects.filter(pk=item_id, resume=resume).first() if item_id else None
+        form = ProjectForm(request.POST, instance=instance)
+        if form.is_valid():
+            proj = form.save(commit=False)
+            proj.resume = resume
+            if not instance:
+                proj.order = resume.projects.count()
+            proj.save()
+            messages.success(request, 'Project updated.' if instance else 'Project added.')
+            return redirect('cv_builder:edit_projects', pk=pk)
+        editing = instance
+    else:
+        form = ProjectForm(instance=editing)
+
     return render(request, 'cv_builder/editor/projects.html', {
-        'resume': resume, 'form': form, 'projects': resume.projects.all(), 'section': 'projects'
+        'resume': resume,
+        'form': form,
+        'projects': resume.projects.all(),
+        'editing': editing,
+        'section': 'projects',
     })
 
 
@@ -236,21 +421,40 @@ def edit_projects(request, pk):
 def delete_project(request, pk, proj_id):
     resume = _owned_resume(request, pk)
     Project.objects.filter(pk=proj_id, resume=resume).delete()
+    if _is_ajax_request(request):
+        return JsonResponse({'ok': True, 'message': 'Project deleted.'})
     return redirect('cv_builder:edit_projects', pk=pk)
 
 
 @login_required
 def edit_social(request, pk):
     resume = _owned_resume(request, pk)
-    form   = SocialLinkForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        link = form.save(commit=False)
-        link.resume = resume
-        link.order  = resume.social_links.count()
-        link.save()
-        return redirect('cv_builder:edit_social', pk=pk)
+    editing = None
+    if request.GET.get('edit'):
+        editing = SocialLink.objects.filter(pk=request.GET.get('edit'), resume=resume).first()
+
+    if request.method == 'POST':
+        item_id = request.POST.get('item_id')
+        instance = SocialLink.objects.filter(pk=item_id, resume=resume).first() if item_id else None
+        form = SocialLinkForm(request.POST, instance=instance)
+        if form.is_valid():
+            link = form.save(commit=False)
+            link.resume = resume
+            if not instance:
+                link.order = resume.social_links.count()
+            link.save()
+            messages.success(request, 'Social link updated.' if instance else 'Social link added.')
+            return redirect('cv_builder:edit_social', pk=pk)
+        editing = instance
+    else:
+        form = SocialLinkForm(instance=editing)
+
     return render(request, 'cv_builder/editor/social.html', {
-        'resume': resume, 'form': form, 'social_links': resume.social_links.all(), 'section': 'social'
+        'resume': resume,
+        'form': form,
+        'social_links': resume.social_links.all(),
+        'editing': editing,
+        'section': 'social',
     })
 
 
@@ -259,23 +463,73 @@ def edit_social(request, pk):
 def delete_social(request, pk, link_id):
     resume = _owned_resume(request, pk)
     SocialLink.objects.filter(pk=link_id, resume=resume).delete()
+    if _is_ajax_request(request):
+        return JsonResponse({'ok': True, 'message': 'Social link deleted.'})
     return redirect('cv_builder:edit_social', pk=pk)
 
 
 @login_required
-def preview_resume(request, pk):
-    resume  = _owned_resume(request, pk)
-    jd_form = JDMatchForm()
-    return render(request, 'cv_builder/preview.html', {'resume': resume, 'jd_form': jd_form})
+def preview_resume(request, pk, template_id=None):
+    resume = _owned_resume(request, pk)
+
+    # /cv/<pk>/preview/ with no template → pick one first.
+    if template_id is None:
+        messages.info(request, 'Choose a template to preview your resume.')
+        return redirect('cv_builder:choose_template', pk=pk)
+
+    selected_template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
+
+    preview_document_url = reverse(
+        'cv_builder:preview_resume_document',
+        kwargs={'pk': resume.pk, 'template_id': selected_template.pk},
+    )
+    export_pdf_url = reverse(
+        'cv_builder:export_pdf_with_template',
+        kwargs={'pk': resume.pk, 'template_id': selected_template.pk},
+    )
+
+    context = _resume_render_context(resume, selected_template)
+    context.update({
+        'resume': resume,
+        'selected_template': selected_template,
+        'for_pdf': False,
+        'preview_document_url': preview_document_url,
+        'export_pdf_url': export_pdf_url,
+    })
+    return render(request, 'cv_builder/preview.html', context)
 
 
 @login_required
-def export_pdf(request, pk):
+def preview_resume_document(request, pk, template_id):
     resume = _owned_resume(request, pk)
-    tpl    = 'cv_builder/pdf_templates/modern.html'
-    if resume.template:
-        tpl = f'cv_builder/pdf_templates/{resume.template.template_file}'
-    html_string = render_to_string(tpl, {'resume': resume, 'for_pdf': True}, request=request)
+    selected_template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
+
+    context = _resume_render_context(resume, selected_template)
+    context.update({
+        'resume': resume,
+        'selected_template': selected_template,
+        'for_pdf': False,
+    })
+
+    tpl = f'cv_builder/pdf_templates/{selected_template.template_file}'
+    return render(request, tpl, context)
+
+
+@login_required
+def export_pdf(request, pk, template_id=None):
+    resume = _owned_resume(request, pk)
+    if template_id is None:
+        messages.info(request, 'Please choose a template before download.')
+        return redirect('cv_builder:choose_template', pk=pk)
+    selected_template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
+
+    tpl = 'cv_builder/pdf_templates/modern.html'
+    if selected_template:
+        tpl = f'cv_builder/pdf_templates/{selected_template.template_file}'
+
+    context = _resume_render_context(resume, selected_template)
+    context['for_pdf'] = True
+    html_string = render_to_string(tpl, context, request=request)
     pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
     filename = f"resume_{resume.slug}.pdf"
     response = HttpResponse(pdf, content_type='application/pdf')
@@ -320,13 +574,95 @@ def duplicate_resume(request, pk):
             resume=new_resume, name=skill.name, category=skill.category,
             level=skill.level, order=skill.order,
         )
+    for cert in original.certifications.all():
+        Certification.objects.create(
+            resume=new_resume,
+            name=cert.name,
+            issuer=cert.issuer,
+            issue_date=cert.issue_date,
+            expiry_date=cert.expiry_date,
+            credential_url=cert.credential_url,
+            order=cert.order,
+        )
+    for lang in original.languages.all():
+        Language.objects.create(
+            resume=new_resume,
+            name=lang.name,
+            level=lang.level,
+            order=lang.order,
+        )
+    for proj in original.projects.all():
+        Project.objects.create(
+            resume=new_resume,
+            name=proj.name,
+            role=proj.role,
+            url=proj.url,
+            start_date=proj.start_date,
+            end_date=proj.end_date,
+            description=proj.description,
+            order=proj.order,
+        )
+    for social in original.social_links.all():
+        SocialLink.objects.create(
+            resume=new_resume,
+            platform=social.platform,
+            url=social.url,
+            order=social.order,
+        )
+    if _is_ajax_request(request):
+        return JsonResponse({
+            'ok': True,
+            'message': f'"{new_resume.title}" duplicated.',
+            'resume': {
+                'id': new_resume.pk,
+                'title': new_resume.title,
+                'target_job_title': new_resume.target_job_title or '',
+                'status': new_resume.status,
+                'status_display': new_resume.get_status_display(),
+                'ats_score': new_resume.ats_score,
+                'template_name': new_resume.template.name if new_resume.template else 'Default template',
+                'is_public': new_resume.is_public,
+                'updated_at': date_format(new_resume.updated_at, 'M j, Y'),
+                'urls': {
+                    'edit': reverse('cv_builder:edit_resume', kwargs={'pk': new_resume.pk}),
+                    'preview': reverse('cv_builder:preview_resume', kwargs={'pk': new_resume.pk}),
+                    'choose_template': reverse('cv_builder:choose_template', kwargs={'pk': new_resume.pk}),
+                    'duplicate': reverse('cv_builder:duplicate_resume', kwargs={'pk': new_resume.pk}),
+                    'delete': reverse('cv_builder:delete_resume', kwargs={'pk': new_resume.pk}),
+                }
+            }
+        })
     return redirect('cv_builder:edit_resume', pk=new_resume.pk)
 
 
 @login_required
 @require_POST
 def delete_resume(request, pk):
-    _owned_resume(request, pk).delete()
+    resume = _owned_resume(request, pk)
+    title = resume.title
+    resume.delete()
+    if _is_ajax_request(request):
+        return JsonResponse({'ok': True, 'message': f'"{title}" deleted.'})
+    return redirect('cv_builder:dashboard')
+
+
+@login_required
+@require_POST
+def rename_resume(request, pk):
+    resume = _owned_resume(request, pk)
+    title = (request.POST.get('title') or '').strip()
+    if not title:
+        if _is_ajax_request(request):
+            return JsonResponse({'ok': False, 'error': 'Title is required.'}, status=400)
+        messages.error(request, 'Title is required.')
+        return redirect('cv_builder:dashboard')
+
+    resume.title = title
+    resume.save(update_fields=['title', 'updated_at'])
+
+    if _is_ajax_request(request):
+        return JsonResponse({'ok': True, 'message': 'CV renamed successfully.', 'title': resume.title})
+    messages.success(request, 'CV renamed successfully.')
     return redirect('cv_builder:dashboard')
 
 
@@ -336,6 +672,8 @@ def toggle_public(request, pk):
     resume = _owned_resume(request, pk)
     resume.is_public = not resume.is_public
     resume.save(update_fields=['is_public'])
+    if not _is_ajax_request(request):
+        return redirect('cv_builder:preview_resume', pk=pk)
     return JsonResponse({'is_public': resume.is_public})
 
 
@@ -344,7 +682,7 @@ def public_resume(request, slug):
     tpl = 'cv_builder/pdf_templates/modern.html'
     if resume.template:
         tpl = f'cv_builder/pdf_templates/{resume.template.template_file}'
-    return render(request, tpl, {'resume': resume})
+    return render(request, tpl, _resume_render_context(resume, resume.template))
 
 
 # ── AI Endpoints ──────────────────────────────────────────────

@@ -13,9 +13,9 @@
         </div>
         <h2 class="fw-bold" style="color:var(--text)">Name Your Resume</h2>
         {% if template %}
-        <p style="color:var(--text-muted)">Using the <strong style="color:var(--primary)">{{ template.name }}</strong> template</p>
+        <p style="color:var(--text-muted)">Using the <strong style="color:var(--primary)">{{ template.name }}</strong> template. You can change it again before downloading.</p>
         {% else %}
-        <p style="color:var(--text-muted)">Fill in the basic details to get started.</p>
+        <p style="color:var(--text-muted)">Fill in the basic details to get started. You can choose a template later when you download the PDF.</p>
         {% endif %}
       </div>
 
@@ -44,10 +44,10 @@
           </div>
 
           <div class="d-flex gap-2 justify-content-between">
-            <a href="{% url 'cv_builder:choose_template' %}" class="btn" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-              <i class="fas fa-arrow-left me-1"></i>Change Template
+            <a href="{% url 'cv_builder:dashboard' %}" class="btn py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+              <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
             </a>
-            <button type="submit" class="btn btn-primary px-4">
+            <button type="submit" class="btn btn-primary py-2 px-4">
               Create &amp; Start Editing <i class="fas fa-arrow-right ms-2"></i>
             </button>
           </div>

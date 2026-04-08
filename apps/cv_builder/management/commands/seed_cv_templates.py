@@ -15,6 +15,46 @@ class Command(BaseCommand):
                 'is_active': True,
                 'order': 1,
             },
+            {
+                'name': 'Executive',
+                'slug': 'executive',
+                'description': 'A polished executive resume with a structured side panel and ATS-friendly layout.',
+                'template_file': 'executive.html',
+                'is_active': True,
+                'order': 2,
+            },
+            {
+                'name': 'Classic',
+                'slug': 'classic',
+                'description': 'Traditional layout with photo, narrow section-label column on the left, and progress-bar skills.',
+                'template_file': 'classic.html',
+                'is_active': True,
+                'order': 3,
+            },
+            {
+                'name': 'Clean',
+                'slug': 'clean',
+                'description': 'Bordered header box, bulleted list sections, and progress-bar skills. Crisp and minimal.',
+                'template_file': 'clean.html',
+                'is_active': True,
+                'order': 4,
+            },
+            {
+                'name': 'Sidebar',
+                'slug': 'sidebar',
+                'description': 'Photo float with definition-list layout: section labels on the left, content on the right.',
+                'template_file': 'sidebar.html',
+                'is_active': True,
+                'order': 5,
+            },
+            {
+                'name': 'Timeline',
+                'slug': 'timeline',
+                'description': 'Centered header with single-column timeline design and star-rated languages.',
+                'template_file': 'timeline.html',
+                'is_active': True,
+                'order': 6,
+            },
         ]
         for t in templates:
             obj, created = ResumeTemplate.objects.update_or_create(

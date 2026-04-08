@@ -8,33 +8,55 @@
   </div>
 
   {% if languages %}
-  <div class="mb-4 d-flex flex-wrap gap-2">
+  {% with total=languages|length %}
+  <div class="row g-2 mb-4">
     {% for lang in languages %}
-    <div class="d-flex align-items-center gap-2" style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 12px">
-      <span style="font-weight:600;color:var(--text);font-size:.88rem">{{ lang.name }}</span>
-      <span style="background:rgba(108,63,197,.1);color:var(--primary);border-radius:4px;padding:1px 7px;font-size:.75rem">{{ lang.get_level_display }}</span>
-      <form method="post" action="{% url 'cv_builder:delete_language' resume.pk lang.pk %}">
-        {% csrf_token %}
-        <button type="submit" style="background:none;border:none;color:var(--text-muted);padding:0;font-size:.75rem;cursor:pointer" title="Remove"><i class="fas fa-times"></i></button>
-      </form>
+    <div class="{% if total == 1 %}col-12{% elif total == 2 %}col-12 col-md-6{% elif total == 3 %}col-12 col-md-6 col-lg-4{% else %}col-12 col-md-6 col-lg-3{% endif %}">
+      <div class="entry-card h-100">
+        <div class="entry-card-header">
+          <div style="min-width:0">
+            <p class="entry-card-title">{{ lang.name }}</p>
+            <p class="entry-card-dates">{{ lang.get_level_display }}</p>
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn-view-entry" onclick="openViewById('lang-{{ lang.pk }}')" title="View"><i class="fas fa-eye"></i></button>
+            <a href="{% url 'cv_builder:edit_languages' resume.pk %}?edit={{ lang.pk }}" class="btn-delete-entry" title="Edit"><i class="fas fa-pen"></i></a>
+            <form method="post" action="{% url 'cv_builder:delete_language' resume.pk lang.pk %}">
+              {% csrf_token %}
+              <button type="button" class="btn-delete-entry" onclick="openDeleteModal(this)" data-label="{{ lang.name }}" title="Delete"><i class="fas fa-trash-alt"></i></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="view-data-lang-{{ lang.pk }}" class="d-none" data-title="{{ lang.name }}">
+      <div class="row g-3">
+        <div class="col-12 col-sm-6"><span class="cv-label d-block">Language</span><span>{{ lang.name }}</span></div>
+        <div class="col-12 col-sm-6"><span class="cv-label d-block">Proficiency</span><span>{{ lang.get_level_display }}</span></div>
+      </div>
     </div>
     {% endfor %}
   </div>
+  {% endwith %}
   {% endif %}
 
   <div class="form-section">
-    <p class="form-section-title">Add Language</p>
+    <p class="form-section-title">{% if editing %}Edit Language{% else %}Add Language{% endif %}</p>
     <form method="post">
       {% csrf_token %}
+      {% if editing %}<input type="hidden" name="item_id" value="{{ editing.pk }}">{% endif %}
       <div class="row g-3">
         <div class="col-12 col-sm-6"><label class="cv-label">Language *</label>{{ form.name }}{% if form.name.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.name.errors.0 }}</div>{% endif %}</div>
         <div class="col-12 col-sm-6"><label class="cv-label">Level *</label>{{ form.level }}</div>
       </div>
       <div class="editor-actions">
-        <a href="{% url 'cv_builder:edit_certifications' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>Certifications</a>
+        <a href="{% url 'cv_builder:edit_certifications' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>Certifications</a>
         <div class="d-flex gap-2">
-          <a href="{% url 'cv_builder:edit_projects' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">Projects <i class="fas fa-arrow-right ms-1"></i></a>
-          <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px"><i class="fas fa-plus me-1"></i>Add</button>
+          {% if editing %}
+          <a href="{% url 'cv_builder:edit_languages' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">Cancel Edit</a>
+          {% endif %}
+          <a href="{% url 'cv_builder:edit_projects' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">Projects <i class="fas fa-arrow-right ms-1"></i></a>
+          <button type="submit" class="btn btn-sm btn-primary py-2" style="border-radius:6px"><i class="fas {% if editing %}fa-check{% else %}fa-plus{% endif %} me-1"></i>{% if editing %}Update{% else %}Add{% endif %}</button>
         </div>
       </div>
     </form>

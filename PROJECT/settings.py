@@ -155,7 +155,7 @@ EMAIL_HOST_USER     = _email_noreply.get('USER', '')
 EMAIL_HOST_PASSWORD = _email_noreply.get('PASSWORD', '')
 EMAIL_USE_SSL       = str(_email_cfg.get('EMAIL_USE_SSL', 'True')).lower() == 'true'
 EMAIL_USE_TLS       = False
-DEFAULT_FROM_EMAIL  = f'THEHUB <{EMAIL_HOST_USER}>'
+DEFAULT_FROM_EMAIL  = f'ENJAZPLATFORM <{EMAIL_HOST_USER}>'
 
 # Recipient for link-tracker visit notifications
 LINK_TRACKER_NOTIFY_EMAIL = get_secret('LINK_TRACKER_NOTIFY_EMAIL', 'khattabaljaily@gmail.com')

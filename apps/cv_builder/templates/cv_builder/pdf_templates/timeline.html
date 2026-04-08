@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ personal.full_name|default:resume.title }} – Resume</title>
+<style>
+  @page { size: A4; margin: 12mm 14mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; color: #333; font-size: 9.5pt; line-height: 1.46; background: #fff; -webkit-print-color-adjust: exact; }
+
+  /* ── Top name block ── */
+  .top-block { text-align: center; padding: 14px 20px 12px; background: #f8f8f8; border-bottom: 2px solid #444; margin-bottom: 16px; }
+  .name { font-size: 24pt; font-weight: 700; color: #111; letter-spacing: -0.3px; }
+  .headline { font-size: 11pt; color: #555; margin: 4px 0 10px; }
+  .contact-row { font-size: 8.5pt; color: #555; }
+  .contact-row span { margin: 0 8px; }
+  .contact-sep { color: #bbb; }
+
+  /* ── Section ── */
+  .section { margin-top: 14px; }
+  .section-title { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; color: #222; margin-bottom: 10px; padding-bottom: 4px; border-bottom: 2px solid #444; }
+
+  /* ── Summary ── */
+  .summary-text { font-size: 9pt; color: #444; line-height: 1.55; white-space: pre-line; }
+
+  /* ── Timeline items ── */
+  .timeline { padding-left: 26px; position: relative; }
+  .timeline-item { position: relative; margin-bottom: 12px; padding-left: 0; }
+
+  /* bullet dot */
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -30px;
+    top: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #444;
+  }
+  /* vertical line */
+  .timeline-item::after {
+    content: '';
+    position: absolute;
+    left: -27px;
+    top: 13px;
+    width: 2px;
+    bottom: -12px;
+    background: #ccc;
+  }
+  .timeline-item:last-child::after { display: none; }
+
+  .tl-row { display: table; width: 100%; table-layout: fixed; }
+  .tl-left { display: table-cell; vertical-align: top; }
+  .tl-right { display: table-cell; width: 100px; text-align: right; vertical-align: top; white-space: nowrap; }
+  .tl-title { font-weight: 700; font-size: 10pt; color: #111; }
+  .tl-sub { font-size: 8.8pt; color: #555; margin-top: 2px; }
+  .tl-dates { font-size: 8.2pt; color: #777; padding-top: 2px; }
+  .tl-desc { margin-top: 4px; font-size: 8.5pt; color: #444; white-space: pre-line; }
+  .tl-link { font-size: 8pt; color: #666; margin-top: 2px; word-break: break-all; }
+
+  /* ── Skills ── */
+  .skill-item { margin-bottom: 8px; display: table; width: 100%; table-layout: fixed; }
+  .skill-name { display: table-cell; font-size: 8.8pt; font-weight: 700; color: #333; vertical-align: middle; width: 150px; }
+  .skill-bar-cell { display: table-cell; vertical-align: middle; }
+  .progress { background: #e5e7eb; height: 5px; border-radius: 3px; }
+  .progress-bar { background: #444; height: 5px; border-radius: 3px; }
+
+  /* ── Stars for languages ── */
+  .lang-item { margin-bottom: 7px; display: table; width: 100%; }
+  .lang-name { display: table-cell; font-size: 8.8pt; font-weight: 700; color: #333; vertical-align: middle; width: 150px; }
+  .lang-stars { display: table-cell; vertical-align: middle; font-size: 11pt; color: #f4b942; letter-spacing: 2px; }
+  .lang-level { font-size: 7.8pt; color: #888; font-weight: 400; margin-left: 4px; }
+</style>
+</head>
+<body>
+
+<!-- Top block -->
+<div class="top-block">
+  <div class="name">{% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}</div>
+  {% if personal and personal.headline %}
+    <div class="headline">{{ personal.headline }}</div>
+  {% elif resume.target_job_title %}
+    <div class="headline">{{ resume.target_job_title }}</div>
+  {% endif %}
+  <div class="contact-row">
+    {% if personal and personal.email %}<span>{{ personal.email }}</span>{% endif %}
+    {% if personal and personal.phone %}<span class="contact-sep">|</span><span>{{ personal.phone }}</span>{% endif %}
+    {% if personal and personal.location %}<span class="contact-sep">|</span><span>{{ personal.location }}</span>{% endif %}
+    {% if personal and personal.website %}<span class="contact-sep">|</span><span>{{ personal.website }}</span>{% endif %}
+    {% for link in social_links %}<span class="contact-sep">|</span><span>{{ link.get_platform_display }}: {{ link.url }}</span>{% endfor %}
+  </div>
+</div>
+
+<!-- Summary -->
+{% if personal and personal.summary %}
+<div class="section">
+  <div class="section-title">Professional Summary</div>
+  <div class="summary-text">{{ personal.summary }}</div>
+</div>
+{% endif %}
+
+<!-- Experience -->
+{% if experiences %}
+<div class="section">
+  <div class="section-title">Work Experience</div>
+  <div class="timeline">
+    {% for exp in experiences %}
+    <div class="timeline-item">
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-title">{{ exp.position }}</div>
+          <div class="tl-sub">{{ exp.company }}{% if exp.location %} · {{ exp.location }}{% endif %}</div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-dates">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</div>
+        </div>
+      </div>
+      {% if exp.description %}<div class="tl-desc">{{ exp.description }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Education -->
+{% if educations %}
+<div class="section">
+  <div class="section-title">Education &amp; Qualifications</div>
+  <div class="timeline">
+    {% for edu in educations %}
+    <div class="timeline-item">
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-title">{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</div>
+          <div class="tl-sub">{{ edu.institution }}</div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-dates">{{ edu.start_date|date:"M Y" }} – {% if edu.end_date %}{{ edu.end_date|date:"M Y" }}{% else %}Present{% endif %}</div>
+        </div>
+      </div>
+      {% if edu.description %}<div class="tl-desc">{{ edu.description }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Projects -->
+{% if projects %}
+<div class="section">
+  <div class="section-title">Personal Projects</div>
+  <div class="timeline">
+    {% for proj in projects %}
+    <div class="timeline-item">
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-title">{{ proj.name }}</div>
+          {% if proj.role %}<div class="tl-sub">{{ proj.role }}</div>{% endif %}
+        </div>
+        <div class="tl-right">
+          {% if proj.start_date %}
+          <div class="tl-dates">{{ proj.start_date|date:"M Y" }}{% if proj.end_date %} – {{ proj.end_date|date:"M Y" }}{% endif %}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% if proj.description %}<div class="tl-desc">{{ proj.description }}</div>{% endif %}
+      {% if proj.url %}<div class="tl-link">{{ proj.url }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Certifications -->
+{% if certifications %}
+<div class="section">
+  <div class="section-title">Certifications</div>
+  <div class="timeline">
+    {% for cert in certifications %}
+    <div class="timeline-item">
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-title">{{ cert.name }}</div>
+          <div class="tl-sub">{{ cert.issuer }}</div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-dates">{{ cert.issue_date|date:"M Y" }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Skills -->
+{% if skills %}
+<div class="section">
+  <div class="section-title">Skills</div>
+  {% for skill in skills %}
+  <div class="skill-item">
+    <div class="skill-name">{{ skill.name }}</div>
+    <div class="skill-bar-cell">
+      <div class="progress">
+        <div class="progress-bar" style="width:{% if skill.level == 1 %}20%{% elif skill.level == 2 %}40%{% elif skill.level == 3 %}60%{% elif skill.level == 4 %}80%{% else %}100%{% endif %}"></div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Languages -->
+{% if languages %}
+<div class="section">
+  <div class="section-title">Languages</div>
+  {% for lang in languages %}
+  <div class="lang-item">
+    <div class="lang-name">{{ lang.name }}</div>
+    <div class="lang-stars">
+      {% if lang.level == 'basic' %}★★☆☆☆{% elif lang.level == 'conversational' %}★★★☆☆{% elif lang.level == 'professional' %}★★★★☆{% else %}★★★★★{% endif %}
+      <span class="lang-level">{{ lang.get_level_display }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+</body>
+</html>

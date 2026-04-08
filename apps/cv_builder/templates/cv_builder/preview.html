@@ -1,267 +1,949 @@
 {% extends 'core/base.html' %}
 {% block title %}Preview – {{ resume.title }}{% endblock %}
-
-{% block head_extra %}
-<style>
-.resume-preview {
-  background: #fff;
-  color: #222;
-  font-family: 'Segoe UI', Arial, sans-serif;
-  max-width: 780px;
-  margin: 0 auto;
-  padding: 48px 56px;
-  border-radius: 8px;
-  line-height: 1.5;
-  box-shadow: 0 4px 32px rgba(0,0,0,.18);
-}
-.rp-name { font-size: 2rem; font-weight: 700; color: #1a1a2e; margin: 0 0 2px; }
-.rp-headline { font-size: 1rem; color: #6c3fc5; margin: 0 0 8px; }
-.rp-contact { font-size: .82rem; color: #555; display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 4px; }
-.rp-section-title { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #6c3fc5; border-bottom: 2px solid #6c3fc5; padding-bottom: 4px; margin: 24px 0 12px; }
-.rp-section-title.first { margin-top: 20px; }
-.rp-job-title { font-weight: 700; font-size: .95rem; color: #1a1a2e; }
-.rp-company { color: #444; font-size: .875rem; }
-.rp-dates { color: #888; font-size: .8rem; }
-.rp-description { font-size: .875rem; color: #333; white-space: pre-line; margin: 6px 0 0; }
-.rp-skill-chip { display: inline-block; background: #f0eafa; color: #6c3fc5; border-radius: 4px; padding: 2px 10px; font-size: .8rem; margin: 2px 4px 2px 0; }
-.rp-lang-chip { display: inline-block; background: #f4f4f4; color: #444; border-radius: 4px; padding: 2px 10px; font-size: .8rem; margin: 2px 4px 2px 0; }
-.rp-divider { border: none; border-top: 1px solid #eee; margin: 0; }
-</style>
-{% endblock %}
-
 {% block content %}
-<div class="container-fluid py-4" style="max-width:1300px">
-  <div class="row g-4">
+<style>
+  /* ---------- Modern Reset & Variables ---------- */
+  :root {
+    --bg-glow: radial-gradient(circle at 30% 10%, rgba(99, 102, 241, 0.12), transparent 55%),
+                radial-gradient(circle at 85% 70%, rgba(139, 92, 246, 0.1), transparent 50%);
+    --card-elevation: 0 20px 35px -12px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+    --transition-smooth: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+  }
 
-    <!-- Left: Preview -->
-    <div class="col-xl-8">
-      <div class="d-flex align-items-center gap-3 mb-3">
-        <a href="{% url 'cv_builder:edit_personal' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-          <i class="fas fa-edit me-1"></i>Edit
-        </a>
-        <a href="{% url 'cv_builder:export_pdf' resume.pk %}" class="btn btn-sm btn-primary">
-          <i class="fas fa-file-pdf me-1"></i>Download PDF
-        </a>
-        <span style="color:var(--text-muted);font-size:.85rem"><i class="fas fa-eye me-1"></i>Preview</span>
-        <div class="ms-auto">
-          <form method="post" action="{% url 'cv_builder:toggle_public' resume.pk %}" class="d-inline">
+  .preview-page {
+    position: relative;
+    background: var(--bg-app);
+    min-height: 100vh;
+  }
+
+  .preview-page::before {
+    content: '';
+    position: absolute;
+    inset: -2rem 0 auto;
+    height: 380px;
+    background: var(--bg-glow);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .preview-shell {
+    position: relative;
+    z-index: 2;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  @media (max-width: 768px) {
+    .preview-shell {
+      padding-left: 0.75rem !important;
+      padding-right: 0.75rem !important;
+    }
+  }
+
+  /* ----- Toolbar (modern glass card) ----- */
+  .preview-toolbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 1.6rem;
+    border-radius: 32px;
+    background: var(--card-bg);
+    backdrop-filter: blur(2px);
+      border: 1px solid var(--border);
+    box-shadow: var(--card-elevation);
+    transition: var(--transition-smooth);
+  }
+
+  @media (max-width: 768px) {
+    .preview-toolbar {
+      padding: 1.2rem;
+      gap: 1rem;
+    }
+  }
+
+  .preview-toolbar-copy {
+    flex: 2;
+    min-width: 240px;
+  }
+
+  .preview-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.3rem 1rem;
+    border-radius: 40px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    backdrop-filter: blur(4px);
+  }
+
+  .preview-title {
+    margin: 0.9rem 0 0.4rem;
+    font-size: clamp(1.3rem, 4vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--text), color-mix(in srgb, var(--text) 70%, transparent));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .preview-subtitle {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    max-width: 640px;
+  }
+
+  @media (max-width: 768px) {
+    .preview-subtitle {
+      font-size: 0.8rem;
+    }
+  }
+
+  .preview-meta-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1rem;
+  }
+
+  .preview-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 60px;
+    background: var(--surface);
+      border: 1px solid var(--border);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text);
+    transition: var(--transition-smooth);
+  }
+
+  @media (max-width: 768px) {
+    .preview-chip {
+      font-size: 0.7rem;
+      padding: 0.35rem 0.7rem;
+    }
+  }
+
+  .preview-chip.muted {
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    color: var(--text-muted);
+  }
+
+  .preview-toolbar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 280px;
+    flex: 1;
+  }
+
+  @media (max-width: 768px) {
+    .preview-toolbar-actions {
+      min-width: 100%;
+    }
+  }
+
+  .preview-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+  }
+
+  @media (max-width: 480px) {
+    .preview-action-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .preview-action-grid .btn {
+    border-radius: 60px;
+    font-weight: 600;
+    padding: 0.55rem 0.5rem;
+    backdrop-filter: blur(4px);
+    transition: var(--transition-smooth);
+    font-size: 0.85rem;
+  }
+
+  .preview-visibility {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.7rem 1rem;
+    background: var(--surface);
+    border-radius: 28px;
+      border: 1px solid var(--border);
+  }
+
+  @media (max-width: 768px) {
+    .preview-visibility {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  .preview-visibility-title {
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .preview-visibility-subtitle {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+  }
+
+  /* ----- Interactive Paper Stage (elevated & modern) ----- */
+  .preview-stage {
+    position: relative;
+    border-radius: 36px;
+    padding: 1.8rem;
+    background: radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.02), transparent 70%),
+                linear-gradient(145deg, #0e121c, #05080f);
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 30px 50px -20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    overflow: hidden;
+  }
+
+  @media (max-width: 768px) {
+    .preview-stage {
+      padding: 1rem;
+      border-radius: 24px;
+    }
+  }
+
+  .preview-stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+    gap: 1rem;
+  }
+
+  @media (max-width: 768px) {
+    .preview-stage-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .preview-stage-copy h3 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    background: linear-gradient(135deg, #fff, #cbd5e6);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-size: clamp(1.1rem, 4vw, 1.4rem);
+  }
+
+  .preview-stage-copy p {
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+  }
+
+  .preview-stage-status {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(8px);
+    padding: 0.4rem 1rem;
+    border-radius: 60px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .paper-preview-shell {
+    position: relative;
+    background: rgba(0,0,0,0.2);
+    border-radius: 28px;
+      padding: 1.8rem;
+    backdrop-filter: blur(2px);
+      border: 1px solid rgba(255,255,255,0.14);
+  }
+
+  @media (max-width: 768px) {
+    .paper-preview-shell {
+      padding: 1rem;
+    }
+  }
+
+  .doc-viewer-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+
+  .doc-viewer-title {
+    color: rgba(255,255,255,0.88);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .doc-zoom-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+
+  .doc-zoom-btn {
+    min-width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .doc-zoom-label {
+    min-width: 52px;
+    text-align: center;
+    color: rgba(255,255,255,0.86);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .doc-viewer-wrap {
+    position: relative;
+    min-height: 560px;
+    max-height: 78vh;
+    overflow: auto;
+    padding: 0.7rem;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(5,8,15,0.5);
+  }
+
+  .cv-document-frame {
+    display: block;
+    width: 794px;
+    height: 1123px;
+    margin: 0 auto;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+    background: #fff;
+    transform-origin: top center;
+    transition: transform 0.18s ease;
+  }
+
+  @media (max-width: 768px) {
+    .doc-viewer-wrap {
+      min-height: 62vh;
+      max-height: 72vh;
+      padding: 0.5rem;
+    }
+  }
+
+  .paper-stack {
+    position: relative;
+    width: 100%;
+    min-height: 460px;
+    transition: height 0.2s ease;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Mobile-specific paper container */
+  @media (max-width: 768px) {
+    .paper-stack {
+      min-height: 65vw;
+    }
+  }
+
+  .paper-shadow,
+  .paper-sheet {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 794px;
+    max-width: 90vw;
+    height: auto;
+    aspect-ratio: 794 / 1123;
+    border-radius: 12px;
+    transform-origin: center center;
+  }
+
+  /* Desktop paper size */
+  @media (min-width: 1024px) {
+    .paper-shadow,
+    .paper-sheet {
+      width: 794px;
+      height: 1123px;
+    }
+  }
+
+  /* Tablet */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .paper-shadow,
+    .paper-sheet {
+      width: 90vw;
+      height: calc(90vw * 1123 / 794);
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 767px) {
+    .paper-shadow,
+    .paper-sheet {
+      width: 85vw;
+      height: calc(85vw * 1123 / 794);
+    }
+  }
+
+  .paper-shadow {
+    background: rgba(0,0,0,0.4);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+  
+  .paper-shadow.one { 
+    transform: translateX(-50%) scale(1) translate(8px, 12px); 
+    opacity: 0.35; 
+  }
+  
+  .paper-shadow.two { 
+    transform: translateX(-50%) scale(1) translate(16px, 24px); 
+    opacity: 0.15; 
+  }
+
+  .paper-sheet {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,0.3);
+    transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.3, 1), opacity 0.4s ease;
+    backface-visibility: hidden;
+  }
+
+  .paper-sheet.is-active {
+    z-index: 10;
+    opacity: 1;
+    transform: translateX(-50%) scale(1) rotateY(0deg);
+  }
+  
+  .paper-sheet.is-next {
+    z-index: 5;
+    opacity: 0.5;
+    transform: translateX(-50%) scale(0.97) translateX(10px) translateY(8px);
+  }
+  
+  .paper-sheet.is-previous {
+    z-index: 3;
+    opacity: 0.1;
+    transform: translateX(-50%) scale(0.95) translateX(-20px) rotateY(-8deg);
+  }
+  
+  .paper-sheet.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) scale(0.93) translateX(30px);
+  }
+
+  .paper-sheet iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+    pointer-events: none;
+  }
+
+  .paper-controls {
+    display: inline-flex;
+    gap: 0.5rem;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(12px);
+    padding: 0.4rem;
+    border-radius: 60px;
+      border: 1px solid rgba(255,255,255,0.18);
+  }
+
+  @media (max-width: 768px) {
+    .paper-controls {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .paper-control-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  @media (max-width: 768px) {
+    .paper-control-btn {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .paper-control-btn:hover:not(:disabled) {
+    background: rgba(255,255,255,0.25);
+    transform: scale(1.05);
+  }
+
+  .paper-control-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .paper-preview-label {
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(8px);
+  }
+
+  @media (max-width: 768px) {
+    .paper-preview-label {
+      width: 100%;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  /* ----- Sidebar cards (clean, modern) ----- */
+  .preview-side-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 1.5rem;
+    box-shadow: var(--card-elevation);
+    transition: transform 0.2s ease, box-shadow 0.2s;
+  }
+
+  @media (max-width: 768px) {
+    .preview-side-card {
+      padding: 1.2rem;
+    }
+  }
+
+  .preview-side-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 24px 40px -18px rgba(0,0,0,0.3);
+  }
+
+  .btn-ai {
+    background: linear-gradient(105deg, #4f46e5, #7c3aed);
+    border: none;
+    color: white;
+    font-weight: 600;
+    border-radius: 60px;
+    transition: all 0.2s;
+  }
+
+  .btn-ai:hover {
+    background: linear-gradient(105deg, #4338ca, #6d28d9);
+    transform: scale(0.98);
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.3);
+  }
+
+  textarea.form-control {
+    border-radius: 20px;
+    background: var(--surface);
+      border: 1px solid var(--border);
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+
+  textarea.form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+
+  /* loading / empty states */
+  .paper-loading, .paper-empty-state {
+    backdrop-filter: blur(8px);
+    border-radius: 28px;
+    padding: 3rem;
+    text-align: center;
+    background: rgba(0,0,0,0.3);
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    .paper-loading, .paper-empty-state {
+      min-height: 300px;
+      padding: 2rem;
+    }
+  }
+
+  .row.g-4 {
+    --bs-gutter-x: 1.5rem;
+    --bs-gutter-y: 1rem;
+  }
+
+  @media (max-width: 768px) {
+    .row.g-4 {
+      --bs-gutter-x: 0.75rem;
+    }
+  }
+</style>
+
+<div class="preview-page">
+  <div class="container-fluid preview-shell py-4" style="max-width:1000px">
+
+    <!-- ── Toolbar ──────────────────────────────────────────── -->
+    <div class="preview-toolbar mb-4">
+      <div class="preview-toolbar-copy">
+        <div class="preview-kicker"><i class="fas fa-eye"></i> Live Preview</div>
+        <h1 class="preview-title">{{ resume.title }}</h1>
+        <div class="preview-meta-list">
+          <span class="preview-chip"><i class="fas fa-palette"></i> {{ selected_template.name }}</span>
+          <span class="preview-chip muted"><i class="far fa-calendar-alt"></i> {{ resume.created_at|date:"M d, Y" }}</span>
+          <span class="preview-chip muted"><i class="fas fa-bolt"></i> {% if resume.status %}{{ resume.get_status_display }}{% else %}Draft{% endif %}</span>
+        </div>
+      </div>
+      <div class="preview-toolbar-actions">
+        <div class="preview-action-grid">
+          <a href="{% url 'cv_builder:edit_personal' resume.pk %}" class="btn btn-outline-light btn-sm py-2">
+            <i class="fas fa-pen me-1"></i> Edit
+          </a>
+          <a href="{% url 'cv_builder:choose_template' resume.pk %}" class="btn btn-primary btn-sm py-2">
+            <i class="fas fa-layer-group me-1"></i> Template
+          </a>
+          <a href="{{ preview_document_url }}" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm py-2">
+            <i class="fas fa-up-right-from-square me-1"></i> Open CV
+          </a>
+          <a href="{{ export_pdf_url }}" class="btn btn-outline-light btn-sm py-2">
+            <i class="fas fa-download me-1"></i> PDF
+          </a>
+        </div>
+        <div class="preview-visibility">
+          <div>
+            <div class="preview-visibility-title"><i class="fas fa-globe me-1"></i> Public link</div>
+            <div class="preview-visibility-subtitle">Anyone with the link can view</div>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <button id="toggle-public-btn" type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="toggleResumePublic()">
+              {% if resume.is_public %}<i class="fas fa-unlock-alt me-1" style="color:var(--primary)"></i>Public{% else %}<i class="fas fa-lock me-1"></i>Private{% endif %}
+            </button>
+            <small id="public-link-wrap" {% if not resume.is_public %}class="d-none"{% endif %}>
+              <a href="{% url 'cv_builder:public_resume' resume.slug %}" target="_blank" class="text-primary"><i class="fas fa-external-link-alt me-1"></i>Link</a>
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CV Viewer ─────────────────────────────────────────── -->
+    <div class="preview-stage mb-4">
+      <div class="paper-preview-shell">
+        <div class="doc-viewer-toolbar">
+          <div class="doc-viewer-title"><i class="fas fa-file-lines me-1"></i>Full CV Viewer</div>
+          <div class="doc-zoom-controls">
+            <button id="zoom-out-btn" type="button" class="doc-zoom-btn" aria-label="Zoom out">−</button>
+            <span id="zoom-label" class="doc-zoom-label">100%</span>
+            <button id="zoom-in-btn" type="button" class="doc-zoom-btn" aria-label="Zoom in">+</button>
+            <button id="fit-width-btn" type="button" class="doc-zoom-btn" aria-label="Fit width">Fit</button>
+            <button id="reset-zoom-btn" type="button" class="doc-zoom-btn" aria-label="Reset zoom">1:1</button>
+          </div>
+        </div>
+        <div id="doc-viewer-wrap" class="doc-viewer-wrap">
+          <iframe id="cv-document-frame" class="cv-document-frame" src="{{ preview_document_url }}" title="Full CV document"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Tools below CV ────────────────────────────────────── -->
+    <div class="row g-4 mb-4">
+
+      <!-- ATS Health -->
+      <div class="col-md-6">
+        <div class="preview-side-card p-4 h-100">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="fas fa-chart-line fs-5" style="color:#10b981"></i>
+            <h6 class="fw-bold mb-0" style="color:var(--text)">ATS Health</h6>
+          </div>
+          {% if resume.ats_score %}
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div style="font-size:2.6rem;font-weight:900;line-height:1;color:{% if resume.ats_score >= 80 %}#22c55e{% elif resume.ats_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %}">{{ resume.ats_score }}</div>
+              <div style="flex:1">
+                <div class="progress" style="height:8px;border-radius:999px;background:var(--surface)">
+                  <div class="progress-bar" style="width:{{ resume.ats_score }}%;border-radius:999px;background:{% if resume.ats_score >= 80 %}#22c55e{% elif resume.ats_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %}"></div>
+                </div>
+                <div class="small text-muted mt-1">out of 100</div>
+              </div>
+            </div>
+            {% if resume.ats_feedback %}
+              <div class="mb-2">
+                <small class="fw-semibold text-success"><i class="fas fa-check-circle me-1"></i>Strengths</small>
+                {% for s in resume.ats_feedback.strengths|slice:":3" %}<div class="small ps-2" style="color:var(--text)">• {{ s }}</div>{% endfor %}
+              </div>
+              <div class="mb-3">
+                <small class="fw-semibold text-danger"><i class="fas fa-exclamation-triangle me-1"></i>Issues</small>
+                {% for w in resume.ats_feedback.weaknesses|slice:":3" %}<div class="small ps-2" style="color:var(--text)">• {{ w }}</div>{% endfor %}
+              </div>
+            {% endif %}
+          {% else %}
+            <p class="small text-muted mb-3">No ATS data yet. Run a scan to score your resume.</p>
+          {% endif %}
+          <button class="btn btn-ai w-100 py-2" onclick="runATS()">
+            <i class="fas fa-microchip me-1"></i>{% if resume.ats_score %}Re-run{% else %}Run{% endif %} ATS Scan
+          </button>
+          <div id="ats-loader" class="text-center mt-2 d-none">
+            <div class="spinner-border spinner-border-sm" style="color:var(--primary)"></div>
+            <span class="small ms-2 text-muted">Scanning…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- JD Intelligence -->
+      <div class="col-md-6">
+        <div class="preview-side-card p-4 h-100">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="fas fa-bullseye fs-5" style="color:#8b5cf6"></i>
+            <h6 class="fw-bold mb-0" style="color:var(--text)">JD Intelligence</h6>
+          </div>
+          <form id="jd-form">
             {% csrf_token %}
-            <button type="submit" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-              {% if resume.is_public %}<i class="fas fa-lock-open me-1" style="color:var(--primary)"></i>Public{% else %}<i class="fas fa-lock me-1"></i>Private{% endif %}
+            <textarea id="jd-text" class="form-control mb-3" rows="5" placeholder="Paste a job description to check how well your resume matches…"></textarea>
+            <button type="button" class="btn btn-ai w-100 py-2" onclick="runJDMatch()">
+              <i class="fas fa-percent me-1"></i> Check Match
             </button>
           </form>
-          {% if resume.is_public %}
-          <small class="ms-2"><a href="{% url 'cv_builder:public_resume' resume.slug %}" target="_blank" style="color:var(--primary)"><i class="fas fa-external-link me-1"></i>Public link</a></small>
-          {% endif %}
+          <div id="jd-result" class="mt-3 d-none">
+            <div class="text-center mb-2">
+              <span id="jd-score" style="font-size:2.4rem;font-weight:900;color:#a78bfa"></span>
+              <div class="small text-muted">match score</div>
+            </div>
+            <div id="jd-detail" class="small" style="color:var(--text)"></div>
+          </div>
+          <div id="jd-loader" class="text-center mt-2 d-none">
+            <div class="spinner-border spinner-border-sm" style="color:var(--primary)"></div>
+            <span class="small ms-2 text-muted">Analysing…</span>
+          </div>
         </div>
       </div>
 
-      <!-- Resume body -->
-      <div class="resume-preview">
-        {% if personal %}
-        <div class="d-flex justify-content-between align-items-start">
-          <div>
-            <p class="rp-name">{{ personal.full_name }}</p>
-            {% if personal.headline %}<p class="rp-headline">{{ personal.headline }}</p>{% endif %}
-            <div class="rp-contact">
-              {% if personal.email %}<span><i class="fas fa-envelope me-1"></i>{{ personal.email }}</span>{% endif %}
-              {% if personal.phone %}<span><i class="fas fa-phone me-1"></i>{{ personal.phone }}</span>{% endif %}
-              {% if personal.location %}<span><i class="fas fa-map-pin me-1"></i>{{ personal.location }}</span>{% endif %}
-              {% if personal.website %}<span><i class="fas fa-globe me-1"></i>{{ personal.website }}</span>{% endif %}
-            </div>
-            {% if social_links %}
-            <div class="rp-contact">
-              {% for link in social_links %}
-              <span>{% if link.platform == 'linkedin' %}<i class="fab fa-linkedin me-1"></i>{% elif link.platform == 'github' %}<i class="fab fa-github me-1"></i>{% else %}<i class="fas fa-link me-1"></i>{% endif %}{{ link.url }}</span>
-              {% endfor %}
-            </div>
-            {% endif %}
-          </div>
-          {% if personal.photo %}
-          <img src="{{ personal.photo.url }}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #6c3fc5">
-          {% endif %}
-        </div>
-
-        {% if personal.summary %}
-        <div class="rp-section-title first">Professional Summary</div>
-        <p class="rp-description">{{ personal.summary }}</p>
-        {% endif %}
-        {% endif %}
-
-        {% if experiences %}
-        <div class="rp-section-title">Work Experience</div>
-        {% for exp in experiences %}
-        <div class="mb-3">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <span class="rp-job-title">{{ exp.position }}</span>
-              <span class="rp-company ms-2">@ {{ exp.company }}</span>
-              {% if exp.location %}<span class="rp-dates ms-2">· {{ exp.location }}</span>{% endif %}
-            </div>
-            <span class="rp-dates">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</span>
-          </div>
-          {% if exp.description %}<p class="rp-description">{{ exp.description }}</p>{% endif %}
-        </div>
-        {% if not forloop.last %}<hr class="rp-divider">{% endif %}
-        {% endfor %}
-        {% endif %}
-
-        {% if educations %}
-        <div class="rp-section-title">Education</div>
-        {% for edu in educations %}
-        <div class="mb-3">
-          <div class="d-flex justify-content-between">
-            <div>
-              <span class="rp-job-title">{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</span><br>
-              <span class="rp-company">{{ edu.institution }}</span>
-              {% if edu.grade %}<span class="rp-dates ms-2">· {{ edu.grade }}</span>{% endif %}
-            </div>
-            <span class="rp-dates">{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% endif %}</span>
-          </div>
-          {% if edu.description %}<p class="rp-description mt-1">{{ edu.description }}</p>{% endif %}
-        </div>
-        {% endfor %}
-        {% endif %}
-
-        {% if skills %}
-        <div class="rp-section-title">Skills</div>
-        {% regroup skills by get_category_display as skill_groups %}
-        {% for group in skill_groups %}
-        <div class="mb-2">
-          <small style="color:#888;font-size:.75rem">{{ group.grouper }}: </small>
-          {% for skill in group.list %}<span class="rp-skill-chip">{{ skill.name }}</span>{% endfor %}
-        </div>
-        {% endfor %}
-        {% endif %}
-
-        {% if certifications %}
-        <div class="rp-section-title">Certifications</div>
-        {% for cert in certifications %}
-        <div class="mb-2">
-          <span class="rp-job-title">{{ cert.name }}</span>
-          <span class="rp-company ms-2">{{ cert.issuer }}</span>
-          {% if cert.issue_date %}<span class="rp-dates ms-2">· {{ cert.issue_date|date:"M Y" }}</span>{% endif %}
-        </div>
-        {% endfor %}
-        {% endif %}
-
-        {% if projects %}
-        <div class="rp-section-title">Projects</div>
-        {% for proj in projects %}
-        <div class="mb-3">
-          <span class="rp-job-title">{{ proj.name }}</span>
-          {% if proj.role %}<span class="rp-company ms-2">{{ proj.role }}</span>{% endif %}
-          {% if proj.description %}<p class="rp-description">{{ proj.description }}</p>{% endif %}
-        </div>
-        {% endfor %}
-        {% endif %}
-
-        {% if languages %}
-        <div class="rp-section-title">Languages</div>
-        {% for lang in languages %}
-        <span class="rp-lang-chip">{{ lang.name }} <span style="color:#aaa">({{ lang.get_level_display }})</span></span>
-        {% endfor %}
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- Right: AI Panel -->
-    <div class="col-xl-4">
-
-      <!-- ATS Score card -->
-      <div class="p-4 mb-3" style="background:var(--surface);border:1px solid var(--border);border-radius:12px">
-        <h6 class="fw-bold mb-3" style="color:var(--text)"><i class="fas fa-chart-simple me-2" style="color:var(--primary)"></i>ATS Score</h6>
-        {% if resume.ats_score %}
-        <div class="text-center mb-3">
-          <div style="font-size:2.5rem;font-weight:800;color:{% if resume.ats_score >= 80 %}#22c55e{% elif resume.ats_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %}">{{ resume.ats_score }}</div>
-          <div style="color:var(--text-muted);font-size:.85rem">out of 100</div>
-        </div>
-        {% if resume.ats_feedback %}
-        <div class="mb-2">
-          <small class="fw-bold" style="color:#22c55e"><i class="fas fa-check me-1"></i>Strengths</small>
-          {% for s in resume.ats_feedback.strengths %}<div style="font-size:.8rem;color:var(--text);padding-left:1rem">{{ s }}</div>{% endfor %}
-        </div>
-        <div class="mb-2">
-          <small class="fw-bold" style="color:#ef4444"><i class="fas fa-times me-1"></i>Issues</small>
-          {% for w in resume.ats_feedback.weaknesses %}<div style="font-size:.8rem;color:var(--text);padding-left:1rem">{{ w }}</div>{% endfor %}
-        </div>
-        {% endif %}
-        {% endif %}
-        <button class="btn w-100 btn-ai mt-2" onclick="runATS()"><i class="fas fa-robot me-1"></i>{% if resume.ats_score %}Re-run{% else %}Run{% endif %} ATS Check</button>
-        <div id="ats-loader" class="text-center mt-2 d-none">
-          <div class="spinner-border spinner-border-sm" style="color:var(--primary)"></div>
-          <small style="color:var(--text-muted)"> Analyzing resume...</small>
-        </div>
-      </div>
-
-      <!-- JD Match card -->
-      <div class="p-4" style="background:var(--surface);border:1px solid var(--border);border-radius:12px">
-        <h6 class="fw-bold mb-3" style="color:var(--text)"><i class="fas fa-bullseye me-2" style="color:var(--primary)"></i>Job Description Match</h6>
-        <form id="jd-form">
-          {% csrf_token %}
-          <textarea id="jd-text" placeholder="Paste a job description here to check how well your resume matches..." class="form-control mb-2" rows="5" style="font-size:.85rem"></textarea>
-          <button type="button" class="btn w-100 btn-ai" onclick="runJDMatch()"><i class="fas fa-percent me-1"></i>Check Match</button>
-        </form>
-        <div id="jd-result" class="mt-3 d-none">
-          <div class="text-center mb-2">
-            <span id="jd-score" style="font-size:2rem;font-weight:800;color:var(--primary)"></span>
-            <div style="color:var(--text-muted);font-size:.85rem">match score</div>
-          </div>
-          <div id="jd-detail" style="font-size:.82rem;color:var(--text)"></div>
-        </div>
-        <div id="jd-loader" class="text-center mt-2 d-none">
-          <div class="spinner-border spinner-border-sm" style="color:var(--primary)"></div>
-          <small style="color:var(--text-muted)"> Analyzing...</small>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</div>
+    </div><!-- /tools row -->
+  </div><!-- /shell -->
+</div><!-- /preview-page -->
 
 <script>
-const RESUME_ID = {{ resume.pk }};
-function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]').value; }
+  (function(){
+    const RESUME_ID = {{ resume.pk }};
+    const TOGGLE_URL = "{% url 'cv_builder:toggle_public' resume.pk %}";
+    const PREVIEW_DOCUMENT_URL = "{{ preview_document_url }}";
+    const BASE_DOC_WIDTH = 794;
 
-async function runATS() {
-  document.getElementById('ats-loader').classList.remove('d-none');
-  try {
-    const r = await fetch("{% url 'cv_builder:ai_ats_score' %}", {
-      method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCsrf()},
-      body: JSON.stringify({resume_id:RESUME_ID})
-    });
-    const data = await r.json();
-    if (data.ok) location.reload();
-    else alert(data.error || 'ATS check failed.');
-  } finally {
-    document.getElementById('ats-loader').classList.add('d-none');
-  }
-}
+    function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]').value; }
 
-async function runJDMatch() {
-  const jd = document.getElementById('jd-text').value.trim();
-  if (!jd) { alert('Please paste a job description.'); return; }
-  document.getElementById('jd-loader').classList.remove('d-none');
-  document.getElementById('jd-result').classList.add('d-none');
-  try {
-    const r = await fetch("{% url 'cv_builder:ai_jd_match' %}", {
-      method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':getCsrf()},
-      body: JSON.stringify({resume_id:RESUME_ID, job_description:jd})
-    });
-    const data = await r.json();
-    if (data.ok && data.result) {
-      const res = data.result;
-      document.getElementById('jd-score').textContent = (res.match_score || 0) + '%';
-      let html = '';
-      if (res.matched_keywords?.length) html += `<div class="mb-2"><strong style="color:#22c55e">Matched:</strong> ${res.matched_keywords.join(', ')}</div>`;
-      if (res.missing_keywords?.length) html += `<div class="mb-2"><strong style="color:#ef4444">Missing:</strong> ${res.missing_keywords.join(', ')}</div>`;
-      if (res.recommendation) html += `<div style="color:var(--text-muted)">${res.recommendation}</div>`;
-      document.getElementById('jd-detail').innerHTML = html;
-      document.getElementById('jd-result').classList.remove('d-none');
-    } else alert(data.error || 'Match analysis failed.');
-  } finally {
-    document.getElementById('jd-loader').classList.add('d-none');
-  }
-}
+    const zoom = {
+      value: 1,
+      min: 0.6,
+      max: 1.8,
+      step: 0.1,
+      baseHeight: 1123,
+    };
+
+    function getViewerNodes() {
+      return {
+        wrap: document.getElementById('doc-viewer-wrap'),
+        frame: document.getElementById('cv-document-frame'),
+        label: document.getElementById('zoom-label'),
+      };
+    }
+
+    function applyZoom() {
+      const { wrap, frame, label } = getViewerNodes();
+      if (!wrap || !frame || !label) return;
+
+      frame.style.width = BASE_DOC_WIDTH + 'px';
+      frame.style.height = zoom.baseHeight + 'px';
+      frame.style.transform = `scale(${zoom.value})`;
+      wrap.style.minHeight = Math.max(420, Math.round(zoom.baseHeight * zoom.value) + 24) + 'px';
+      label.textContent = Math.round(zoom.value * 100) + '%';
+    }
+
+    function fitWidth() {
+      const { wrap } = getViewerNodes();
+      if (!wrap) return;
+      const available = Math.max(420, wrap.clientWidth - 24);
+      zoom.value = Math.max(zoom.min, Math.min(zoom.max, available / BASE_DOC_WIDTH));
+      applyZoom();
+    }
+
+    function wireZoomControls() {
+      document.getElementById('zoom-in-btn')?.addEventListener('click', () => {
+        zoom.value = Math.min(zoom.max, zoom.value + zoom.step);
+        applyZoom();
+      });
+
+      document.getElementById('zoom-out-btn')?.addEventListener('click', () => {
+        zoom.value = Math.max(zoom.min, zoom.value - zoom.step);
+        applyZoom();
+      });
+
+      document.getElementById('reset-zoom-btn')?.addEventListener('click', () => {
+        zoom.value = 1;
+        applyZoom();
+      });
+
+      document.getElementById('fit-width-btn')?.addEventListener('click', fitWidth);
+    }
+
+    function initDocumentViewer() {
+      const { frame } = getViewerNodes();
+      if (!frame || !PREVIEW_DOCUMENT_URL) return;
+
+      frame.src = PREVIEW_DOCUMENT_URL;
+      frame.addEventListener('load', () => {
+        try {
+          const doc = frame.contentDocument;
+          const measuredHeight = Math.max(
+            doc?.body?.scrollHeight || 0,
+            doc?.documentElement?.scrollHeight || 0,
+            1123,
+          );
+          zoom.baseHeight = measuredHeight;
+        } catch (e) {
+          zoom.baseHeight = 1123;
+        }
+
+        if (window.innerWidth < 992) {
+          fitWidth();
+        } else {
+          applyZoom();
+        }
+      });
+
+      wireZoomControls();
+      window.addEventListener('resize', () => {
+        if (window.innerWidth < 992) {
+          fitWidth();
+        }
+      });
+    }
+
+    initDocumentViewer();
+    
+    // Public toggle function
+    window.toggleResumePublic = async function(){
+      let btn = document.getElementById('toggle-public-btn'), 
+          wrap = document.getElementById('public-link-wrap');
+      if (!btn) return;
+      
+      btn.disabled = true; 
+      let oldHtml = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i>';
+      try{
+        let resp = await fetch(TOGGLE_URL, { 
+          method:'POST', 
+          headers:{
+            'X-CSRFToken': getCsrf(), 
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json'
+          } 
+        });
+        let data = await resp.json();
+        if(data.is_public){
+          btn.innerHTML = '<i class="fas fa-unlock-alt"></i> Public';
+          if(wrap) wrap.classList.remove('d-none');
+        } else {
+          btn.innerHTML = '<i class="fas fa-lock"></i> Private';
+          if(wrap) wrap.classList.add('d-none');
+        }
+      } catch(e){ 
+        btn.innerHTML = oldHtml; 
+        alert('Network error'); 
+      }
+      btn.disabled = false;
+    };
+    
+    // ATS function
+    window.runATS = async function(){
+      let loader = document.getElementById('ats-loader');
+      if(loader) loader.classList.remove('d-none');
+      try{
+        let resp = await fetch("{% url 'cv_builder:ai_ats_score' %}", {
+          method:'POST', 
+          headers:{
+            'Content-Type':'application/json',
+            'X-CSRFToken': getCsrf()
+          },
+          body:JSON.stringify({resume_id: RESUME_ID})
+        });
+        let data = await resp.json();
+        if(data.ok) location.reload();
+        else alert(data.error || 'ATS check failed');
+      } catch(e) { alert('Error checking ATS'); }
+      finally { if(loader) loader.classList.add('d-none'); }
+    };
+    
+    // JD Match function
+    window.runJDMatch = async function(){
+      let jd = document.getElementById('jd-text')?.value.trim();
+      if(!jd) { alert('Please paste a job description'); return; }
+      
+      let loader = document.getElementById('jd-loader'), 
+          resultDiv = document.getElementById('jd-result');
+      if(loader) loader.classList.remove('d-none');
+      if(resultDiv) resultDiv.classList.add('d-none');
+      
+      try{
+        let resp = await fetch("{% url 'cv_builder:ai_jd_match' %}", {
+          method:'POST', 
+          headers:{
+            'Content-Type':'application/json',
+            'X-CSRFToken': getCsrf()
+          },
+          body:JSON.stringify({
+            resume_id: RESUME_ID, 
+            job_description: jd
+          })
+        });
+        let data = await resp.json();
+        if(data.ok && data.match){
+          let m = data.match;
+          let scoreElem = document.getElementById('jd-score');
+          if(scoreElem) scoreElem.innerText = (m.match_score || 0) + '%';
+          
+          let html = '';
+          if(m.matched_keywords?.length) 
+            html += `<div class="mb-2"><span class="text-success">✓ Matched:</span> ${m.matched_keywords.slice(0,5).join(', ')}</div>`;
+          if(m.missing_keywords?.length) 
+            html += `<div class="mb-2"><span class="text-danger">✗ Missing:</span> ${m.missing_keywords.slice(0,5).join(', ')}</div>`;
+          if(m.recommendation) 
+            html += `<div class="text-muted small mt-2">💡 ${m.recommendation}</div>`;
+          
+          let detailElem = document.getElementById('jd-detail');
+          if(detailElem) detailElem.innerHTML = html;
+          if(resultDiv) resultDiv.classList.remove('d-none');
+        } else {
+          alert(data.error || 'JD match analysis failed');
+        }
+      } catch(e) { alert('Error checking job match'); }
+      finally { if(loader) loader.classList.add('d-none'); }
+    };
+  })();
 </script>
 {% endblock %}

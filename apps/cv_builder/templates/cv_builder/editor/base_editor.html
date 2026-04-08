@@ -2,12 +2,49 @@
 
 {% block content %}
 <div class="container-fluid py-4">
-  <div class="row g-0">
+  <div class="row g-0 align-items-stretch editor-layout-row">
+
+    <div class="col-12 d-md-none mb-3">
+      <div class="editor-mobile-toolbar">
+        <div class="editor-mobile-toolbar-head">
+          <div>
+            <small class="editor-mobile-label">Resume</small>
+            <p class="editor-mobile-title">{{ resume.title }}</p>
+          </div>
+          {% if resume.ats_score is not None %}
+          <div class="editor-mobile-score {% if resume.ats_score >= 70 %}is-good{% elif resume.ats_score >= 50 %}is-mid{% else %}is-low{% endif %}">
+            ATS {{ resume.ats_score }}
+          </div>
+          {% endif %}
+        </div>
+
+        <label for="editor-mobile-section" class="editor-mobile-label mb-2">Jump to section</label>
+        <select id="editor-mobile-section" class="form-select editor-mobile-select" onchange="if (this.value) window.location.href=this.value;">
+          <option value="{% url 'cv_builder:edit_personal' resume.pk %}" {% if section == 'personal' %}selected{% endif %}>Personal Info</option>
+          <option value="{% url 'cv_builder:edit_experience' resume.pk %}" {% if section == 'experience' %}selected{% endif %}>Experience</option>
+          <option value="{% url 'cv_builder:edit_education' resume.pk %}" {% if section == 'education' %}selected{% endif %}>Education</option>
+          <option value="{% url 'cv_builder:edit_skills' resume.pk %}" {% if section == 'skills' %}selected{% endif %}>Skills</option>
+          <option value="{% url 'cv_builder:edit_certifications' resume.pk %}" {% if section == 'certifications' %}selected{% endif %}>Certifications</option>
+          <option value="{% url 'cv_builder:edit_languages' resume.pk %}" {% if section == 'languages' %}selected{% endif %}>Languages</option>
+          <option value="{% url 'cv_builder:edit_projects' resume.pk %}" {% if section == 'projects' %}selected{% endif %}>Projects</option>
+          <option value="{% url 'cv_builder:edit_social' resume.pk %}" {% if section == 'social' %}selected{% endif %}>Social Links</option>
+        </select>
+
+        <div class="d-flex gap-2 mt-3">
+          <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm py-2 flex-fill" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+            <i class="fas fa-eye me-1"></i>Preview
+          </a>
+          <a href="{% url 'cv_builder:choose_template' resume.pk %}" class="btn btn-sm btn-primary py-2 flex-fill">
+            <i class="fas fa-file-pdf me-1"></i>Export
+          </a>
+        </div>
+      </div>
+    </div>
 
     <!-- ── Sidebar ─────────────────────────────── -->
-    <div class="col-lg-2 col-md-3 pe-3 mb-4 mb-md-0">
-      <div class="card sticky-top" style="top:80px;border:1px solid var(--border);background:var(--card)">
-        <div class="card-body p-3">
+    <div class="col-lg-2 col-md-3 pe-3 mb-4 mb-md-0 d-none d-md-flex editor-sidebar-col">
+      <div class="card editor-sidebar-card w-100" style="border:1px solid var(--border);background:var(--card)">
+        <div class="card-body p-3 d-flex flex-column h-100">
 
           <!-- Resume title -->
           <div class="mb-3 pb-3" style="border-bottom:1px solid var(--border)">
@@ -17,7 +54,7 @@
 
           <!-- Navigation -->
           {% with sections=section %}
-          <nav class="d-flex flex-column gap-1">
+          <nav class="d-flex flex-column gap-1 editor-sidebar-nav">
 
             <a href="{% url 'cv_builder:edit_personal' resume.pk %}"
                class="editor-nav-link {% if section == 'personal' %}active{% endif %}">
@@ -62,46 +99,45 @@
           </nav>
           {% endwith %}
 
-          <!-- Divider -->
-          <div class="my-3" style="border-top:1px solid var(--border)"></div>
+          <div class="editor-sidebar-footer mt-auto">
+            <div class="my-3" style="border-top:1px solid var(--border)"></div>
 
-          <!-- Quick actions -->
-          <div class="d-flex flex-column gap-2">
-            <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm w-100" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-              <i class="fas fa-eye me-1"></i>Preview
-            </a>
-            <a href="{% url 'cv_builder:export_pdf' resume.pk %}" class="btn btn-sm btn-primary w-100">
-              <i class="fas fa-file-pdf me-1"></i>Export PDF
-            </a>
-          </div>
-
-          <!-- ATS score widget -->
-          {% if resume.ats_score is not None %}
-          <div class="mt-3 pt-3" style="border-top:1px solid var(--border)">
-            <small style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase">ATS Score</small>
-            <div class="d-flex align-items-center gap-2 mt-1">
-              <div class="progress flex-fill" style="height:6px;background:var(--border)">
-                <div class="progress-bar
-                  {% if resume.ats_score >= 70 %}bg-success
-                  {% elif resume.ats_score >= 50 %}bg-warning
-                  {% else %}bg-danger{% endif %}"
-                  style="width:{{ resume.ats_score }}%"></div>
-              </div>
-              <span class="fw-bold
-                {% if resume.ats_score >= 70 %}text-success
-                {% elif resume.ats_score >= 50 %}text-warning
-                {% else %}text-danger{% endif %}"
-                style="font-size:.85rem">{{ resume.ats_score }}</span>
+            <div class="d-flex flex-column gap-2">
+              <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-sm py-2 w-100" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+                <i class="fas fa-eye me-1"></i>Preview
+              </a>
+              <a href="{% url 'cv_builder:choose_template' resume.pk %}" class="btn btn-sm btn-primary py-2 w-100">
+                <i class="fas fa-file-pdf me-1"></i>Choose Template &amp; Export
+              </a>
             </div>
+
+            {% if resume.ats_score is not None %}
+            <div class="mt-3 pt-3" style="border-top:1px solid var(--border)">
+              <small style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase">ATS Score</small>
+              <div class="d-flex align-items-center gap-2 mt-1">
+                <div class="progress flex-fill" style="height:6px;background:var(--border)">
+                  <div class="progress-bar
+                    {% if resume.ats_score >= 70 %}bg-success
+                    {% elif resume.ats_score >= 50 %}bg-warning
+                    {% else %}bg-danger{% endif %}"
+                    style="width:{{ resume.ats_score }}%"></div>
+                </div>
+                <span class="fw-bold
+                  {% if resume.ats_score >= 70 %}text-success
+                  {% elif resume.ats_score >= 50 %}text-warning
+                  {% else %}text-danger{% endif %}"
+                  style="font-size:.85rem">{{ resume.ats_score }}</span>
+              </div>
+            </div>
+            {% endif %}
           </div>
-          {% endif %}
 
         </div>
       </div>
     </div>
 
     <!-- ── Main content ───────────────────────── -->
-    <div class="col-lg-10 col-md-9">
+    <div class="col-lg-10 col-md-9 col-12 editor-main-col">
       {% block editor_content %}{% endblock %}
     </div>
 
@@ -109,6 +145,95 @@
 </div>
 
 <style>
+.editor-layout-row {
+  align-items: stretch;
+}
+
+.editor-sidebar-col {
+  align-self: stretch;
+}
+
+.editor-sidebar-card {
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.editor-sidebar-nav {
+  min-height: 0;
+}
+
+.editor-mobile-toolbar {
+  position: sticky;
+  top: 70px;
+  z-index: 30;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.editor-mobile-toolbar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .75rem;
+}
+
+.editor-mobile-label {
+  display: block;
+  color: var(--text-muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .45px;
+  text-transform: uppercase;
+}
+
+.editor-mobile-title {
+  margin: .15rem 0 0;
+  color: var(--text);
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.editor-mobile-score {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: .3rem .65rem;
+  font-size: .75rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: var(--surface);
+}
+
+.editor-mobile-score.is-good {
+  color: #15803d;
+  border-color: rgba(34, 197, 94, .35);
+  background: rgba(34, 197, 94, .1);
+}
+
+.editor-mobile-score.is-mid {
+  color: #b45309;
+  border-color: rgba(245, 158, 11, .35);
+  background: rgba(245, 158, 11, .12);
+}
+
+.editor-mobile-score.is-low {
+  color: #b91c1c;
+  border-color: rgba(239, 68, 68, .35);
+  background: rgba(239, 68, 68, .1);
+}
+
+.editor-mobile-select {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
 /* ── Nav links ─────────────────────────────── */
 .editor-nav-link {
   display: flex;
@@ -142,7 +267,6 @@
   color: #fff !important;
   border: none;
   font-size: .75rem;
-  padding: .2rem .55rem;
   border-radius: 5px;
   line-height: 1.4;
   transition: opacity .2s;
@@ -232,31 +356,46 @@ textarea.cv-input { resize: vertical; min-height: 90px; line-height: 1.5; }
 /* entry card (experience/education/etc items) */
 .entry-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--secondary) 38%, var(--border));
   border-radius: 8px;
-  padding: .85rem 1rem;
-  margin-bottom: .65rem;
+  height: 80px !important;
+  min-height: 80px !important;
+  max-height: 80px !important;
+  padding: .62rem .78rem;
+  margin-bottom: .5rem;
+  overflow: hidden;
   transition: border-color .15s;
 }
-.entry-card:hover { border-color: rgba(108,63,197,.35); }
-.entry-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
-.entry-card-title { font-weight: 700; font-size: .92rem; color: var(--text); margin: 0 0 2px; }
-.entry-card-sub { font-size: .82rem; color: var(--text-muted); margin: 0; }
-.entry-card-dates { font-size: .78rem; color: var(--text-muted); white-space: nowrap; margin-top: 2px; }
-.entry-card-desc { font-size: .82rem; color: var(--text); margin-top: .4rem; white-space: pre-line; opacity: .85; }
+.entry-card.h-100 {
+  height: 80px !important;
+  min-height: 80px !important;
+  max-height: 80px !important;
+}
+.entry-card:hover { border-color: color-mix(in srgb, var(--secondary) 62%, var(--border)); }
+.entry-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .55rem; }
+.entry-card-title { font-weight: 700; font-size: .87rem; color: var(--text); margin: 0 0 1px; }
+.entry-card-sub { font-size: .78rem; color: var(--text-muted); margin: 0; }
+.entry-card-dates { font-size: .74rem; color: var(--text-muted); white-space: nowrap; margin-top: 1px; }
+.entry-card-desc { font-size: .78rem; color: var(--text); margin-top: .28rem; white-space: pre-line; opacity: .85; }
 
-.btn-delete-entry {
+.entry-card-header > .d-flex.align-items-center.gap-1 {
+  gap: .22rem !important;
+}
+
+.btn-delete-entry,
+.btn-view-entry {
   background: none;
   border: 1px solid transparent;
   color: var(--text-muted);
-  border-radius: 6px;
-  padding: .2rem .45rem;
-  font-size: .8rem;
+  border-radius: 5px;
+  padding: .12rem .34rem;
+  font-size: .72rem;
   cursor: pointer;
   flex-shrink: 0;
   transition: all .15s;
 }
 .btn-delete-entry:hover { border-color: #dc354555; color: #dc3545; background: rgba(220,53,69,.06); }
+.btn-view-entry:hover { border-color: rgba(108,63,197,.35); color: var(--primary); background: rgba(108,63,197,.06); }
 
 /* form section divider */
 .form-section { border-top: 1px solid var(--border); padding-top: 1.25rem; margin-top: 1rem; }
@@ -291,6 +430,138 @@ textarea.cv-input { resize: vertical; min-height: 90px; line-height: 1.5; }
   .editor-section-card { padding: 1rem; }
   .editor-actions { gap: .5rem; }
   .editor-actions .btn { font-size: .85rem; padding: .4rem .75rem; }
+  .editor-mobile-toolbar {
+    top: 64px;
+    margin-bottom: .75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .editor-mobile-toolbar {
+    display: none;
+  }
+}
+
+/* ── Record modals ─────────────────────────── */
+#viewRecordBody .cv-label { font-size: .73rem; margin-bottom: .2rem; }
+#viewRecordBody p, #viewRecordBody span { font-size: .9rem; }
+#viewRecordModal .modal-content,
+#deleteConfirmModal .modal-content {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  opacity: 1;
 }
 </style>
+
+<!-- ── Delete Confirmation Modal ─────────────────────────────── -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <div class="mb-3" style="font-size:2.2rem;color:#dc3545"><i class="fas fa-trash-alt"></i></div>
+        <h6 class="fw-bold mb-2" style="color:var(--text)">Delete Entry</h6>
+        <p id="deleteConfirmMsg" style="color:var(--text-muted);font-size:.88rem;margin:0">Are you sure? This action cannot be undone.</p>
+      </div>
+      <div class="d-flex" style="border-top:1px solid var(--border)">
+        <button type="button" class="btn w-50 py-2 rounded-0" style="color:var(--text-muted)" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="deleteConfirmBtn" class="btn btn-danger w-50 py-2 rounded-0">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── View Record Modal ──────────────────────────────────────── -->
+<div class="modal fade" id="viewRecordModal" tabindex="-1" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header px-4 pt-4 pb-3" style="border-bottom:1px solid var(--border)">
+        <h6 class="modal-title fw-bold mb-0" id="viewRecordTitle" style="color:var(--text);font-size:1rem"></h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body px-4 py-4" id="viewRecordBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var _pendingDeleteForm = null;
+  var _pendingDeleteButton = null;
+
+  window.openDeleteModal = function (btn) {
+    _pendingDeleteForm = btn.closest('form');
+    _pendingDeleteButton = btn;
+    var label = btn.dataset.label || 'this entry';
+    document.getElementById('deleteConfirmMsg').textContent =
+      'Delete "' + label + '"? This action cannot be undone.';
+    new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+  };
+
+  document.getElementById('deleteConfirmBtn').addEventListener('click', async function () {
+    if (!_pendingDeleteForm) return;
+    var m = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
+    if (m) m.hide();
+
+    var confirmBtn = document.getElementById('deleteConfirmBtn');
+    var orig = confirmBtn.innerHTML;
+    confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    confirmBtn.disabled = true;
+
+    try {
+      var fd = new FormData(_pendingDeleteForm);
+      var resp = await fetch(_pendingDeleteForm.action, {
+        method: 'POST',
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+        body: fd,
+        credentials: 'same-origin'
+      });
+
+      var data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        showStatus((data && data.error) || 'Delete failed.', true);
+        return;
+      }
+
+      if (_pendingDeleteButton) {
+        var card = _pendingDeleteButton.closest('.entry-card');
+        if (card) {
+          var col = card.parentElement;
+          if (col && /(^|\s)col-/.test(col.className)) {
+            col.remove();
+          } else {
+            card.remove();
+          }
+        }
+      }
+
+      var savedCount = document.querySelectorAll('.entry-card').length;
+      var countNode = document.querySelector('.cv-label + span[style*="record"]');
+      if (countNode) {
+        countNode.textContent = savedCount + ' record' + (savedCount === 1 ? '' : 's');
+      }
+
+      showStatus(data.message || 'Deleted successfully.');
+    } catch (e) {
+      showStatus('Network error while deleting.', true);
+    } finally {
+      confirmBtn.innerHTML = orig;
+      confirmBtn.disabled = false;
+      _pendingDeleteForm = null;
+      _pendingDeleteButton = null;
+    }
+  });
+
+  window.openViewById = function (pk) {
+    var el = document.getElementById('view-data-' + pk);
+    if (!el) return;
+    document.getElementById('viewRecordTitle').textContent = el.dataset.title || 'Details';
+    document.getElementById('viewRecordBody').innerHTML = el.innerHTML;
+    new bootstrap.Modal(document.getElementById('viewRecordModal')).show();
+  };
+}());
+</script>
 {% endblock %}

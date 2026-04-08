@@ -43,7 +43,7 @@
         <div class="col-12 col-sm-6">
           <div class="cv-label-row">
             <label class="cv-label" style="margin-bottom:0">Professional Headline</label>
-            <button type="button" class="btn-ai-inline" onclick="aiField('headline')">
+            <button type="button" class="btn-ai-inline" onclick="aiField('headline', this)">
               <i class="fas fa-wand-magic-sparkles"></i> AI
             </button>
           </div>
@@ -57,7 +57,7 @@
     <div class="mb-3">
       <div class="cv-label-row">
         <label class="cv-label" style="margin-bottom:0">Professional Summary</label>
-        <button type="button" class="btn-ai-inline" onclick="aiField('summary')">
+        <button type="button" class="btn-ai-inline" onclick="aiField('summary', this)">
           <i class="fas fa-wand-magic-sparkles"></i> Generate with AI
         </button>
       </div>
@@ -88,14 +88,14 @@
     {% endif %}
 
     <div class="editor-actions">
-      <a href="{% url 'cv_builder:dashboard' %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+      <a href="{% url 'cv_builder:dashboard' %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
         <i class="fas fa-arrow-left me-1"></i>Dashboard
       </a>
       <div class="d-flex gap-2">
-        <a href="{% url 'cv_builder:edit_experience' resume.pk %}" class="btn btn-sm" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
+        <a href="{% url 'cv_builder:edit_experience' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
           Experience <i class="fas fa-arrow-right ms-1"></i>
         </a>
-        <button type="submit" class="btn btn-sm btn-primary" style="border-radius:6px">
+        <button type="submit" class="btn btn-sm btn-primary py-2" style="border-radius:6px">
           <i class="fas fa-check me-1"></i>Save
         </button>
       </div>
@@ -104,65 +104,70 @@
 </div>
 
 <script>
-const RESUME_ID = {{ resume.pk }};
-const JOB_TITLE = "{{ resume.target_job_title|escapejs }}";
-function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]').value; }
+(function () {
+  var RESUME_ID = {{ resume.pk }};
+  var JOB_TITLE = "{{ resume.target_job_title|escapejs }}";
+  function getCsrf() { return document.querySelector('[name=csrfmiddlewaretoken]').value; }
 
-document.getElementById('id_photo').addEventListener('change', function() {
-  const file = this.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const wrap = document.getElementById('photo-wrap');
-    const ph = document.getElementById('photo-placeholder');
-    let img = document.getElementById('photo-preview');
-    if (!img) {
-      img = document.createElement('img');
-      img.id = 'photo-preview';
-      img.style.cssText = 'width:100%;height:100%;object-fit:cover;position:absolute;inset:0';
-      if (ph) ph.replaceWith(img); else wrap.prepend(img);
-    }
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-});
-
-async function aiField(field) {
-  const btn = event.target.closest('button');
-  const wrap = document.getElementById('wrap-' + field);
-  const input = document.getElementById('id_' + field);
-  if (!input) return;
-
-  const origHtml = btn.innerHTML;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-  btn.disabled = true;
-  wrap.classList.add('field-ai-loading');
-
-  const url = field === 'headline'
-    ? "{% url 'cv_builder:ai_generate_headline' %}"
-    : "{% url 'cv_builder:ai_generate_summary' %}";
-
-  try {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrf()},
-      body: JSON.stringify({resume_id: RESUME_ID, job_title: JOB_TITLE, years_exp: '', skills: []})
+  var photoInput = document.getElementById('id_photo');
+  if (photoInput) {
+    photoInput.addEventListener('change', function () {
+      var file = this.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var wrap = document.getElementById('photo-wrap');
+        var ph = document.getElementById('photo-placeholder');
+        var img = document.getElementById('photo-preview');
+        if (!img) {
+          img = document.createElement('img');
+          img.id = 'photo-preview';
+          img.style.cssText = 'width:100%;height:100%;object-fit:cover;position:absolute;inset:0';
+          if (ph) ph.replaceWith(img); else wrap.prepend(img);
+        }
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     });
-    const data = await r.json();
-    if (data.ok) {
-      input.value = data.text;
-      input.focus();
-      input.style.borderColor = 'var(--primary)';
-      setTimeout(() => { input.style.borderColor = ''; }, 2000);
-    } else {
-      alert('AI error: ' + (data.error || 'Unknown'));
-    }
-  } catch(e) { alert('Network error.'); }
-  finally {
-    btn.innerHTML = origHtml;
-    btn.disabled = false;
-    wrap.classList.remove('field-ai-loading');
   }
-}
+
+  window.aiField = async function (field, btn) {
+    if (!btn) return;
+    var wrap = document.getElementById('wrap-' + field);
+    var input = document.getElementById('id_' + field);
+    if (!input) return;
+
+    var origHtml = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btn.disabled = true;
+    if (wrap) wrap.classList.add('field-ai-loading');
+
+    var url = field === 'headline'
+      ? "{% url 'cv_builder:ai_generate_headline' %}"
+      : "{% url 'cv_builder:ai_generate_summary' %}";
+
+    try {
+      var r = await fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCsrf()},
+        body: JSON.stringify({resume_id: RESUME_ID, job_title: JOB_TITLE, years_exp: '', skills: []})
+      });
+      var data = await r.json();
+      if (data.ok) {
+        input.value = data.text;
+        input.focus();
+        input.style.borderColor = 'var(--primary)';
+        setTimeout(function () { input.style.borderColor = ''; }, 2000);
+      } else {
+        showStatus('AI error: ' + (data.error || 'Unknown'), true);
+      }
+    } catch(e) { showStatus('Network error.', true); }
+    finally {
+      btn.innerHTML = origHtml;
+      btn.disabled = false;
+      if (wrap) wrap.classList.remove('field-ai-loading');
+    }
+  };
+}());
 </script>
 {% endblock %}

@@ -8,8 +8,9 @@ urlpatterns = [
     path('', views.dashboard, name='dashboard'),
 
     # ── Create / Choose template ───────────────────────────────
-    path('new/', views.choose_template, name='choose_template'),
-    path('new/<int:template_id>/', views.create_resume, name='create_resume'),
+    path('new/', views.create_resume, name='create_resume'),
+    path('new/template/<int:template_id>/', views.create_resume, name='create_resume_with_template'),
+    path('<int:pk>/template/', views.choose_template, name='choose_template'),
 
     # ── Editor sections ────────────────────────────────────────
     path('<int:pk>/edit/', views.edit_resume, name='edit_resume'),
@@ -33,8 +34,12 @@ urlpatterns = [
 
     # ── Preview & Export ───────────────────────────────────────
     path('<int:pk>/preview/', views.preview_resume, name='preview_resume'),
+    path('<int:pk>/preview/template/<int:template_id>/', views.preview_resume, name='preview_resume_with_template'),
+    path('<int:pk>/preview/template/<int:template_id>/document/', views.preview_resume_document, name='preview_resume_document'),
     path('<int:pk>/pdf/', views.export_pdf, name='export_pdf'),
+    path('<int:pk>/pdf/template/<int:template_id>/', views.export_pdf, name='export_pdf_with_template'),
     path('<int:pk>/duplicate/', views.duplicate_resume, name='duplicate_resume'),
+    path('<int:pk>/rename/', views.rename_resume, name='rename_resume'),
     path('<int:pk>/delete/', views.delete_resume, name='delete_resume'),
     path('<int:pk>/toggle-public/', views.toggle_public, name='toggle_public'),
 

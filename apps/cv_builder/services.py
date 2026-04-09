@@ -19,6 +19,21 @@ _HEADERS = {
 _TIMEOUT = 30   # seconds
 
 
+def _normalize_lang_code(language: str | None) -> str:
+    return 'ar' if (language or '').lower().startswith('ar') else 'en'
+
+
+def _language_instruction(language: str | None, json_mode: bool = False) -> str:
+    lang_code = _normalize_lang_code(language)
+    lang_name = 'Arabic' if lang_code == 'ar' else 'English'
+    if json_mode:
+        return (
+            f"IMPORTANT: Write all human-readable values in {lang_name}. "
+            "Keep JSON keys exactly as requested in English."
+        )
+    return f"IMPORTANT: Write the final output in {lang_name} only."
+
+
 # ─────────────────────────────────────────────────────
 #  Internal helper
 # ─────────────────────────────────────────────────────
@@ -52,11 +67,12 @@ def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.7, timeou
 # ─────────────────────────────────────────────────────
 #  1. Generate Professional Summary
 # ─────────────────────────────────────────────────────
-def generate_summary(job_title: str, years_exp: str, skills: list[str], tone: str = 'professional') -> dict:
+def generate_summary(job_title: str, years_exp: str, skills: list[str], tone: str = 'professional', language: str = 'en') -> dict:
     system = (
         "You are an expert CV writer. Write concise, powerful professional summaries "
         "that pass ATS filters and impress hiring managers. "
-        "Use active verbs. Keep it 3-4 sentences. No first-person pronouns (no 'I')."
+        "Use active verbs. Keep it 3-4 sentences. No first-person pronouns (no 'I'). "
+        + _language_instruction(language)
     )
     user = (
         f"Write a professional CV summary for:\n"
@@ -72,8 +88,11 @@ def generate_summary(job_title: str, years_exp: str, skills: list[str], tone: st
 # ─────────────────────────────────────────────────────
 #  2. Generate Professional Headline
 # ─────────────────────────────────────────────────────
-def generate_headline(job_title: str, specialization: str = '') -> dict:
-    system = "You are an expert CV writer. Generate a short, punchy professional headline (max 12 words)."
+def generate_headline(job_title: str, specialization: str = '', language: str = 'en') -> dict:
+    system = (
+        "You are an expert CV writer. Generate a short, punchy professional headline (max 12 words). "
+        + _language_instruction(language)
+    )
     user = (
         f"Generate a professional headline for a {job_title}"
         + (f" specializing in {specialization}" if specialization else "")
@@ -85,12 +104,13 @@ def generate_headline(job_title: str, specialization: str = '') -> dict:
 # ─────────────────────────────────────────────────────
 #  3. Generate Work Experience Description
 # ─────────────────────────────────────────────────────
-def generate_exp_description(position: str, company: str, responsibilities: str = '') -> dict:
+def generate_exp_description(position: str, company: str, responsibilities: str = '', language: str = 'en') -> dict:
     system = (
         "You are an expert CV writer. Convert job responsibilities into powerful bullet points "
         "using the STAR format (Situation, Task, Action, Result). "
         "Start each bullet with a strong action verb. Quantify impact when possible. "
-        "Return 4-5 bullet points."
+        "Return 4-5 bullet points. "
+        + _language_instruction(language)
     )
     user = (
         f"Position: {position}\nCompany: {company}\n"
@@ -103,11 +123,12 @@ def generate_exp_description(position: str, company: str, responsibilities: str 
 # ─────────────────────────────────────────────────────
 #  3b. Generate Project Description
 # ─────────────────────────────────────────────────────
-def generate_proj_description(project_name: str, role: str = '') -> dict:
+def generate_proj_description(project_name: str, role: str = '', language: str = 'en') -> dict:
     system = (
         "You are an expert CV writer. Write a concise, impactful project description "
         "for a CV. Highlight the purpose, your contribution, technologies used, and outcomes. "
-        "Return 2-3 sentences."
+        "Return 2-3 sentences. "
+        + _language_instruction(language)
     )
     user = (
         f"Project: {project_name}\n"
@@ -120,10 +141,11 @@ def generate_proj_description(project_name: str, role: str = '') -> dict:
 # ─────────────────────────────────────────────────────
 #  4. Suggest Skills
 # ─────────────────────────────────────────────────────
-def suggest_skills(job_title: str, existing_skills: list[str] = None) -> dict:
+def suggest_skills(job_title: str, existing_skills: list[str] = None, language: str = 'en') -> dict:
     system = (
         "You are an expert CV writer and career coach. "
-        "Suggest relevant skills that employers look for in job postings."
+        "Suggest relevant skills that employers look for in job postings. "
+        + _language_instruction(language, json_mode=True)
     )
     existing = ', '.join(existing_skills) if existing_skills else 'none'
     user = (
@@ -149,10 +171,11 @@ def suggest_skills(job_title: str, existing_skills: list[str] = None) -> dict:
 # ─────────────────────────────────────────────────────
 #  5. ATS Score & Feedback
 # ─────────────────────────────────────────────────────
-def score_ats(resume_text: str, job_title: str) -> dict:
+def score_ats(resume_text: str, job_title: str, language: str = 'en') -> dict:
     system = (
         "You are an ATS (Applicant Tracking System) expert and professional CV reviewer. "
-        "Evaluate CVs strictly and provide actionable feedback."
+        "Evaluate CVs strictly and provide actionable feedback. "
+        + _language_instruction(language, json_mode=True)
     )
     user = (
         f"Target Job Title: {job_title}\n\n"
@@ -182,10 +205,11 @@ def score_ats(resume_text: str, job_title: str) -> dict:
 # ─────────────────────────────────────────────────────
 #  6. Job Description Match
 # ─────────────────────────────────────────────────────
-def match_jd(resume_text: str, job_description: str) -> dict:
+def match_jd(resume_text: str, job_description: str, language: str = 'en') -> dict:
     system = (
         "You are an expert career coach and ATS specialist. "
-        "Analyze how well a CV matches a specific job description."
+        "Analyze how well a CV matches a specific job description. "
+        + _language_instruction(language, json_mode=True)
     )
     user = (
         f"Job Description:\n{job_description}\n\n"
@@ -212,11 +236,12 @@ def match_jd(resume_text: str, job_description: str) -> dict:
 # ─────────────────────────────────────────────────────
 #  7. Rewrite / Improve Text
 # ─────────────────────────────────────────────────────
-def rewrite_text(text: str, context: str = '') -> dict:
+def rewrite_text(text: str, context: str = '', language: str = 'en') -> dict:
     system = (
         "You are an expert CV writer. Rewrite the provided text to be more professional, "
         "impactful, and ATS-friendly. Use strong action verbs, concise language, and "
-        "quantify achievements where possible."
+        "quantify achievements where possible. "
+        + _language_instruction(language)
     )
     user = (
         (f"Context: {context}\n\n" if context else '')
@@ -291,11 +316,13 @@ def parse_uploaded_cv(text: str) -> dict:
 # ─────────────────────────────────────────────────────
 def generate_cover_letter(name: str, position: str, company: str,
                           summary: str, exp_text: str,
-                          skills_text: str, job_description: str) -> dict:
+                          skills_text: str, job_description: str,
+                          language: str = 'en') -> dict:
     system = (
         "You are an expert career coach and professional cover letter writer. "
         "Write compelling, personalized cover letters that get interviews. "
-        "Be specific, enthusiastic, and professional. No generic filler."
+        "Be specific, enthusiastic, and professional. No generic filler. "
+        + _language_instruction(language)
     )
     user = (
         f"Write a cover letter for {name} applying for the position of {position} at {company}.\n\n"
@@ -315,10 +342,11 @@ def generate_cover_letter(name: str, position: str, company: str,
 # ─────────────────────────────────────────────────────
 #  10. Skills Gap Analysis
 # ─────────────────────────────────────────────────────
-def skills_gap_analysis(resume_text: str, job_description: str) -> dict:
+def skills_gap_analysis(resume_text: str, job_description: str, language: str = 'en') -> dict:
     system = (
         "You are a career coach and hiring expert. Analyze the gap between a candidate's "
-        "skills and a job description. Be specific and actionable."
+        "skills and a job description. Be specific and actionable. "
+        + _language_instruction(language, json_mode=True)
     )
     user = (
         f"Job Description:\n{job_description[:2000]}\n\n"
@@ -347,10 +375,11 @@ def skills_gap_analysis(resume_text: str, job_description: str) -> dict:
 # ─────────────────────────────────────────────────────
 #  11. Predict Interview Questions
 # ─────────────────────────────────────────────────────
-def predict_interview_questions(resume_text: str, job_description: str) -> dict:
+def predict_interview_questions(resume_text: str, job_description: str, language: str = 'en') -> dict:
     system = (
         "You are a senior interviewer and career coach. Based on a CV and job description, "
-        "predict the most likely interview questions and provide strong answer tips."
+        "predict the most likely interview questions and provide strong answer tips. "
+        + _language_instruction(language, json_mode=True)
     )
     user = (
         f"Job Description:\n{job_description[:1500]}\n\n"

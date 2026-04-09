@@ -771,6 +771,21 @@ footer {
   box-shadow: 0 0 0 0.2rem rgba(108, 63, 197, 0.18);
 }
 
+.form-control:disabled,
+.form-select:disabled,
+.form-control[readonly] {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text);
+  opacity: 1;
+}
+
+.form-control:disabled::placeholder,
+.form-control[readonly]::placeholder {
+  color: var(--text-muted);
+}
+
 .form-label {
   color: var(--secondary);
   font-weight: 700;

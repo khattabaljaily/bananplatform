@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_POST
@@ -191,11 +192,24 @@ def create_resume(request, template_id=None):
     if template_id is not None:
         template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
 
-    form = ResumeCreateForm(request.POST or None)
+    current_lang = (get_language() or '').lower()
+    selected_language = Resume.LANG_AR if current_lang.startswith('ar') else Resume.LANG_EN
+
+    if request.method == 'POST':
+        # Enforce language from active UI locale; ignore client-side language changes.
+        post_data = request.POST.copy()
+        post_data['language'] = selected_language
+        form = ResumeCreateForm(post_data)
+    else:
+        form = ResumeCreateForm(initial={'language': selected_language})
+
+    form.fields['language'].widget.attrs['disabled'] = 'disabled'
+
     if request.method == 'POST' and form.is_valid():
         resume = form.save(commit=False)
         resume.user = request.user
         resume.template = template
+        resume.language = selected_language
         resume.save()
         return redirect('cv_builder:edit_personal', pk=resume.pk)
     return render(request, 'cv_builder/create_resume.html', {'form': form, 'template': template})
@@ -930,7 +944,8 @@ def ai_generate_summary(request):
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
         result = services.generate_summary(
-            body.get('job_title', ''), body.get('years_exp', ''), body.get('skills', [])
+            body.get('job_title', ''), body.get('years_exp', ''), body.get('skills', []),
+            language=resume.language,
         )
         if result['ok']:
             AILog.objects.create(resume=resume, action=AILog.ACTION_SUMMARY,
@@ -947,7 +962,9 @@ def ai_generate_headline(request):
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
-        result = services.generate_headline(body.get('job_title',''), body.get('specialization',''))
+        result = services.generate_headline(
+            body.get('job_title',''), body.get('specialization',''), language=resume.language
+        )
         if result['ok']:
             AILog.objects.create(resume=resume, action=AILog.ACTION_HEADLINE,
                 prompt=body.get('job_title',''), response=result['content'], tokens_used=result['tokens'])
@@ -964,7 +981,8 @@ def ai_generate_exp_desc(request):
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
         result = services.generate_exp_description(
-            body.get('position',''), body.get('company',''), body.get('responsibilities','')
+            body.get('position',''), body.get('company',''), body.get('responsibilities',''),
+            language=resume.language,
         )
         if result['ok']:
             AILog.objects.create(resume=resume, action=AILog.ACTION_EXP_DESC,
@@ -983,7 +1001,7 @@ def ai_generate_proj_desc(request):
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
         result = services.generate_proj_description(
-            body.get('project_name', ''), body.get('role', '')
+            body.get('project_name', ''), body.get('role', ''), language=resume.language
         )
         if result['ok']:
             AILog.objects.create(resume=resume, action='proj_description',
@@ -1001,7 +1019,9 @@ def ai_suggest_skills(request):
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
-        result = services.suggest_skills(body.get('job_title',''), body.get('existing_skills',[]))
+        result = services.suggest_skills(
+            body.get('job_title',''), body.get('existing_skills',[]), language=resume.language
+        )
         if result['ok']:
             AILog.objects.create(resume=resume, action=AILog.ACTION_SKILL_SUGG,
                 prompt=body.get('job_title',''), response=result['content'], tokens_used=result['tokens'])
@@ -1017,7 +1037,7 @@ def ai_ats_score(request):
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
-        result = services.score_ats(_resume_text(resume), resume.target_job_title)
+        result = services.score_ats(_resume_text(resume), resume.target_job_title, language=resume.language)
         if result['ok'] and result.get('ats'):
             ats = result['ats']
             resume.ats_score    = ats.get('score')
@@ -1037,7 +1057,7 @@ def ai_jd_match(request):
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
-        result = services.match_jd(_resume_text(resume), body.get('job_description',''))
+        result = services.match_jd(_resume_text(resume), body.get('job_description',''), language=resume.language)
         if result['ok']:
             AILog.objects.create(resume=resume, action=AILog.ACTION_JD_MATCH,
                 prompt=body.get('job_description','')[:500], response=result['content'], tokens_used=result['tokens'])
@@ -1053,7 +1073,7 @@ def ai_rewrite(request):
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
-        result = services.rewrite_text(body.get('text',''), body.get('context',''))
+        result = services.rewrite_text(body.get('text',''), body.get('context',''), language=resume.language)
         if result['ok']:
             AILog.objects.create(resume=resume, action=AILog.ACTION_REWRITE,
                 prompt=body.get('text','')[:500], response=result['content'], tokens_used=result['tokens'])
@@ -1087,6 +1107,7 @@ def ai_cover_letter(request):
             exp_text=exp_text,
             skills_text=skills_text,
             job_description=body.get('job_description', ''),
+            language=resume.language,
         )
         if result['ok']:
             AILog.objects.create(resume=resume, action=AILog.ACTION_COVER_LETTER,
@@ -1104,7 +1125,9 @@ def ai_skills_gap(request):
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
-        result = services.skills_gap_analysis(_resume_text(resume), body.get('job_description', ''))
+        result = services.skills_gap_analysis(
+            _resume_text(resume), body.get('job_description', ''), language=resume.language
+        )
         if result['ok']:
             AILog.objects.create(resume=resume, action=AILog.ACTION_SKILLS_GAP,
                 prompt=body.get('job_description','')[:500],
@@ -1121,7 +1144,9 @@ def ai_interview_questions(request):
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
-        result = services.predict_interview_questions(_resume_text(resume), body.get('job_description', ''))
+        result = services.predict_interview_questions(
+            _resume_text(resume), body.get('job_description', ''), language=resume.language
+        )
         if result['ok']:
             AILog.objects.create(resume=resume, action=AILog.ACTION_INTERVIEW_QS,
                 prompt=body.get('job_description','')[:500],

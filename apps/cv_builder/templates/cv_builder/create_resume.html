@@ -1,5 +1,6 @@
 {% extends 'core/base.html' %}
 {% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}New Resume – CV Builder{% endblock %}
 
 {% block content %}
@@ -52,10 +53,10 @@
 
           <div class="d-flex gap-2 justify-content-between">
             <a href="{% url 'cv_builder:dashboard' %}" class="btn py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-              <i class="fas fa-arrow-left me-1"></i>{% trans "Back to Dashboard" %}
+              <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %} me-1"></i>{% trans "Back to Dashboard" %}
             </a>
             <button type="submit" class="btn btn-primary py-2 px-4">
-              {% trans "Create & Start Editing" %} <i class="fas fa-arrow-right ms-2"></i>
+              {% trans "Create & Start Editing" %} <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-left{% else %}fa-arrow-right{% endif %} ms-2"></i>
             </button>
           </div>
         </form>

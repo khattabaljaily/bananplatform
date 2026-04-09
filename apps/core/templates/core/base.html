@@ -186,18 +186,19 @@
   initThemeToggle();
 
   function normalizeIconSpacing(root = document) {
-    const isEnglish = (document.documentElement.lang || '').toLowerCase().startsWith('en');
-    const targetPrefix = isEnglish ? 'me-' : 'ms-';
+    const isRtl = (document.documentElement.dir || '').toLowerCase() === 'rtl';
+    const targetPrefix = isRtl ? 'ms-' : 'me-';
 
-    const icons = root.querySelectorAll('a i[class*="me-"], a i[class*="ms-"], button i[class*="me-"], button i[class*="ms-"]');
+    // Normalize spacing for icons in any context, not only links/buttons.
+    const icons = root.querySelectorAll('i[class*="me-"], i[class*="ms-"], svg[class*="me-"], svg[class*="ms-"], span[class*="me-"][class*="fa"], span[class*="ms-"][class*="fa"]');
     icons.forEach((icon) => {
       const classes = Array.from(icon.classList);
       classes.forEach((cls) => {
-        const match = cls.match(/^(me|ms)-(\d)$/);
+        const match = cls.match(/^(me|ms)-(\d|auto)$/);
         if (!match) return;
         if (cls.startsWith(targetPrefix)) return;
         icon.classList.remove(cls);
-        icon.classList.add(`${targetPrefix}${cls.slice(3)}`);
+        icon.classList.add(targetPrefix + cls.slice(3));
       });
     });
   }

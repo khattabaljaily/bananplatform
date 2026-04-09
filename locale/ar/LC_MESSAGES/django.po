@@ -1150,6 +1150,22 @@ msgstr "تم حذف السيرة الذاتية."
 msgid "Network error while deleting."
 msgstr "خطأ في الشبكة أثناء الحذف."
 
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:490
+msgid "Delete Entry"
+msgstr "حذف العنصر"
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:491
+msgid "Are you sure? This action cannot be undone."
+msgstr "هل أنت متأكد؟ لا يمكن التراجع عن هذا الإجراء."
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:501
+msgid "this entry"
+msgstr "هذا العنصر"
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:504
+msgid "Deleted successfully."
+msgstr "تم الحذف بنجاح."
+
 #: apps/cv_builder/templates/cv_builder/dashboard.html:207
 msgid "CV title is required."
 msgstr "عنوان السيرة الذاتية مطلوب."

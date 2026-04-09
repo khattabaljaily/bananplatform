@@ -182,36 +182,64 @@
   </div>
 </div>
 
+{% trans "Default template" as i18n_default_template %}
+{% trans "Draft" as i18n_draft %}
+{% trans "ATS Score" as i18n_ats_score %}
+{% trans "ATS score not checked yet" as i18n_ats_not_checked %}
+{% trans "Public" as i18n_public %}
+{% trans "Private" as i18n_private %}
+{% trans "Updated" as i18n_updated %}
+{% trans "Edit" as i18n_edit %}
+{% trans "Rename" as i18n_rename %}
+{% trans "Duplicate" as i18n_duplicate %}
+{% trans "Delete" as i18n_delete %}
+{% trans "Choose template and download PDF" as i18n_choose_template_pdf %}
+{% trans "No resumes yet" as i18n_no_resumes_yet %}
+{% trans "Create your first professional resume in minutes." as i18n_create_first_resume %}
+{% trans "Create Resume" as i18n_create_resume %}
+{% trans "Delete \"{title}\"? This action cannot be undone." as i18n_delete_confirm %}
+{% trans "Delete failed." as i18n_deleting_failed %}
+{% trans "CV deleted." as i18n_cv_deleted %}
+{% trans "Network error while deleting." as i18n_deleting_network_error %}
+{% trans "CV title is required." as i18n_title_required %}
+{% trans "Rename failed." as i18n_rename_failed %}
+{% trans "CV renamed." as i18n_cv_renamed %}
+{% trans "Network error while renaming." as i18n_renaming_network_error %}
+{% trans "Duplicate failed." as i18n_duplicate_failed %}
+{% trans "Could not update CV list." as i18n_could_not_update_list %}
+{% trans "CV duplicated." as i18n_cv_duplicated %}
+{% trans "Network error while duplicating." as i18n_duplicate_network_error %}
+
 <script>
 (function () {
   const I18N = {
-    defaultTemplate: "{% trans 'Default template' %}",
-    draft: "{% trans 'Draft' %}",
-    atsScore: "{% trans 'ATS Score' %}",
-    atsNotChecked: "{% trans 'ATS score not checked yet' %}",
-    publicLabel: "{% trans 'Public' %}",
-    privateLabel: "{% trans 'Private' %}",
-    updated: "{% trans 'Updated' %}",
-    edit: "{% trans 'Edit' %}",
-    rename: "{% trans 'Rename' %}",
-    duplicate: "{% trans 'Duplicate' %}",
-    delete: "{% trans 'Delete' %}",
-    chooseTemplatePdf: "{% trans 'Choose template and download PDF' %}",
-    noResumesYet: "{% trans 'No resumes yet' %}",
-    createFirstResume: "{% trans 'Create your first professional resume in minutes.' %}",
-    createResume: "{% trans 'Create Resume' %}",
-    deleteConfirm: "{% trans 'Delete \"{title}\"? This action cannot be undone.' %}",
-    deletingFailed: "{% trans 'Delete failed.' %}",
-    cvDeleted: "{% trans 'CV deleted.' %}",
-    deletingNetworkError: "{% trans 'Network error while deleting.' %}",
-    titleRequired: "{% trans 'CV title is required.' %}",
-    renameFailed: "{% trans 'Rename failed.' %}",
-    cvRenamed: "{% trans 'CV renamed.' %}",
-    renamingNetworkError: "{% trans 'Network error while renaming.' %}",
-    duplicateFailed: "{% trans 'Duplicate failed.' %}",
-    couldNotUpdateList: "{% trans 'Could not update CV list.' %}",
-    cvDuplicated: "{% trans 'CV duplicated.' %}",
-    duplicateNetworkError: "{% trans 'Network error while duplicating.' %}",
+    defaultTemplate: "{{ i18n_default_template|escapejs }}",
+    draft: "{{ i18n_draft|escapejs }}",
+    atsScore: "{{ i18n_ats_score|escapejs }}",
+    atsNotChecked: "{{ i18n_ats_not_checked|escapejs }}",
+    publicLabel: "{{ i18n_public|escapejs }}",
+    privateLabel: "{{ i18n_private|escapejs }}",
+    updated: "{{ i18n_updated|escapejs }}",
+    edit: "{{ i18n_edit|escapejs }}",
+    rename: "{{ i18n_rename|escapejs }}",
+    duplicate: "{{ i18n_duplicate|escapejs }}",
+    delete: "{{ i18n_delete|escapejs }}",
+    chooseTemplatePdf: "{{ i18n_choose_template_pdf|escapejs }}",
+    noResumesYet: "{{ i18n_no_resumes_yet|escapejs }}",
+    createFirstResume: "{{ i18n_create_first_resume|escapejs }}",
+    createResume: "{{ i18n_create_resume|escapejs }}",
+    deleteConfirm: "{{ i18n_delete_confirm|escapejs }}",
+    deletingFailed: "{{ i18n_deleting_failed|escapejs }}",
+    cvDeleted: "{{ i18n_cv_deleted|escapejs }}",
+    deletingNetworkError: "{{ i18n_deleting_network_error|escapejs }}",
+    titleRequired: "{{ i18n_title_required|escapejs }}",
+    renameFailed: "{{ i18n_rename_failed|escapejs }}",
+    cvRenamed: "{{ i18n_cv_renamed|escapejs }}",
+    renamingNetworkError: "{{ i18n_renaming_network_error|escapejs }}",
+    duplicateFailed: "{{ i18n_duplicate_failed|escapejs }}",
+    couldNotUpdateList: "{{ i18n_could_not_update_list|escapejs }}",
+    cvDuplicated: "{{ i18n_cv_duplicated|escapejs }}",
+    duplicateNetworkError: "{{ i18n_duplicate_network_error|escapejs }}",
   };
 
   var pendingDelete = null;

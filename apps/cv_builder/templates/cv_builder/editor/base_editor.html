@@ -487,16 +487,22 @@ textarea.cv-input { resize: vertical; min-height: 90px; line-height: 1.5; }
     <div class="modal-content">
       <div class="modal-body text-center p-4">
         <div class="mb-3" style="font-size:2.2rem;color:#dc3545"><i class="fas fa-trash-alt"></i></div>
-        <h6 class="fw-bold mb-2" style="color:var(--text)">Delete Entry</h6>
-        <p id="deleteConfirmMsg" style="color:var(--text-muted);font-size:.88rem;margin:0">Are you sure? This action cannot be undone.</p>
+        <h6 class="fw-bold mb-2" style="color:var(--text)">{% trans "Delete Entry" %}</h6>
+        <p id="deleteConfirmMsg" style="color:var(--text-muted);font-size:.88rem;margin:0">{% trans "Are you sure? This action cannot be undone." %}</p>
       </div>
       <div class="d-flex" style="border-top:1px solid var(--border)">
-        <button type="button" class="btn w-50 py-2 rounded-0" style="color:var(--text-muted)" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" id="deleteConfirmBtn" class="btn btn-danger w-50 py-2 rounded-0">Delete</button>
+        <button type="button" class="btn w-50 py-2 rounded-0" style="color:var(--text-muted)" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+        <button type="button" id="deleteConfirmBtn" class="btn btn-danger w-50 py-2 rounded-0">{% trans "Delete" %}</button>
       </div>
     </div>
   </div>
 </div>
+
+{% trans "this entry" as i18n_this_entry %}
+{% trans "Delete \"{title}\"? This action cannot be undone." as i18n_delete_with_label_confirm %}
+{% trans "Delete failed." as i18n_delete_failed %}
+{% trans "Deleted successfully." as i18n_deleted_successfully %}
+{% trans "Network error while deleting." as i18n_delete_network_error %}
 
 <!-- ── View Record Modal ──────────────────────────────────────── -->
 <div class="modal fade" id="viewRecordModal" tabindex="-1" aria-modal="true" role="dialog">
@@ -513,15 +519,23 @@ textarea.cv-input { resize: vertical; min-height: 90px; line-height: 1.5; }
 
 <script>
 (function () {
+  const I18N = {
+    thisEntry: "{{ i18n_this_entry|escapejs }}",
+    deleteWithLabelConfirm: "{{ i18n_delete_with_label_confirm|escapejs }}",
+    deleteFailed: "{{ i18n_delete_failed|escapejs }}",
+    deletedSuccessfully: "{{ i18n_deleted_successfully|escapejs }}",
+    deleteNetworkError: "{{ i18n_delete_network_error|escapejs }}",
+  };
+
   var _pendingDeleteForm = null;
   var _pendingDeleteButton = null;
 
   window.openDeleteModal = function (btn) {
     _pendingDeleteForm = btn.closest('form');
     _pendingDeleteButton = btn;
-    var label = btn.dataset.label || 'this entry';
+    var label = btn.dataset.label || I18N.thisEntry;
     document.getElementById('deleteConfirmMsg').textContent =
-      'Delete "' + label + '"? This action cannot be undone.';
+      I18N.deleteWithLabelConfirm.replace('{title}', label);
     new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
   };
 
@@ -546,7 +560,7 @@ textarea.cv-input { resize: vertical; min-height: 90px; line-height: 1.5; }
 
       var data = await resp.json();
       if (!resp.ok || !data.ok) {
-        showStatus((data && data.error) || 'Delete failed.', true);
+        showStatus((data && data.error) || I18N.deleteFailed, true);
         return;
       }
 
@@ -568,9 +582,9 @@ textarea.cv-input { resize: vertical; min-height: 90px; line-height: 1.5; }
         countNode.textContent = savedCount + ' record' + (savedCount === 1 ? '' : 's');
       }
 
-      showStatus(data.message || 'Deleted successfully.');
+      showStatus(data.message || I18N.deletedSuccessfully);
     } catch (e) {
-      showStatus('Network error while deleting.', true);
+      showStatus(I18N.deleteNetworkError, true);
     } finally {
       confirmBtn.innerHTML = orig;
       confirmBtn.disabled = false;

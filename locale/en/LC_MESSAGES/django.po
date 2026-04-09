@@ -1137,6 +1137,22 @@ msgstr ""
 msgid "Network error while deleting."
 msgstr ""
 
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:490
+msgid "Delete Entry"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:491
+msgid "Are you sure? This action cannot be undone."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:501
+msgid "this entry"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:504
+msgid "Deleted successfully."
+msgstr ""
+
 #: apps/cv_builder/templates/cv_builder/dashboard.html:207
 msgid "CV title is required."
 msgstr ""

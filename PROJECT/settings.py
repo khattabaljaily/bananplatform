@@ -107,7 +107,7 @@ DATABASE_CONFIG = get_secret('DATABASE')
 DATABASES = {
     'default': {
         'ENGINE': DATABASE_CONFIG.get('ENGINE', 'django.db.backends.mysql'),
-        'NAME': DATABASE_CONFIG.get('NAME', 'thehub'),
+        'NAME': DATABASE_CONFIG.get('NAME', 'platform'),
         'USER': DATABASE_CONFIG.get('USER', 'root'),
         'PASSWORD': DATABASE_CONFIG.get('PASSWORD', ''),
         'HOST': DATABASE_CONFIG.get('HOST', 'localhost'),

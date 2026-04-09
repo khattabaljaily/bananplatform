@@ -1,5 +1,5 @@
 """
-ASGI config for thehub project.
+ASGI config for enjazplatform project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 

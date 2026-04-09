@@ -1,5 +1,5 @@
 """
-WSGI config for thehub project.
+WSGI config for enjazplatform project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 

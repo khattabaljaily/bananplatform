@@ -81,7 +81,7 @@
       <div class="alert alert-{% if 'error' in msg.tags %}danger{% elif 'warning' in msg.tags %}warning{% elif 'info' in msg.tags %}info{% else %}success{% endif %} alert-dismissible fade show global-flash-message d-flex align-items-center gap-2" role="alert">
         <i class="fas {% if 'error' in msg.tags %}fa-circle-xmark{% elif 'warning' in msg.tags %}fa-triangle-exclamation{% elif 'info' in msg.tags %}fa-circle-info{% else %}fa-circle-check{% endif %}"></i>
         <span>{{ msg }}</span>
-        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close m-0 ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
     {% endfor %}
   {% endif %}
@@ -130,7 +130,7 @@
       <div class="alert alert-${type} alert-dismissible fade show global-flash-message d-flex align-items-center gap-2" role="alert">
         <i class="fas ${icon}"></i>
         <span>${__escapeHtml(message)}</span>
-        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close m-0 ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>`;
     viewport.insertAdjacentHTML('afterbegin', html);
 

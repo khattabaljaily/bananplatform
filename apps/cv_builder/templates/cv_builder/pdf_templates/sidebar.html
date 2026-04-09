@@ -385,7 +385,7 @@
     <div class="section-accent">
       <div class="section-header-accent">
         <div class="accent-line"></div>
-        <div class="section-title-accent">Profile</div>
+        <div class="section-title-accent">{% if resume.language == 'ar' %}ملخصي{% else %}Profile{% endif %}</div>
       </div>
       <div class="summary-block">{{ personal.summary }}</div>
     </div>
@@ -399,13 +399,13 @@
         <div class="section-accent">
           <div class="section-header-accent">
             <div class="accent-line"></div>
-            <div class="section-title-accent">Experience</div>
+            <div class="section-title-accent">{% if resume.language == 'ar' %}الخبرة العملية{% else %}Experience{% endif %}</div>
           </div>
           {% for exp in experiences %}
             <div class="item-card">
               <div class="item-header-flex">
                 <div class="item-title-card">{{ exp.position }}</div>
-                <div class="date-chip">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</div>
+                <div class="date-chip">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}{% if resume.language == 'ar' %}حتى الآن{% else %}Present{% endif %}{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</div>
               </div>
               <div class="item-subtitle-card">{{ exp.company }}{% if exp.location %} · {{ exp.location }}{% endif %}</div>
               {% if exp.description %}
@@ -420,13 +420,13 @@
         <div class="section-accent">
           <div class="section-header-accent">
             <div class="accent-line"></div>
-            <div class="section-title-accent">Education</div>
+            <div class="section-title-accent">{% if resume.language == 'ar' %}التعليم{% else %}Education{% endif %}</div>
           </div>
           {% for edu in educations %}
             <div class="item-card">
               <div class="item-header-flex">
-                <div class="item-title-card">{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</div>
-                <div class="date-chip">{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% else %} – Present{% endif %}</div>
+                <div class="item-title-card">{{ edu.degree }}{% if edu.field %} {% if resume.language == 'ar' %}في {% else %}in {% endif %}{{ edu.field }}{% endif %}</div>
+                <div class="date-chip">{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% else %} – {% if resume.language == 'ar' %}حتى الآن{% else %}Present{% endif %}{% endif %}</div>
               </div>
               <div class="item-subtitle-card">{{ edu.institution }}{% if edu.grade %} · {{ edu.grade }}{% endif %}</div>
               {% if edu.description %}
@@ -444,7 +444,7 @@
         <div class="section-accent">
           <div class="section-header-accent">
             <div class="accent-line"></div>
-            <div class="section-title-accent">Projects</div>
+            <div class="section-title-accent">{% if resume.language == 'ar' %}المشاريع{% else %}Projects{% endif %}</div>
           </div>
           {% for proj in projects %}
             <div class="item-card">
@@ -471,7 +471,7 @@
         <div class="section-accent">
           <div class="section-header-accent">
             <div class="accent-line"></div>
-            <div class="section-title-accent">Skills</div>
+            <div class="section-title-accent">{% if resume.language == 'ar' %}المهارات{% else %}Skills{% endif %}</div>
           </div>
           {% for skill in skills %}
             {% if skill.level %}
@@ -499,17 +499,17 @@
         <div class="section-accent">
           <div class="section-header-accent">
             <div class="accent-line"></div>
-            <div class="section-title-accent">Languages</div>
+            <div class="section-title-accent">{% if resume.language == 'ar' %}اللغات{% else %}Languages{% endif %}</div>
           </div>
           <div class="lang-list">
             {% for lang in languages %}
               <div class="lang-badge">
                 <span class="lang-name">{{ lang.name }}</span>
                 <span class="lang-level-text">
-                  {% if lang.level == 'basic' %}Basic
-                  {% elif lang.level == 'conversational' %}Conversational
-                  {% elif lang.level == 'professional' %}Professional
-                  {% elif lang.level == 'native' %}Native
+                  {% if lang.level == 'basic' %}{% if resume.language == 'ar' %}مبتدئ{% else %}Basic{% endif %}
+                  {% elif lang.level == 'conversational' %}{% if resume.language == 'ar' %}محادثة{% else %}Conversational{% endif %}
+                  {% elif lang.level == 'professional' %}{% if resume.language == 'ar' %}محترف{% else %}Professional{% endif %}
+                  {% elif lang.level == 'native' %}{% if resume.language == 'ar' %}اللغة الأم{% else %}Native{% endif %}
                   {% else %}{{ lang.get_level_display }}{% endif %}
                 </span>
               </div>
@@ -523,7 +523,7 @@
         <div class="section-accent">
           <div class="section-header-accent">
             <div class="accent-line"></div>
-            <div class="section-title-accent">Certifications</div>
+            <div class="section-title-accent">{% if resume.language == 'ar' %}الشهادات{% else %}Certifications{% endif %}</div>
           </div>
           {% for cert in certifications %}
             <div class="cert-row">

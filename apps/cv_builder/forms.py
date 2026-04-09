@@ -62,13 +62,13 @@ class WorkExperienceForm(forms.ModelForm):
         model  = WorkExperience
         fields = ['company', 'position', 'location', 'start_date', 'end_date', 'is_current', 'description']
         widgets = {
-            'company':    forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Company name'}),
-            'position':   forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Job title'}),
-            'location':   forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'City, Country'}),
+            'company':    forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Company name')}),
+            'position':   forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Job title')}),
+            'location':   forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('City, Country')}),
             'start_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'month'}, format='%Y-%m'),
             'end_date':   forms.DateInput(attrs={'class': 'form-control', 'type': 'month'}, format='%Y-%m'),
             'is_current': forms.CheckboxInput(attrs={'class': 'form-check-input', 'id': 'id_is_current'}),
-            'description':forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Describe your responsibilities and achievements...'}),
+            'description':forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': _('Describe your responsibilities and achievements...')}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -83,12 +83,12 @@ class EducationForm(forms.ModelForm):
         model  = Education
         fields = ['institution', 'degree', 'field', 'start_date', 'end_date', 'grade', 'description']
         widgets = {
-            'institution': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'University name'}),
-            'degree':      forms.TextInput(attrs={'class': 'form-control', 'placeholder': "e.g. Bachelor's"}),
-            'field':       forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Computer Science'}),
+            'institution': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('University name')}),
+            'degree':      forms.TextInput(attrs={'class': 'form-control', 'placeholder': _("e.g. Bachelor's")}),
+            'field':       forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('e.g. Computer Science')}),
             'start_date':  forms.DateInput(attrs={'class': 'form-control', 'type': 'month'}, format='%Y-%m'),
             'end_date':    forms.DateInput(attrs={'class': 'form-control', 'type': 'month'}, format='%Y-%m'),
-            'grade':       forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. 3.8/4.0'}),
+            'grade':       forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('e.g. 3.8/4.0')}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
 
@@ -104,7 +104,7 @@ class SkillForm(forms.ModelForm):
         model  = Skill
         fields = ['name', 'category', 'level']
         widgets = {
-            'name':     forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Skill name'}),
+            'name':     forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Skill name')}),
             'category': forms.Select(attrs={'class': 'form-select'}),
             'level':    forms.Select(attrs={'class': 'form-select'}),
         }
@@ -115,11 +115,11 @@ class CertificationForm(forms.ModelForm):
         model  = Certification
         fields = ['name', 'issuer', 'issue_date', 'expiry_date', 'credential_url']
         widgets = {
-            'name':           forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Certification name'}),
-            'issuer':         forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Issuing organization'}),
+            'name':           forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Certification name')}),
+            'issuer':         forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Issuing organization')}),
             'issue_date':     forms.DateInput(attrs={'class': 'form-control', 'type': 'month'}, format='%Y-%m'),
             'expiry_date':    forms.DateInput(attrs={'class': 'form-control', 'type': 'month'}, format='%Y-%m'),
-            'credential_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://...'}),
+            'credential_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': _('https://...')}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -134,7 +134,7 @@ class LanguageForm(forms.ModelForm):
         model  = Language
         fields = ['name', 'level']
         widgets = {
-            'name':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Language'}),
+            'name':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Language')}),
             'level': forms.Select(attrs={'class': 'form-select'}),
         }
 
@@ -144,9 +144,9 @@ class ProjectForm(forms.ModelForm):
         model  = Project
         fields = ['name', 'role', 'url', 'start_date', 'end_date', 'description']
         widgets = {
-            'name':        forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Project name'}),
-            'role':        forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Your role'}),
-            'url':         forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://...'}),
+            'name':        forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Project name')}),
+            'role':        forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Your role')}),
+            'url':         forms.URLInput(attrs={'class': 'form-control', 'placeholder': _('https://')}),
             'start_date':  forms.DateInput(attrs={'class': 'form-control', 'type': 'month'}, format='%Y-%m'),
             'end_date':    forms.DateInput(attrs={'class': 'form-control', 'type': 'month'}, format='%Y-%m'),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
@@ -166,7 +166,7 @@ class SocialLinkForm(forms.ModelForm):
         fields = ['platform', 'url']
         widgets = {
             'platform': forms.Select(attrs={'class': 'form-select'}),
-            'url':      forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://...'}),
+            'url':      forms.URLInput(attrs={'class': 'form-control', 'placeholder': _('https://...')}),
         }
 
 
@@ -175,7 +175,7 @@ class JDMatchForm(forms.Form):
         widget=forms.Textarea(attrs={
             'class': 'form-control',
             'rows': 8,
-            'placeholder': 'Paste the job description here...',
+            'placeholder': _('Paste the job description here...'),
         }),
-        label='Job Description',
+        label=_('Job Description'),
     )

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-09 07:54+0000\n"
+"POT-Creation-Date: 2026-04-09 22:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -59,7 +59,7 @@ msgstr "تم تحديث المستخدم"
 
 #: apps/accounts/models.py:27
 msgid "Credentials Reset"
-msgstr "إعادة تعيين بيانات الاعتماد"
+msgstr "إعادة تعيين بيانات الدخول"
 
 #: apps/accounts/models.py:28
 msgid "User Deleted"
@@ -80,15 +80,13 @@ msgstr "الإدارة"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:11
 msgid "Access Control"
-msgstr "التحكم في الوصول"
+msgstr "إدارة الصلاحيات"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:12
 msgid ""
 "Manage authorized users, update account details, regenerate credentials, and "
 "remove old entries safely."
-msgstr ""
-"إدارة المستخدمين المصرح لهم، وتحديث تفاصيل الحساب، وإعادة توليد بيانات "
-"الاعتماد، وحذف الإدخالات القديمة بأمان."
+msgstr "أضف المستخدمين وعدّل بياناتهم وجدّد بيانات دخولهم، كل شيء في مكان واحد."
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:15
 #: apps/accounts/templates/accounts/audit_logs.html:34
@@ -191,7 +189,8 @@ msgstr "إعادة تعيين"
 #: apps/accounts/templates/accounts/admin_dashboard.html:211
 #: apps/cv_builder/templates/cv_builder/dashboard.html:123
 #: apps/cv_builder/templates/cv_builder/dashboard.html:160
-#: apps/cv_builder/templates/cv_builder/dashboard.html:198
+#: apps/cv_builder/templates/cv_builder/dashboard.html:195
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:495
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:28
 #: apps/cv_builder/templates/cv_builder/editor/education.html:34
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:34
@@ -253,18 +252,19 @@ msgstr "كلمة مرور جديدة"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:163
 msgid "Leave blank to keep current password"
-msgstr "اتركه فارغًا للإبقاء على كلمة المرور الحالية"
+msgstr "اتركه فارغاً إذا لم تريد تغيير كلمة المرور"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:167
 msgid "Keep this account active"
-msgstr "الإبقاء على هذا الحساب نشطًا"
+msgstr "إبقاء الحساب نشطاً"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:172
 #: apps/accounts/templates/accounts/admin_dashboard.html:192
 #: apps/cv_builder/templates/cv_builder/dashboard.html:159
 #: apps/cv_builder/templates/cv_builder/dashboard.html:178
-#: apps/cv_builder/templates/cv_builder/dashboard.html:558
-#: apps/cv_builder/templates/cv_builder/dashboard.html:593
+#: apps/cv_builder/templates/cv_builder/dashboard.html:586
+#: apps/cv_builder/templates/cv_builder/dashboard.html:621
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:494
 #: apps/cv_builder/templates/cv_builder/preview.html:844
 msgid "Cancel"
 msgstr "إلغاء"
@@ -280,7 +280,7 @@ msgstr "حذف المستخدم"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:188
 msgid "This will permanently remove the selected user."
-msgstr "سيؤدي هذا إلى حذف المستخدم المحدد نهائيًا."
+msgstr "سيتم حذف هذا المستخدم نهائياً ولا يمكن التراجع."
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:213
 msgid "Creating user..."
@@ -300,7 +300,7 @@ msgstr "فشلت إعادة التعيين."
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:217
 msgid "Credentials regenerated successfully."
-msgstr "تمت إعادة توليد بيانات الاعتماد بنجاح."
+msgstr "تم تجديد بيانات الدخول بنجاح."
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:218
 msgid "Update failed."
@@ -315,7 +315,8 @@ msgid "Deleting user..."
 msgstr "جارٍ حذف المستخدم..."
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:221
-#: apps/cv_builder/templates/cv_builder/dashboard.html:204
+#: apps/cv_builder/templates/cv_builder/dashboard.html:201
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:503
 msgid "Delete failed."
 msgstr "فشل الحذف."
 
@@ -330,7 +331,7 @@ msgstr "تم حذف المستخدم \"{name}\" نهائيًا."
 
 #: apps/accounts/templates/accounts/audit_logs.html:35
 msgid "Recent authentication and account-management activity."
-msgstr "نشاطات المصادقة وإدارة الحسابات الأخيرة."
+msgstr "آخر عمليات تسجيل الدخول وإدارة الحسابات."
 
 #: apps/accounts/templates/accounts/audit_logs.html:37
 #: apps/core/templates/core/admin_preview.html:28
@@ -386,7 +387,7 @@ msgstr "لا يوجد نشاط مسجل."
 
 #: apps/accounts/templates/accounts/login.html:15
 msgid "Welcome back. Sign in to continue."
-msgstr "مرحبًا بعودتك. سجّل الدخول للمتابعة."
+msgstr "أهلاً بعودتك! سجّل دخولك للمتابعة."
 
 #: apps/accounts/templates/accounts/login.html:29
 #: apps/accounts/templates/accounts/password_reset_form.html:21
@@ -400,13 +401,14 @@ msgid "Password"
 msgstr "كلمة المرور"
 
 #: apps/accounts/templates/accounts/login.html:40
+#: apps/accounts/templates/accounts/password_reset_complete.html:16
 #: apps/core/templates/core/base.html:56
 msgid "Sign In"
 msgstr "تسجيل الدخول"
 
 #: apps/accounts/templates/accounts/login.html:44
 msgid "Forgot your password?"
-msgstr "هل نسيت كلمة المرور؟"
+msgstr "نسيت كلمة المرور؟"
 
 #: apps/accounts/templates/accounts/login.html:48
 msgid "Don’t have an account?"
@@ -416,9 +418,21 @@ msgstr "ليس لديك حساب؟"
 msgid "Create one"
 msgstr "أنشئ حسابًا"
 
+#: apps/accounts/templates/accounts/password_reset_complete.html:3
+msgid "Password Reset Complete"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_complete.html:14
+msgid "Password updated!"
+msgstr "كلمة المرور"
+
+#: apps/accounts/templates/accounts/password_reset_complete.html:15
+msgid "Your password has been set. You can now sign in with your new password."
+msgstr ""
+
 #: apps/accounts/templates/accounts/password_reset_confirm.html:15
 msgid "Choose a new password."
-msgstr "اختر كلمة مرور جديدة."
+msgstr "اختر كلمة مرور جديدة"
 
 #: apps/accounts/templates/accounts/password_reset_confirm.html:22
 #: apps/accounts/templates/accounts/password_reset_confirm.html:23
@@ -435,20 +449,67 @@ msgid "Confirm password"
 msgstr "تأكيد كلمة المرور"
 
 #: apps/accounts/templates/accounts/password_reset_confirm.html:38
+#: apps/accounts/templates/accounts/password_reset_email_html.html:11
 msgid "Set New Password"
 msgstr "تعيين كلمة المرور الجديدة"
 
 #: apps/accounts/templates/accounts/password_reset_confirm.html:42
 msgid "This reset link is invalid or has expired."
-msgstr "رابط إعادة التعيين هذا غير صالح أو انتهت صلاحيته."
+msgstr "هذا الرابط غير صالح أو انتهت صلاحيته."
 
 #: apps/accounts/templates/accounts/password_reset_confirm.html:42
 msgid "Request a new one"
 msgstr "اطلب رابطًا جديدًا"
 
+#: apps/accounts/templates/accounts/password_reset_done.html:3
+msgid "Check Your Email"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_done.html:14
+msgid "Check your inbox"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_done.html:16
+msgid ""
+"If an account with that email exists, we've sent a password reset link. "
+"Check your spam folder if you don't see it."
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_done.html:18
+#: apps/accounts/templates/accounts/password_reset_form.html:28
+msgid "Back to Sign In"
+msgstr "العودة إلى تسجيل الدخول"
+
+#: apps/accounts/templates/accounts/password_reset_email_html.html:3
+msgid "Reset Your Password"
+msgstr "تعيين كلمة المرور الجديدة"
+
+#: apps/accounts/templates/accounts/password_reset_email_html.html:6
+msgid "Reset your password"
+msgstr "نسيت كلمة المرور؟"
+
+#: apps/accounts/templates/accounts/password_reset_email_html.html:7
+msgid "Hi there,"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_email_html.html:8
+msgid "We received a request to reset the password for your"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_email_html.html:8
+msgid "account associated with this email address."
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_email_html.html:14
+msgid ""
+"This link will expire in <strong>3 days</strong>. If you didn't request a "
+"password reset, you can safely ignore this email — your password will remain "
+"unchanged."
+msgstr ""
+
 #: apps/accounts/templates/accounts/password_reset_form.html:15
 msgid "Enter your email and we'll send you a reset link."
-msgstr "أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة تعيين."
+msgstr "أدخل بريدك وسنرسل لك رابط استعادة كلمة المرور."
 
 #: apps/accounts/templates/accounts/password_reset_form.html:22
 msgid "your@email.com"
@@ -458,13 +519,9 @@ msgstr "your@email.com"
 msgid "Send Reset Link"
 msgstr "إرسال رابط إعادة التعيين"
 
-#: apps/accounts/templates/accounts/password_reset_form.html:28
-msgid "Back to Sign In"
-msgstr "العودة إلى تسجيل الدخول"
-
 #: apps/accounts/templates/accounts/register.html:15
 msgid "Create your free account."
-msgstr "أنشئ حسابك المجاني."
+msgstr "انضم إلينا مجاناً."
 
 #: apps/accounts/templates/accounts/register.html:45
 msgid "Create Account"
@@ -472,7 +529,7 @@ msgstr "إنشاء حساب"
 
 #: apps/accounts/templates/accounts/register.html:49
 msgid "Already have an account?"
-msgstr "لديك حساب بالفعل؟"
+msgstr "لديك حساب؟"
 
 #: apps/accounts/templates/accounts/register.html:49
 msgid "Sign in"
@@ -491,7 +548,7 @@ msgstr "الرئيسية الإدارية"
 #: apps/core/templates/core/admin_cv_builder.html:24
 #: apps/core/templates/core/admin_dashboard.html:17
 msgid "All apps in one place."
-msgstr "كل التطبيقات في مكان واحد."
+msgstr "كل خدماتك في مكان واحد."
 
 #: apps/core/templates/core/admin_cv_builder.html:27
 #: apps/core/templates/core/admin_dashboard.html:20
@@ -535,8 +592,8 @@ msgstr "القالب الحالي"
 
 #: apps/core/templates/core/admin_cv_builder.html:81
 #: apps/cv_builder/templates/cv_builder/dashboard.html:89
-#: apps/cv_builder/templates/cv_builder/dashboard.html:188
-#: apps/cv_builder/views.py:861
+#: apps/cv_builder/templates/cv_builder/dashboard.html:185
+#: apps/cv_builder/views.py:875
 msgid "Default template"
 msgstr "القالب الافتراضي"
 
@@ -588,7 +645,7 @@ msgstr "معاينة المشرف الأعلى"
 msgid "Owner"
 msgstr "المالك"
 
-#: apps/core/templates/core/admin_preview.html:23
+#: apps/core/templates/core/admin_preview.html:23 apps/cv_builder/forms.py:137
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:35
 msgid "Language"
 msgstr "اللغة"
@@ -646,8 +703,20 @@ msgid ""
 "Create professional resumes with AI-powered content. ATS scoring, PDF "
 "export, and public sharing."
 msgstr ""
-"أنشئ سيرًا ذاتية احترافية بمحتوى مدعوم بالذكاء الاصطناعي. تقييم توافق ATS، "
-"تصدير PDF، ومشاركة عامة."
+"صمِّم سيرتك الذاتية باحترافية بمساعدة الذكاء الاصطناعي — تقييم ATS، تنزيل "
+"بصيغة PDF، ومشاركة فورية."
+
+#: apps/core/templates/emails/base_email.html:40
+msgid "You received this email from"
+msgstr ""
+
+#: apps/core/templates/emails/base_email.html:41
+msgid "If you didn't request this, you can safely ignore it."
+msgstr ""
+
+#: apps/core/templates/emails/base_email.html:42
+msgid "Developed by"
+msgstr ""
 
 #: apps/cv_builder/forms.py:14
 msgid "e.g. Software Engineer - Google 2025"
@@ -711,13 +780,78 @@ msgstr "ملخص مهني..."
 msgid "+249123456789"
 msgstr "+249123456789"
 
-#: apps/cv_builder/forms.py:54
+#: apps/cv_builder/forms.py:54 apps/cv_builder/forms.py:67
 msgid "City, Country"
 msgstr "المدينة، الدولة"
 
 #: apps/cv_builder/forms.py:55
 msgid "https://yoursite.com"
 msgstr "https://yoursite.com"
+
+#: apps/cv_builder/forms.py:65
+#: apps/cv_builder/templates/cv_builder/preview.html:778
+msgid "Company name"
+msgstr "اسم الشركة"
+
+#: apps/cv_builder/forms.py:66
+msgid "Job title"
+msgstr "المسمى الوظيفي المستهدف"
+
+#: apps/cv_builder/forms.py:71
+msgid "Describe your responsibilities and achievements..."
+msgstr "صف المسؤوليات والإنجازات. يمكن للذكاء الاصطناعي كتابتها لك."
+
+#: apps/cv_builder/forms.py:86
+msgid "University name"
+msgstr "اسم الجامعة"
+
+#: apps/cv_builder/forms.py:87
+msgid "e.g. Bachelor's"
+msgstr "مثلاً: بكالوريوس"
+
+#: apps/cv_builder/forms.py:88
+msgid "e.g. Computer Science"
+msgstr "مثلاً: علوم الحاسوب"
+
+#: apps/cv_builder/forms.py:91
+msgid "e.g. 3.8/4.0"
+msgstr "مثلاً: 3.8/4.0"
+
+#: apps/cv_builder/forms.py:107
+msgid "Skill name"
+msgstr "اسم المهارة"
+
+#: apps/cv_builder/forms.py:118
+msgid "Certification name"
+msgstr "اسم الشهادة"
+
+#: apps/cv_builder/forms.py:119
+msgid "Issuing organization"
+msgstr "جهة الإصدار"
+
+#: apps/cv_builder/forms.py:122 apps/cv_builder/forms.py:169
+msgid "https://..."
+msgstr "https://..."
+
+#: apps/cv_builder/forms.py:147
+msgid "Project name"
+msgstr "اسم المشروع"
+
+#: apps/cv_builder/forms.py:148
+msgid "Your role"
+msgstr "دورك"
+
+#: apps/cv_builder/forms.py:149
+msgid "https://"
+msgstr "https://"
+
+#: apps/cv_builder/forms.py:178
+msgid "Paste the job description here..."
+msgstr "الصق الوصف الوظيفي هنا…"
+
+#: apps/cv_builder/forms.py:180
+msgid "Job Description"
+msgstr "وصف الوظيفة"
 
 #: apps/cv_builder/models.py:31
 msgid "Modern"
@@ -832,7 +966,7 @@ msgstr "فحص ATS"
 
 #: apps/cv_builder/templates/cv_builder/choose_template.html:322
 msgid "JD Match"
-msgstr "مطابقة الوصف الوظيفي"
+msgstr "مدى التوافق مع الوظيفة"
 
 #: apps/cv_builder/templates/cv_builder/choose_template.html:326
 msgid "Paste a job description to check match…"
@@ -848,11 +982,11 @@ msgstr "تحليل فجوة المهارات"
 
 #: apps/cv_builder/templates/cv_builder/choose_template.html:349
 msgid "Paste a job description to find missing skills."
-msgstr "الصق وصفًا وظيفيًا لاكتشاف المهارات المفقودة."
+msgstr "الصق الوصف الوظيفي لاكتشاف المهارات التي تحتاج إلى تطويرها."
 
 #: apps/cv_builder/templates/cv_builder/choose_template.html:350
 msgid "Paste a job description for gap analysis…"
-msgstr "الصق وصفًا وظيفيًا لتحليل الفجوة…"
+msgstr "الصق الوصف الوظيفي لتحليل فجوة مهاراتك…"
 
 #: apps/cv_builder/templates/cv_builder/choose_template.html:352
 msgid "Analyze Gap"
@@ -864,7 +998,7 @@ msgstr "أسئلة المقابلة"
 
 #: apps/cv_builder/templates/cv_builder/choose_template.html:370
 msgid "Predict questions you'll likely face for this role."
-msgstr "توقّع الأسئلة التي قد تواجهها غالبًا لهذا الدور."
+msgstr "اكتشف الأسئلة التي قد تواجهها في مقابلة هذه الوظيفة."
 
 #: apps/cv_builder/templates/cv_builder/choose_template.html:371
 msgid "Paste a job description to predict questions…"
@@ -909,7 +1043,7 @@ msgstr "خطأ أثناء فحص ATS"
 #: apps/cv_builder/templates/cv_builder/choose_template.html:526
 #: apps/cv_builder/templates/cv_builder/preview.html:714
 msgid "Please paste a job description"
-msgstr "يرجى لصق الوصف الوظيفي"
+msgstr "الصق الوصف الوظيفي أولاً"
 
 #: apps/cv_builder/templates/cv_builder/choose_template.html:484
 msgid "missing:"
@@ -969,49 +1103,49 @@ msgstr "فشل التنبؤ بأسئلة المقابلة"
 msgid "Error predicting interview questions"
 msgstr "خطأ أثناء التنبؤ بأسئلة المقابلة"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:15
+#: apps/cv_builder/templates/cv_builder/create_resume.html:16
 msgid "Name Your Resume"
 msgstr "سمِّ سيرتك الذاتية"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:17
+#: apps/cv_builder/templates/cv_builder/create_resume.html:18
 msgid "Using the"
 msgstr "باستخدام قالب"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:17
+#: apps/cv_builder/templates/cv_builder/create_resume.html:18
 msgid "template. You can change it again before downloading."
 msgstr "يمكنك تغييره لاحقًا قبل التنزيل."
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:19
+#: apps/cv_builder/templates/cv_builder/create_resume.html:20
 msgid ""
 "Fill in the basic details to get started. You can choose a template later "
 "when you download the PDF."
-msgstr "املأ البيانات الأساسية للبدء. يمكنك اختيار القالب لاحقًا عند تنزيل PDF."
+msgstr "ابدأ بالأساسيات — يمكنك اختيار القالب لاحقاً عند التنزيل."
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:32
+#: apps/cv_builder/templates/cv_builder/create_resume.html:33
 msgid "Resume Title"
 msgstr "عنوان السيرة الذاتية"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:33
+#: apps/cv_builder/templates/cv_builder/create_resume.html:34
 msgid "e.g. Senior Dev Resume 2025"
 msgstr "مثال: سيرة مطور أول 2025"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:40
+#: apps/cv_builder/templates/cv_builder/create_resume.html:41
 msgid "Target Job Title"
 msgstr "المسمى الوظيفي المستهدف"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:41
+#: apps/cv_builder/templates/cv_builder/create_resume.html:42
 msgid "helps AI tailor content"
-msgstr "يساعد الذكاء الاصطناعي على تخصيص المحتوى"
+msgstr "يساعدنا على تخصيص المحتوى لك"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:48
+#: apps/cv_builder/templates/cv_builder/create_resume.html:49
 msgid "Resume Language"
 msgstr "لغة السيرة الذاتية"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:55
+#: apps/cv_builder/templates/cv_builder/create_resume.html:56
 msgid "Back to Dashboard"
 msgstr "الرجوع إلى لوحة التحكم"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:58
+#: apps/cv_builder/templates/cv_builder/create_resume.html:59
 msgid "Create & Start Editing"
 msgstr "إنشاء وبدء التعديل"
 
@@ -1021,7 +1155,7 @@ msgstr "سيري الذاتية"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:12
 msgid "Build, manage and export your professional CVs."
-msgstr "أنشئ وادِر وصدّر سيرك الذاتية الاحترافية."
+msgstr "أنشئ سيرك الذاتية وأدِرها وصدّرها باحترافية."
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:17
 msgid "Import CV"
@@ -1040,37 +1174,37 @@ msgid "New Resume"
 msgstr "سيرة جديدة"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:66
-#: apps/cv_builder/templates/cv_builder/dashboard.html:190
+#: apps/cv_builder/templates/cv_builder/dashboard.html:187
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:133
 msgid "ATS Score"
 msgstr "درجة ATS"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:83
-#: apps/cv_builder/templates/cv_builder/dashboard.html:191
+#: apps/cv_builder/templates/cv_builder/dashboard.html:188
 msgid "ATS score not checked yet"
 msgstr "لم يتم فحص درجة ATS بعد"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:92
-#: apps/cv_builder/templates/cv_builder/dashboard.html:192
+#: apps/cv_builder/templates/cv_builder/dashboard.html:189
 #: apps/cv_builder/templates/cv_builder/preview.html:607
 #: apps/cv_builder/templates/cv_builder/preview.html:678
 msgid "Public"
 msgstr "عام"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:94
-#: apps/cv_builder/templates/cv_builder/dashboard.html:193
+#: apps/cv_builder/templates/cv_builder/dashboard.html:190
 #: apps/cv_builder/templates/cv_builder/preview.html:607
 #: apps/cv_builder/templates/cv_builder/preview.html:681
 msgid "Private"
 msgstr "خاص"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:101
-#: apps/cv_builder/templates/cv_builder/dashboard.html:194
+#: apps/cv_builder/templates/cv_builder/dashboard.html:191
 msgid "Updated"
 msgstr "آخر تحديث"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:107
-#: apps/cv_builder/templates/cv_builder/dashboard.html:195
+#: apps/cv_builder/templates/cv_builder/dashboard.html:192
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:25
 #: apps/cv_builder/templates/cv_builder/editor/education.html:29
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:29
@@ -1083,27 +1217,27 @@ msgid "Edit"
 msgstr "تعديل"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:109
-#: apps/cv_builder/templates/cv_builder/dashboard.html:196
+#: apps/cv_builder/templates/cv_builder/dashboard.html:193
 msgid "Rename"
 msgstr "إعادة تسمية"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:117
-#: apps/cv_builder/templates/cv_builder/dashboard.html:197
+#: apps/cv_builder/templates/cv_builder/dashboard.html:194
 msgid "Duplicate"
 msgstr "نسخ"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:139
-#: apps/cv_builder/templates/cv_builder/dashboard.html:200
+#: apps/cv_builder/templates/cv_builder/dashboard.html:197
 msgid "No resumes yet"
 msgstr "لا توجد سير ذاتية بعد"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:140
-#: apps/cv_builder/templates/cv_builder/dashboard.html:201
+#: apps/cv_builder/templates/cv_builder/dashboard.html:198
 msgid "Create your first professional resume in minutes."
-msgstr "أنشئ أول سيرة ذاتية احترافية لك خلال دقائق."
+msgstr "ابدأ الآن — سيرتك الذاتية الاحترافية الأولى في دقائق."
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:142
-#: apps/cv_builder/templates/cv_builder/dashboard.html:202
+#: apps/cv_builder/templates/cv_builder/dashboard.html:199
 msgid "Create Resume"
 msgstr "إنشاء سيرة ذاتية"
 
@@ -1128,81 +1262,66 @@ msgstr "أدخل عنوان السيرة الذاتية"
 msgid "Save"
 msgstr "حفظ"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:189
+#: apps/cv_builder/templates/cv_builder/dashboard.html:186
 #: apps/cv_builder/templates/cv_builder/preview.html:576
 msgid "Draft"
 msgstr "مسودة"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:199
+#: apps/cv_builder/templates/cv_builder/dashboard.html:196
 msgid "Choose template and download PDF"
 msgstr "اختر قالبًا ونزّل PDF"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:203
-#, python-brace-format
-msgid "Delete \\\"{title}\\\"? This action cannot be undone."
-msgstr "حذف \"{title}\"؟ لا يمكن التراجع عن هذا الإجراء."
+#: apps/cv_builder/templates/cv_builder/dashboard.html:200
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:502
+msgid "Delete \\"
+msgstr "حذف"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:205
+#: apps/cv_builder/templates/cv_builder/dashboard.html:202
 msgid "CV deleted."
 msgstr "تم حذف السيرة الذاتية."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:206
+#: apps/cv_builder/templates/cv_builder/dashboard.html:203
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:505
 msgid "Network error while deleting."
 msgstr "خطأ في الشبكة أثناء الحذف."
 
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:490
-msgid "Delete Entry"
-msgstr "حذف العنصر"
-
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:491
-msgid "Are you sure? This action cannot be undone."
-msgstr "هل أنت متأكد؟ لا يمكن التراجع عن هذا الإجراء."
-
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:501
-msgid "this entry"
-msgstr "هذا العنصر"
-
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:504
-msgid "Deleted successfully."
-msgstr "تم الحذف بنجاح."
-
-#: apps/cv_builder/templates/cv_builder/dashboard.html:207
+#: apps/cv_builder/templates/cv_builder/dashboard.html:204
 msgid "CV title is required."
 msgstr "عنوان السيرة الذاتية مطلوب."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:208
+#: apps/cv_builder/templates/cv_builder/dashboard.html:205
 msgid "Rename failed."
 msgstr "فشلت إعادة التسمية."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:209
+#: apps/cv_builder/templates/cv_builder/dashboard.html:206
 msgid "CV renamed."
 msgstr "تمت إعادة تسمية السيرة الذاتية."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:210
+#: apps/cv_builder/templates/cv_builder/dashboard.html:207
 msgid "Network error while renaming."
 msgstr "خطأ في الشبكة أثناء إعادة التسمية."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:211
+#: apps/cv_builder/templates/cv_builder/dashboard.html:208
 msgid "Duplicate failed."
 msgstr "فشل النسخ."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:212
+#: apps/cv_builder/templates/cv_builder/dashboard.html:209
 msgid "Could not update CV list."
 msgstr "تعذر تحديث قائمة السير الذاتية."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:213
+#: apps/cv_builder/templates/cv_builder/dashboard.html:210
 msgid "CV duplicated."
 msgstr "تم نسخ السيرة الذاتية."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:214
+#: apps/cv_builder/templates/cv_builder/dashboard.html:211
 msgid "Network error while duplicating."
 msgstr "خطأ في الشبكة أثناء النسخ."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:526
+#: apps/cv_builder/templates/cv_builder/dashboard.html:554
 msgid "Import Existing CV"
-msgstr "استيراد سيرة ذاتية موجودة"
+msgstr "استيراد سيرتك الحالية"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:534
+#: apps/cv_builder/templates/cv_builder/dashboard.html:562
 msgid ""
 "Upload your existing CV and our AI will automatically extract all your "
 "information - experience, education, skills, and more."
@@ -1210,15 +1329,15 @@ msgstr ""
 "ارفع سيرتك الذاتية الحالية وسيقوم الذكاء الاصطناعي تلقائيًا باستخراج جميع "
 "معلوماتك - الخبرات والتعليم والمهارات وغيرها."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:544
+#: apps/cv_builder/templates/cv_builder/dashboard.html:572
 msgid "Click to choose a file"
-msgstr "انقر لاختيار ملف"
+msgstr "اضغط هنا لاختيار ملف"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:545
+#: apps/cv_builder/templates/cv_builder/dashboard.html:573
 msgid "PDF or Word (.doc / .docx) - max 10 MB"
 msgstr "PDF أو Word (.doc / .docx) - الحد الأقصى 10 ميجابايت"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:554
+#: apps/cv_builder/templates/cv_builder/dashboard.html:582
 msgid ""
 "AI will pre-fill all CV sections. Review and edit everything before "
 "publishing."
@@ -1226,15 +1345,15 @@ msgstr ""
 "سيقوم الذكاء الاصطناعي بملء جميع أقسام السيرة الذاتية مسبقًا. راجع وعدّل كل "
 "شيء قبل النشر."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:560
+#: apps/cv_builder/templates/cv_builder/dashboard.html:588
 msgid "Import & Parse"
 msgstr "استيراد وتحليل"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:573
+#: apps/cv_builder/templates/cv_builder/dashboard.html:601
 msgid "Import from LinkedIn"
 msgstr "استيراد من LinkedIn"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:581
+#: apps/cv_builder/templates/cv_builder/dashboard.html:609
 msgid ""
 "Paste your public LinkedIn profile URL. Our AI will read and extract your "
 "professional information."
@@ -1242,11 +1361,15 @@ msgstr ""
 "ألصق رابط ملفك الشخصي العام في LinkedIn. سيقرأ الذكاء الاصطناعي معلوماتك "
 "المهنية ويستخرجها."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:583
+#: apps/cv_builder/templates/cv_builder/dashboard.html:611
 msgid "LinkedIn Profile URL"
 msgstr "رابط ملف LinkedIn الشخصي"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:589
+#: apps/cv_builder/templates/cv_builder/dashboard.html:613
+msgid "https://linkedin.com/in/your-name"
+msgstr "https://linkedin.com/in/your-name"
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:617
 msgid ""
 "Your profile must be publicly visible. If blocked, export your LinkedIn PDF "
 "and use From PDF instead."
@@ -1254,15 +1377,15 @@ msgstr ""
 "يجب أن يكون ملفك الشخصي ظاهرًا للعامة. إذا كان محجوبًا، صدّر ملف PDF من "
 "LinkedIn واستخدم خيار من PDF بدلًا من ذلك."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:595
+#: apps/cv_builder/templates/cv_builder/dashboard.html:623
 msgid "Import Profile"
 msgstr "استيراد الملف الشخصي"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:607
+#: apps/cv_builder/templates/cv_builder/dashboard.html:635
 msgid "Importing..."
 msgstr "جارٍ الاستيراد..."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:637
+#: apps/cv_builder/templates/cv_builder/dashboard.html:665
 msgid "Parsing..."
 msgstr "جارٍ التحليل..."
 
@@ -1362,6 +1485,22 @@ msgstr "اسحب لإعادة الترتيب"
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:127
 msgid "Choose Template & Export"
 msgstr "اختر قالبًا وصدّر"
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:490
+msgid "Delete Entry"
+msgstr "حذف العنصر"
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:491
+msgid "Are you sure? This action cannot be undone."
+msgstr "هل أنت متأكد؟ لا يمكن التراجع عن هذا الإجراء."
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:501
+msgid "this entry"
+msgstr "هذا العنصر"
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:504
+msgid "Deleted successfully."
+msgstr "تم الحذف بنجاح."
 
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:8
 msgid "Professional certifications, licenses, and credentials."
@@ -1733,7 +1872,7 @@ msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/skills.html:67
 msgid "AI Suggestions — click to fill form"
-msgstr "اقتراحات الذكاء الاصطناعي — انقر لملء النموذج"
+msgstr "مقترحات الذكاء الاصطناعي — اضغط لاختيار مهارة"
 
 #: apps/cv_builder/templates/cv_builder/editor/skills.html:76
 msgid "Edit Skill"
@@ -1843,10 +1982,6 @@ msgstr "مولد خطاب التقديم"
 msgid "Position applying for"
 msgstr "الوظيفة المتقدم لها"
 
-#: apps/cv_builder/templates/cv_builder/preview.html:778
-msgid "Company name"
-msgstr "اسم الشركة"
-
 #: apps/cv_builder/templates/cv_builder/preview.html:779
 msgid "e.g. Google"
 msgstr "مثال: Google"
@@ -1955,19 +2090,19 @@ msgstr "تم إنشاء هذه السيرة الذاتية باستخدام"
 msgid "Scan to view this resume online"
 msgstr "امسح لعرض هذه السيرة الذاتية عبر الإنترنت"
 
-#: apps/cv_builder/views.py:210
+#: apps/cv_builder/views.py:224
 msgid "No file uploaded."
 msgstr "لم يتم رفع أي ملف."
 
-#: apps/cv_builder/views.py:215
+#: apps/cv_builder/views.py:229
 msgid "Only PDF and Word (.doc/.docx) files are accepted."
 msgstr "يُقبل فقط ملف PDF وWord (.doc/.docx)."
 
-#: apps/cv_builder/views.py:233
+#: apps/cv_builder/views.py:247
 msgid "Could not read the file. Make sure it is a valid PDF or Word document."
 msgstr "تعذر قراءة الملف. تأكد أنه ملف PDF أو Word صالح."
 
-#: apps/cv_builder/views.py:237
+#: apps/cv_builder/views.py:251
 msgid ""
 "The uploaded file appears to be empty or image-only (scanned PDF). Please "
 "use a text-based PDF or Word file."
@@ -1975,57 +2110,58 @@ msgstr ""
 "يبدو أن الملف المرفوع فارغ أو يحتوي على صور فقط (PDF ممسوح ضوئيًا). يُرجى "
 "استخدام ملف PDF نصي أو ملف Word."
 
-#: apps/cv_builder/views.py:243
+#: apps/cv_builder/views.py:257
 #, python-format
 msgid "AI parsing failed: %(error)s"
 msgstr "فشل تحليل الذكاء الاصطناعي: %(error)s"
 
-#: apps/cv_builder/views.py:243
+#: apps/cv_builder/views.py:257
 msgid "Unknown error"
 msgstr "خطأ غير معروف"
 
-#: apps/cv_builder/views.py:709
+#: apps/cv_builder/views.py:723
 msgid "Choose a template to preview your resume."
 msgstr "اختر قالبًا لمعاينة سيرتك الذاتية."
 
-#: apps/cv_builder/views.py:758
+#: apps/cv_builder/views.py:772
 msgid "Please choose a template before download."
 msgstr "يرجى اختيار قالب قبل التنزيل."
 
-#: apps/cv_builder/views.py:853
+#: apps/cv_builder/views.py:867
 #, python-format
 msgid "\"%(title)s\" duplicated."
 msgstr "تم نسخ \"%(title)s\"."
 
-#: apps/cv_builder/views.py:883
+#: apps/cv_builder/views.py:897
 #, python-format
 msgid "\"%(title)s\" deleted."
 msgstr "تم حذف \"%(title)s\"."
 
-#: apps/cv_builder/views.py:894 apps/cv_builder/views.py:895
+#: apps/cv_builder/views.py:908 apps/cv_builder/views.py:909
 msgid "Title is required."
 msgstr "العنوان مطلوب."
 
-#: apps/cv_builder/views.py:902 apps/cv_builder/views.py:903
+#: apps/cv_builder/views.py:916 apps/cv_builder/views.py:917
 msgid "CV renamed successfully."
 msgstr "تمت إعادة تسمية السيرة الذاتية بنجاح."
 
-#: apps/cv_builder/views.py:1313
+#: apps/cv_builder/views.py:1338
 msgid "Please provide a LinkedIn profile URL."
 msgstr "يرجى توفير رابط ملف LinkedIn الشخصي."
 
-#: apps/cv_builder/views.py:1325
+#: apps/cv_builder/views.py:1350
 #, python-format
 msgid "Could not parse LinkedIn profile: %(error)s"
 msgstr "تعذر تحليل ملف LinkedIn الشخصي: %(error)s"
 
-#: apps/cv_builder/views.py:1329
+#: apps/cv_builder/views.py:1354
 msgid ""
 "LinkedIn profile imported successfully! Review and complete your resume."
 msgstr "تم استيراد ملف LinkedIn الشخصي بنجاح! راجع سيرتك الذاتية وأكملها."
 
+#, python-brace-format
+#~ msgid "Delete \\\"{title}\\\"? This action cannot be undone."
+#~ msgstr "حذف \"{title}\"؟ لا يمكن التراجع عن هذا الإجراء."
+
 #~ msgid "Users Management"
 #~ msgstr "إدارة المستخدمين"
-
-#~ msgid "https://linkedin.com/in/your-name"
-#~ msgstr "https://linkedin.com/in/your-name"

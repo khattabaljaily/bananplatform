@@ -1,3 +1,4 @@
+{% load i18n %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,9 +37,9 @@
       <hr class="email-divider">
 
       <div class="email-footer">
-        <p>You received this email from <strong>ENJAZPLATFORM</strong>.</p>
-        <p>If you didn't request this, you can safely ignore it.</p>
-        <p><a href="https://khattabaljaily.com">Developed by Khattab Aljaily</a></p>
+        <p>{% trans "You received this email from" %} <strong>ENJAZPLATFORM</strong>.</p>
+        <p>{% trans "If you didn't request this, you can safely ignore it." %}</p>
+        <p><a href="https://khattabaljaily.com">{% trans "Developed by" %} Khattab Aljaily</a></p>
       </div>
 
     </div>

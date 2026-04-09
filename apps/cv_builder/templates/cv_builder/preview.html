@@ -764,7 +764,7 @@
         <h5 class="modal-title fw-bold" style="color:var(--text)">
           <i class="fas fa-envelope-open-text me-2" style="color:var(--primary)"></i>{% trans "Cover Letter Generator" %}
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close m-0" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body py-4">
         <div class="row g-3 mb-3">
@@ -813,7 +813,7 @@
         <h5 class="modal-title fw-bold" style="color:var(--text)">
           <i class="fas fa-language me-2" style="color:var(--primary)"></i>{% trans "Translate Resume" %}
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close m-0" data-bs-dismiss="modal"></button>
       </div>
       <form method="post" action="{% url 'cv_builder:translate_resume' resume.pk %}" data-no-ajax id="translateForm">
         {% csrf_token %}

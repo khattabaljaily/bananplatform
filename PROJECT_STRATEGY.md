@@ -61,7 +61,7 @@ Implementation checklist per feature:
 - Validate each phase with manage.py check and user flow testing.
 
 ## 5) Dark Mode Rules
-- Bootstrap `.btn-close` uses a dark SVG by default — it is invisible on dark backgrounds. The global fix in `static/css/app.css` applies `filter: invert(1)` on `:root` (dark mode) and resets to default for `[data-theme="light"]`.
+- Bootstrap `.btn-close m-0` uses a dark SVG by default — it is invisible on dark backgrounds. The global fix in `static/css/app.css` applies `filter: invert(1)` on `:root` (dark mode) and resets to default for `[data-theme="light"]`.
 - Native browser date/month/time input icons (calendar, clock) must also be light on dark backgrounds. Apply `color-scheme: dark` to those input types under `:root` and `color-scheme: light` under `[data-theme="light"]`. Both rules live in `static/css/app.css`.
 - Never rely on browser defaults for icon colors inside themed surfaces — always explicitly set `color-scheme` or `filter` where needed.
 

@@ -168,7 +168,7 @@
     <div class="modal-content" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
       <div class="modal-header" style="border-bottom:1px solid var(--border)">
         <h6 class="modal-title fw-bold" style="color:var(--text)">{% trans "Rename CV" %}</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close m-0" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body p-4">
         <label class="form-label" style="color:var(--text);font-weight:600">{% trans "CV Title" %}</label>
@@ -553,7 +553,7 @@
         <h5 class="modal-title fw-bold" id="uploadCvModalLabel" style="color:var(--text)">
           <i class="fas fa-file-import me-2" style="color:var(--primary)"></i>{% trans "Import Existing CV" %}
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close m-0" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form method="post" action="{% url 'cv_builder:upload_cv' %}" enctype="multipart/form-data" id="uploadCvForm" data-no-ajax>
         {% csrf_token %}
@@ -600,7 +600,7 @@
         <h5 class="modal-title fw-bold" style="color:var(--text)">
           <i class="fab fa-linkedin me-2" style="color:#0A66C2"></i>{% trans "Import from LinkedIn" %}
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close m-0" data-bs-dismiss="modal"></button>
       </div>
       <form method="post" action="{% url 'cv_builder:import_linkedin' %}" id="linkedinImportForm" data-no-ajax>
         {% csrf_token %}
@@ -610,7 +610,7 @@
           </p>
           <label class="form-label fw-semibold" style="color:var(--text)">{% trans "LinkedIn Profile URL" %}</label>
           <input type="url" name="linkedin_url" class="form-control" required
-            placeholder="https://linkedin.com/in/your-name"
+            placeholder="{% trans 'https://linkedin.com/in/your-name' %}"
             style="background:var(--surface2);border-color:var(--border);color:var(--text)">
           <p class="mt-3 mb-0" style="font-size:.77rem;color:var(--text-muted)">
             <i class="fas fa-info-circle me-1"></i>

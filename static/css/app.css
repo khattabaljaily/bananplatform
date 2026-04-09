@@ -418,12 +418,12 @@ footer {
   color: #fff;
 }
 
-.global-flash-message .btn-close {
+.global-flash-message .btn-close m-0 {
   filter: invert(1);
   opacity: 0.8;
 }
 
-[data-theme="light"] .global-flash-message .btn-close {
+[data-theme="light"] .global-flash-message .btn-close m-0 {
   filter: none;
 }
 
@@ -1075,21 +1075,21 @@ footer {
 
 /* ── Dark mode: fix invisible icons ───────────────────────────── */
 
-/* Bootstrap .btn-close uses a dark SVG — invert it in dark mode */
-:root .btn-close {
+/* Bootstrap .btn-close m-0 uses a dark SVG — invert it in dark mode */
+:root .btn-close m-0 {
   filter: invert(1) grayscale(1) brightness(1.8);
   opacity: 0.75;
 }
-[data-theme="light"] .btn-close {
+[data-theme="light"] .btn-close m-0 {
   filter: none;
   opacity: 0.55;
 }
-/* Exception: flash messages already handle their own btn-close */
-:root .global-flash-message .btn-close {
+/* Exception: flash messages already handle their own btn-close m-0 */
+:root .global-flash-message .btn-close m-0 {
   filter: invert(1);
   opacity: 0.8;
 }
-[data-theme="light"] .global-flash-message .btn-close {
+[data-theme="light"] .global-flash-message .btn-close m-0 {
   filter: none;
   opacity: 0.8;
 }

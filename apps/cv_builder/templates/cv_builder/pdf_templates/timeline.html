@@ -490,7 +490,7 @@
 <div class="section">
   <div class="section-header">
     <span class="section-icon">📋</span>
-    <span class="section-title">Profile Summary</span>
+    <span class="section-title">{% if resume.language == 'ar' %}الملخص المهني{% else %}Profile Summary{% endif %}</span>
   </div>
   <div class="summary-card">{{ personal.summary }}</div>
 </div>
@@ -501,7 +501,7 @@
 <div class="section">
   <div class="section-header">
     <span class="section-icon">💼</span>
-    <span class="section-title">Work Experience</span>
+    <span class="section-title">{% if resume.language == 'ar' %}الخبرة العملية{% else %}Work Experience{% endif %}</span>
   </div>
   <div class="timeline">
     {% for exp in experiences %}
@@ -509,7 +509,7 @@
       <div class="timeline-card">
         <div class="tl-header">
           <span class="tl-title">{{ exp.position }}</span>
-          <span class="tl-date">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</span>
+          <span class="tl-date">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}{% if resume.language == 'ar' %}حتى الآن{% else %}Present{% endif %}{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</span>
         </div>
         <div class="tl-subtitle">
           {{ exp.company }}
@@ -530,15 +530,15 @@
 <div class="section">
   <div class="section-header">
     <span class="section-icon">🎓</span>
-    <span class="section-title">Education</span>
+    <span class="section-title">{% if resume.language == 'ar' %}التعليم{% else %}Education{% endif %}</span>
   </div>
   <div class="timeline">
     {% for edu in educations %}
     <div class="timeline-item">
       <div class="timeline-card">
         <div class="tl-header">
-          <span class="tl-title">{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</span>
-          <span class="tl-date">{{ edu.start_date|date:"M Y" }} – {% if edu.end_date %}{{ edu.end_date|date:"M Y" }}{% else %}Present{% endif %}</span>
+          <span class="tl-title">{{ edu.degree }}{% if edu.field %} {% if resume.language == 'ar' %}في {% else %}in {% endif %}{{ edu.field }}{% endif %}</span>
+          <span class="tl-date">{{ edu.start_date|date:"M Y" }} – {% if edu.end_date %}{{ edu.end_date|date:"M Y" }}{% else %}{% if resume.language == 'ar' %}حتى الآن{% else %}Present{% endif %}{% endif %}</span>
         </div>
         <div class="tl-subtitle">
           {{ edu.institution }}
@@ -559,7 +559,7 @@
 <div class="section">
   <div class="section-header">
     <span class="section-icon">🚀</span>
-    <span class="section-title">Projects</span>
+    <span class="section-title">{% if resume.language == 'ar' %}المشاريع{% else %}Projects{% endif %}</span>
   </div>
   <div class="timeline">
     {% for proj in projects %}
@@ -592,7 +592,7 @@
 <div class="section">
   <div class="section-header">
     <span class="section-icon">📜</span>
-    <span class="section-title">Certifications</span>
+    <span class="section-title">{% if resume.language == 'ar' %}الشهادات{% else %}Certifications{% endif %}</span>
   </div>
   <div class="cert-grid">
     {% for cert in certifications %}
@@ -616,7 +616,7 @@
     <div class="section">
       <div class="section-header">
         <span class="section-icon">⚡</span>
-        <span class="section-title">Core Skills</span>
+        <span class="section-title">{% if resume.language == 'ar' %}المهارات{% else %}Core Skills{% endif %}</span>
       </div>
       <div class="skills-container">
         {% for skill in skills %}
@@ -640,7 +640,7 @@
     <div class="section">
       <div class="section-header">
         <span class="section-icon">🌐</span>
-        <span class="section-title">Languages</span>
+        <span class="section-title">{% if resume.language == 'ar' %}اللغات{% else %}Languages{% endif %}</span>
       </div>
       <div class="languages-container">
         {% for lang in languages %}
@@ -660,10 +660,10 @@
             {% endif %}
           </div>
           <span class="lang-level-text">
-            {% if lang.level == 'basic' %}Basic
-            {% elif lang.level == 'conversational' %}Conversational
-            {% elif lang.level == 'professional' %}Professional
-            {% elif lang.level == 'native' %}Native
+            {% if lang.level == 'basic' %}{% if resume.language == 'ar' %}مبتدئ{% else %}Basic{% endif %}
+            {% elif lang.level == 'conversational' %}{% if resume.language == 'ar' %}محادثة{% else %}Conversational{% endif %}
+            {% elif lang.level == 'professional' %}{% if resume.language == 'ar' %}محترف{% else %}Professional{% endif %}
+            {% elif lang.level == 'native' %}{% if resume.language == 'ar' %}اللغة الأم{% else %}Native{% endif %}
             {% else %}{{ lang.get_level_display }}{% endif %}
           </span>
         </div>

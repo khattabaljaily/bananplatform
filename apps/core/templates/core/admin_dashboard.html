@@ -1,0 +1,154 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}Control Dashboard{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="py-3 py-lg-4">
+  <div class="container-fluid">
+    <div class="row g-3 g-lg-4">
+      <div class="col-lg-3 col-xl-2">
+        <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+          <div class="card-body">
+            <div class="mb-4">
+              <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Control" %}</div>
+              <h1 class="h5 fw-bold mb-1" style="color:var(--text)">{% trans "Admin Home" %}</h1>
+              <p class="mb-0 small" style="color:var(--text-muted)">{% trans "All apps in one place." %}</p>
+            </div>
+
+            <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Apps" %}</div>
+            <div class="d-grid gap-2">
+              <a href="{% url 'core:admin_dashboard' %}" class="btn btn-primary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
+                <span class="icon-label"><i class="fas fa-chart-line"></i>{% trans "Overview" %}</span>
+              </a>
+              <a href="{% url 'core:admin_cv_builder' %}" class="btn btn-outline-secondary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
+                <span class="icon-label"><i class="fas fa-file-lines"></i>{% trans "CV Builder" %}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-9 col-xl-10">
+        <div id="overview-section" class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+          <div>
+            <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Superuser Dashboard" %}</div>
+            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "CV Analytics & Management" %}</h2>
+            <p class="mb-0" style="color:var(--text-muted)">{% trans "Preview any CV across all users and monitor usage stats." %}</p>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Total CVs" %}</div>
+                <div class="display-6 fw-bold" style="color:var(--text)">{{ total_resumes }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Users With CVs" %}</div>
+                <div class="display-6 fw-bold" style="color:var(--text)">{{ total_users }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Public CVs" %}</div>
+                <div class="display-6 fw-bold" style="color:var(--text)">{{ public_count }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-lg-6">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "CV Status" %}</h3>
+                <div style="width:220px;height:220px;margin:0 auto;position:relative">
+                  <canvas id="statusChart" width="220" height="220"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "CV Language" %}</h3>
+                <div style="width:220px;height:220px;margin:0 auto;position:relative">
+                  <canvas id="languageChart" width="220" height="220"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function(){
+  const statusEl = document.getElementById('statusChart');
+  const languageEl = document.getElementById('languageChart');
+  const statusLabels = JSON.parse('{{ status_chart_labels_json|escapejs }}');
+  const statusData = JSON.parse('{{ status_chart_data_json|escapejs }}');
+  const langLabels = JSON.parse('{{ language_chart_labels_json|escapejs }}');
+  const langData = JSON.parse('{{ language_chart_data_json|escapejs }}');
+
+  if (statusEl) {
+    new Chart(statusEl, {
+      type: 'bar',
+      data: {
+        labels: statusLabels,
+        datasets: [{
+          label: '{% trans "CVs" %}',
+          data: statusData,
+          backgroundColor: ['#3b82f6', '#16a34a', '#f59e0b'],
+          borderRadius: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+      }
+    });
+  }
+
+  if (languageEl) {
+    new Chart(languageEl, {
+      type: 'doughnut',
+      data: {
+        labels: langLabels,
+        datasets: [{
+          data: langData,
+          backgroundColor: ['#0ea5e9', '#f59e0b'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

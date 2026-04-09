@@ -1,10 +1,11 @@
 {% extends 'cv_builder/editor/base_editor.html' %}
+{% load i18n %}
 {% block title %}Certifications – {{ resume.title }}{% endblock %}
 {% block editor_content %}
 <div class="editor-section-card">
   <div class="mb-4">
-    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-certificate me-2" style="color:var(--primary)"></i>Certifications</h5>
-    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Professional certifications, licenses, and credentials.</p>
+    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-certificate me-2" style="color:var(--primary)"></i>{% trans "Certifications" %}</h5>
+    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">{% trans "Professional certifications, licenses, and credentials." %}</p>
   </div>
 
   {% if certifications %}
@@ -20,11 +21,11 @@
           <p class="entry-card-dates">{% if cert.issue_date %}{{ cert.issue_date|date:"M Y" }}{% endif %}{% if cert.expiry_date %} → {{ cert.expiry_date|date:"M Y" }}{% endif %}</p>
         </div>
         <div class="d-flex align-items-center gap-1">
-          <button type="button" class="btn-view-entry" onclick="openViewById('cert-{{ cert.pk }}')" title="View"><i class="fas fa-eye"></i></button>
-          <a href="{% url 'cv_builder:edit_certifications' resume.pk %}?edit={{ cert.pk }}" class="btn-delete-entry" title="Edit"><i class="fas fa-pen"></i></a>
+          <button type="button" class="btn-view-entry" onclick="openViewById('cert-{{ cert.pk }}')" title="{% trans 'View' %}"><i class="fas fa-eye"></i></button>
+          <a href="{% url 'cv_builder:edit_certifications' resume.pk %}?edit={{ cert.pk }}" class="btn-delete-entry" title="{% trans 'Edit' %}"><i class="fas fa-pen"></i></a>
           <form method="post" action="{% url 'cv_builder:delete_certification' resume.pk cert.pk %}">
             {% csrf_token %}
-            <button type="button" class="btn-delete-entry" onclick="openDeleteModal(this)" data-label="{{ cert.name }}" title="Delete"><i class="fas fa-trash-alt"></i></button>
+            <button type="button" class="btn-delete-entry" onclick="openDeleteModal(this)" data-label="{{ cert.name }}" title="{% trans 'Delete' %}"><i class="fas fa-trash-alt"></i></button>
           </form>
         </div>
       </div>
@@ -32,11 +33,11 @@
     </div>
     <div id="view-data-cert-{{ cert.pk }}" class="d-none" data-title="{{ cert.name }}">
       <div class="row g-3">
-        <div class="col-12 col-sm-6"><span class="cv-label d-block">Certification</span><span>{{ cert.name }}</span></div>
-        <div class="col-12 col-sm-6"><span class="cv-label d-block">Issuer</span><span>{{ cert.issuer }}</span></div>
-        {% if cert.issue_date %}<div class="col-6"><span class="cv-label d-block">Issue Date</span><span>{{ cert.issue_date|date:"M Y" }}</span></div>{% endif %}
-        {% if cert.expiry_date %}<div class="col-6"><span class="cv-label d-block">Expiry Date</span><span>{{ cert.expiry_date|date:"M Y" }}</span></div>{% endif %}
-        {% if cert.credential_url %}<div class="col-12"><span class="cv-label d-block">Credential URL</span><a href="{{ cert.credential_url }}" target="_blank" style="color:var(--primary);font-size:.88rem;word-break:break-all">{{ cert.credential_url }}</a></div>{% endif %}
+        <div class="col-12 col-sm-6"><span class="cv-label d-block">{% trans "Certification" %}</span><span>{{ cert.name }}</span></div>
+        <div class="col-12 col-sm-6"><span class="cv-label d-block">{% trans "Issuer" %}</span><span>{{ cert.issuer }}</span></div>
+        {% if cert.issue_date %}<div class="col-6"><span class="cv-label d-block">{% trans "Issue Date" %}</span><span>{{ cert.issue_date|date:"M Y" }}</span></div>{% endif %}
+        {% if cert.expiry_date %}<div class="col-6"><span class="cv-label d-block">{% trans "Expiry Date" %}</span><span>{{ cert.expiry_date|date:"M Y" }}</span></div>{% endif %}
+        {% if cert.credential_url %}<div class="col-12"><span class="cv-label d-block">{% trans "Credential URL" %}</span><a href="{{ cert.credential_url }}" target="_blank" style="color:var(--primary);font-size:.88rem;word-break:break-all">{{ cert.credential_url }}</a></div>{% endif %}
       </div>
     </div>
     {% endfor %}
@@ -45,25 +46,25 @@
   {% endif %}
 
   <div class="form-section">
-    <p class="form-section-title">{% if editing %}Edit Certification{% else %}Add Certification{% endif %}</p>
+    <p class="form-section-title">{% if editing %}{% trans "Edit Certification" %}{% else %}{% trans "Add Certification" %}{% endif %}</p>
     <form method="post">
       {% csrf_token %}
       {% if editing %}<input type="hidden" name="item_id" value="{{ editing.pk }}">{% endif %}
       <div class="row g-3">
-        <div class="col-12 col-sm-6"><label class="cv-label">Certification Name *</label>{{ form.name }}{% if form.name.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.name.errors.0 }}</div>{% endif %}</div>
-        <div class="col-12 col-sm-6"><label class="cv-label">Issuer *</label>{{ form.issuer }}{% if form.issuer.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.issuer.errors.0 }}</div>{% endif %}</div>
-        <div class="col-6 col-sm-4"><label class="cv-label">Issue Date</label>{{ form.issue_date }}</div>
-        <div class="col-6 col-sm-4"><label class="cv-label">Expiry Date</label>{{ form.expiry_date }}</div>
-        <div class="col-12 col-sm-4"><label class="cv-label">Credential URL</label>{{ form.credential_url }}</div>
+        <div class="col-12 col-sm-6"><label class="cv-label">{% trans "Certification Name *" %}</label>{{ form.name }}{% if form.name.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.name.errors.0 }}</div>{% endif %}</div>
+        <div class="col-12 col-sm-6"><label class="cv-label">{% trans "Issuer *" %}</label>{{ form.issuer }}{% if form.issuer.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.issuer.errors.0 }}</div>{% endif %}</div>
+        <div class="col-6 col-sm-4"><label class="cv-label">{% trans "Issue Date" %}</label>{{ form.issue_date }}</div>
+        <div class="col-6 col-sm-4"><label class="cv-label">{% trans "Expiry Date" %}</label>{{ form.expiry_date }}</div>
+        <div class="col-12 col-sm-4"><label class="cv-label">{% trans "Credential URL" %}</label>{{ form.credential_url }}</div>
       </div>
       <div class="editor-actions">
-        <a href="{% url 'cv_builder:edit_skills' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>Skills</a>
+        <a href="{% url 'cv_builder:edit_skills' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px"><i class="fas fa-arrow-left me-1"></i>{% trans "Skills" %}</a>
         <div class="d-flex gap-2">
           {% if editing %}
-          <a href="{% url 'cv_builder:edit_certifications' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">Cancel Edit</a>
+          <a href="{% url 'cv_builder:edit_certifications' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">{% trans "Cancel Edit" %}</a>
           {% endif %}
-          <a href="{% url 'cv_builder:edit_languages' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">Languages <i class="fas fa-arrow-right ms-1"></i></a>
-          <button type="submit" class="btn btn-sm btn-primary py-2" style="border-radius:6px"><i class="fas {% if editing %}fa-check{% else %}fa-plus{% endif %} me-1"></i>{% if editing %}Update{% else %}Add{% endif %}</button>
+          <a href="{% url 'cv_builder:edit_languages' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">{% trans "Languages" %} <i class="fas fa-arrow-right ms-1"></i></a>
+          <button type="submit" class="btn btn-sm btn-primary py-2" style="border-radius:6px"><i class="fas {% if editing %}fa-check{% else %}fa-plus{% endif %} me-1"></i>{% if editing %}{% trans "Update" %}{% else %}{% trans "Add" %}{% endif %}</button>
         </div>
       </div>
     </form>

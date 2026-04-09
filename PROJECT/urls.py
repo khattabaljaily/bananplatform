@@ -9,6 +9,7 @@ handler404 = 'PROJECT.error_views.page_not_found'
 handler500 = 'PROJECT.error_views.server_error'
 
 urlpatterns = [
+    path('i18n/', include('django.conf.urls.i18n')),
     path('', include('apps.core.urls')),
     path('auth/', include('apps.accounts.urls')),
     path('cv/', include('apps.cv_builder.urls', namespace='cv_builder')),

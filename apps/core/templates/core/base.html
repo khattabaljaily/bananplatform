@@ -1,6 +1,8 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +13,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{% static 'css/app.css' %}" />
+  <style>
+    #appNavbar .navbar-brand {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    #appNavbar .navbar-actions {
+      margin-inline-start: auto;
+    }
+
+    .icon-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+  </style>
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -25,30 +43,30 @@
       <i class="fas fa-bars" style="color:var(--text)"></i>
     </button>
     <div class="collapse navbar-collapse" id="navmenu">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-2">
-        <li class="nav-item">
-          <a class="nav-link {% if request.resolver_match.namespace == 'core' %}active{% endif %}" href="{% url 'core:home' %}">
-            <i class="fas fa-house me-1"></i> Home
-          </a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link {% if request.resolver_match.namespace == 'cv_builder' %}active{% endif %}" href="{% url 'cv_builder:dashboard' %}">
-            <i class="fas fa-file-pen me-1"></i> CV Builder
-          </a>
-        </li>
-
-      </ul>
-      <div class="d-flex align-items-center gap-2">
+      <div class="navbar-actions d-flex align-items-center gap-2">
         {% if request.user.is_authenticated %}
-          {% if request.user.is_staff %}
-            <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded">Dashboard</a>
+          {% if request.user.is_superuser %}
+            <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Control Panel" %}</a>
           {% endif %}
-          <a href="{% url 'accounts:logout' %}" class="btn btn-outline-secondary btn-sm rounded" data-no-ajax>Logout</a>
+          {% if request.user.is_staff and not request.user.is_superuser %}
+            <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Dashboard" %}</a>
+          {% endif %}
+          <a href="{% url 'accounts:logout' %}" class="btn btn-outline-secondary btn-sm rounded" data-no-ajax>{% trans "Logout" %}</a>
         {% else %}
-          <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm rounded">Sign In</a>
-          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm rounded">Sign Up</a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Sign In" %}</a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm rounded">{% trans "Sign Up" %}</a>
         {% endif %}
-        <button id="themeToggle" class="btn btn-outline-secondary btn-sm rounded" type="button" title="Toggle theme">
+
+        <form action="{% url 'set_language' %}" method="post" class="d-flex align-items-center" data-no-ajax data-no-loader>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <select name="language" class="form-select form-select-sm" onchange="this.form.submit()" style="min-width:110px">
+            <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>{% trans "English" %}</option>
+            <option value="ar" {% if LANGUAGE_CODE == 'ar' %}selected{% endif %}>{% trans "Arabic" %}</option>
+          </select>
+        </form>
+
+        <button id="themeToggle" class="btn btn-outline-secondary btn-sm rounded" type="button" title="{% trans "Toggle theme" %}">
           <i class="fas fa-circle-half-stroke"></i>
         </button>
       </div>
@@ -81,14 +99,17 @@
 
 <div id="appLoader" class="app-loader">
   <div class="app-loader-box">
-    <div class="spinner-border text-secondary" role="status"><span class="visually-hidden">Loading…</span></div>
-    <span id="appLoaderMsg">Loading…</span>
+    <div class="spinner-border text-secondary" role="status"><span class="visually-hidden">{% trans "Loading..." %}</span></div>
+    <span id="appLoaderMsg">{% trans "Loading..." %}</span>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
 <div id="pageExtraJs" style="display:none">{% block extra_js %}{% endblock %}</div>
 <script>
+  const I18N_LOADING = "{% trans 'Loading...' %}";
+  const I18N_PROCESSING = "{% trans 'Processing...' %}";
+
   function __escapeHtml(value) {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -164,6 +185,24 @@
   }
   initThemeToggle();
 
+  function normalizeIconSpacing(root = document) {
+    const isEnglish = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    const targetPrefix = isEnglish ? 'me-' : 'ms-';
+
+    const icons = root.querySelectorAll('a i[class*="me-"], a i[class*="ms-"], button i[class*="me-"], button i[class*="ms-"]');
+    icons.forEach((icon) => {
+      const classes = Array.from(icon.classList);
+      classes.forEach((cls) => {
+        const match = cls.match(/^(me|ms)-(\d)$/);
+        if (!match) return;
+        if (cls.startsWith(targetPrefix)) return;
+        icon.classList.remove(cls);
+        icon.classList.add(`${targetPrefix}${cls.slice(3)}`);
+      });
+    });
+  }
+  normalizeIconSpacing();
+
   function executeScriptsWithin(root) {
     if (!root) return;
     root.querySelectorAll('script').forEach(function (oldScript) {
@@ -183,7 +222,7 @@
       return;
     }
 
-    showLoader(options.loaderMessage || 'Loading...');
+    showLoader(options.loaderMessage || I18N_LOADING);
     try {
       const response = await fetch(url, {
         method: options.method || 'GET',
@@ -194,6 +233,9 @@
         },
         credentials: 'same-origin',
       });
+      const historyUrl = (response.redirected && response.url)
+        ? response.url
+        : new URL(url, window.location.href).toString();
 
       const contentType = response.headers.get('content-type') || '';
       if (!contentType.includes('text/html')) {
@@ -241,10 +283,11 @@
       }
 
       if (!options.noHistory) {
-        window.history.pushState({}, '', url);
+        window.history.pushState({}, '', historyUrl);
       }
 
       initThemeToggle();
+      normalizeIconSpacing();
       document.querySelectorAll('.global-flash-message.alert-dismissible').forEach(scheduleAlertDismiss);
     } catch (_) {
       if (options.fallbackSubmit) {
@@ -297,7 +340,7 @@
 
       e.preventDefault();
       const fullUrl = new URL(href, window.location.href).toString();
-      loadPartial(fullUrl, { loaderMessage: 'Loading...' });
+      loadPartial(fullUrl, { loaderMessage: I18N_LOADING });
     });
 
     document.addEventListener('submit', function (e) {
@@ -330,13 +373,13 @@
         method,
         body,
         headers,
-        loaderMessage: 'Processing...',
+        loaderMessage: I18N_PROCESSING,
         fallbackSubmit: function () { form.submit(); },
       });
     });
 
     window.addEventListener('popstate', function () {
-      loadPartial(window.location.href, { noHistory: true, loaderMessage: 'Loading...' });
+      loadPartial(window.location.href, { noHistory: true, loaderMessage: I18N_LOADING });
     });
   }
   initPartialNavigation();
@@ -347,7 +390,7 @@
 
   function showLoader(msg) {
     if (!_loader) return;
-    _loaderMsg.textContent = msg || 'Loading…';
+    _loaderMsg.textContent = msg || I18N_LOADING;
     _loader.classList.add('show');
   }
 
@@ -371,7 +414,7 @@
       return;
     }
     if (!shouldUsePartialNavigation(href, a)) {
-      showLoader('Loading…');
+      showLoader(I18N_LOADING);
     }
   });
 

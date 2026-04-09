@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_POST
 from weasyprint import HTML
@@ -206,12 +207,12 @@ def upload_cv(request):
     """Accept a PDF or DOCX file, parse it with AI, and create a fully populated resume."""
     uploaded = request.FILES.get('cv_file')
     if not uploaded:
-        messages.error(request, 'No file uploaded.')
+        messages.error(request, _('No file uploaded.'))
         return redirect('cv_builder:dashboard')
 
     ext = uploaded.name.rsplit('.', 1)[-1].lower()
     if ext not in ('pdf', 'doc', 'docx'):
-        messages.error(request, 'Only PDF and Word (.doc/.docx) files are accepted.')
+        messages.error(request, _('Only PDF and Word (.doc/.docx) files are accepted.'))
         return redirect('cv_builder:dashboard')
 
     # ── Extract raw text ──────────────────────────────────────
@@ -229,17 +230,17 @@ def upload_cv(request):
             raw_text = '\n'.join(p.text for p in doc.paragraphs)
     except Exception as e:
         logger.error('CV file extraction error: %s', e)
-        messages.error(request, 'Could not read the file. Make sure it is a valid PDF or Word document.')
+        messages.error(request, _('Could not read the file. Make sure it is a valid PDF or Word document.'))
         return redirect('cv_builder:dashboard')
 
     if not raw_text.strip():
-        messages.error(request, 'The uploaded file appears to be empty or image-only (scanned PDF). Please use a text-based PDF or Word file.')
+        messages.error(request, _('The uploaded file appears to be empty or image-only (scanned PDF). Please use a text-based PDF or Word file.'))
         return redirect('cv_builder:dashboard')
 
     # ── Call AI parser ────────────────────────────────────────
     result = services.parse_uploaded_cv(raw_text)
     if not result['ok']:
-        messages.error(request, f'AI parsing failed: {result.get("error", "Unknown error")}')
+        messages.error(request, _('AI parsing failed: %(error)s') % {'error': result.get('error', _('Unknown error'))})
         return redirect('cv_builder:dashboard')
 
     data = result['data']
@@ -705,7 +706,7 @@ def preview_resume(request, pk, template_id=None):
 
     # /cv/<pk>/preview/ with no template → pick one first.
     if template_id is None:
-        messages.info(request, 'Choose a template to preview your resume.')
+        messages.info(request, _('Choose a template to preview your resume.'))
         return redirect('cv_builder:choose_template', pk=pk)
 
     selected_template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
@@ -730,6 +731,8 @@ def preview_resume(request, pk, template_id=None):
     return render(request, 'cv_builder/preview.html', context)
 
 
+
+
 @login_required
 @xframe_options_exempt
 def preview_resume_document(request, pk, template_id):
@@ -752,7 +755,7 @@ def preview_resume_document(request, pk, template_id):
 def export_pdf(request, pk, template_id=None):
     resume = _owned_resume(request, pk)
     if template_id is None:
-        messages.info(request, 'Please choose a template before download.')
+        messages.info(request, _('Please choose a template before download.'))
         return redirect('cv_builder:choose_template', pk=pk)
     selected_template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
 
@@ -779,6 +782,7 @@ def duplicate_resume(request, pk):
         user=request.user,
         title=f"{original.title} (Copy)",
         target_job_title=original.target_job_title,
+        language=original.language,
         template=original.template,
         status=Resume.STATUS_DRAFT,
     )
@@ -846,7 +850,7 @@ def duplicate_resume(request, pk):
     if _is_ajax_request(request):
         return JsonResponse({
             'ok': True,
-            'message': f'"{new_resume.title}" duplicated.',
+            'message': _('"%(title)s" duplicated.') % {'title': new_resume.title},
             'resume': {
                 'id': new_resume.pk,
                 'title': new_resume.title,
@@ -854,7 +858,7 @@ def duplicate_resume(request, pk):
                 'status': new_resume.status,
                 'status_display': new_resume.get_status_display(),
                 'ats_score': new_resume.ats_score,
-                'template_name': new_resume.template.name if new_resume.template else 'Default template',
+                'template_name': new_resume.template.translated_name if new_resume.template else _('Default template'),
                 'is_public': new_resume.is_public,
                 'updated_at': date_format(new_resume.updated_at, 'M j, Y'),
                 'urls': {
@@ -876,7 +880,7 @@ def delete_resume(request, pk):
     title = resume.title
     resume.delete()
     if _is_ajax_request(request):
-        return JsonResponse({'ok': True, 'message': f'"{title}" deleted.'})
+        return JsonResponse({'ok': True, 'message': _('"%(title)s" deleted.') % {'title': title}})
     return redirect('cv_builder:dashboard')
 
 
@@ -887,16 +891,16 @@ def rename_resume(request, pk):
     title = (request.POST.get('title') or '').strip()
     if not title:
         if _is_ajax_request(request):
-            return JsonResponse({'ok': False, 'error': 'Title is required.'}, status=400)
-        messages.error(request, 'Title is required.')
+            return JsonResponse({'ok': False, 'error': _('Title is required.')}, status=400)
+        messages.error(request, _('Title is required.'))
         return redirect('cv_builder:dashboard')
 
     resume.title = title
     resume.save(update_fields=['title', 'updated_at'])
 
     if _is_ajax_request(request):
-        return JsonResponse({'ok': True, 'message': 'CV renamed successfully.', 'title': resume.title})
-    messages.success(request, 'CV renamed successfully.')
+        return JsonResponse({'ok': True, 'message': _('CV renamed successfully.'), 'title': resume.title})
+    messages.success(request, _('CV renamed successfully.'))
     return redirect('cv_builder:dashboard')
 
 
@@ -1306,7 +1310,7 @@ def import_linkedin(request):
     """Import CV from a public LinkedIn profile URL."""
     url = request.POST.get('linkedin_url', '').strip()
     if not url:
-        messages.error(request, 'Please provide a LinkedIn profile URL.')
+        messages.error(request, _('Please provide a LinkedIn profile URL.'))
         return redirect('cv_builder:dashboard')
 
     # Fetch page text
@@ -1318,11 +1322,11 @@ def import_linkedin(request):
     # Parse with AI (same as uploaded CV)
     parse_result = services.parse_uploaded_cv(scrape_result['text'])
     if not parse_result['ok']:
-        messages.error(request, f"Could not parse LinkedIn profile: {parse_result['error']}")
+        messages.error(request, _('Could not parse LinkedIn profile: %(error)s') % {'error': parse_result['error']})
         return redirect('cv_builder:dashboard')
 
     new_pk = _create_resume_from_data(request.user, parse_result['data'])
-    messages.success(request, 'LinkedIn profile imported successfully! Review and complete your resume.')
+    messages.success(request, _('LinkedIn profile imported successfully! Review and complete your resume.'))
     return redirect('cv_builder:choose_template', pk=new_pk)
 
 

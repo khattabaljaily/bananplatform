@@ -1,0 +1,1978 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-04-09 07:54+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: PROJECT/settings.py:131 apps/core/templates/core/base.html:64
+#: apps/cv_builder/models.py:68
+msgid "English"
+msgstr ""
+
+#: PROJECT/settings.py:132 apps/core/templates/core/base.html:65
+#: apps/cv_builder/models.py:69
+#: apps/cv_builder/templates/cv_builder/preview.html:827
+msgid "Arabic"
+msgstr ""
+
+#: apps/accounts/models.py:20
+msgid "Successful Login"
+msgstr ""
+
+#: apps/accounts/models.py:21
+msgid "Failed Login"
+msgstr ""
+
+#: apps/accounts/models.py:22
+msgid "Account Locked"
+msgstr ""
+
+#: apps/accounts/models.py:23 apps/core/templates/core/base.html:54
+msgid "Logout"
+msgstr ""
+
+#: apps/accounts/models.py:24
+msgid "Registration"
+msgstr ""
+
+#: apps/accounts/models.py:25
+msgid "User Created"
+msgstr ""
+
+#: apps/accounts/models.py:26
+msgid "User Updated"
+msgstr ""
+
+#: apps/accounts/models.py:27
+msgid "Credentials Reset"
+msgstr ""
+
+#: apps/accounts/models.py:28
+msgid "User Deleted"
+msgstr ""
+
+#: apps/accounts/models.py:29
+msgid "User Activated"
+msgstr ""
+
+#: apps/accounts/models.py:30
+msgid "User Deactivated"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:10
+#: apps/accounts/templates/accounts/audit_logs.html:33
+msgid "Administration"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:11
+msgid "Access Control"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:12
+msgid ""
+"Manage authorized users, update account details, regenerate credentials, and "
+"remove old entries safely."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:15
+#: apps/accounts/templates/accounts/audit_logs.html:34
+msgid "Activity Log"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:16
+msgid "Create User"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:25
+msgid "Total users"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:31
+msgid "Active users"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:37
+msgid "Manager"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:48
+#: apps/accounts/templates/accounts/admin_dashboard.html:189
+#: apps/accounts/templates/accounts/audit_logs.html:74
+msgid "User"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:49
+msgid "Status"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:50
+msgid "Security"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:51
+msgid "Last login"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:52
+msgid "Created"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:53
+msgid "Actions"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:65
+msgid "Manager account"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:65
+#: apps/accounts/templates/accounts/admin_dashboard.html:206
+msgid "Standard account"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:72
+#: apps/accounts/templates/accounts/admin_dashboard.html:204
+msgid "Active"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:72
+#: apps/accounts/templates/accounts/admin_dashboard.html:205
+msgid "Disabled"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:77
+#: apps/accounts/templates/accounts/admin_dashboard.html:97
+msgid "Protected"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:79
+#: apps/accounts/templates/accounts/admin_dashboard.html:207
+msgid "Code"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:86
+#: apps/accounts/templates/accounts/admin_dashboard.html:208
+msgid "Never"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:93
+#: apps/accounts/templates/accounts/admin_dashboard.html:209
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:67
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:60
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:74
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:107
+#: apps/cv_builder/templates/cv_builder/editor/social.html:68
+msgid "Update"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:94
+#: apps/accounts/templates/accounts/admin_dashboard.html:210
+#: apps/accounts/templates/accounts/audit_logs.html:63
+msgid "Reset"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:95
+#: apps/accounts/templates/accounts/admin_dashboard.html:211
+#: apps/cv_builder/templates/cv_builder/dashboard.html:123
+#: apps/cv_builder/templates/cv_builder/dashboard.html:160
+#: apps/cv_builder/templates/cv_builder/dashboard.html:198
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:28
+#: apps/cv_builder/templates/cv_builder/editor/education.html:34
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:34
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:27
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:28
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:42
+#: apps/cv_builder/templates/cv_builder/editor/social.html:35
+msgid "Delete"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:104
+#: apps/accounts/templates/accounts/admin_dashboard.html:212
+msgid "No users found."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:118
+msgid "Generated Credentials"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:124
+#: apps/cv_builder/templates/cv_builder/public_resume.html:39
+msgid "QR Code"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:129
+#: apps/cv_builder/templates/cv_builder/preview.html:797
+msgid "Copy"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:130
+msgid "Print"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:143
+msgid "Update User"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:150
+msgid "Username"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:154
+msgid "Security Code"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:158
+#: apps/cv_builder/forms.py:42
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:73
+msgid "Email"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:159
+msgid "Optional email"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:162
+msgid "New Password"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:163
+msgid "Leave blank to keep current password"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:167
+msgid "Keep this account active"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:172
+#: apps/accounts/templates/accounts/admin_dashboard.html:192
+#: apps/cv_builder/templates/cv_builder/dashboard.html:159
+#: apps/cv_builder/templates/cv_builder/dashboard.html:178
+#: apps/cv_builder/templates/cv_builder/dashboard.html:558
+#: apps/cv_builder/templates/cv_builder/dashboard.html:593
+#: apps/cv_builder/templates/cv_builder/preview.html:844
+msgid "Cancel"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:173
+msgid "Save Changes"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:183
+#: apps/accounts/templates/accounts/admin_dashboard.html:193
+msgid "Delete User"
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:188
+msgid "This will permanently remove the selected user."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:213
+msgid "Creating user..."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:214
+msgid "Create failed."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:215
+msgid "User created successfully."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:216
+msgid "Reset failed."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:217
+msgid "Credentials regenerated successfully."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:218
+msgid "Update failed."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:219
+msgid "User updated successfully."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:220
+msgid "Deleting user..."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:221
+#: apps/cv_builder/templates/cv_builder/dashboard.html:204
+msgid "Delete failed."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:222
+msgid "Delete failed — check console for details."
+msgstr ""
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:223
+#, python-brace-format
+msgid "User \\\"{name}\\\" has been permanently deleted."
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:35
+msgid "Recent authentication and account-management activity."
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:37
+#: apps/core/templates/core/admin_preview.html:28
+msgid "Back"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:43
+msgid "Filter by Action"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:45
+msgid "All actions"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:52
+msgid "Filter by User"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:54
+msgid "All users"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:55
+#: apps/accounts/templates/accounts/audit_logs.html:88
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:174
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:110
+msgid "Unknown"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:62
+msgid "Apply"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:73
+msgid "Time"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:75
+msgid "Action"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:76
+msgid "IP Address"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:77
+msgid "Details"
+msgstr ""
+
+#: apps/accounts/templates/accounts/audit_logs.html:123
+msgid "No activity recorded."
+msgstr ""
+
+#: apps/accounts/templates/accounts/login.html:15
+msgid "Welcome back. Sign in to continue."
+msgstr ""
+
+#: apps/accounts/templates/accounts/login.html:29
+#: apps/accounts/templates/accounts/password_reset_form.html:21
+#: apps/accounts/templates/accounts/register.html:28
+msgid "Email address"
+msgstr ""
+
+#: apps/accounts/templates/accounts/login.html:35
+#: apps/accounts/templates/accounts/register.html:34
+msgid "Password"
+msgstr ""
+
+#: apps/accounts/templates/accounts/login.html:40
+#: apps/core/templates/core/base.html:56
+msgid "Sign In"
+msgstr ""
+
+#: apps/accounts/templates/accounts/login.html:44
+msgid "Forgot your password?"
+msgstr ""
+
+#: apps/accounts/templates/accounts/login.html:48
+msgid "Don’t have an account?"
+msgstr ""
+
+#: apps/accounts/templates/accounts/login.html:48
+msgid "Create one"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:15
+msgid "Choose a new password."
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:22
+#: apps/accounts/templates/accounts/password_reset_confirm.html:23
+msgid "New password"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:29
+msgid "Confirm new password"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:30
+#: apps/accounts/templates/accounts/register.html:40
+msgid "Confirm password"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:38
+msgid "Set New Password"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:42
+msgid "This reset link is invalid or has expired."
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_confirm.html:42
+msgid "Request a new one"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_form.html:15
+msgid "Enter your email and we'll send you a reset link."
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_form.html:22
+msgid "your@email.com"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_form.html:24
+msgid "Send Reset Link"
+msgstr ""
+
+#: apps/accounts/templates/accounts/password_reset_form.html:28
+msgid "Back to Sign In"
+msgstr ""
+
+#: apps/accounts/templates/accounts/register.html:15
+msgid "Create your free account."
+msgstr ""
+
+#: apps/accounts/templates/accounts/register.html:45
+msgid "Create Account"
+msgstr ""
+
+#: apps/accounts/templates/accounts/register.html:49
+msgid "Already have an account?"
+msgstr ""
+
+#: apps/accounts/templates/accounts/register.html:49
+msgid "Sign in"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:22
+#: apps/core/templates/core/admin_dashboard.html:15
+msgid "Control"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:23
+#: apps/core/templates/core/admin_dashboard.html:16
+msgid "Admin Home"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:24
+#: apps/core/templates/core/admin_dashboard.html:17
+msgid "All apps in one place."
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:27
+#: apps/core/templates/core/admin_dashboard.html:20
+msgid "Apps"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:30
+#: apps/core/templates/core/admin_dashboard.html:23
+msgid "Overview"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:33
+#: apps/core/templates/core/admin_dashboard.html:26
+#: apps/core/templates/core/home.html:23
+msgid "CV Builder"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:44
+msgid "All CVs"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:45
+#, python-format
+msgid "%(count)s items"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:65
+msgid "No template selected"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:73
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:36
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:124
+#: apps/cv_builder/templates/cv_builder/editor/social.html:67
+msgid "Preview"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:77
+msgid "Current template"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:81
+#: apps/cv_builder/templates/cv_builder/dashboard.html:89
+#: apps/cv_builder/templates/cv_builder/dashboard.html:188
+#: apps/cv_builder/views.py:861
+msgid "Default template"
+msgstr ""
+
+#: apps/core/templates/core/admin_cv_builder.html:93
+msgid "No resumes found."
+msgstr ""
+
+#: apps/core/templates/core/admin_dashboard.html:36
+msgid "Superuser Dashboard"
+msgstr ""
+
+#: apps/core/templates/core/admin_dashboard.html:37
+msgid "CV Analytics & Management"
+msgstr ""
+
+#: apps/core/templates/core/admin_dashboard.html:38
+msgid "Preview any CV across all users and monitor usage stats."
+msgstr ""
+
+#: apps/core/templates/core/admin_dashboard.html:46
+msgid "Total CVs"
+msgstr ""
+
+#: apps/core/templates/core/admin_dashboard.html:54
+msgid "Users With CVs"
+msgstr ""
+
+#: apps/core/templates/core/admin_dashboard.html:62
+msgid "Public CVs"
+msgstr ""
+
+#: apps/core/templates/core/admin_dashboard.html:73
+msgid "CV Status"
+msgstr ""
+
+#: apps/core/templates/core/admin_dashboard.html:83
+msgid "CV Language"
+msgstr ""
+
+#: apps/core/templates/core/admin_dashboard.html:115
+msgid "CVs"
+msgstr ""
+
+#: apps/core/templates/core/admin_preview.html:18
+msgid "Superuser Preview"
+msgstr ""
+
+#: apps/core/templates/core/admin_preview.html:21
+msgid "Owner"
+msgstr ""
+
+#: apps/core/templates/core/admin_preview.html:23
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:35
+msgid "Language"
+msgstr ""
+
+#: apps/core/templates/core/admin_preview.html:31
+msgid "Open Full"
+msgstr ""
+
+#: apps/core/templates/core/admin_preview.html:40
+#: apps/cv_builder/templates/cv_builder/preview.html:585
+msgid "Template"
+msgstr ""
+
+#: apps/core/templates/core/admin_preview.html:53
+msgid "Resume preview"
+msgstr ""
+
+#: apps/core/templates/core/base.html:49
+msgid "Control Panel"
+msgstr ""
+
+#: apps/core/templates/core/base.html:52
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:93
+msgid "Dashboard"
+msgstr ""
+
+#: apps/core/templates/core/base.html:57
+msgid "Sign Up"
+msgstr ""
+
+#: apps/core/templates/core/base.html:69
+msgid "Toggle theme"
+msgstr ""
+
+#: apps/core/templates/core/base.html:102
+#: apps/core/templates/core/base.html:103
+#: apps/core/templates/core/base.html:110
+msgid "Loading..."
+msgstr ""
+
+#: apps/core/templates/core/base.html:111
+msgid "Processing..."
+msgstr ""
+
+#: apps/core/templates/core/home.html:9
+msgid "Your hub for online services and tools."
+msgstr ""
+
+#: apps/core/templates/core/home.html:15
+msgid "Services"
+msgstr ""
+
+#: apps/core/templates/core/home.html:24
+msgid ""
+"Create professional resumes with AI-powered content. ATS scoring, PDF "
+"export, and public sharing."
+msgstr ""
+
+#: apps/cv_builder/forms.py:14
+msgid "e.g. Software Engineer - Google 2025"
+msgstr ""
+
+#: apps/cv_builder/forms.py:15
+#: apps/cv_builder/templates/cv_builder/preview.html:773
+msgid "e.g. Senior Software Engineer"
+msgstr ""
+
+#: apps/cv_builder/forms.py:39
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:40
+msgid "Full Name"
+msgstr ""
+
+#: apps/cv_builder/forms.py:40
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:46
+msgid "Professional Headline"
+msgstr ""
+
+#: apps/cv_builder/forms.py:41
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:60
+#: apps/cv_builder/templates/cv_builder/public_resume.html:72
+msgid "Professional Summary"
+msgstr ""
+
+#: apps/cv_builder/forms.py:43
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:77
+msgid "Phone"
+msgstr ""
+
+#: apps/cv_builder/forms.py:44
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:47
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:74
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:80
+msgid "Location"
+msgstr ""
+
+#: apps/cv_builder/forms.py:45
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:83
+msgid "Website / Portfolio"
+msgstr ""
+
+#: apps/cv_builder/forms.py:46
+msgid "Photo"
+msgstr ""
+
+#: apps/cv_builder/forms.py:49
+msgid "John Doe"
+msgstr ""
+
+#: apps/cv_builder/forms.py:50
+msgid "Senior Software Engineer"
+msgstr ""
+
+#: apps/cv_builder/forms.py:51
+msgid "Professional summary..."
+msgstr ""
+
+#: apps/cv_builder/forms.py:53
+msgid "+249123456789"
+msgstr ""
+
+#: apps/cv_builder/forms.py:54
+msgid "City, Country"
+msgstr ""
+
+#: apps/cv_builder/forms.py:55
+msgid "https://yoursite.com"
+msgstr ""
+
+#: apps/cv_builder/models.py:31
+msgid "Modern"
+msgstr ""
+
+#: apps/cv_builder/models.py:32
+msgid "Executive"
+msgstr ""
+
+#: apps/cv_builder/models.py:33
+msgid "Classic"
+msgstr ""
+
+#: apps/cv_builder/models.py:34
+msgid "Clean"
+msgstr ""
+
+#: apps/cv_builder/models.py:35
+msgid "Sidebar"
+msgstr ""
+
+#: apps/cv_builder/models.py:36
+msgid "Timeline"
+msgstr ""
+
+#: apps/cv_builder/models.py:43
+msgid "A clean, modern resume with a purple accent color. ATS-friendly layout."
+msgstr ""
+
+#: apps/cv_builder/models.py:44
+msgid ""
+"A polished executive resume with a structured side panel and ATS-friendly "
+"layout."
+msgstr ""
+
+#: apps/cv_builder/models.py:45
+msgid ""
+"Traditional layout with photo, narrow section-label column on the left, and "
+"progress-bar skills."
+msgstr ""
+
+#: apps/cv_builder/models.py:46
+msgid ""
+"Bordered header box, bulleted list sections, and progress-bar skills. Crisp "
+"and minimal."
+msgstr ""
+
+#: apps/cv_builder/models.py:47
+msgid ""
+"Photo float with definition-list layout: section labels on the left, content "
+"on the right."
+msgstr ""
+
+#: apps/cv_builder/models.py:48
+msgid ""
+"Centered header with single-column timeline design and star-rated languages."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:3
+msgid "Templates"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:272
+#: apps/cv_builder/templates/cv_builder/choose_template.html:423
+msgid "Back to Preview"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:274
+msgid "Choose a Template"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:275
+msgid "Pick a design for"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:280
+#, python-format
+msgid "%(counter)s template available"
+msgid_plural "%(counter)s templates available"
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:293
+msgid "ATS Health"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:308
+msgid "No ATS data yet."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:311
+msgid "Re-run"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:311
+#: apps/cv_builder/templates/cv_builder/choose_template.html:421
+msgid "Run"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:311
+msgid "ATS Scan"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:322
+msgid "JD Match"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:326
+msgid "Paste a job description to check match…"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:328
+msgid "Check Match"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:346
+msgid "Skills Gap Analysis"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:349
+msgid "Paste a job description to find missing skills."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:350
+msgid "Paste a job description for gap analysis…"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:352
+msgid "Analyze Gap"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:368
+msgid "Interview Questions"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:370
+msgid "Predict questions you'll likely face for this role."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:371
+msgid "Paste a job description to predict questions…"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:373
+msgid "Predict Questions"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:387
+msgid "Current"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:408
+msgid "Previewing"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:408
+msgid "Use Template"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:420
+msgid "No templates configured"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:421
+msgid "to load the default templates."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:460
+#: apps/cv_builder/templates/cv_builder/preview.html:706
+msgid "ATS check failed"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:461
+#: apps/cv_builder/templates/cv_builder/preview.html:707
+msgid "Error checking ATS"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:467
+#: apps/cv_builder/templates/cv_builder/choose_template.html:493
+#: apps/cv_builder/templates/cv_builder/choose_template.html:526
+#: apps/cv_builder/templates/cv_builder/preview.html:714
+msgid "Please paste a job description"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:484
+msgid "missing:"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:486
+msgid "JD match failed"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:487
+#: apps/cv_builder/templates/cv_builder/preview.html:753
+msgid "Error checking job match"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:510
+msgid "Strengths:"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:512
+#: apps/cv_builder/templates/cv_builder/preview.html:743
+msgid "Missing:"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:514
+msgid "Quick wins:"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:519
+msgid "Skills gap analysis failed"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:520
+msgid "Error running skills gap"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:546
+msgid "Technical"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:547
+msgid "Behavioral"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:548
+msgid "Culture Fit"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:549
+msgid "No questions generated."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:551
+msgid "Interview question prediction failed"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/choose_template.html:552
+msgid "Error predicting interview questions"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:15
+msgid "Name Your Resume"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:17
+msgid "Using the"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:17
+msgid "template. You can change it again before downloading."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:19
+msgid ""
+"Fill in the basic details to get started. You can choose a template later "
+"when you download the PDF."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:32
+msgid "Resume Title"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:33
+msgid "e.g. Senior Dev Resume 2025"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:40
+msgid "Target Job Title"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:41
+msgid "helps AI tailor content"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:48
+msgid "Resume Language"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:55
+msgid "Back to Dashboard"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/create_resume.html:58
+msgid "Create & Start Editing"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:11
+msgid "My Resumes"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:12
+msgid "Build, manage and export your professional CVs."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:17
+msgid "Import CV"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:22
+msgid "From PDF / Word file"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:27
+msgid "From LinkedIn URL"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:33
+msgid "New Resume"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:66
+#: apps/cv_builder/templates/cv_builder/dashboard.html:190
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:133
+msgid "ATS Score"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:83
+#: apps/cv_builder/templates/cv_builder/dashboard.html:191
+msgid "ATS score not checked yet"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:92
+#: apps/cv_builder/templates/cv_builder/dashboard.html:192
+#: apps/cv_builder/templates/cv_builder/preview.html:607
+#: apps/cv_builder/templates/cv_builder/preview.html:678
+msgid "Public"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:94
+#: apps/cv_builder/templates/cv_builder/dashboard.html:193
+#: apps/cv_builder/templates/cv_builder/preview.html:607
+#: apps/cv_builder/templates/cv_builder/preview.html:681
+msgid "Private"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:101
+#: apps/cv_builder/templates/cv_builder/dashboard.html:194
+msgid "Updated"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:107
+#: apps/cv_builder/templates/cv_builder/dashboard.html:195
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:25
+#: apps/cv_builder/templates/cv_builder/editor/education.html:29
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:29
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:24
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:25
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:39
+#: apps/cv_builder/templates/cv_builder/editor/social.html:32
+#: apps/cv_builder/templates/cv_builder/preview.html:582
+msgid "Edit"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:109
+#: apps/cv_builder/templates/cv_builder/dashboard.html:196
+msgid "Rename"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:117
+#: apps/cv_builder/templates/cv_builder/dashboard.html:197
+msgid "Duplicate"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:139
+#: apps/cv_builder/templates/cv_builder/dashboard.html:200
+msgid "No resumes yet"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:140
+#: apps/cv_builder/templates/cv_builder/dashboard.html:201
+msgid "Create your first professional resume in minutes."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:142
+#: apps/cv_builder/templates/cv_builder/dashboard.html:202
+msgid "Create Resume"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:155
+msgid "Delete CV"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:170
+msgid "Rename CV"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:174
+msgid "CV Title"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:175
+msgid "Enter CV title"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:179
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:100
+msgid "Save"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:189
+#: apps/cv_builder/templates/cv_builder/preview.html:576
+msgid "Draft"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:199
+msgid "Choose template and download PDF"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:203
+#, python-brace-format
+msgid "Delete \\\"{title}\\\"? This action cannot be undone."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:205
+msgid "CV deleted."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:206
+msgid "Network error while deleting."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:207
+msgid "CV title is required."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:208
+msgid "Rename failed."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:209
+msgid "CV renamed."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:210
+msgid "Network error while renaming."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:211
+msgid "Duplicate failed."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:212
+msgid "Could not update CV list."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:213
+msgid "CV duplicated."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:214
+msgid "Network error while duplicating."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:526
+msgid "Import Existing CV"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:534
+msgid ""
+"Upload your existing CV and our AI will automatically extract all your "
+"information - experience, education, skills, and more."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:544
+msgid "Click to choose a file"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:545
+msgid "PDF or Word (.doc / .docx) - max 10 MB"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:554
+msgid ""
+"AI will pre-fill all CV sections. Review and edit everything before "
+"publishing."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:560
+msgid "Import & Parse"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:573
+msgid "Import from LinkedIn"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:581
+msgid ""
+"Paste your public LinkedIn profile URL. Our AI will read and extract your "
+"professional information."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:583
+msgid "LinkedIn Profile URL"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:589
+msgid ""
+"Your profile must be publicly visible. If blocked, export your LinkedIn PDF "
+"and use From PDF instead."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:595
+msgid "Import Profile"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:607
+msgid "Importing..."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:637
+msgid "Parsing..."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:12
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:52
+#: apps/cv_builder/templates/cv_builder/public_resume.html:7
+msgid "Resume"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:17
+msgid "ATS"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:22
+msgid "Jump to section"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:24
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:64
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:9
+msgid "Personal Info"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:25
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:70
+#: apps/cv_builder/templates/cv_builder/editor/education.html:101
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:97
+msgid "Experience"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:26
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:77
+#: apps/cv_builder/templates/cv_builder/editor/education.html:9
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:120
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:95
+#: apps/cv_builder/templates/cv_builder/public_resume.html:96
+msgid "Education"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:27
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:84
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:61
+#: apps/cv_builder/templates/cv_builder/editor/education.html:110
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:10
+#: apps/cv_builder/templates/cv_builder/public_resume.html:112
+msgid "Skills"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:28
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:91
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:7
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:54
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:104
+#: apps/cv_builder/templates/cv_builder/public_resume.html:123
+msgid "Certifications"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:29
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:98
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:66
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:7
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:68
+#: apps/cv_builder/templates/cv_builder/public_resume.html:150
+msgid "Languages"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:30
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:105
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:59
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:7
+#: apps/cv_builder/templates/cv_builder/editor/social.html:62
+#: apps/cv_builder/templates/cv_builder/public_resume.html:134
+msgid "Projects"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:31
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:112
+#: apps/cv_builder/templates/cv_builder/editor/social.html:7
+msgid "Social Links"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:39
+msgid "Export"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:63
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:69
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:76
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:83
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:90
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:97
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:104
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:111
+msgid "Drag to reorder"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:127
+msgid "Choose Template & Export"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:8
+msgid "Professional certifications, licenses, and credentials."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:24
+#: apps/cv_builder/templates/cv_builder/editor/education.html:26
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:26
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:23
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:24
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:38
+#: apps/cv_builder/templates/cv_builder/editor/social.html:31
+#: apps/cv_builder/templates/cv_builder/public_resume.html:141
+msgid "View"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:36
+msgid "Certification"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:37
+msgid "Issuer"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:38
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:56
+msgid "Issue Date"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:39
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:57
+msgid "Expiry Date"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:40
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:58
+msgid "Credential URL"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:49
+msgid "Edit Certification"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:49
+msgid "Add Certification"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:54
+msgid "Certification Name *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:55
+msgid "Issuer *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:64
+#: apps/cv_builder/templates/cv_builder/editor/education.html:106
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:116
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:57
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:71
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:100
+#: apps/cv_builder/templates/cv_builder/editor/social.html:65
+msgid "Cancel Edit"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:67
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:60
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:74
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:107
+#: apps/cv_builder/templates/cv_builder/editor/social.html:68
+msgid "Add"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:10
+msgid "Degrees, diplomas, and academic background."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:45
+msgid "Institution"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:46
+msgid "Degree"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:47
+#: apps/cv_builder/templates/cv_builder/editor/education.html:78
+msgid "Grade / GPA"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:48
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:48
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:38
+msgid "Period"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:49
+msgid "Notes"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:58
+msgid "Edit Education"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:58
+msgid "Add Education"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:64
+msgid "Institution *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:69
+msgid "Degree / Certificate *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:74
+msgid "Field of Study"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:82
+msgid "Start Year"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:86
+msgid "End Year"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:90
+msgid "Description / Notes"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:113
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:123
+msgid "Update Entry"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/education.html:113
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:123
+msgid "Add Entry"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:9
+#: apps/cv_builder/templates/cv_builder/public_resume.html:78
+msgid "Work Experience"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:10
+msgid "Add your work history, most recent first."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:23
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:48
+#: apps/cv_builder/templates/cv_builder/public_resume.html:87
+msgid "Present"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:45
+msgid "Position"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:46
+msgid "Company"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:49
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:92
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:40
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:61
+msgid "Description"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:58
+msgid "Edit Experience"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:58
+msgid "Add Experience"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:64
+msgid "Position / Job Title *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:69
+msgid "Company *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:78
+msgid "Start Date *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:83
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:58
+msgid "End Date"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:87
+msgid "Currently working here"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:94
+msgid "AI Generate"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:100
+msgid "Describe responsibilities & achievements. AI can write this for you."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:111
+msgid "Personal"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:154
+msgid "Please enter the Position/Job Title first."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:174
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:109
+msgid "AI error:"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:176
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:111
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:109
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:190
+#: apps/cv_builder/templates/cv_builder/preview.html:880
+msgid "Network error."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:8
+msgid "Languages you speak and your proficiency level."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:36
+msgid "Proficiency"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:45
+msgid "Edit Language"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:45
+msgid "Add Language"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:50
+msgid "Language *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:51
+msgid "Level *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:10
+msgid "Your contact details and professional profile."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:21
+msgid "Click to change photo"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:33
+msgid "Click to upload"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:62
+msgid "Generate with AI"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:66
+msgid "3-4 sentences about your experience and goals."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:8
+msgid "Highlight personal or professional projects you have worked on."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:36
+msgid "Project Name"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:37
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:55
+msgid "Your Role"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:39
+#: apps/cv_builder/templates/cv_builder/editor/social.html:44
+msgid "URL"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:49
+msgid "Edit Project"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:49
+msgid "Add Project"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:54
+msgid "Project Name *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:56
+msgid "Project URL"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:57
+msgid "Start Date"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:62
+msgid "AI"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:73
+msgid "Social"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:106
+msgid "AI generation failed."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:11
+msgid "Technical and soft skills relevant to your target role."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:14
+msgid "Suggest Skills"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:19
+msgid "Saved Skills"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:21
+#, python-format
+msgid "%(counter)s record"
+msgid_plural "%(counter)s records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:35
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:52
+msgid "Level"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:50
+msgid "Skill"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:51
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:86
+msgid "Category"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:60
+msgid ""
+"No saved skills yet. Use Suggest Skills or add one manually, then you can "
+"view, edit, and delete it here."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:67
+msgid "AI Suggestions — click to fill form"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:76
+msgid "Edit Skill"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:76
+msgid "Add Skill"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:82
+msgid "Skill Name *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:89
+msgid "Level (1–5)"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:160
+msgid "Skill selected. Choose category/level then click Add."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:172
+msgid "Using saved suggestions."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:189
+msgid "No suggestions returned."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/social.html:8
+msgid "LinkedIn, GitHub, portfolio, and other online profiles."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/social.html:43
+msgid "Platform"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/social.html:53
+msgid "Edit Link"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/social.html:53
+msgid "Add Link"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/social.html:58
+msgid "Platform *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/social.html:59
+msgid "URL *"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:571
+msgid "Live Preview"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:588
+msgid "Open CV"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:591
+msgid "PDF"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:594
+msgid "Cover Letter"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:597
+msgid "Translate"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:602
+msgid "Public link"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:603
+msgid "Anyone with the link can view"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:610
+msgid "Link"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:621
+msgid "Full CV document"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:686
+msgid "Network error"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:741
+msgid "Matched:"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:751
+msgid "JD match analysis failed"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:765
+msgid "Cover Letter Generator"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:772
+msgid "Position applying for"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:778
+msgid "Company name"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:779
+msgid "e.g. Google"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:783
+msgid "Job description (optional — improves quality)"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:785
+msgid "Paste the job description here…"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:790
+msgid "Generate"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:795
+msgid "Your Cover Letter"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:814
+msgid "Translate Resume"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:822
+msgid ""
+"AI will create a new copy of this resume with all content translated. The "
+"original stays untouched."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:824
+msgid "Target Language"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:826
+msgid "— Select language —"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:828
+msgid "French"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:829
+msgid "Spanish"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:830
+msgid "German"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:831
+msgid "Turkish"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:832
+msgid "Portuguese"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:833
+msgid "Italian"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:834
+msgid "Dutch"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:835
+msgid "Russian"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:836
+msgid "Chinese – Simplified"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:837
+msgid "Japanese"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:840
+msgid "Translation takes 30-60 seconds."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:846
+msgid "Translate & Create Copy"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:878
+msgid "Cover letter generation failed."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:888
+msgid "Cover letter copied to clipboard!"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/preview.html:894
+msgid "Translating…"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/public_resume.html:34
+msgid "This resume was created with"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/public_resume.html:40
+msgid "Scan to view this resume online"
+msgstr ""
+
+#: apps/cv_builder/views.py:210
+msgid "No file uploaded."
+msgstr ""
+
+#: apps/cv_builder/views.py:215
+msgid "Only PDF and Word (.doc/.docx) files are accepted."
+msgstr ""
+
+#: apps/cv_builder/views.py:233
+msgid "Could not read the file. Make sure it is a valid PDF or Word document."
+msgstr ""
+
+#: apps/cv_builder/views.py:237
+msgid ""
+"The uploaded file appears to be empty or image-only (scanned PDF). Please "
+"use a text-based PDF or Word file."
+msgstr ""
+
+#: apps/cv_builder/views.py:243
+#, python-format
+msgid "AI parsing failed: %(error)s"
+msgstr ""
+
+#: apps/cv_builder/views.py:243
+msgid "Unknown error"
+msgstr ""
+
+#: apps/cv_builder/views.py:709
+msgid "Choose a template to preview your resume."
+msgstr ""
+
+#: apps/cv_builder/views.py:758
+msgid "Please choose a template before download."
+msgstr ""
+
+#: apps/cv_builder/views.py:853
+#, python-format
+msgid "\"%(title)s\" duplicated."
+msgstr ""
+
+#: apps/cv_builder/views.py:883
+#, python-format
+msgid "\"%(title)s\" deleted."
+msgstr ""
+
+#: apps/cv_builder/views.py:894 apps/cv_builder/views.py:895
+msgid "Title is required."
+msgstr ""
+
+#: apps/cv_builder/views.py:902 apps/cv_builder/views.py:903
+msgid "CV renamed successfully."
+msgstr ""
+
+#: apps/cv_builder/views.py:1313
+msgid "Please provide a LinkedIn profile URL."
+msgstr ""
+
+#: apps/cv_builder/views.py:1325
+#, python-format
+msgid "Could not parse LinkedIn profile: %(error)s"
+msgstr ""
+
+#: apps/cv_builder/views.py:1329
+msgid ""
+"LinkedIn profile imported successfully! Review and complete your resume."
+msgstr ""

@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class AuditLog(models.Model):
@@ -16,17 +17,17 @@ class AuditLog(models.Model):
 	USER_DEACTIVATED = 'user_deactivated'
 
 	ACTION_CHOICES = [
-		(LOGIN_SUCCESS, 'Successful Login'),
-		(LOGIN_FAILURE, 'Failed Login'),
-		(LOGIN_LOCKED, 'Account Locked'),
-		(LOGOUT, 'Logout'),
-		(REGISTER, 'Registration'),
-		(USER_CREATED, 'User Created'),
-		(USER_UPDATED, 'User Updated'),
-		(USER_RESET, 'Credentials Reset'),
-		(USER_DELETED, 'User Deleted'),
-		(USER_ACTIVATED, 'User Activated'),
-		(USER_DEACTIVATED, 'User Deactivated'),
+		(LOGIN_SUCCESS, _('Successful Login')),
+		(LOGIN_FAILURE, _('Failed Login')),
+		(LOGIN_LOCKED, _('Account Locked')),
+		(LOGOUT, _('Logout')),
+		(REGISTER, _('Registration')),
+		(USER_CREATED, _('User Created')),
+		(USER_UPDATED, _('User Updated')),
+		(USER_RESET, _('Credentials Reset')),
+		(USER_DELETED, _('User Deleted')),
+		(USER_ACTIVATED, _('User Activated')),
+		(USER_DEACTIVATED, _('User Deactivated')),
 	]
 
 	user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)

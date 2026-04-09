@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from .models import (
     Resume, PersonalInfo, WorkExperience, Education,
     Skill, Certification, Language, Project, SocialLink
@@ -8,20 +9,22 @@ from .models import (
 class ResumeCreateForm(forms.ModelForm):
     class Meta:
         model  = Resume
-        fields = ['title', 'target_job_title']
+        fields = ['title', 'target_job_title', 'language']
         widgets = {
-            'title':            forms.TextInput(attrs={'placeholder': 'e.g. Software Engineer – Google 2025', 'class': 'form-control'}),
-            'target_job_title': forms.TextInput(attrs={'placeholder': 'e.g. Senior Software Engineer', 'class': 'form-control'}),
+            'title':            forms.TextInput(attrs={'placeholder': _('e.g. Software Engineer - Google 2025'), 'class': 'form-control'}),
+            'target_job_title': forms.TextInput(attrs={'placeholder': _('e.g. Senior Software Engineer'), 'class': 'form-control'}),
+            'language':         forms.Select(attrs={'class': 'form-select'}),
         }
 
 
 class ResumeSettingsForm(forms.ModelForm):
     class Meta:
         model  = Resume
-        fields = ['title', 'target_job_title', 'template', 'status', 'is_public']
+        fields = ['title', 'target_job_title', 'language', 'template', 'status', 'is_public']
         widgets = {
             'title':            forms.TextInput(attrs={'class': 'form-control'}),
             'target_job_title': forms.TextInput(attrs={'class': 'form-control'}),
+            'language':         forms.Select(attrs={'class': 'form-select'}),
             'template':         forms.Select(attrs={'class': 'form-select'}),
             'status':           forms.Select(attrs={'class': 'form-select'}),
             'is_public':        forms.CheckboxInput(attrs={'class': 'form-check-input'}),
@@ -32,14 +35,24 @@ class PersonalInfoForm(forms.ModelForm):
     class Meta:
         model  = PersonalInfo
         fields = ['full_name', 'headline', 'summary', 'email', 'phone', 'location', 'website', 'photo']
+        labels = {
+            'full_name': _('Full Name'),
+            'headline': _('Professional Headline'),
+            'summary': _('Professional Summary'),
+            'email': _('Email'),
+            'phone': _('Phone'),
+            'location': _('Location'),
+            'website': _('Website / Portfolio'),
+            'photo': _('Photo'),
+        }
         widgets = {
-            'full_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'John Doe'}),
-            'headline':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Senior Software Engineer'}),
-            'summary':   forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Professional summary...'}),
+            'full_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('John Doe')}),
+            'headline':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Senior Software Engineer')}),
+            'summary':   forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': _('Professional summary...')}),
             'email':     forms.EmailInput(attrs={'class': 'form-control'}),
-            'phone':     forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+1 555 000 0000'}),
-            'location':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'City, Country'}),
-            'website':   forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://yoursite.com'}),
+            'phone':     forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('+249123456789')}),
+            'location':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('City, Country')}),
+            'website':   forms.URLInput(attrs={'class': 'form-control', 'placeholder': _('https://yoursite.com')}),
             'photo':     forms.FileInput(attrs={'class': 'form-control'}),
         }
 

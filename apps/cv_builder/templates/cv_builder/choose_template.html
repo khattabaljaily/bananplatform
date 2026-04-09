@@ -1,5 +1,6 @@
 {% extends 'core/base.html' %}
-{% block title %}Templates – {{ resume.title }}{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Templates" %} – {{ resume.title }}{% endblock %}
 
 {% block content %}
 <style>
@@ -151,6 +152,8 @@
     position: relative;
     overflow: hidden;
     flex: 0 0 auto;
+    direction: ltr;
+    text-align: left;
   }
 
   .tpl-thumb-frame {
@@ -160,6 +163,8 @@
     transform-origin: top left;
     pointer-events: none;
     display: block;
+    position: relative;
+    left: 0;
   }
 
   .tpl-thumb-loading {
@@ -264,15 +269,15 @@
     <div class="tpl-header">
       <div class="tpl-header-copy">
         <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="tpl-back">
-          <i class="fas fa-arrow-left"></i> Back to Preview
+          <i class="fas fa-arrow-left"></i> {% trans "Back to Preview" %}
         </a>
-        <h1>Choose a Template</h1>
-        <p>Pick a design for <strong style="color:var(--text)">{{ resume.title }}</strong></p>
+        <h1>{% trans "Choose a Template" %}</h1>
+        <p>{% trans "Pick a design for" %} <strong style="color:var(--text)">{{ resume.title }}</strong></p>
       </div>
       {% if templates %}
       <div class="tpl-count-badge">
         <i class="fas fa-layer-group"></i>
-        {{ templates|length }} template{{ templates|length|pluralize }} available
+        {% blocktrans count counter=templates|length %}{{ counter }} template available{% plural %}{{ counter }} templates available{% endblocktrans %}
       </div>
       {% endif %}
     </div>
@@ -285,7 +290,7 @@
         <div class="tpl-tools-card h-100">
           <div class="d-flex align-items-center gap-2 mb-2">
             <i class="fas fa-chart-line" style="color:#10b981"></i>
-            <span class="fw-bold" style="color:var(--text);font-size:.9rem">ATS Health</span>
+            <span class="fw-bold" style="color:var(--text);font-size:.9rem">{% trans "ATS Health" %}</span>
             {% if resume.ats_score %}
             <span class="ms-auto fw-bold" style="color:{% if resume.ats_score >= 80 %}#22c55e{% elif resume.ats_score >= 60 %}#f59e0b{% else %}#ef4444{% endif %};font-size:1.1rem">{{ resume.ats_score }}<small class="text-muted fw-normal" style="font-size:.65rem">/100</small></span>
             {% endif %}
@@ -300,10 +305,10 @@
           </div>
           {% endif %}
           {% else %}
-          <p class="small text-muted mb-2" style="font-size:.78rem">No ATS data yet.</p>
+          <p class="small text-muted mb-2" style="font-size:.78rem">{% trans "No ATS data yet." %}</p>
           {% endif %}
           <button class="btn btn-ai py-1 px-3" style="font-size:.78rem" onclick="runATS()">
-            <i class="fas fa-microchip me-1"></i>{% if resume.ats_score %}Re-run{% else %}Run{% endif %} ATS Scan
+            <i class="fas fa-microchip me-1"></i>{% if resume.ats_score %}{% trans "Re-run" %}{% else %}{% trans "Run" %}{% endif %} {% trans "ATS Scan" %}
           </button>
           <span id="ats-loader" class="d-none ms-2"><div class="spinner-border spinner-border-sm" style="color:var(--primary);width:14px;height:14px"></div></span>
         </div>
@@ -314,13 +319,13 @@
         <div class="tpl-tools-card h-100">
           <div class="d-flex align-items-center gap-2 mb-2">
             <i class="fas fa-bullseye" style="color:#8b5cf6"></i>
-            <span class="fw-bold" style="color:var(--text);font-size:.9rem">JD Match</span>
+            <span class="fw-bold" style="color:var(--text);font-size:.9rem">{% trans "JD Match" %}</span>
             <span id="jd-score" class="ms-auto fw-bold d-none" style="color:#a78bfa;font-size:1.1rem"></span>
           </div>
           <form id="jd-form">{% csrf_token %}
-            <textarea id="jd-text" class="form-control tpl-tools-textarea w-100 mb-2" rows="2" placeholder="Paste a job description to check match…"></textarea>
+            <textarea id="jd-text" class="form-control tpl-tools-textarea w-100 mb-2" rows="2" placeholder="{% trans 'Paste a job description to check match…' %}"></textarea>
             <button type="button" class="btn btn-ai py-1 px-3" style="font-size:.78rem" onclick="runJDMatch()">
-              <i class="fas fa-percent me-1"></i> Check Match
+              <i class="fas fa-percent me-1"></i> {% trans "Check Match" %}
             </button>
             <span id="jd-loader" class="d-none ms-2"><div class="spinner-border spinner-border-sm" style="color:var(--primary);width:14px;height:14px"></div></span>
           </form>
@@ -338,13 +343,13 @@
         <div class="tpl-tools-card h-100">
           <div class="d-flex align-items-center gap-2 mb-2">
             <i class="fas fa-ruler-combined" style="color:#f59e0b"></i>
-            <span class="fw-bold" style="color:var(--text);font-size:.9rem">Skills Gap Analysis</span>
+            <span class="fw-bold" style="color:var(--text);font-size:.9rem">{% trans "Skills Gap Analysis" %}</span>
             <span id="gap-score" class="ms-auto fw-bold d-none" style="color:#f59e0b;font-size:1.1rem"></span>
           </div>
-          <p style="color:var(--text-muted);font-size:.78rem;margin-bottom:.6rem">Paste a job description to find missing skills.</p>
-          <textarea id="gap-jd-text" class="form-control tpl-tools-textarea w-100 mb-2" rows="2" placeholder="Paste a job description for gap analysis…"></textarea>
+          <p style="color:var(--text-muted);font-size:.78rem;margin-bottom:.6rem">{% trans "Paste a job description to find missing skills." %}</p>
+          <textarea id="gap-jd-text" class="form-control tpl-tools-textarea w-100 mb-2" rows="2" placeholder="{% trans 'Paste a job description for gap analysis…' %}"></textarea>
           <button type="button" class="btn btn-ai py-1 px-3" style="font-size:.78rem" onclick="runSkillsGap()">
-            <i class="fas fa-ruler-combined me-1"></i> Analyze Gap
+            <i class="fas fa-ruler-combined me-1"></i> {% trans "Analyze Gap" %}
           </button>
           <span id="gap-loader" class="d-none ms-2"><div class="spinner-border spinner-border-sm" style="color:var(--primary);width:14px;height:14px"></div></span>
           <div id="gap-result" class="d-none mt-2">
@@ -360,12 +365,12 @@
         <div class="tpl-tools-card h-100">
           <div class="d-flex align-items-center gap-2 mb-2">
             <i class="fas fa-comments" style="color:#38bdf8"></i>
-            <span class="fw-bold" style="color:var(--text);font-size:.9rem">Interview Questions</span>
+            <span class="fw-bold" style="color:var(--text);font-size:.9rem">{% trans "Interview Questions" %}</span>
           </div>
-          <p style="color:var(--text-muted);font-size:.78rem;margin-bottom:.6rem">Predict questions you'll likely face for this role.</p>
-          <textarea id="iq-jd-text" class="form-control tpl-tools-textarea w-100 mb-2" rows="2" placeholder="Paste a job description to predict questions…"></textarea>
+          <p style="color:var(--text-muted);font-size:.78rem;margin-bottom:.6rem">{% trans "Predict questions you'll likely face for this role." %}</p>
+          <textarea id="iq-jd-text" class="form-control tpl-tools-textarea w-100 mb-2" rows="2" placeholder="{% trans 'Paste a job description to predict questions…' %}"></textarea>
           <button type="button" class="btn btn-ai py-1 px-3" style="font-size:.78rem" onclick="runInterviewQs()">
-            <i class="fas fa-comments me-1"></i> Predict Questions
+            <i class="fas fa-comments me-1"></i> {% trans "Predict Questions" %}
           </button>
           <span id="iq-loader" class="d-none ms-2"><div class="spinner-border spinner-border-sm" style="color:var(--primary);width:14px;height:14px"></div></span>
           <div id="iq-result" class="d-none mt-2" style="max-height:220px;overflow-y:auto"></div>
@@ -379,7 +384,7 @@
       {% for tpl in templates %}
 
       <div class="tpl-card {% if resume.template.pk == tpl.pk %}tpl-active{% endif %}">
-        <span class="tpl-active-ribbon"><i class="fas fa-check me-1"></i>Current</span>
+        <span class="tpl-active-ribbon"><i class="fas fa-check me-1"></i>{% trans "Current" %}</span>
 
         <!-- Thumbnail -->
         <div class="tpl-thumb" data-thumb>
@@ -393,14 +398,14 @@
         <!-- Card body -->
         <div class="tpl-card-body">
           <div class="tpl-card-meta">
-            <h5>{{ tpl.name }}</h5>
-            {% if tpl.description %}<p>{{ tpl.description }}</p>{% endif %}
+            <h5>{{ tpl.translated_name }}</h5>
+            {% if tpl.translated_description %}<p>{{ tpl.translated_description }}</p>{% endif %}
           </div>
           <div class="tpl-card-actions">
             <a href="{% url 'cv_builder:preview_resume_with_template' resume.pk tpl.pk %}"
                class="btn {% if resume.template.pk == tpl.pk %}btn-primary{% else %}btn-outline-secondary{% endif %}">
               <i class="fas fa-eye me-1"></i>
-              {% if resume.template.pk == tpl.pk %}Previewing{% else %}Use Template{% endif %}
+              {% if resume.template.pk == tpl.pk %}{% trans "Previewing" %}{% else %}{% trans "Use Template" %}{% endif %}
             </a>
           </div>
         </div>
@@ -412,10 +417,10 @@
     {% else %}
     <div class="tpl-empty">
       <i class="fas fa-layer-group d-block"></i>
-      <h5 class="fw-bold mb-2" style="color:var(--text)">No templates configured</h5>
-      <p class="mb-4">Run <code>python manage.py seed_cv_templates</code> to load the default templates.</p>
+      <h5 class="fw-bold mb-2" style="color:var(--text)">{% trans "No templates configured" %}</h5>
+      <p class="mb-4">{% trans "Run" %} <code>python manage.py seed_cv_templates</code> {% trans "to load the default templates." %}</p>
       <a href="{% url 'cv_builder:preview_resume' resume.pk %}" class="btn btn-primary py-2 px-4">
-        <i class="fas fa-arrow-left me-2"></i>Back to Preview
+        <i class="fas fa-arrow-left me-2"></i>{% trans "Back to Preview" %}
       </a>
     </div>
     {% endif %}
@@ -452,14 +457,14 @@
       });
       const data = await resp.json();
       if(data.ok) location.reload();
-      else showStatus(data.error || 'ATS check failed', true);
-    } catch(e){ showStatus('Error checking ATS', true); }
+      else showStatus(data.error || '{% trans "ATS check failed" %}', true);
+    } catch(e){ showStatus('{% trans "Error checking ATS" %}', true); }
     finally{ if(loader) loader.classList.add('d-none'); }
   };
 
   window.runJDMatch = async function(){
     const jd = document.getElementById('jd-text')?.value.trim();
-    if(!jd){ showStatus('Please paste a job description', true); return; }
+    if(!jd){ showStatus('{% trans "Please paste a job description" %}', true); return; }
     const loader = document.getElementById('jd-loader');
     const scoreEl = document.getElementById('jd-score');
     const detailEl = document.getElementById('jd-detail');
@@ -476,16 +481,16 @@
         if(scoreEl){ scoreEl.textContent = (m.match_score||0)+'%'; scoreEl.classList.remove('d-none'); }
         let html = '';
         if(m.matched_keywords?.length) html += `<span class="text-success">✓ ${m.matched_keywords.slice(0,4).join(', ')}</span>`;
-        if(m.missing_keywords?.length) html += ` &nbsp;<span class="text-danger">✗ missing: ${m.missing_keywords.slice(0,3).join(', ')}</span>`;
+        if(m.missing_keywords?.length) html += ` &nbsp;<span class="text-danger">✗ {% trans "missing:" %} ${m.missing_keywords.slice(0,3).join(', ')}</span>`;
         if(detailEl) detailEl.innerHTML = html;
-      } else { showStatus(data.error || 'JD match failed', true); }
-    } catch(e){ showStatus('Error checking job match', true); }
+      } else { showStatus(data.error || '{% trans "JD match failed" %}', true); }
+    } catch(e){ showStatus('{% trans "Error checking job match" %}', true); }
     finally{ if(loader) loader.classList.add('d-none'); }
   };
 
   window.runSkillsGap = async function(){
     const jd = document.getElementById('gap-jd-text')?.value.trim();
-    if(!jd){ showStatus('Please paste a job description', true); return; }
+    if(!jd){ showStatus('{% trans "Please paste a job description" %}', true); return; }
     const loader = document.getElementById('gap-loader');
     const result = document.getElementById('gap-result');
     const scoreEl = document.getElementById('gap-score');
@@ -502,23 +507,23 @@
         if(scoreEl){ scoreEl.textContent = (g.match_score||0)+'%'; scoreEl.classList.remove('d-none'); }
         let strongHtml = '', missingHtml = '', winsHtml = '';
         if(g.strong_areas?.length)
-          strongHtml = `<div class="mb-1"><span class="text-success fw-semibold" style="font-size:.75rem">✓ Strengths: </span><span style="font-size:.75rem;color:var(--text-muted)">${g.strong_areas.join(', ')}</span></div>`;
+          strongHtml = `<div class="mb-1"><span class="text-success fw-semibold" style="font-size:.75rem">✓ {% trans "Strengths:" %} </span><span style="font-size:.75rem;color:var(--text-muted)">${g.strong_areas.join(', ')}</span></div>`;
         if(g.gap_skills?.length)
-          missingHtml = `<div class="mb-1"><span class="text-danger fw-semibold" style="font-size:.75rem">✗ Missing: </span><span style="font-size:.75rem;color:var(--text-muted)">${g.gap_skills.join(', ')}</span></div>`;
+          missingHtml = `<div class="mb-1"><span class="text-danger fw-semibold" style="font-size:.75rem">✗ {% trans "Missing:" %} </span><span style="font-size:.75rem;color:var(--text-muted)">${g.gap_skills.join(', ')}</span></div>`;
         if(g.quick_wins?.length)
-          winsHtml = `<div><span class="fw-semibold" style="font-size:.75rem;color:#f59e0b">⚡ Quick wins: </span><span style="font-size:.75rem;color:var(--text-muted)">${g.quick_wins.join(', ')}</span></div>`;
+          winsHtml = `<div><span class="fw-semibold" style="font-size:.75rem;color:#f59e0b">⚡ {% trans "Quick wins:" %} </span><span style="font-size:.75rem;color:var(--text-muted)">${g.quick_wins.join(', ')}</span></div>`;
         document.getElementById('gap-strong').innerHTML = strongHtml;
         document.getElementById('gap-missing').innerHTML = missingHtml;
         document.getElementById('gap-wins').innerHTML = winsHtml;
         result.classList.remove('d-none');
-      } else { showStatus(data.error || 'Skills gap analysis failed', true); }
-    } catch(e){ showStatus('Error running skills gap', true); }
+      } else { showStatus(data.error || '{% trans "Skills gap analysis failed" %}', true); }
+    } catch(e){ showStatus('{% trans "Error running skills gap" %}', true); }
     finally{ loader.classList.add('d-none'); }
   };
 
   window.runInterviewQs = async function(){
     const jd = document.getElementById('iq-jd-text')?.value.trim();
-    if(!jd){ showStatus('Please paste a job description', true); return; }
+    if(!jd){ showStatus('{% trans "Please paste a job description" %}', true); return; }
     const loader = document.getElementById('iq-loader');
     const result = document.getElementById('iq-result');
     loader.classList.remove('d-none');
@@ -538,13 +543,13 @@
             + items.map(item => `<div class="mb-1" style="font-size:.75rem"><span class="text-info">•</span> <span style="color:var(--text)">${item.question}</span><br><span style="color:var(--text-muted);font-size:.7rem">💡 ${item.tip}</span></div>`).join('')
             + '</div>';
         };
-        html += renderGroup('Technical', q.technical, '#38bdf8');
-        html += renderGroup('Behavioral', q.behavioral, '#a78bfa');
-        html += renderGroup('Culture Fit', q.culture_fit, '#34d399');
-        result.innerHTML = html || '<p style="font-size:.78rem;color:var(--text-muted)">No questions generated.</p>';
+        html += renderGroup('{% trans "Technical" %}', q.technical, '#38bdf8');
+        html += renderGroup('{% trans "Behavioral" %}', q.behavioral, '#a78bfa');
+        html += renderGroup('{% trans "Culture Fit" %}', q.culture_fit, '#34d399');
+        result.innerHTML = html || '<p style="font-size:.78rem;color:var(--text-muted)">{% trans "No questions generated." %}</p>';
         result.classList.remove('d-none');
-      } else { showStatus(data.error || 'Interview question prediction failed', true); }
-    } catch(e){ showStatus('Error predicting interview questions', true); }
+      } else { showStatus(data.error || '{% trans "Interview question prediction failed" %}', true); }
+    } catch(e){ showStatus('{% trans "Error predicting interview questions" %}', true); }
     finally{ loader.classList.add('d-none'); }
   };
 })();

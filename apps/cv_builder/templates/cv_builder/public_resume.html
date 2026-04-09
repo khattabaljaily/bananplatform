@@ -1,10 +1,10 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ resume.language|default:LANGUAGE_CODE }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ personal.full_name|default:resume.title }} – Resume</title>
+<title>{{ personal.full_name|default:resume.title }} – {% trans "Resume" %}</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,13 +31,13 @@
 <body>
 
 <div class="top-bar">
-  <i class="fas fa-file-alt me-1"></i> This resume was created with <a href="/">ENJAZPLATFORM CV Builder</a>
+  <i class="fas fa-file-alt me-1"></i> {% trans "This resume was created with" %} <a href="/">ENJAZPLATFORM CV Builder</a>
 </div>
 
 {% if resume.is_public %}
 <div style="text-align:center;padding:10px;background:#f5f0ff">
-  <img src="{% url 'cv_builder:public_resume_qr' resume.slug %}" alt="QR Code" style="width:80px;height:80px">
-  <p style="font-size:.72rem;color:#6c3fc5;margin:.25rem 0 0">Scan to view this resume online</p>
+  <img src="{% url 'cv_builder:public_resume_qr' resume.slug %}" alt="{% trans 'QR Code' %}" style="width:80px;height:80px">
+  <p style="font-size:.72rem;color:#6c3fc5;margin:.25rem 0 0">{% trans "Scan to view this resume online" %}</p>
 </div>
 {% endif %}
 
@@ -69,13 +69,13 @@
       {% endif %}
     </div>
     {% if personal.summary %}
-    <div class="section-title">Professional Summary</div>
+    <div class="section-title">{% trans "Professional Summary" %}</div>
     <p style="color:#333;font-size:.875rem;line-height:1.6">{{ personal.summary }}</p>
     {% endif %}
     {% endif %}
 
     {% if experiences %}
-    <div class="section-title">Work Experience</div>
+    <div class="section-title">{% trans "Work Experience" %}</div>
     {% for exp in experiences %}
     <div style="margin-bottom:12px">
       <div class="item-header">
@@ -84,7 +84,7 @@
           <span class="item-sub"> @ {{ exp.company }}</span>
           {% if exp.location %}<span class="item-dates"> · {{ exp.location }}</span>{% endif %}
         </div>
-        <span class="item-dates">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</span>
+        <span class="item-dates">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}{% trans "Present" %}{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</span>
       </div>
       {% if exp.description %}<div class="item-desc">{{ exp.description }}</div>{% endif %}
     </div>
@@ -93,7 +93,7 @@
     {% endif %}
 
     {% if educations %}
-    <div class="section-title">Education</div>
+    <div class="section-title">{% trans "Education" %}</div>
     {% for edu in educations %}
     <div style="margin-bottom:10px">
       <div class="item-header">
@@ -109,7 +109,7 @@
     {% endif %}
 
     {% if skills %}
-    <div class="section-title">Skills</div>
+    <div class="section-title">{% trans "Skills" %}</div>
     {% regroup skills by get_category_display as skill_groups %}
     {% for group in skill_groups %}
     <div style="margin-bottom:8px">
@@ -120,7 +120,7 @@
     {% endif %}
 
     {% if certifications %}
-    <div class="section-title">Certifications</div>
+    <div class="section-title">{% trans "Certifications" %}</div>
     {% for cert in certifications %}
     <div style="margin-bottom:6px;font-size:.875rem">
       <span style="font-weight:700">{{ cert.name }}</span>
@@ -131,14 +131,14 @@
     {% endif %}
 
     {% if projects %}
-    <div class="section-title">Projects</div>
+    <div class="section-title">{% trans "Projects" %}</div>
     {% for proj in projects %}
     <div style="margin-bottom:10px">
       <div class="item-header">
         <div>
           <span class="item-title">{{ proj.name }}</span>
           {% if proj.role %}<span class="item-sub"> · {{ proj.role }}</span>{% endif %}
-          {% if proj.url %}<a href="{{ proj.url }}" target="_blank" style="color:#6c3fc5;font-size:.8rem;margin-left:8px"><i class="fas fa-external-link me-1"></i>View</a>{% endif %}
+          {% if proj.url %}<a href="{{ proj.url }}" target="_blank" style="color:#6c3fc5;font-size:.8rem;margin-left:8px"><i class="fas fa-external-link me-1"></i>{% trans "View" %}</a>{% endif %}
         </div>
       </div>
       {% if proj.description %}<div class="item-desc">{{ proj.description }}</div>{% endif %}
@@ -147,7 +147,7 @@
     {% endif %}
 
     {% if languages %}
-    <div class="section-title">Languages</div>
+    <div class="section-title">{% trans "Languages" %}</div>
     {% for lang in languages %}
     <span class="lang-chip">{{ lang.name }} <span style="color:#aaa">({{ lang.get_level_display }})</span></span>
     {% endfor %}

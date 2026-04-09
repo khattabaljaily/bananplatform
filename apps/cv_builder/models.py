@@ -2,6 +2,7 @@ import uuid
 from django.db import models
 from django.contrib.auth import get_user_model
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 
 User = get_user_model()
 
@@ -24,6 +25,30 @@ class ResumeTemplate(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def translated_name(self):
+        slug_map = {
+            'modern': _('Modern'),
+            'executive': _('Executive'),
+            'classic': _('Classic'),
+            'clean': _('Clean'),
+            'sidebar': _('Sidebar'),
+            'timeline': _('Timeline'),
+        }
+        return slug_map.get(self.slug, self.name)
+
+    @property
+    def translated_description(self):
+        desc_map = {
+            'modern': _('A clean, modern resume with a purple accent color. ATS-friendly layout.'),
+            'executive': _('A polished executive resume with a structured side panel and ATS-friendly layout.'),
+            'classic': _('Traditional layout with photo, narrow section-label column on the left, and progress-bar skills.'),
+            'clean': _('Bordered header box, bulleted list sections, and progress-bar skills. Crisp and minimal.'),
+            'sidebar': _('Photo float with definition-list layout: section labels on the left, content on the right.'),
+            'timeline': _('Centered header with single-column timeline design and star-rated languages.'),
+        }
+        return desc_map.get(self.slug, self.description)
+
 
 # ─────────────────────────────────────────────────────
 #  Resume (السيرة الذاتية الرئيسية)
@@ -37,10 +62,17 @@ class Resume(models.Model):
         (STATUS_COMPLETE, 'Complete'),
         (STATUS_ARCHIVED, 'Archived'),
     ]
+    LANG_EN = 'en'
+    LANG_AR = 'ar'
+    LANGUAGE_CHOICES = [
+        (LANG_EN, _('English')),
+        (LANG_AR, _('Arabic')),
+    ]
 
     user             = models.ForeignKey(User, on_delete=models.CASCADE, related_name='resumes')
     title            = models.CharField(max_length=120, help_text='Internal name, e.g. "Software Engineer – Google"')
     target_job_title = models.CharField(max_length=120, blank=True)
+    language         = models.CharField(max_length=2, choices=LANGUAGE_CHOICES, default=LANG_EN, db_index=True)
     template         = models.ForeignKey(ResumeTemplate, on_delete=models.SET_NULL, null=True, blank=True)
     status           = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT)
     ats_score        = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -71,6 +103,10 @@ class Resume(models.Model):
 
     def __str__(self):
         return f"{self.user} – {self.title}"
+
+    @property
+    def is_rtl(self):
+        return self.language == self.LANG_AR
 
     @property
     def completion_pct(self):

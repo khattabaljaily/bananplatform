@@ -1,12 +1,13 @@
 {% extends 'cv_builder/editor/base_editor.html' %}
+{% load i18n %}
 {% block title %}Education – {{ resume.title }}{% endblock %}
 
 {% block editor_content %}
 <div class="editor-section-card">
 
   <div class="mb-4">
-    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-graduation-cap me-2" style="color:var(--primary)"></i>Education</h5>
-    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Degrees, diplomas, and academic background.</p>
+    <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-graduation-cap me-2" style="color:var(--primary)"></i>{% trans "Education" %}</h5>
+    <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">{% trans "Degrees, diplomas, and academic background." %}</p>
   </div>
 
   {% if educations %}
@@ -22,15 +23,15 @@
           <p class="entry-card-dates">{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% endif %}</p>
         </div>
         <div class="d-flex align-items-center gap-1">
-          <button type="button" class="btn-view-entry" onclick="openViewById('edu-{{ edu.pk }}')" title="View">
+          <button type="button" class="btn-view-entry" onclick="openViewById('edu-{{ edu.pk }}')" title="{% trans 'View' %}">
             <i class="fas fa-eye"></i>
           </button>
-          <a href="{% url 'cv_builder:edit_education' resume.pk %}?edit={{ edu.pk }}" class="btn-delete-entry" title="Edit">
+          <a href="{% url 'cv_builder:edit_education' resume.pk %}?edit={{ edu.pk }}" class="btn-delete-entry" title="{% trans 'Edit' %}">
             <i class="fas fa-pen"></i>
           </a>
           <form method="post" action="{% url 'cv_builder:delete_education' resume.pk edu.pk %}">
             {% csrf_token %}
-            <button type="button" class="btn-delete-entry" onclick="openDeleteModal(this)" data-label="{{ edu.degree }}" title="Delete">
+            <button type="button" class="btn-delete-entry" onclick="openDeleteModal(this)" data-label="{{ edu.degree }}" title="{% trans 'Delete' %}">
               <i class="fas fa-trash-alt"></i>
             </button>
           </form>
@@ -41,11 +42,11 @@
     <div id="view-data-edu-{{ edu.pk }}" class="d-none"
          data-title="{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}">
       <div class="row g-3">
-        <div class="col-12 col-sm-6"><span class="cv-label d-block">Institution</span><span>{{ edu.institution }}</span></div>
-        <div class="col-12 col-sm-6"><span class="cv-label d-block">Degree</span><span>{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</span></div>
-        {% if edu.grade %}<div class="col-6"><span class="cv-label d-block">Grade / GPA</span><span>{{ edu.grade }}</span></div>{% endif %}
-        <div class="col-6"><span class="cv-label d-block">Period</span><span>{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% endif %}</span></div>
-        {% if edu.description %}<div class="col-12"><span class="cv-label d-block">Notes</span><p style="font-size:.88rem;white-space:pre-line;margin:0">{{ edu.description }}</p></div>{% endif %}
+        <div class="col-12 col-sm-6"><span class="cv-label d-block">{% trans "Institution" %}</span><span>{{ edu.institution }}</span></div>
+        <div class="col-12 col-sm-6"><span class="cv-label d-block">{% trans "Degree" %}</span><span>{{ edu.degree }}{% if edu.field %} in {{ edu.field }}{% endif %}</span></div>
+        {% if edu.grade %}<div class="col-6"><span class="cv-label d-block">{% trans "Grade / GPA" %}</span><span>{{ edu.grade }}</span></div>{% endif %}
+        <div class="col-6"><span class="cv-label d-block">{% trans "Period" %}</span><span>{% if edu.start_date %}{{ edu.start_date|date:"Y" }}{% endif %}{% if edu.end_date %} – {{ edu.end_date|date:"Y" }}{% endif %}</span></div>
+        {% if edu.description %}<div class="col-12"><span class="cv-label d-block">{% trans "Notes" %}</span><p style="font-size:.88rem;white-space:pre-line;margin:0">{{ edu.description }}</p></div>{% endif %}
       </div>
     </div>
     {% endfor %}
@@ -54,39 +55,39 @@
   {% endif %}
 
   <div class="form-section">
-    <p class="form-section-title">{% if editing %}Edit Education{% else %}Add Education{% endif %}</p>
+    <p class="form-section-title">{% if editing %}{% trans "Edit Education" %}{% else %}{% trans "Add Education" %}{% endif %}</p>
     <form method="post">
       {% csrf_token %}
       {% if editing %}<input type="hidden" name="item_id" value="{{ editing.pk }}">{% endif %}
       <div class="row g-3">
         <div class="col-12 col-sm-6">
-          <label class="cv-label">Institution *</label>
+          <label class="cv-label">{% trans "Institution *" %}</label>
           {{ form.institution }}
           {% if form.institution.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.institution.errors.0 }}</div>{% endif %}
         </div>
         <div class="col-12 col-sm-6">
-          <label class="cv-label">Degree / Certificate *</label>
+          <label class="cv-label">{% trans "Degree / Certificate *" %}</label>
           {{ form.degree }}
           {% if form.degree.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.degree.errors.0 }}</div>{% endif %}
         </div>
         <div class="col-12 col-sm-6">
-          <label class="cv-label">Field of Study</label>
+          <label class="cv-label">{% trans "Field of Study" %}</label>
           {{ form.field }}
         </div>
         <div class="col-12 col-sm-6">
-          <label class="cv-label">Grade / GPA</label>
+          <label class="cv-label">{% trans "Grade / GPA" %}</label>
           {{ form.grade }}
         </div>
         <div class="col-6 col-sm-3">
-          <label class="cv-label">Start Year</label>
+          <label class="cv-label">{% trans "Start Year" %}</label>
           {{ form.start_date }}
         </div>
         <div class="col-6 col-sm-3">
-          <label class="cv-label">End Year</label>
+          <label class="cv-label">{% trans "End Year" %}</label>
           {{ form.end_date }}
         </div>
         <div class="col-12 col-sm-6">
-          <label class="cv-label">Description / Notes</label>
+          <label class="cv-label">{% trans "Description / Notes" %}</label>
           {{ form.description }}
         </div>
       </div>
@@ -97,19 +98,19 @@
 
       <div class="editor-actions">
         <a href="{% url 'cv_builder:edit_experience' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
-          <i class="fas fa-arrow-left me-1"></i>Experience
+          <i class="fas fa-arrow-left me-1"></i>{% trans "Experience" %}
         </a>
         <div class="d-flex gap-2">
           {% if editing %}
           <a href="{% url 'cv_builder:edit_education' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
-            Cancel Edit
+            {% trans "Cancel Edit" %}
           </a>
           {% endif %}
           <a href="{% url 'cv_builder:edit_skills' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
-            Skills <i class="fas fa-arrow-right ms-1"></i>
+            {% trans "Skills" %} <i class="fas fa-arrow-right ms-1"></i>
           </a>
           <button type="submit" class="btn btn-sm btn-primary py-2" style="border-radius:6px">
-            <i class="fas {% if editing %}fa-check{% else %}fa-plus{% endif %} me-1"></i>{% if editing %}Update Entry{% else %}Add Entry{% endif %}
+            <i class="fas {% if editing %}fa-check{% else %}fa-plus{% endif %} me-1"></i>{% if editing %}{% trans "Update Entry" %}{% else %}{% trans "Add Entry" %}{% endif %}
           </button>
         </div>
       </div>

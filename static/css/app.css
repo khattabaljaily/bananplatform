@@ -123,6 +123,17 @@ body {
   color: var(--text);
 }
 
+html[dir="rtl"] .dropdown-toggle,
+html[dir="rtl"] .dropdown-item,
+html[dir="rtl"] .dropdown-menu {
+  text-align: right;
+}
+
+html[dir="rtl"] .dropdown-menu[data-bs-popper] {
+  right: 0;
+  left: auto;
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);

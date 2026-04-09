@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 {% block title %}New Resume – CV Builder{% endblock %}
 
 {% block content %}
@@ -11,11 +12,11 @@
         <div style="width:60px;height:60px;background:rgba(108,63,197,.1);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem">
           <i class="fas fa-file-pen" style="font-size:1.5rem;color:var(--primary)"></i>
         </div>
-        <h2 class="fw-bold" style="color:var(--text)">Name Your Resume</h2>
+        <h2 class="fw-bold" style="color:var(--text)">{% trans "Name Your Resume" %}</h2>
         {% if template %}
-        <p style="color:var(--text-muted)">Using the <strong style="color:var(--primary)">{{ template.name }}</strong> template. You can change it again before downloading.</p>
+        <p style="color:var(--text-muted)">{% trans "Using the" %} <strong style="color:var(--primary)">{{ template.translated_name }}</strong> {% trans "template. You can change it again before downloading." %}</p>
         {% else %}
-        <p style="color:var(--text-muted)">Fill in the basic details to get started. You can choose a template later when you download the PDF.</p>
+        <p style="color:var(--text-muted)">{% trans "Fill in the basic details to get started. You can choose a template later when you download the PDF." %}</p>
         {% endif %}
       </div>
 
@@ -28,27 +29,33 @@
           {% endif %}
 
           <div class="mb-3">
-            <label class="form-label fw-bold" style="color:var(--text)">Resume Title *
-              <span style="color:var(--text-muted);font-weight:400;font-size:.85rem"> (e.g. "Senior Dev Resume 2025")</span>
+            <label class="form-label fw-bold" style="color:var(--text)">{% trans "Resume Title" %} *
+              <span style="color:var(--text-muted);font-weight:400;font-size:.85rem"> ({% trans "e.g. Senior Dev Resume 2025" %})</span>
             </label>
             {{ form.title }}
             {% if form.title.errors %}<div class="text-danger mt-1" style="font-size:.85rem">{{ form.title.errors.0 }}</div>{% endif %}
           </div>
 
           <div class="mb-4">
-            <label class="form-label fw-bold" style="color:var(--text)">Target Job Title *
-              <span style="color:var(--text-muted);font-weight:400;font-size:.85rem"> (helps AI tailor content)</span>
+            <label class="form-label fw-bold" style="color:var(--text)">{% trans "Target Job Title" %} *
+              <span style="color:var(--text-muted);font-weight:400;font-size:.85rem"> ({% trans "helps AI tailor content" %})</span>
             </label>
             {{ form.target_job_title }}
             {% if form.target_job_title.errors %}<div class="text-danger mt-1" style="font-size:.85rem">{{ form.target_job_title.errors.0 }}</div>{% endif %}
           </div>
 
+          <div class="mb-4">
+            <label class="form-label fw-bold" style="color:var(--text)">{% trans "Resume Language" %}</label>
+            {{ form.language }}
+            {% if form.language.errors %}<div class="text-danger mt-1" style="font-size:.85rem">{{ form.language.errors.0 }}</div>{% endif %}
+          </div>
+
           <div class="d-flex gap-2 justify-content-between">
             <a href="{% url 'cv_builder:dashboard' %}" class="btn py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-              <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+              <i class="fas fa-arrow-left me-1"></i>{% trans "Back to Dashboard" %}
             </a>
             <button type="submit" class="btn btn-primary py-2 px-4">
-              Create &amp; Start Editing <i class="fas fa-arrow-right ms-2"></i>
+              {% trans "Create & Start Editing" %} <i class="fas fa-arrow-right ms-2"></i>
             </button>
           </div>
         </form>

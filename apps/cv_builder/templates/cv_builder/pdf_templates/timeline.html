@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% if resume.language == 'ar' %}ar{% else %}en{% endif %}" dir="{% if resume.language == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=794">
@@ -28,6 +28,12 @@
     background: #ffffff;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+    text-align: left;
+  }
+
+  html[dir="rtl"] body {
+    direction: rtl;
+    text-align: right;
   }
 
   /* ========== HEADER SECTION ========== */
@@ -425,6 +431,31 @@
   /* Small spacing helpers */
   .mt-1 { margin-top: 4px; }
   .mb-1 { margin-bottom: 4px; }
+
+  html[dir="rtl"] .summary-card {
+    border-left: 0;
+    border-right: 4px solid #0f172a;
+  }
+
+  html[dir="rtl"] .timeline {
+    padding-left: 0;
+    padding-right: 32px;
+  }
+
+  html[dir="rtl"] .timeline::before {
+    left: auto;
+    right: 8px;
+  }
+
+  html[dir="rtl"] .timeline-item::before {
+    left: auto;
+    right: -32px;
+  }
+
+  html[dir="rtl"] .lang-level-text {
+    margin-left: 0;
+    margin-right: 8px;
+  }
 </style>
 </head>
 <body>

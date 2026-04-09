@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% if resume.language == 'ar' %}ar{% else %}en{% endif %}" dir="{% if resume.language == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=794">
@@ -28,6 +28,12 @@
     line-height: 1.52;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+    text-align: left;
+  }
+
+  html[dir="rtl"] body {
+    direction: rtl;
+    text-align: right;
   }
 
   /* Typography scale */
@@ -319,6 +325,19 @@
       background: #f1f5f9;
       -webkit-print-color-adjust: exact;
     }
+  }
+
+  html[dir="rtl"] .contact-bar {
+    justify-content: flex-start;
+  }
+
+  html[dir="rtl"] .skill-row {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+
+  html[dir="rtl"] .cert-row {
+    flex-direction: row-reverse;
   }
 </style>
 </head>

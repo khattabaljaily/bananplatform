@@ -31,6 +31,8 @@ def log_action(request, user, action, details=''):
 @require_http_methods(['GET', 'POST'])
 def login_view(request):
 	if request.user.is_authenticated:
+		if request.user.is_superuser:
+			return redirect('core:admin_dashboard')
 		return redirect('core:home')
 
 	next_url = request.GET.get('next') or request.POST.get('next') or ''
@@ -47,6 +49,8 @@ def login_view(request):
 			elif user_obj.check_password(password):
 				login(request, user_obj, backend='django.contrib.auth.backends.ModelBackend')
 				log_action(request, user_obj, AuditLog.LOGIN_SUCCESS)
+				if user_obj.is_superuser:
+					return redirect(next_url or 'core:admin_dashboard')
 				return redirect(next_url or 'core:home')
 			else:
 				log_action(request, user_obj, AuditLog.LOGIN_FAILURE, 'Wrong password')

@@ -12,16 +12,29 @@ class LoginRequiredMiddleware:
         _exempt = (
             '/auth/login/',
             '/auth/register/',
-            '/auth/password-reset/',  # covers all sub-paths
-            f'/{settings.SECRET_URL_PREFIX}/',  # Django admin handles its own auth
+            '/auth/password-reset/',
+            '/i18n/',
+            f'/{settings.SECRET_URL_PREFIX}/',
             '/static/',
             '/media/',
-            '/cv/public/',  # public resume sharing
+            '/cv/public/',
         )
         if any(path.startswith(p) for p in _exempt):
             return self.get_response(request)
 
         if not request.user.is_authenticated:
             return redirect(f"{reverse('accounts:login')}?next={path}")
+
+        if request.user.is_superuser:
+            superuser_dashboard = reverse('core:admin_dashboard')
+            allowed_for_superuser = (
+                superuser_dashboard,
+                '/auth/admin/',
+                '/auth/logout/',
+                '/i18n/',
+                f'/{settings.SECRET_URL_PREFIX}/',
+            )
+            if not any(path.startswith(prefix) for prefix in allowed_for_superuser):
+                return redirect(superuser_dashboard)
 
         return self.get_response(request)

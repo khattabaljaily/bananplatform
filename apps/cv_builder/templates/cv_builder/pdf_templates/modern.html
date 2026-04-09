@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% if resume.language == 'ar' %}ar{% else %}en{% endif %}" dir="{% if resume.language == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=794">
@@ -29,6 +29,12 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
     padding: 8mm 0;
+    text-align: left;
+  }
+
+  html[dir="rtl"] body {
+    direction: rtl;
+    text-align: right;
   }
 
   /* Main container */
@@ -354,6 +360,40 @@
     content: "";
     clear: both;
     display: table;
+  }
+
+  html[dir="rtl"] .photo-wrapper {
+    float: left;
+    margin-left: 0;
+    margin-right: 24px;
+  }
+
+  html[dir="rtl"] .main-col {
+    padding: 28px 32px 28px 28px;
+  }
+
+  html[dir="rtl"] .side-col {
+    border-left: 0;
+    border-right: 1px solid #e2e8f0;
+  }
+
+  html[dir="rtl"] .summary-modern {
+    border-left: 0;
+    border-right: 4px solid #0f172a;
+  }
+
+  html[dir="rtl"] .exp-item {
+    padding-left: 0;
+    padding-right: 14px;
+  }
+
+  html[dir="rtl"] .exp-item::before {
+    left: auto;
+    right: 0;
+  }
+
+  html[dir="rtl"] .skill-pill {
+    margin: 0 0 8px 6px;
   }
 </style>
 </head>

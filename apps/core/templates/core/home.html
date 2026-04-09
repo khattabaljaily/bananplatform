@@ -1,17 +1,18 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 {% block title %}Home{% endblock %}
 
 {% block content %}
 <section class="hero">
   <div class="container">
     <h1 class="mb-3">ENJAZ<span class="brand-accent">PLATFORM</span></h1>
-    <p class="mb-4">Your hub for online services and tools.</p>
+    <p class="mb-4">{% trans "Your hub for online services and tools." %}</p>
   </div>
 </section>
 
 <section class="py-5">
   <div class="container">
-    <h5 class="fw-bold mb-4" style="color:var(--text)">Services</h5>
+    <h5 class="fw-bold mb-4" style="color:var(--text)">{% trans "Services" %}</h5>
     <div class="row g-3">
       <div class="col-md-6 col-lg-4">
         <a href="{% url 'cv_builder:dashboard' %}" class="text-decoration-none">
@@ -19,8 +20,8 @@
             <div style="width:48px;height:48px;background:rgba(108,63,197,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
               <i class="fas fa-file-pen fa-lg" style="color:var(--primary)"></i>
             </div>
-            <h6 class="fw-bold mb-1" style="color:var(--text)">CV Builder</h6>
-            <p style="color:var(--text-muted);font-size:.875rem;margin:0">Create professional resumes with AI-powered content. ATS scoring, PDF export, and public sharing.</p>
+            <h6 class="fw-bold mb-1" style="color:var(--text)">{% trans "CV Builder" %}</h6>
+            <p style="color:var(--text-muted);font-size:.875rem;margin:0">{% trans "Create professional resumes with AI-powered content. ATS scoring, PDF export, and public sharing." %}</p>
           </div>
         </a>
       </div>

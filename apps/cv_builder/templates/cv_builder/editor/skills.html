@@ -1,4 +1,5 @@
 {% extends 'cv_builder/editor/base_editor.html' %}
+{% load i18n %}
 {% block title %}Skills – {{ resume.title }}{% endblock %}
 
 {% block editor_content %}
@@ -6,17 +7,19 @@
 
   <div class="d-flex align-items-start justify-content-between mb-4 gap-2 flex-wrap">
     <div>
-      <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-tools me-2" style="color:var(--primary)"></i>Skills</h5>
-      <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">Technical and soft skills relevant to your target role.</p>
+      <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-tools me-2" style="color:var(--primary)"></i>{% trans "Skills" %}</h5>
+      <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">{% trans "Technical and soft skills relevant to your target role." %}</p>
     </div>
     <button type="button" class="btn-ai-inline" style="padding:.3rem .7rem" onclick="aiSuggestSkills(this)">
-      <i class="fas fa-wand-magic-sparkles"></i> Suggest Skills
+      <i class="fas fa-wand-magic-sparkles"></i> {% trans "Suggest Skills" %}
     </button>
   </div>
 
   <div class="d-flex align-items-center justify-content-between mb-2">
-    <small class="cv-label mb-0">Saved Skills</small>
-    <span style="font-size:.76rem;color:var(--text-muted)">{{ skills|length }} record{{ skills|length|pluralize }}</span>
+    <small class="cv-label mb-0">{% trans "Saved Skills" %}</small>
+    <span style="font-size:.76rem;color:var(--text-muted)">
+      {% blocktrans count counter=skills|length %}{{ counter }} record{% plural %}{{ counter }} records{% endblocktrans %}
+    </span>
   </div>
 
   {% if skills %}
@@ -29,14 +32,14 @@
           <div style="min-width:0">
             <p class="entry-card-title skill-name">{{ skill.name }}</p>
             <p class="entry-card-sub">{{ skill.get_category_display }}</p>
-            <p class="entry-card-dates">Level {{ skill.level }}/5</p>
+            <p class="entry-card-dates">{% trans "Level" %} {{ skill.level }}/5</p>
           </div>
           <div class="d-flex align-items-center gap-1">
-            <button type="button" class="btn-view-entry" onclick="openViewById('skill-{{ skill.pk }}')" title="View"><i class="fas fa-eye"></i></button>
-            <a href="{% url 'cv_builder:edit_skills' resume.pk %}?edit={{ skill.pk }}" class="btn-delete-entry" title="Edit"><i class="fas fa-pen"></i></a>
+            <button type="button" class="btn-view-entry" onclick="openViewById('skill-{{ skill.pk }}')" title="{% trans 'View' %}"><i class="fas fa-eye"></i></button>
+            <a href="{% url 'cv_builder:edit_skills' resume.pk %}?edit={{ skill.pk }}" class="btn-delete-entry" title="{% trans 'Edit' %}"><i class="fas fa-pen"></i></a>
             <form method="post" action="{% url 'cv_builder:delete_skill' resume.pk skill.pk %}">
               {% csrf_token %}
-              <button type="button" class="btn-delete-entry" onclick="openDeleteModal(this)" data-label="{{ skill.name }}" title="Delete"><i class="fas fa-trash-alt"></i></button>
+              <button type="button" class="btn-delete-entry" onclick="openDeleteModal(this)" data-label="{{ skill.name }}" title="{% trans 'Delete' %}"><i class="fas fa-trash-alt"></i></button>
             </form>
           </div>
         </div>
@@ -44,9 +47,9 @@
     </div>
     <div id="view-data-skill-{{ skill.pk }}" class="d-none" data-title="{{ skill.name }}">
       <div class="row g-3">
-        <div class="col-12 col-sm-4"><span class="cv-label d-block">Skill</span><span>{{ skill.name }}</span></div>
-        <div class="col-12 col-sm-4"><span class="cv-label d-block">Category</span><span>{{ skill.get_category_display }}</span></div>
-        <div class="col-12 col-sm-4"><span class="cv-label d-block">Level</span><span>{{ skill.level }} / 5</span></div>
+        <div class="col-12 col-sm-4"><span class="cv-label d-block">{% trans "Skill" %}</span><span>{{ skill.name }}</span></div>
+        <div class="col-12 col-sm-4"><span class="cv-label d-block">{% trans "Category" %}</span><span>{{ skill.get_category_display }}</span></div>
+        <div class="col-12 col-sm-4"><span class="cv-label d-block">{% trans "Level" %}</span><span>{{ skill.level }} / 5</span></div>
       </div>
     </div>
     {% endfor %}
@@ -54,14 +57,14 @@
   {% endwith %}
   {% else %}
   <div class="mb-4 p-3" style="border:1px dashed var(--border);border-radius:8px;background:var(--surface)">
-    <p style="margin:0;color:var(--text-muted);font-size:.86rem">No saved skills yet. Use <strong>Suggest Skills</strong> or add one manually, then you can view, edit, and delete it here.</p>
+    <p style="margin:0;color:var(--text-muted);font-size:.86rem">{% trans "No saved skills yet. Use Suggest Skills or add one manually, then you can view, edit, and delete it here." %}</p>
   </div>
   {% endif %}
 
   <div id="ai-skills-area" class="d-none mb-4 p-3" style="background:rgba(108,63,197,.06);border:1px solid rgba(108,63,197,.25);border-radius:8px">
     <div class="d-flex align-items-center gap-2 mb-2">
       <i class="fas fa-robot" style="color:var(--primary);font-size:.85rem"></i>
-      <small class="fw-bold" style="color:var(--primary)">AI Suggestions — click to fill form</small>
+      <small class="fw-bold" style="color:var(--primary)">{% trans "AI Suggestions — click to fill form" %}</small>
       <button type="button" style="background:none;border:none;color:var(--text-muted);margin-left:auto;font-size:.8rem;cursor:pointer" onclick="document.getElementById('ai-skills-area').classList.add('d-none')">
         <i class="fas fa-times"></i>
       </button>
@@ -70,38 +73,38 @@
   </div>
 
   <div class="form-section">
-    <p class="form-section-title">{% if editing %}Edit Skill{% else %}Add Skill{% endif %}</p>
+    <p class="form-section-title">{% if editing %}{% trans "Edit Skill" %}{% else %}{% trans "Add Skill" %}{% endif %}</p>
     <form method="post">
       {% csrf_token %}
       {% if editing %}<input type="hidden" name="item_id" value="{{ editing.pk }}">{% endif %}
       <div class="row g-3">
         <div class="col-12 col-sm-5">
-          <label class="cv-label">Skill Name *</label>{{ form.name }}
+          <label class="cv-label">{% trans "Skill Name *" %}</label>{{ form.name }}
           {% if form.name.errors %}<div class="text-danger mt-1" style="font-size:.8rem">{{ form.name.errors.0 }}</div>{% endif %}
         </div>
         <div class="col-12 col-sm-4">
-          <label class="cv-label">Category</label>{{ form.category }}
+          <label class="cv-label">{% trans "Category" %}</label>{{ form.category }}
         </div>
         <div class="col-12 col-sm-3">
-          <label class="cv-label">Level (1–5)</label>{{ form.level }}
+          <label class="cv-label">{% trans "Level (1–5)" %}</label>{{ form.level }}
         </div>
       </div>
 
       <div class="editor-actions">
         <a href="{% url 'cv_builder:edit_education' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
-          <i class="fas fa-arrow-left me-1"></i>Education
+          <i class="fas fa-arrow-left me-1"></i>{% trans "Education" %}
         </a>
         <div class="d-flex gap-2">
           {% if editing %}
           <a href="{% url 'cv_builder:edit_skills' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
-            Cancel Edit
+            {% trans "Cancel Edit" %}
           </a>
           {% endif %}
           <a href="{% url 'cv_builder:edit_certifications' resume.pk %}" class="btn btn-sm py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:6px">
-            Certifications <i class="fas fa-arrow-right ms-1"></i>
+            {% trans "Certifications" %} <i class="fas fa-arrow-right ms-1"></i>
           </a>
           <button type="submit" class="btn btn-sm btn-primary py-2" style="border-radius:6px">
-            <i class="fas {% if editing %}fa-check{% else %}fa-plus{% endif %} me-1"></i>{% if editing %}Update{% else %}Add{% endif %}
+            <i class="fas {% if editing %}fa-check{% else %}fa-plus{% endif %} me-1"></i>{% if editing %}{% trans "Update" %}{% else %}{% trans "Add" %}{% endif %}
           </button>
         </div>
       </div>
@@ -154,7 +157,7 @@
         document.querySelectorAll('#ai-skills-chips button').forEach(function (b) { b.style.borderColor = 'var(--border)'; b.style.color = 'var(--text)'; });
         btn2.style.borderColor = 'var(--primary)';
         btn2.style.color = 'var(--primary)';
-        showStatus('Skill selected. Choose category/level then click Add.');
+        showStatus('{% trans "Skill selected. Choose category/level then click Add." %}');
       };
       chips.appendChild(btn2);
     });
@@ -166,7 +169,7 @@
     var cached = getCachedSuggestions();
     if (cached && cached.length) {
       renderSuggestions(cached);
-      showStatus('Using saved suggestions.');
+      showStatus('{% trans "Using saved suggestions." %}');
       return;
     }
 
@@ -183,8 +186,8 @@
       if (data.ok && data.skills && data.skills.length) {
         setCachedSuggestions(data.skills);
         renderSuggestions(data.skills);
-      } else { showStatus(data.error || 'No suggestions returned.', true); }
-    } catch(e) { showStatus('Network error.', true); }
+      } else { showStatus(data.error || '{% trans "No suggestions returned." %}', true); }
+    } catch(e) { showStatus('{% trans "Network error." %}', true); }
     finally {
       btn.innerHTML = origHtml;
       btn.disabled = false;

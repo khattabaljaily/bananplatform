@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 {% block title %}Access Control{% endblock %}
 
 {% block content %}
@@ -6,13 +7,13 @@
   <div class="container">
     <div class="access-shell mb-4">
       <div>
-        <span class="access-kicker">Administration</span>
-        <h1 class="h3 fw-bold mb-2 access-heading">Access Control</h1>
-        <p class="mb-0 access-subtitle">Manage authorized users, update account details, regenerate credentials, and remove old entries safely.</p>
+        <span class="access-kicker">{% trans "Administration" %}</span>
+        <h1 class="h3 fw-bold mb-2 access-heading">{% trans "Access Control" %}</h1>
+        <p class="mb-0 access-subtitle">{% trans "Manage authorized users, update account details, regenerate credentials, and remove old entries safely." %}</p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <a href="{% url 'accounts:admin_audit_logs' %}" class="btn btn-outline-secondary access-action-btn">Activity Log</a>
-        <button class="btn btn-primary access-action-btn" type="button" onclick="createUser()">Create User</button>
+        <a href="{% url 'accounts:admin_audit_logs' %}" class="btn btn-outline-secondary access-action-btn">{% trans "Activity Log" %}</a>
+        <button class="btn btn-primary access-action-btn" type="button" onclick="createUser()">{% trans "Create User" %}</button>
       </div>
     </div>
 
@@ -21,19 +22,19 @@
     <div class="row g-3 mb-4">
       <div class="col-md-4">
         <div class="access-stat-card">
-          <span class="access-stat-label">Total users</span>
+          <span class="access-stat-label">{% trans "Total users" %}</span>
           <strong class="access-stat-value" id="stat-total">{{ total_users }}</strong>
         </div>
       </div>
       <div class="col-md-4">
         <div class="access-stat-card">
-          <span class="access-stat-label">Active users</span>
+          <span class="access-stat-label">{% trans "Active users" %}</span>
           <strong class="access-stat-value" id="stat-active">{{ active_users_count }}</strong>
         </div>
       </div>
       <div class="col-md-4">
         <div class="access-stat-card">
-          <span class="access-stat-label">Manager</span>
+          <span class="access-stat-label">{% trans "Manager" %}</span>
           <strong class="access-stat-value">{{ request.user.username }}</strong>
         </div>
       </div>
@@ -44,12 +45,12 @@
         <table class="table access-table align-middle mb-0">
           <thead>
             <tr>
-              <th>User</th>
-              <th>Status</th>
-              <th>Security</th>
-              <th>Last login</th>
-              <th>Created</th>
-              <th class="text-end">Actions</th>
+              <th>{% trans "User" %}</th>
+              <th>{% trans "Status" %}</th>
+              <th>{% trans "Security" %}</th>
+              <th>{% trans "Last login" %}</th>
+              <th>{% trans "Created" %}</th>
+              <th class="text-end">{% trans "Actions" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -61,46 +62,46 @@
                     <div>
                       <strong class="access-user-name">{{ user.username }}</strong>
                       <div class="access-user-meta">
-                        {% if user.is_staff %}Manager account{% else %}Standard account{% endif %}{% if user.email %} · {{ user.email }}{% endif %}
+                        {% if user.is_staff %}{% trans "Manager account" %}{% else %}{% trans "Standard account" %}{% endif %}{% if user.email %} · {{ user.email }}{% endif %}
                       </div>
                     </div>
                   </div>
                 </td>
                 <td>
                   <span class="access-status-badge {% if user.is_active %}is-active{% else %}is-disabled{% endif %}" id="status-{{ user.id }}">
-                    {% if user.is_active %}Active{% else %}Disabled{% endif %}
+                    {% if user.is_active %}{% trans "Active" %}{% else %}{% trans "Disabled" %}{% endif %}
                   </span>
                 </td>
                 <td>
                   {% if user.is_staff %}
-                    <span class="access-security-text">Protected</span>
+                    <span class="access-security-text">{% trans "Protected" %}</span>
                   {% else %}
-                    <span class="access-security-text">Code: {{ user.access_profile.secret_token }}</span>
+                    <span class="access-security-text">{% trans "Code" %}: {{ user.access_profile.secret_token }}</span>
                   {% endif %}
                 </td>
                 <td>
                   {% if user.last_login %}
                     <span class="access-date">{{ user.last_login|date:'Y-m-d H:i' }}</span>
                   {% else %}
-                    <span class="access-muted">Never</span>
+                    <span class="access-muted">{% trans "Never" %}</span>
                   {% endif %}
                 </td>
                 <td><span class="access-date">{{ user.date_joined|date:'Y-m-d H:i' }}</span></td>
                 <td class="text-end">
                   <div class="d-flex flex-wrap justify-content-end gap-2">
                     {% if not user.is_staff %}
-                      <button class="btn btn-sm btn-outline-secondary access-mini-btn" type="button" data-user-id="{{ user.id }}" data-username="{{ user.username }}" data-email="{{ user.email|default:'' }}" data-secret-token="{{ user.access_profile.secret_token }}" data-is-active="{% if user.is_active %}true{% else %}false{% endif %}" onclick="openUpdateModal(this)">Update</button>
-                      <button class="btn btn-sm btn-outline-primary access-mini-btn" type="button" onclick="resetUser({{ user.id }})">Reset</button>
-                      <button class="btn btn-sm btn-outline-danger access-mini-btn" type="button" data-user-id="{{ user.id }}" data-username="{{ user.username }}" onclick="openDeleteModal(this)">Delete</button>
+                      <button class="btn btn-sm btn-outline-secondary access-mini-btn" type="button" data-user-id="{{ user.id }}" data-username="{{ user.username }}" data-email="{{ user.email|default:'' }}" data-secret-token="{{ user.access_profile.secret_token }}" data-is-active="{% if user.is_active %}true{% else %}false{% endif %}" onclick="openUpdateModal(this)">{% trans "Update" %}</button>
+                      <button class="btn btn-sm btn-outline-primary access-mini-btn" type="button" onclick="resetUser({{ user.id }})">{% trans "Reset" %}</button>
+                      <button class="btn btn-sm btn-outline-danger access-mini-btn" type="button" data-user-id="{{ user.id }}" data-username="{{ user.username }}" onclick="openDeleteModal(this)">{% trans "Delete" %}</button>
                     {% else %}
-                      <span class="access-muted">Protected</span>
+                      <span class="access-muted">{% trans "Protected" %}</span>
                     {% endif %}
                   </div>
                 </td>
               </tr>
             {% empty %}
               <tr>
-                <td colspan="6" class="text-center py-5 access-muted">No users found.</td>
+                <td colspan="6" class="text-center py-5 access-muted">{% trans "No users found." %}</td>
               </tr>
             {% endfor %}
           </tbody>
@@ -114,19 +115,19 @@
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content access-modal-content">
       <div class="modal-header border-secondary">
-        <h5 class="modal-title">Generated Credentials</h5>
+        <h5 class="modal-title">{% trans "Generated Credentials" %}</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <div class="row g-4 align-items-center">
           <div class="col-md-5 text-center">
-            <img id="qrCodeImage" src="" alt="QR Code" class="img-fluid rounded border p-2 bg-white">
+            <img id="qrCodeImage" src="" alt="{% trans "QR Code" %}" class="img-fluid rounded border p-2 bg-white">
           </div>
           <div class="col-md-7">
             <pre id="credentialsText" class="p-3 rounded access-pre"></pre>
             <div class="d-flex gap-2 flex-wrap">
-              <button type="button" class="btn btn-primary" onclick="copyCredentials()">Copy</button>
-              <button type="button" class="btn btn-outline-secondary" onclick="printCredentials()">Print</button>
+              <button type="button" class="btn btn-primary" onclick="copyCredentials()">{% trans "Copy" %}</button>
+              <button type="button" class="btn btn-outline-secondary" onclick="printCredentials()">{% trans "Print" %}</button>
             </div>
           </div>
         </div>
@@ -139,37 +140,37 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content access-modal-content">
       <div class="modal-header border-secondary">
-        <h5 class="modal-title">Update User</h5>
+        <h5 class="modal-title">{% trans "Update User" %}</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="updateUserForm" autocomplete="off">
           <input type="hidden" id="updateUserId">
           <div class="mb-3">
-            <label class="form-label">Username</label>
+            <label class="form-label">{% trans "Username" %}</label>
             <input type="text" class="form-control" id="updateUsername" maxlength="6">
           </div>
           <div class="mb-3">
-            <label class="form-label">Security Code</label>
+            <label class="form-label">{% trans "Security Code" %}</label>
             <input type="text" class="form-control" id="updateSecretToken" maxlength="6">
           </div>
           <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" class="form-control" id="updateEmail" placeholder="Optional email">
+            <label class="form-label">{% trans "Email" %}</label>
+            <input type="email" class="form-control" id="updateEmail" placeholder="{% trans "Optional email" %}">
           </div>
           <div class="mb-3">
-            <label class="form-label">New Password</label>
-            <input type="password" class="form-control" id="updatePassword" placeholder="Leave blank to keep current password">
+            <label class="form-label">{% trans "New Password" %}</label>
+            <input type="password" class="form-control" id="updatePassword" placeholder="{% trans "Leave blank to keep current password" %}">
           </div>
           <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" role="switch" id="updateIsActive">
-            <label class="form-check-label" for="updateIsActive">Keep this account active</label>
+            <label class="form-check-label" for="updateIsActive">{% trans "Keep this account active" %}</label>
           </div>
         </form>
       </div>
       <div class="modal-footer border-secondary">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="submitUserUpdate()">Save Changes</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+        <button type="button" class="btn btn-primary" onclick="submitUserUpdate()">{% trans "Save Changes" %}</button>
       </div>
     </div>
   </div>
@@ -179,17 +180,17 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content access-modal-content">
       <div class="modal-header border-secondary">
-        <h5 class="modal-title">Delete User</h5>
+        <h5 class="modal-title">{% trans "Delete User" %}</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="deleteUserId">
-        <p class="mb-2">This will permanently remove the selected user.</p>
-        <p class="mb-0 access-delete-target">User: <strong id="deleteUsername"></strong></p>
+        <p class="mb-2">{% trans "This will permanently remove the selected user." %}</p>
+        <p class="mb-0 access-delete-target">{% trans "User" %}: <strong id="deleteUsername"></strong></p>
       </div>
       <div class="modal-footer border-secondary">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">Delete User</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">{% trans "Delete User" %}</button>
       </div>
     </div>
   </div>
@@ -199,6 +200,29 @@
 
 {% block extra_js %}
 <script>
+  const I18N = {
+    active: "{% trans 'Active' %}",
+    disabled: "{% trans 'Disabled' %}",
+    standardAccount: "{% trans 'Standard account' %}",
+    code: "{% trans 'Code' %}",
+    never: "{% trans 'Never' %}",
+    update: "{% trans 'Update' %}",
+    reset: "{% trans 'Reset' %}",
+    delete: "{% trans 'Delete' %}",
+    noUsersFound: "{% trans 'No users found.' %}",
+    creatingUser: "{% trans 'Creating user...' %}",
+    createFailed: "{% trans 'Create failed.' %}",
+    userCreatedSuccessfully: "{% trans 'User created successfully.' %}",
+    resetFailed: "{% trans 'Reset failed.' %}",
+    credentialsRegeneratedSuccessfully: "{% trans 'Credentials regenerated successfully.' %}",
+    updateFailed: "{% trans 'Update failed.' %}",
+    userUpdatedSuccessfully: "{% trans 'User updated successfully.' %}",
+    deletingUser: "{% trans 'Deleting user...' %}",
+    deleteFailed: "{% trans 'Delete failed.' %}",
+    deleteFailedConsole: "{% trans 'Delete failed — check console for details.' %}",
+    userDeletedTemplate: "{% trans 'User \"{name}\" has been permanently deleted.' %}",
+  };
+
   /* ── URL map (honours SECRET_URL_PREFIX via Django reverse) ── */
   const _BASE_RESET  = "{% url 'accounts:admin_reset_user'  user_id=0 %}";
   const _BASE_UPDATE = "{% url 'accounts:admin_update_user' user_id=0 %}";
@@ -220,7 +244,7 @@
   function buildUserRow(id, username, secretToken, email, isActive) {
     const initials = username.slice(0, 2).toUpperCase();
     const statusClass = isActive ? 'is-active' : 'is-disabled';
-    const statusText  = isActive ? 'Active' : 'Disabled';
+    const statusText  = isActive ? I18N.active : I18N.disabled;
     const emailMeta   = email ? ` · ${email}` : '';
     const updateAttrs = `data-user-id="${id}" data-username="${username}" data-email="${email}" data-secret-token="${secretToken}" data-is-active="${isActive}"`;
     return `
@@ -230,26 +254,26 @@
             <div class="access-user-avatar">${initials}</div>
             <div>
               <strong class="access-user-name">${username}</strong>
-              <div class="access-user-meta">Standard account${emailMeta}</div>
+              <div class="access-user-meta">${I18N.standardAccount}${emailMeta}</div>
             </div>
           </div>
         </td>
         <td><span class="access-status-badge ${statusClass}" id="status-${id}">${statusText}</span></td>
-        <td><span class="access-security-text">Code: ${secretToken}</span></td>
-        <td><span class="access-muted">Never</span></td>
+        <td><span class="access-security-text">${I18N.code}: ${secretToken}</span></td>
+        <td><span class="access-muted">${I18N.never}</span></td>
         <td><span class="access-date">${new Date().toISOString().slice(0,16).replace('T',' ')}</span></td>
         <td class="text-end">
           <div class="d-flex flex-wrap justify-content-end gap-2">
-            <button class="btn btn-sm btn-outline-secondary access-mini-btn" type="button" ${updateAttrs} onclick="openUpdateModal(this)">Update</button>
-            <button class="btn btn-sm btn-outline-primary access-mini-btn" type="button" onclick="resetUser(${id})">Reset</button>
-            <button class="btn btn-sm btn-outline-danger access-mini-btn" type="button" data-user-id="${id}" data-username="${username}" onclick="openDeleteModal(this)">Delete</button>
+            <button class="btn btn-sm btn-outline-secondary access-mini-btn" type="button" ${updateAttrs} onclick="openUpdateModal(this)">${I18N.update}</button>
+            <button class="btn btn-sm btn-outline-primary access-mini-btn" type="button" onclick="resetUser(${id})">${I18N.reset}</button>
+            <button class="btn btn-sm btn-outline-danger access-mini-btn" type="button" data-user-id="${id}" data-username="${username}" onclick="openDeleteModal(this)">${I18N.delete}</button>
           </div>
         </td>
       </tr>`;
   }
 
   async function createUser() {
-    showLoader('Creating user…');
+    showLoader(I18N.creatingUser);
     try {
       const response = await fetch("{% url 'accounts:admin_add_user' %}", {
         method: 'POST',
@@ -257,7 +281,7 @@
       });
       const data = await response.json();
       hideLoader();
-      if (!data.ok) { showStatus(data.error || 'Create failed.', true); return; }
+      if (!data.ok) { showStatus(data.error || I18N.createFailed, true); return; }
 
       // Inject new row at top of table without reload
       const tbody = document.querySelector('.access-table tbody');
@@ -271,11 +295,11 @@
       if (total)  total.textContent  = parseInt(total.textContent  || 0) + 1;
       if (active) active.textContent = parseInt(active.textContent || 0) + 1;
 
-      showStatus('User created successfully.');
+      showStatus(I18N.userCreatedSuccessfully);
       showCredentials(data);
     } catch (error) {
       hideLoader();
-      showStatus('Create failed.', true);
+      showStatus(I18N.createFailed, true);
     }
   }
 
@@ -286,10 +310,10 @@
     });
     const data = await response.json();
     if (!data.ok) {
-      showStatus(data.error || 'Reset failed.', true);
+      showStatus(data.error || I18N.resetFailed, true);
       return;
     }
-    showStatus('Credentials regenerated successfully.');
+    showStatus(I18N.credentialsRegeneratedSuccessfully);
     showCredentials(data);
   }
 
@@ -323,7 +347,7 @@
     });
 
     const data = await response.json();
-    if (!data.ok) { showStatus(data.error || 'Update failed.', true); return; }
+    if (!data.ok) { showStatus(data.error || I18N.updateFailed, true); return; }
 
     bootstrap.Modal.getOrCreateInstance(document.getElementById('updateUserModal')).hide();
 
@@ -339,11 +363,11 @@
       row.querySelector('.access-user-avatar').textContent = initials;
       row.querySelector('.access-user-name').textContent   = u.username;
       const meta = row.querySelector('.access-user-meta');
-      meta.textContent = 'Standard account' + (u.email ? ` · ${u.email}` : '');
+      meta.textContent = I18N.standardAccount + (u.email ? ` · ${u.email}` : '');
       const badge = row.querySelector('.access-status-badge');
-      badge.textContent = u.is_active ? 'Active' : 'Disabled';
+      badge.textContent = u.is_active ? I18N.active : I18N.disabled;
       badge.className   = `access-status-badge ${u.is_active ? 'is-active' : 'is-disabled'}`;
-      row.querySelector('.access-security-text').textContent = `Code: ${u.secret_token}`;
+      row.querySelector('.access-security-text').textContent = `${I18N.code}: ${u.secret_token}`;
       // Refresh data-* attrs on Update button for next edit
       if (updateBtn) {
         updateBtn.dataset.username    = u.username;
@@ -358,7 +382,7 @@
       }
     }
 
-    showStatus(data.message || 'User updated successfully.');
+    showStatus(data.message || I18N.userUpdatedSuccessfully);
   }
 
   function openDeleteModal(button) {
@@ -371,7 +395,7 @@
     const userId = document.getElementById('deleteUserId').value;
     const modal  = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteUserModal'));
     modal.hide();
-    showLoader('Deleting user…');
+    showLoader(I18N.deletingUser);
     try {
       const response = await fetch(urlDelete(userId), {
         method: 'POST',
@@ -379,7 +403,7 @@
       });
       const data = await response.json();
       hideLoader();
-      if (!data.ok) { showStatus(data.error || 'Delete failed.', true); return; }
+      if (!data.ok) { showStatus(data.error || I18N.deleteFailed, true); return; }
 
       // Remove row from DOM without reload
       const deletedName = document.getElementById('deleteUsername').textContent;
@@ -394,13 +418,13 @@
         // Show empty state if no rows left
         const tbody = document.querySelector('.access-table tbody');
         if (!tbody.querySelector('tr')) {
-          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5 access-muted">No users found.</td></tr>';
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 access-muted">${I18N.noUsersFound}</td></tr>`;
         }
       }
-      showStatus(`User "${deletedName}" has been permanently deleted.`);
+      showStatus(I18N.userDeletedTemplate.replace('{name}', deletedName));
     } catch (error) {
       hideLoader();
-      showStatus('Delete failed — check console for details.', true);
+      showStatus(I18N.deleteFailedConsole, true);
       console.error('Delete user error:', error);
     }
   }

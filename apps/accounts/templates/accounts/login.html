@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load i18n %}
 {% block title %}Sign In{% endblock %}
 {% block navbar %}{% endblock %}
 {% block footer %}{% endblock %}
@@ -11,7 +12,7 @@
         <a href="/" class="text-decoration-none">
           <h1 class="h2 fw-bold mb-1" style="color:var(--secondary)">ENJAZ<span class="brand-accent">PLATFORM</span></h1>
         </a>
-        <p class="mb-0" style="color:var(--text-muted);font-size:.9rem">Welcome back. Sign in to continue.</p>
+        <p class="mb-0" style="color:var(--text-muted);font-size:.9rem">{% trans "Welcome back. Sign in to continue." %}</p>
       </div>
 
       {% if form.non_field_errors %}
@@ -25,26 +26,26 @@
         <input type="hidden" name="next" value="{{ next_url }}">
 
         <div class="mb-3">
-          <label class="form-label">Email address</label>
+          <label class="form-label">{% trans "Email address" %}</label>
           {{ form.email }}
           {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:', ' }}</div>{% endif %}
         </div>
 
         <div class="mb-4">
-          <label class="form-label">Password</label>
+          <label class="form-label">{% trans "Password" %}</label>
           {{ form.password }}
           {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:', ' }}</div>{% endif %}
         </div>
 
-        <button type="submit" class="btn btn-primary w-100">Sign In</button>
+        <button type="submit" class="btn btn-primary w-100">{% trans "Sign In" %}</button>
       </form>
 
       <p class="text-center mt-2 mb-1" style="font-size:.9rem">
-        <a href="{% url 'accounts:password_reset' %}">Forgot your password?</a>
+        <a href="{% url 'accounts:password_reset' %}">{% trans "Forgot your password?" %}</a>
       </p>
 
       <p class="text-center mt-3 mb-0" style="font-size:.9rem;color:var(--text-muted)">
-        Don&rsquo;t have an account? <a href="{% url 'accounts:register' %}">Create one</a>
+        {% trans "Don’t have an account?" %} <a href="{% url 'accounts:register' %}">{% trans "Create one" %}</a>
       </p>
     </div>
   </div>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% if resume.language == 'ar' %}ar{% else %}en{% endif %}" dir="{% if resume.language == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=794">
@@ -29,6 +29,12 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
     padding: 6mm 0;
+    text-align: left;
+  }
+
+  html[dir="rtl"] body {
+    direction: rtl;
+    text-align: right;
   }
 
   /* Main card container */
@@ -349,6 +355,35 @@
       border-right: none;
       border-bottom: 1px solid #f0e9df;
     }
+  }
+
+  html[dir="rtl"] .left-panel {
+    border-right: 0;
+    border-left: 1px solid #f0e9df;
+    padding: 28px 24px 32px 20px;
+  }
+
+  html[dir="rtl"] .right-panel {
+    padding: 28px 24px 32px 28px;
+  }
+
+  html[dir="rtl"] .profile-section {
+    text-align: right;
+  }
+
+  html[dir="rtl"] .lang-level {
+    margin-left: 0;
+    margin-right: 6px;
+  }
+
+  html[dir="rtl"] .timeline-item {
+    padding-left: 0;
+    padding-right: 16px;
+  }
+
+  html[dir="rtl"] .timeline-item::before {
+    left: auto;
+    right: 0;
   }
 </style>
 </head>

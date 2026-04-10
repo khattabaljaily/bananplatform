@@ -1,0 +1,230 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "My Credits" %}{% endblock %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container" style="max-width:860px">
+
+    {# ── Page header ── #}
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <div class="rounded-circle d-flex align-items-center justify-content-center"
+           style="width:56px;height:56px;background:var(--primary);color:#fff;font-size:1.4rem;flex-shrink:0">
+        <i class="fas fa-coins"></i>
+      </div>
+      <div>
+        <h2 class="h4 fw-bold mb-0" style="color:var(--text)">{% trans "My Credits" %}</h2>
+        <p class="mb-0 small" style="color:var(--text-muted)">{% trans "View your point balance and usage history." %}</p>
+      </div>
+    </div>
+
+    {# ── Balance hero card ── #}
+    <div class="card mb-4 overflow-hidden position-relative" style="border:none;background:var(--primary);border-radius:16px">
+      <div class="card-body p-4 d-flex flex-wrap gap-4 align-items-center justify-content-between">
+        <div>
+          <p class="mb-1 small fw-semibold text-white" style="opacity:.75">{% trans "Current Balance" %}</p>
+          <div class="fw-bold text-white" style="font-size:3rem;line-height:1">
+            {{ credits.balance }}
+            <span class="fs-5 fw-normal" style="opacity:.8">{% trans "pts" %}</span>
+          </div>
+          <div class="mt-2">
+            {% if credits.is_exempt %}
+              <span class="badge" style="background:rgba(255,255,255,.25);font-size:.8rem">
+                <i class="fas fa-shield-alt me-1"></i>{% trans "Exempt — unlimited access" %}
+              </span>
+            {% elif credits.is_free_now %}
+              <span class="badge" style="background:rgba(255,255,255,.25);font-size:.8rem">
+                <i class="fas fa-gift me-1"></i>{% trans "Free period active until" %} {{ credits.free_until|date:"N j, Y" }}
+              </span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="text-end">
+          <p class="mb-1 small text-white" style="opacity:.7">{% trans "Exchange rate" %}</p>
+          <p class="mb-0 fw-bold text-white fs-5">$1 = {{ config.points_per_dollar }} {% trans "pts" %}</p>
+        </div>
+      </div>
+      <div style="position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none"></div>
+      <div style="position:absolute;right:60px;bottom:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none"></div>
+    </div>
+
+    {# ── AI Services Pricing accordion ── #}
+    <div class="card mb-4" style="border:1px solid var(--border);background:var(--card);border-radius:14px;overflow:hidden">
+      <div class="card-header py-3 px-4 d-flex align-items-center gap-2 fw-semibold"
+           style="color:var(--text);background:transparent;border-bottom:1px solid var(--border)">
+        <i class="fas fa-robot" style="color:var(--primary)"></i>
+        {% trans "AI Services Pricing" %}
+      </div>
+
+      {# helper macro-like block for a service card #}
+      {% with _dummy='' %}{% endwith %}
+
+      {# ─ CV Builder category ─ #}
+      <div class="border-bottom" style="border-color:var(--border)!important">
+        <button class="btn w-100 d-flex align-items-center justify-content-between px-4 py-3 gap-2 fw-semibold"
+                style="color:var(--text);background:transparent"
+                type="button" data-bs-toggle="collapse" data-bs-target="#cat-cvbuilder" aria-expanded="true">
+          <span class="d-flex align-items-center gap-2">
+            <span class="d-flex align-items-center justify-content-center rounded-2 flex-shrink-0"
+                  style="width:28px;height:28px;background:var(--primary);color:#fff;font-size:.75rem">
+              <i class="fas fa-file-alt"></i>
+            </span>
+            {% trans "CV Builder" %}
+            <span class="badge rounded-pill" style="background:var(--primary);font-size:.7rem">{{ cv_builder_costs|length }}</span>
+          </span>
+          <i class="fas fa-chevron-down collapse-icon" style="transition:.2s;font-size:.75rem;color:var(--text-muted)"></i>
+        </button>
+        <div class="collapse show" id="cat-cvbuilder">
+          <div class="p-3 pt-1">
+            <div class="row g-2">
+              {% for sc in cv_builder_costs %}{% with key=sc.service_key %}
+              <div class="col-6 col-sm-4 col-md-3">
+                <div class="d-flex align-items-center gap-2 p-3 rounded-3 h-100"
+                     style="background:var(--surface2);border:1px solid var(--border)">
+                  <span class="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                        style="width:32px;height:32px;background:var(--primary);color:#fff;font-size:.75rem">
+                    {% if key == 'ats_score' %}<i class="fas fa-chart-bar"></i>
+                    {% elif key == 'ats_improve' %}<i class="fas fa-file-medical"></i>
+                    {% elif key == 'cover_letter' %}<i class="fas fa-envelope-open-text"></i>
+                    {% elif key == 'exp_description' %}<i class="fas fa-briefcase"></i>
+                    {% elif key == 'headline' %}<i class="fas fa-heading"></i>
+                    {% elif key == 'interview_questions' %}<i class="fas fa-comments"></i>
+                    {% elif key == 'jd_match' %}<i class="fas fa-crosshairs"></i>
+                    {% elif key == 'proj_description' %}<i class="fas fa-project-diagram"></i>
+                    {% elif key == 'rewrite' %}<i class="fas fa-pen-fancy"></i>
+                    {% elif key == 'skill_suggestions' %}<i class="fas fa-lightbulb"></i>
+                    {% elif key == 'skills_gap' %}<i class="fas fa-chart-line"></i>
+                    {% elif key == 'summary' %}<i class="fas fa-align-left"></i>
+                    {% elif key == 'translate' %}<i class="fas fa-language"></i>
+                    {% elif key == 'upload_cv' %}<i class="fas fa-upload"></i>
+                    {% else %}<i class="fas fa-cog"></i>{% endif %}
+                  </span>
+                  <div class="overflow-hidden">
+                    <p class="mb-0 fw-medium lh-sm" style="color:var(--text);font-size:.78rem">
+                      {% if key == 'summary' %}{% trans "Generate Summary" %}
+                      {% elif key == 'headline' %}{% trans "Generate Headline" %}
+                      {% elif key == 'exp_description' %}{% trans "Experience Description" %}
+                      {% elif key == 'proj_description' %}{% trans "Project Description" %}
+                      {% elif key == 'skill_suggestions' %}{% trans "Suggest Skills" %}
+                      {% elif key == 'ats_score' %}{% trans "ATS Score" %}
+                      {% elif key == 'ats_improve' %}{% trans "ATS Improvement" %}
+                      {% elif key == 'jd_match' %}{% trans "JD Match" %}
+                      {% elif key == 'rewrite' %}{% trans "Rewrite Text" %}
+                      {% elif key == 'cover_letter' %}{% trans "Cover Letter" %}
+                      {% elif key == 'skills_gap' %}{% trans "Skills Gap Analysis" %}
+                      {% elif key == 'interview_questions' %}{% trans "Interview Questions" %}
+                      {% elif key == 'translate' %}{% trans "Translate Resume" %}
+                      {% elif key == 'upload_cv' %}{% trans "Upload & Parse CV" %}
+                      {% else %}{{ sc.service_name }}{% endif %}
+                    </p>
+                    <p class="mb-0 fw-bold" style="color:var(--primary);font-size:.9rem">
+                      {{ sc.base_cost }} <span style="font-weight:400;font-size:.75rem;color:var(--text-muted)">{% trans "pts" %}</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              {% endwith %}{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# ─ Contract category ─ #}
+      <div>
+        <button class="btn w-100 d-flex align-items-center justify-content-between px-4 py-3 gap-2 fw-semibold"
+                style="color:var(--text);background:transparent"
+                type="button" data-bs-toggle="collapse" data-bs-target="#cat-contract" aria-expanded="true">
+          <span class="d-flex align-items-center gap-2">
+            <span class="d-flex align-items-center justify-content-center rounded-2 flex-shrink-0"
+                  style="width:28px;height:28px;background:var(--primary);color:#fff;font-size:.75rem">
+              <i class="fas fa-file-signature"></i>
+            </span>
+            {% trans "Contract" %}
+            <span class="badge rounded-pill" style="background:var(--primary);font-size:.7rem">{{ contract_costs|length }}</span>
+          </span>
+          <i class="fas fa-chevron-down collapse-icon" style="transition:.2s;font-size:.75rem;color:var(--text-muted)"></i>
+        </button>
+        <div class="collapse show" id="cat-contract">
+          <div class="p-3 pt-1">
+            <div class="row g-2">
+              {% for sc in contract_costs %}{% with key=sc.service_key %}
+              <div class="col-6 col-sm-4 col-md-3">
+                <div class="d-flex align-items-center gap-2 p-3 rounded-3 h-100"
+                     style="background:var(--surface2);border:1px solid var(--border)">
+                  <span class="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                        style="width:32px;height:32px;background:var(--primary);color:#fff;font-size:.75rem">
+                    {% if key == 'generate_contract' %}<i class="fas fa-magic"></i>
+                    {% else %}<i class="fas fa-cog"></i>{% endif %}
+                  </span>
+                  <div class="overflow-hidden">
+                    <p class="mb-0 fw-medium lh-sm" style="color:var(--text);font-size:.78rem">
+                      {% if key == 'generate_contract' %}{% trans "Generate Contract" %}
+                      {% else %}{{ sc.service_name }}{% endif %}
+                    </p>
+                    <p class="mb-0 fw-bold" style="color:var(--primary);font-size:.9rem">
+                      {{ sc.base_cost }} <span style="font-weight:400;font-size:.75rem;color:var(--text-muted)">{% trans "pts" %}</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+              {% endwith %}{% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <style>
+      [data-bs-toggle="collapse"][aria-expanded="false"] .collapse-icon { transform: rotate(-90deg); }
+    </style>
+
+    {# ── Transaction history ── #}
+    <div class="card" style="border:1px solid var(--border);background:var(--card);border-radius:14px">
+      <div class="card-header py-3 px-4 d-flex align-items-center gap-2 fw-semibold"
+           style="color:var(--text);background:transparent;border-bottom:1px solid var(--border)">
+        <i class="fas fa-history" style="color:var(--primary)"></i>
+        {% trans "Transaction History" %}
+      </div>
+
+      {% if transactions %}
+      <div class="p-3">
+        <div class="d-flex flex-column gap-2">
+          {% for txn in transactions %}
+          <div class="d-flex align-items-center gap-3 p-3 rounded-3"
+               style="background:var(--surface2);border:1px solid var(--border)">
+            <div class="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                 style="width:38px;height:38px;{% if txn.delta >= 0 %}background:#d1fae5;color:#059669{% else %}background:#fee2e2;color:#dc2626{% endif %}">
+              {% if txn.delta >= 0 %}<i class="fas fa-plus-circle"></i>
+              {% else %}<i class="fas fa-minus-circle"></i>{% endif %}
+            </div>
+            <div class="flex-grow-1 overflow-hidden">
+              <p class="mb-0 fw-medium small text-truncate" style="color:var(--text)">
+                {{ txn.get_action_display }}
+                {% if txn.description %}
+                  — <span style="color:var(--text-muted)">{{ txn.description }}</span>
+                {% endif %}
+              </p>
+              <p class="mb-0" style="font-size:.72rem;color:var(--text-muted)">{{ txn.created_at|date:"N j, Y – H:i" }}</p>
+            </div>
+            <span class="fw-bold flex-shrink-0"
+                  style="font-size:1rem;{% if txn.delta >= 0 %}color:#059669{% else %}color:#dc2626{% endif %}">
+              {% if txn.delta >= 0 %}+{% endif %}{{ txn.delta }}
+              <span style="font-size:.72rem;color:var(--text-muted);font-weight:400">{% trans "pts" %}</span>
+            </span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div class="card-body text-center py-5" style="color:var(--text-muted)">
+        <i class="fas fa-receipt fa-2x mb-3 d-block" style="opacity:.35"></i>
+        <p class="mb-0 fw-medium">{% trans "No transactions yet." %}</p>
+        <p class="mb-0 small">{% trans "Your activity will appear here after using an AI service." %}</p>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}

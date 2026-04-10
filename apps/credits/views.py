@@ -1,0 +1,220 @@
+import json
+from django.contrib.auth import get_user_model
+from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.http import JsonResponse
+from django.shortcuts import render, get_object_or_404
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from .models import PointsConfig, UserCredits, PointsTransaction, ServiceCost
+from .utils import get_or_create_credits
+
+User = get_user_model()
+
+
+@staff_member_required
+def admin_credits(request):
+    """Main credits management dashboard for admin."""
+    q = request.GET.get('q', '').strip()
+    users_qs = User.objects.all().order_by('username')
+    if q:
+        users_qs = users_qs.filter(
+            username__icontains=q
+        ) | User.objects.filter(email__icontains=q)
+        users_qs = users_qs.order_by('username')
+
+    paginator   = Paginator(users_qs, 50)
+    page_number = request.GET.get('page', 1)
+    page_obj    = paginator.get_page(page_number)
+
+    # Fetch existing UserCredits for this page in one query
+    page_user_ids = [u.pk for u in page_obj]
+    credits_map = {
+        uc.user_id: uc
+        for uc in UserCredits.objects.filter(user_id__in=page_user_ids)
+    }
+
+    user_credits = []
+    for u in page_obj:
+        creds = credits_map.get(u.pk)
+        if creds is None:
+            # Lazy-create only for displayed users
+            creds = get_or_create_credits(u)
+        user_credits.append({'user': u, 'credits': creds})
+
+    service_costs = ServiceCost.objects.order_by('service_key')
+    config        = PointsConfig.get()
+    recent_txn    = PointsTransaction.objects.select_related('user').order_by('-created_at')[:50]
+
+    return render(request, 'credits/admin_credits.html', {
+        'user_credits':  user_credits,
+        'page_obj':      page_obj,
+        'q':             q,
+        'service_costs': service_costs,
+        'config':        config,
+        'recent_txn':    recent_txn,
+    })
+
+
+@staff_member_required
+@require_POST
+def admin_add_points(request):
+    """Add/remove points for one or multiple users."""
+    try:
+        body        = json.loads(request.body)
+        user_ids    = body.get('user_ids', [])   # list or 'all'
+        username    = body.get('username', '').strip()
+        amount      = int(body.get('amount', 0))
+        description = body.get('description', _('Admin top-up'))
+
+        if username:
+            try:
+                users = User.objects.filter(username=username)
+                if not users.exists():
+                    return JsonResponse({'ok': False, 'error': _('User not found: ') + username}, status=404)
+            except User.DoesNotExist:
+                return JsonResponse({'ok': False, 'error': _('User not found: ') + username}, status=404)
+        elif user_ids == 'all':
+            users = User.objects.all()
+        else:
+            users = User.objects.filter(pk__in=user_ids)
+
+        action = PointsTransaction.ACTION_ADMIN_GRANT if amount >= 0 else PointsTransaction.ACTION_REFUND
+        for u in users:
+            creds = get_or_create_credits(u)
+            creds.add(amount, description=description, action=action)
+
+        return JsonResponse({'ok': True, 'count': users.count(), 'username': username or None})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=400)
+
+
+@staff_member_required
+@require_POST
+def admin_set_exempt(request):
+    """Set/clear the exempt flag for a user."""
+    try:
+        body    = json.loads(request.body)
+        user_id = body.get('user_id')
+        exempt  = bool(body.get('exempt', False))
+        user    = get_object_or_404(User, pk=user_id)
+        creds   = get_or_create_credits(user)
+        creds.is_exempt = exempt
+        creds.save(update_fields=['is_exempt'])
+        return JsonResponse({'ok': True, 'is_exempt': creds.is_exempt})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=400)
+
+
+@staff_member_required
+@require_POST
+def admin_set_free_period(request):
+    """Set a free-access period for one user or bulk (or clear it)."""
+    try:
+        body     = json.loads(request.body)
+        user_ids = body.get('user_ids', [])   # list or 'all'
+        until    = body.get('until', None)     # ISO date string or null
+
+        if until:
+            from django.utils.dateparse import parse_datetime
+            until_dt = parse_datetime(until)
+            if not until_dt:
+                # try date-only
+                from datetime import datetime
+                until_dt = datetime.strptime(until[:10], '%Y-%m-%d')
+                until_dt = timezone.make_aware(until_dt)
+        else:
+            until_dt = None
+
+        if user_ids == 'all':
+            users = User.objects.all()
+        else:
+            users = User.objects.filter(pk__in=user_ids)
+
+        for u in users:
+            creds = get_or_create_credits(u)
+            creds.free_until = until_dt
+            creds.save(update_fields=['free_until'])
+
+        return JsonResponse({'ok': True, 'count': users.count()})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=400)
+
+
+@staff_member_required
+@require_POST
+def admin_update_config(request):
+    """Update global PointsConfig (exchange rate, new user gift)."""
+    try:
+        body              = json.loads(request.body)
+        config            = PointsConfig.get()
+        ppd = int(body.get('points_per_dollar', config.points_per_dollar))
+        nug = int(body.get('new_user_gift',    config.new_user_gift))
+        if ppd < 1 or nug < 0:
+            raise ValueError('Invalid values')
+        config.points_per_dollar = ppd
+        config.new_user_gift     = nug
+        config.save()
+        return JsonResponse({'ok': True})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=400)
+
+
+@staff_member_required
+@require_POST
+def admin_update_service_cost(request):
+    """Update the base cost for a single service."""
+    try:
+        body     = json.loads(request.body)
+        svc_key  = body.get('service_key', '').strip()
+        new_cost = int(body.get('cost', 5))
+        if new_cost < 0:
+            raise ValueError('Cost must be ≥ 0')
+        obj = ServiceCost.objects.filter(service_key=svc_key).first()
+        if not obj:
+            return JsonResponse({'ok': False, 'error': 'Unknown service key'}, status=404)
+        obj.base_cost = new_cost
+        obj.save(update_fields=['base_cost'])
+        return JsonResponse({'ok': True, 'cost': new_cost})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=400)
+
+
+@login_required
+def user_credits_info(request):
+    """AJAX: return current user's balance and is_free status."""
+    creds = get_or_create_credits(request.user)
+    return JsonResponse({
+        'balance':  creds.balance,
+        'is_free':  creds.is_free_now,
+        'is_exempt': creds.is_exempt,
+        'free_until': creds.free_until.isoformat() if creds.free_until else None,
+    })
+
+
+CV_BUILDER_KEYS = {
+    'summary', 'headline', 'exp_description', 'proj_description',
+    'skill_suggestions', 'ats_score', 'ats_improve', 'jd_match',
+    'rewrite', 'cover_letter', 'skills_gap', 'interview_questions',
+    'translate', 'upload_cv',
+}
+CONTRACT_KEYS = {'generate_contract'}
+
+
+@login_required
+def user_credits_history(request):
+    """User's own credits / transaction history page."""
+    creds = get_or_create_credits(request.user)
+    txns  = PointsTransaction.objects.filter(user=request.user).order_by('-created_at')[:100]
+    all_costs = ServiceCost.objects.order_by('service_key')
+    config = PointsConfig.get()
+    return render(request, 'credits/user_credits.html', {
+        'credits':            creds,
+        'transactions':       txns,
+        'cv_builder_costs':   [s for s in all_costs if s.service_key in CV_BUILDER_KEYS],
+        'contract_costs':     [s for s in all_costs if s.service_key in CONTRACT_KEYS],
+        'config':             config,
+    })

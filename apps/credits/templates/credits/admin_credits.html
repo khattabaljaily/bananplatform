@@ -1,0 +1,485 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "Credits Management" %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="py-3 py-lg-4">
+  <div class="container-fluid">
+    <div class="row g-3 g-lg-4">
+
+      {# ── Sidebar ────────────────────────────────────────────────────────── #}
+      <div class="col-lg-3 col-xl-2">
+        <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+          <div class="card-body">
+            <div class="mb-4">
+              <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Control" %}</div>
+              <h1 class="h5 fw-bold mb-1" style="color:var(--text)">{% trans "Admin Home" %}</h1>
+            </div>
+            <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Apps" %}</div>
+            <div class="d-grid gap-2">
+              <a href="{% url 'core:admin_dashboard' %}" class="btn btn-outline-secondary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
+                <span class="icon-label"><i class="fas fa-chart-line"></i>{% trans "Overview" %}</span>
+              </a>
+              <a href="{% url 'core:admin_cv_builder' %}" class="btn btn-outline-secondary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
+                <span class="icon-label"><i class="fas fa-file-lines"></i>{% trans "CV Builder" %}</span>
+              </a>
+              <a href="{% url 'credits:admin_credits' %}" class="btn btn-primary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
+                <span class="icon-label"><i class="fas fa-coins"></i>{% trans "Credits" %}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# ── Main ──────────────────────────────────────────────────────────── #}
+      <div class="col-lg-9 col-xl-10">
+
+        {# Header #}
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+          <div>
+            <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Credits System" %}</div>
+            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "Points & Credits Management" %}</h2>
+            <p class="mb-0" style="color:var(--text-muted)">{% trans "Manage user points, service costs, and pricing configuration." %}</p>
+          </div>
+        </div>
+
+        {# Stats row #}
+        <div class="row g-3 mb-4">
+          <div class="col-sm-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body text-center">
+                <div class="small mb-1" style="color:var(--text-muted)">{% trans "Exchange Rate" %}</div>
+                <div class="fw-bold" style="font-size:1.4rem;color:var(--primary)">
+                  <span id="ppdDisplay">{{ config.points_per_dollar }}</span> {% trans "pts / $1" %}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body text-center">
+                <div class="small mb-1" style="color:var(--text-muted)">{% trans "New User Gift" %}</div>
+                <div class="fw-bold" style="font-size:1.4rem;color:var(--success, #22c55e)">
+                  <span id="nugDisplay">{{ config.new_user_gift }}</span> {% trans "pts" %}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body text-center">
+                <div class="small mb-1" style="color:var(--text-muted)">{% trans "Total Users" %}</div>
+                <div class="fw-bold" style="font-size:1.4rem;color:var(--text)">{{ user_credits|length }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {# Tabs #}
+        <ul class="nav nav-tabs mb-3" id="creditsTab">
+          <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-users">{% trans "Users" %}</a></li>
+          <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-costs">{% trans "Service Costs" %}</a></li>
+          <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-config">{% trans "Configuration" %}</a></li>
+          <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-txn">{% trans "Recent Transactions" %}</a></li>
+        </ul>
+
+        <div class="tab-content">
+
+          {# ── Tab: Users ──────────────────────────────────────────────── #}
+          <div class="tab-pane fade show active" id="tab-users">
+            <div class="card" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between py-2">
+                <form method="get" class="d-flex gap-2 align-items-center" style="min-width:220px">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text" style="background:var(--surface2);border-color:var(--border)"><i class="fas fa-search" style="color:var(--text-muted)"></i></span>
+                    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="{% trans 'Search users…' %}" style="background:var(--surface2);border-color:var(--border);color:var(--text)">
+                    {% if q %}<a href="?" class="btn btn-sm btn-outline-secondary"><i class="fas fa-times"></i></a>{% endif %}
+                  </div>
+                </form>
+                <div class="d-flex gap-2 flex-wrap">
+                  <button class="btn btn-sm btn-primary" onclick="openBulkModal()">
+                    <i class="fas fa-coins me-1"></i>{% trans "Add Points (Bulk)" %}
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary" onclick="openFreeModal()">
+                    <i class="fas fa-clock me-1"></i>{% trans "Free Period (Bulk)" %}
+                  </button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0 small" style="color:var(--text)">
+                  <thead style="background:var(--surface2)">
+                    <tr>
+                      <th><input type="checkbox" id="selectAll" onchange="toggleAll(this)"></th>
+                      <th>{% trans "User" %}</th>
+                      <th class="text-center">{% trans "Balance" %}</th>
+                      <th class="text-center">{% trans "Exempt" %}</th>
+                      <th>{% trans "Free Until" %}</th>
+                      <th>{% trans "Actions" %}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in user_credits %}
+                    <tr>
+                      <td><input type="checkbox" class="user-cb" value="{{ item.user.pk }}"></td>
+                      <td>
+                        <div class="fw-semibold">{{ item.user.username }}</div>
+                        <div class="small" style="color:var(--text-muted)">{{ item.user.email }}</div>
+                      </td>
+                      <td class="text-center">
+                        <span class="badge {% if item.credits.balance <= 0 %}bg-danger{% elif item.credits.balance < 20 %}bg-warning text-dark{% else %}bg-success{% endif %}" id="bal-{{ item.user.pk }}">
+                          {{ item.credits.balance }}
+                        </span>
+                      </td>
+                      <td class="text-center">
+                        <button class="btn btn-xs {% if item.credits.is_exempt %}btn-success{% else %}btn-outline-secondary{% endif %} exempt-toggle"
+                                data-uid="{{ item.user.pk }}" data-exempt="{{ item.credits.is_exempt|yesno:'true,false' }}"
+                                style="font-size:.75rem;padding:2px 8px"
+                                title="{% if item.credits.is_exempt %}{% trans "Click to remove exemption" %}{% else %}{% trans "Click to exempt" %}{% endif %}">
+                          {% if item.credits.is_exempt %}<i class="fas fa-check"></i>{% else %}&mdash;{% endif %}
+                        </button>
+                      </td>
+                      <td style="font-size:.8rem;color:var(--text-muted)">
+                        <span id="free-{{ item.user.pk }}">
+                          {% if item.credits.free_until %}{{ item.credits.free_until|date:"Y-m-d H:i" }}{% else %}&mdash;{% endif %}
+                        </span>
+                      </td>
+                      <td>
+                        <button class="btn btn-xs btn-outline-primary single-add" data-uid="{{ item.user.pk }}" data-uname="{{ item.user.username }}" style="font-size:.75rem;padding:2px 8px">
+                          <i class="fas fa-plus"></i> {% trans "Points" %}
+                        </button>
+                        <button class="btn btn-xs btn-outline-warning single-free" data-uid="{{ item.user.pk }}" data-uname="{{ item.user.username }}" style="font-size:.75rem;padding:2px 8px">
+                          <i class="fas fa-clock"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {# Pagination #}
+              {% if page_obj.paginator.num_pages > 1 %}
+              <div class="card-footer d-flex align-items-center justify-content-between py-2 flex-wrap gap-2" style="background:transparent;border-top:1px solid var(--border)">
+                <small style="color:var(--text-muted)">
+                  {% trans "Showing" %} {{ page_obj.start_index }}–{{ page_obj.end_index }} {% trans "of" %} {{ page_obj.paginator.count }} {% trans "users" %}
+                </small>
+                <nav>
+                  <ul class="pagination pagination-sm mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">&laquo;</a></li>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                      {% if page_obj.number == num %}
+                      <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                      {% elif num >= page_obj.number|add:-3 and num <= page_obj.number|add:3 %}
+                      <li class="page-item"><a class="page-link" href="?page={{ num }}{% if q %}&q={{ q }}{% endif %}">{{ num }}</a></li>
+                      {% elif num == 1 or num == page_obj.paginator.num_pages %}
+                      <li class="page-item"><a class="page-link" href="?page={{ num }}{% if q %}&q={{ q }}{% endif %}">{{ num }}</a></li>
+                      {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}">&raquo;</a></li>
+                    {% endif %}
+                  </ul>
+                </nav>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          {# ── Tab: Service Costs ──────────────────────────────────────── #}
+          <div class="tab-pane fade" id="tab-costs">
+            <div class="card" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-header py-2">
+                <span class="fw-semibold" style="color:var(--text)">{% trans "AI Service Costs (Points)" %}</span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0 small" style="color:var(--text)">
+                  <thead style="background:var(--surface2)">
+                    <tr>
+                      <th>{% trans "Service" %}</th>
+                      <th>{% trans "Key" %}</th>
+                      <th class="text-center" style="width:150px">{% trans "Cost (pts)" %}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for sc in service_costs %}
+                    <tr>
+                      <td class="fw-semibold">{{ sc.service_name }}</td>
+                      <td style="font-family:monospace;color:var(--text-muted)">{{ sc.service_key }}</td>
+                      <td class="text-center">
+                        <div class="input-group input-group-sm" style="max-width:130px;margin:auto">
+                          <input type="number" class="form-control cost-input" min="0" value="{{ sc.base_cost }}"
+                                 data-skey="{{ sc.service_key }}" style="background:var(--surface2);border-color:var(--border);color:var(--text)">
+                          <button class="btn btn-outline-primary save-cost" data-skey="{{ sc.service_key }}" type="button">{% trans "Save" %}</button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          {# ── Tab: Config ─────────────────────────────────────────────── #}
+          <div class="tab-pane fade" id="tab-config">
+            <div class="card" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Pricing Configuration" %}</h5>
+                <div class="row g-3">
+                  <div class="col-md-5">
+                    <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Points per Dollar ($1 = X points)" %}</label>
+                    <input id="cfgPPD" type="number" min="1" class="form-control" value="{{ config.points_per_dollar }}"
+                           style="background:var(--surface2);border-color:var(--border);color:var(--text)">
+                    <div class="form-text" style="color:var(--text-muted)">{% trans "e.g. 100 means $1 = 100 points" %}</div>
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label fw-semibold" style="color:var(--text)">{% trans "New User Welcome Gift (points)" %}</label>
+                    <input id="cfgGift" type="number" min="0" class="form-control" value="{{ config.new_user_gift }}"
+                           style="background:var(--surface2);border-color:var(--border);color:var(--text)">
+                    <div class="form-text" style="color:var(--text-muted)">{% trans "Points given automatically to new registrations. Set 0 to disable." %}</div>
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end">
+                    <button id="saveConfig" class="btn btn-primary w-100">{% trans "Save" %}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {# ── Tab: Recent Transactions ───────────────────────────────── #}
+          <div class="tab-pane fade" id="tab-txn">
+            <div class="card" style="border:1px solid var(--border);background:var(--card)">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0 small" style="color:var(--text)">
+                  <thead style="background:var(--surface2)">
+                    <tr>
+                      <th>{% trans "User" %}</th>
+                      <th class="text-center">{% trans "Points" %}</th>
+                      <th>{% trans "Action" %}</th>
+                      <th>{% trans "Service" %}</th>
+                      <th>{% trans "Description" %}</th>
+                      <th>{% trans "Time" %}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for txn in recent_txn %}
+                    <tr>
+                      <td>{{ txn.user.username }}</td>
+                      <td class="text-center fw-bold {% if txn.delta >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {% if txn.delta >= 0 %}+{% endif %}{{ txn.delta }}
+                      </td>
+                      <td>{{ txn.get_action_display }}</td>
+                      <td style="font-family:monospace;font-size:.8rem;color:var(--text-muted)">{{ txn.service_key|default:"—" }}</td>
+                      <td style="color:var(--text-muted)">{{ txn.description|truncatechars:40 }}</td>
+                      <td style="color:var(--text-muted)">{{ txn.created_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>{# /tab-content #}
+      </div>{# /col-main #}
+    </div>
+  </div>
+</section>
+
+{# ── Add Points Modal ────────────────────────────────────────────────────── #}
+<div class="modal fade" id="addPointsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title fw-bold" style="color:var(--text)"><i class="fas fa-coins me-2" style="color:var(--primary)"></i><span id="addModalTitle">{% trans "Add Points" %}</span></h5>
+        <button type="button" class="btn-close m-0" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="addTargetIds" value="">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Target" %}</label>
+          <p id="addTargetDesc" class="mb-0 p-2 rounded" style="background:var(--surface2);color:var(--text-muted);font-size:.87rem"></p>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Points" %} <small class="text-muted">{% trans "(negative to remove)" %}</small></label>
+          <input type="number" id="addAmount" class="form-control" value="50" style="background:var(--surface2);border-color:var(--border);color:var(--text)">
+        </div>
+        <div class="mb-0">
+          <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Note / Description" %}</label>
+          <input type="text" id="addDesc" class="form-control" placeholder="{% trans "Admin top-up" %}" style="background:var(--surface2);border-color:var(--border);color:var(--text)">
+        </div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border)">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+        <button class="btn btn-sm btn-primary" id="addConfirmBtn">{% trans "Confirm" %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── Free Period Modal ───────────────────────────────────────────────────── #}
+<div class="modal fade" id="freeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
+      <div class="modal-header" style="border-bottom:1px solid var(--border)">
+        <h5 class="modal-title fw-bold" style="color:var(--text)"><i class="fas fa-clock me-2" style="color:var(--primary)"></i>{% trans "Set Free Period" %}</h5>
+        <button type="button" class="btn-close m-0" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="freeTargetIds" value="">
+        <p id="freeTargetDesc" class="mb-3 p-2 rounded" style="background:var(--surface2);color:var(--text-muted);font-size:.87rem"></p>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Free Until" %} <small class="text-muted">{% trans "(clear to remove free period)" %}</small></label>
+          <input type="datetime-local" id="freeUntil" class="form-control" style="background:var(--surface2);border-color:var(--border);color:var(--text)">
+        </div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border)">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+        <button class="btn btn-sm btn-danger me-auto" id="freeClearBtn">{% trans "Clear" %}</button>
+        <button class="btn btn-sm btn-primary" id="freeConfirmBtn">{% trans "Save" %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  const CSRF = '{{ csrf_token }}';
+
+  async function post(url, data) {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','X-CSRFToken':CSRF},
+      body: JSON.stringify(data)
+    });
+    return r.json();
+  }
+
+  function toast(msg, ok=true) {
+    const div = document.createElement('div');
+    div.className = `alert alert-${ok?'success':'danger'} fade show global-flash-message d-flex align-items-center gap-2`;
+    div.innerHTML = `<i class="fas ${ok?'fa-circle-check':'fa-circle-xmark'}"></i><span>${msg}</span>`;
+    document.getElementById('flashMessageViewport').appendChild(div);
+    setTimeout(()=>div.remove(), 4000);
+  }
+
+  // ── Exempt toggle ─────────────────────────────────────────────────────────
+  document.querySelectorAll('.exempt-toggle').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const uid    = btn.dataset.uid;
+      const exempt = btn.dataset.exempt !== 'true';
+      const r = await post("{% url 'credits:admin_set_exempt' %}", {user_id: uid, exempt});
+      if (r.ok) {
+        btn.dataset.exempt = r.is_exempt ? 'true' : 'false';
+        btn.className = `btn btn-xs ${r.is_exempt ? 'btn-success' : 'btn-outline-secondary'} exempt-toggle`;
+        btn.innerHTML = r.is_exempt ? '<i class="fas fa-check"></i>' : '&mdash;';
+        toast(r.is_exempt ? '{% trans "User exempted." %}' : '{% trans "Exemption removed." %}');
+      } else { toast(r.error, false); }
+    });
+  });
+
+  // ── Add Points modal helpers ───────────────────────────────────────────────
+  let _addModal;
+  function openBulkModal() {
+    const checked = [...document.querySelectorAll('.user-cb:checked')].map(c=>c.value);
+    const ids = checked.length ? checked : 'all';
+    const desc = checked.length ? `{% trans "Selected" %}: ${checked.length} {% trans "user(s)" %}` : '{% trans "All users" %}';
+    document.getElementById('addTargetIds').value = JSON.stringify(ids);
+    document.getElementById('addTargetDesc').textContent = desc;
+    document.getElementById('addModalTitle').textContent = '{% trans "Add Points (Bulk)" %}';
+    (_addModal = _addModal || new bootstrap.Modal(document.getElementById('addPointsModal'))).show();
+  }
+  window.openBulkModal = openBulkModal;
+
+  document.querySelectorAll('.single-add').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const uid = btn.dataset.uid, uname = btn.dataset.uname;
+      document.getElementById('addTargetIds').value = JSON.stringify([uid]);
+      document.getElementById('addTargetDesc').textContent = uname;
+      document.getElementById('addModalTitle').textContent = '{% trans "Add Points" %}: ' + uname;
+      (_addModal = _addModal || new bootstrap.Modal(document.getElementById('addPointsModal'))).show();
+    });
+  });
+
+  document.getElementById('addConfirmBtn').addEventListener('click', async () => {
+    const ids  = JSON.parse(document.getElementById('addTargetIds').value);
+    const amt  = parseInt(document.getElementById('addAmount').value);
+    const desc = document.getElementById('addDesc').value || '{% trans "Admin top-up" %}';
+    const r = await post("{% url 'credits:admin_add_points' %}", {user_ids: ids, amount: amt, description: desc});
+    if (r.ok) {
+      toast(`{% trans "Done! Updated" %} ${r.count} {% trans "user(s)." %}`);
+      bootstrap.Modal.getInstance(document.getElementById('addPointsModal')).hide();
+      setTimeout(()=>location.reload(), 800);
+    } else { toast(r.error, false); }
+  });
+
+  // ── Free Period modal helpers ─────────────────────────────────────────────
+  let _freeModal;
+  function openFreeModal() {
+    const checked = [...document.querySelectorAll('.user-cb:checked')].map(c=>c.value);
+    const ids = checked.length ? checked : 'all';
+    const desc = checked.length ? `{% trans "Selected" %}: ${checked.length} {% trans "user(s)" %}` : '{% trans "All users" %}';
+    document.getElementById('freeTargetIds').value = JSON.stringify(ids);
+    document.getElementById('freeTargetDesc').textContent = desc;
+    (_freeModal = _freeModal || new bootstrap.Modal(document.getElementById('freeModal'))).show();
+  }
+  window.openFreeModal = openFreeModal;
+
+  document.querySelectorAll('.single-free').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('freeTargetIds').value = JSON.stringify([btn.dataset.uid]);
+      document.getElementById('freeTargetDesc').textContent = btn.dataset.uname;
+      (_freeModal = _freeModal || new bootstrap.Modal(document.getElementById('freeModal'))).show();
+    });
+  });
+
+  async function submitFree(until) {
+    const ids = JSON.parse(document.getElementById('freeTargetIds').value);
+    const r = await post("{% url 'credits:admin_set_free_period' %}", {user_ids: ids, until});
+    if (r.ok) {
+      toast(`{% trans "Done! Updated" %} ${r.count} {% trans "user(s)." %}`);
+      bootstrap.Modal.getInstance(document.getElementById('freeModal')).hide();
+      setTimeout(()=>location.reload(), 800);
+    } else { toast(r.error, false); }
+  }
+  document.getElementById('freeConfirmBtn').addEventListener('click', () => submitFree(document.getElementById('freeUntil').value || null));
+  document.getElementById('freeClearBtn').addEventListener('click', () => submitFree(null));
+
+  // ── Service cost save ─────────────────────────────────────────────────────
+  document.querySelectorAll('.save-cost').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const skey = btn.dataset.skey;
+      const cost = parseInt(document.querySelector(`.cost-input[data-skey="${skey}"]`).value);
+      const r = await post("{% url 'credits:admin_update_service_cost' %}", {service_key: skey, cost});
+      if (r.ok) toast(`{% trans "Saved" %}: ${skey} = ${r.cost} {% trans "pts" %}`);
+      else toast(r.error, false);
+    });
+  });
+
+  // ── Global config save ────────────────────────────────────────────────────
+  document.getElementById('saveConfig').addEventListener('click', async () => {
+    const ppd  = parseInt(document.getElementById('cfgPPD').value);
+    const gift = parseInt(document.getElementById('cfgGift').value);
+    const r = await post("{% url 'credits:admin_update_config' %}", {points_per_dollar: ppd, new_user_gift: gift});
+    if (r.ok) {
+      document.getElementById('ppdDisplay').textContent = ppd;
+      document.getElementById('nugDisplay').textContent = gift;
+      toast('{% trans "Configuration saved." %}');
+    } else { toast(r.error, false); }
+  });
+
+  // ── Select all checkbox ───────────────────────────────────────────────────
+  function toggleAll(cb) {
+    document.querySelectorAll('.user-cb').forEach(c => c.checked = cb.checked);
+  }
+  window.toggleAll = toggleAll;
+
+})();
+</script>
+{% endblock %}

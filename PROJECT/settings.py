@@ -69,6 +69,8 @@ INSTALLED_APPS = [
     'apps.core',
     'apps.accounts',
     'apps.cv_builder',
+    'apps.contracts',
+    'apps.credits',
 ]
 
 MIDDLEWARE = [
@@ -95,6 +97,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'apps.credits.context_processors.credits_context',
             ],
         },
     },

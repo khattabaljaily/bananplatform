@@ -1,0 +1,136 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "My Contracts" %}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+
+    <div class="d-lg-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h2 class="fw-bold mb-1" style="color:var(--text)">{% trans "My Contracts" %}</h2>
+        <p style="color:var(--text-muted);font-size:.9rem">{% trans "Generate, manage and export professional contracts powered by AI." %}</p>
+      </div>
+      <a href="{% url 'contracts:create' %}" class="btn btn-primary py-2 mt-lg-0">
+        <i class="fas fa-plus me-2"></i>{% trans "New Contract" %}
+      </a>
+    </div>
+
+    {% if contracts %}
+    <div class="row g-3">
+      {% for c in contracts %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+          <div class="card-body d-flex flex-column">
+
+            <!-- Header -->
+            <div class="d-flex align-items-start justify-content-between mb-2">
+              <div style="flex:1;min-width:0">
+                <h5 class="fw-bold mb-1 text-truncate" style="color:var(--text)" title="{{ c.title }}">{{ c.title }}</h5>
+                <p class="mb-0" style="color:var(--text-muted);font-size:.85rem">
+                  <i class="fas fa-file-contract me-1"></i>{{ c.get_contract_type_display }}
+                </p>
+              </div>
+              <span class="badge ms-2 flex-shrink-0 {% if c.status == 'complete' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                {{ c.get_status_display }}
+              </span>
+            </div>
+
+            <!-- Meta -->
+            <div class="d-flex align-items-center gap-3 mb-3" style="font-size:.8rem;color:var(--text-muted)">
+              <span><i class="fas fa-calendar me-1"></i>{{ c.contract_date|default:"—" }}</span>
+              <span class="ms-auto">
+                {% if c.is_public %}<i class="fas fa-globe text-success"></i> {% trans "Public" %}
+                {% else %}<i class="fas fa-lock"></i> {% trans "Private" %}{% endif %}
+              </span>
+            </div>
+
+            <p class="mb-3" style="font-size:.8rem;color:var(--text-muted)">
+              <i class="fas fa-users me-1"></i>{{ c.party_a_name|default:"?" }} &amp; {{ c.party_b_name|default:"?" }}
+            </p>
+
+            <!-- Actions -->
+            <div class="mt-auto d-flex flex-wrap gap-2">
+              <a href="{% url 'contracts:edit' c.pk %}" class="btn btn-sm py-1" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+                <i class="fas fa-pen me-1"></i>{% trans "Edit" %}
+              </a>
+              <a href="{% url 'contracts:preview' c.pk %}" class="btn btn-sm btn-primary py-1">
+                <i class="fas fa-eye me-1"></i>{% trans "Preview" %}
+              </a>
+              {% if c.is_generated %}
+              <a href="{% url 'contracts:export_pdf' c.pk %}" class="btn btn-sm btn-success py-1">
+                <i class="fas fa-file-pdf me-1"></i>{% trans "PDF" %}
+              </a>
+              {% endif %}
+              <button type="button" class="btn btn-sm btn-outline-danger py-1 ms-auto"
+                data-delete-url="{% url 'contracts:delete' c.pk %}"
+                data-contract-title="{{ c.title|escapejs }}"
+                data-bs-toggle="modal" data-bs-target="#deleteContractModal">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="text-center py-5" style="color:var(--text-muted)">
+      <div style="width:80px;height:80px;background:rgba(108,63,197,.1);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem">
+        <i class="fas fa-file-contract fa-2x" style="color:var(--primary)"></i>
+      </div>
+      <h5 class="fw-bold mb-2" style="color:var(--text)">{% trans "No contracts yet" %}</h5>
+      <p class="mb-4">{% trans "Create your first AI-powered contract in minutes." %}</p>
+      <a href="{% url 'contracts:create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>{% trans "New Contract" %}
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteContractModal" tabindex="-1" aria-labelledby="deleteContractModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:var(--card);border:1px solid var(--border)">
+      <div class="modal-header" style="border-color:var(--border)">
+        <h5 class="modal-title fw-bold" id="deleteContractModalLabel" style="color:var(--text)">{% trans "Delete Contract" %}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter:var(--btn-close-filter,none)"></button>
+      </div>
+      <div class="modal-body" style="color:var(--text-muted)">
+        {% trans "Are you sure you want to delete" %} <strong id="deleteContractName" style="color:var(--text)"></strong>?
+        <p class="mt-2 mb-0 small" style="color:var(--danger,#dc3545)">{% trans "This action cannot be undone." %}</p>
+      </div>
+      <div class="modal-footer" style="border-color:var(--border)">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
+        <form id="deleteContractForm" method="post" action="">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">{% trans "Delete" %}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var _deleteModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteContractModal'));
+
+  document.getElementById('deleteContractModal').addEventListener('show.bs.modal', function (e) {
+    const btn = e.relatedTarget;
+    document.getElementById('deleteContractName').textContent = btn.dataset.contractTitle;
+    document.getElementById('deleteContractForm').action = btn.dataset.deleteUrl;
+  });
+
+  document.getElementById('deleteContractForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = this;
+    // Hide modal first — Bootstrap removes the backdrop on 'hidden.bs.modal'
+    document.getElementById('deleteContractModal').addEventListener('hidden.bs.modal', function () {
+      form.submit();
+    }, { once: true });
+    _deleteModal.hide();
+  });
+</script>
+{% endblock %}

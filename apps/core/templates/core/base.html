@@ -51,6 +51,15 @@
           {% if request.user.is_staff and not request.user.is_superuser %}
             <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Dashboard" %}</a>
           {% endif %}
+          {% if user_credits %}
+            <a href="{% url 'credits:my_credits' %}" class="d-flex align-items-center gap-1 text-decoration-none" title="{% trans 'My Credits' %}" data-no-loader>
+              <span class="badge rounded-pill d-flex align-items-center gap-1"
+                    style="background:var(--surface2);color:var(--primary);border:1px solid var(--border);font-size:.8rem;padding:4px 10px">
+                <i class="fas fa-coins" style="font-size:.75rem"></i>
+                <span id="navBalanceBadge">{{ user_credits.balance }}</span>
+              </span>
+            </a>
+          {% endif %}
           <a href="{% url 'accounts:logout' %}" class="btn btn-outline-secondary btn-sm rounded" data-no-ajax>{% trans "Logout" %}</a>
         {% else %}
           <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Sign In" %}</a>
@@ -78,10 +87,9 @@
 <div id="flashMessageViewport" class="flash-message-viewport" aria-live="polite" aria-atomic="true">
   {% if messages %}
     {% for msg in messages %}
-      <div class="alert alert-{% if 'error' in msg.tags %}danger{% elif 'warning' in msg.tags %}warning{% elif 'info' in msg.tags %}info{% else %}success{% endif %} alert-dismissible fade show global-flash-message d-flex align-items-center gap-2" role="alert">
+      <div class="alert alert-{% if 'error' in msg.tags %}danger{% elif 'warning' in msg.tags %}warning{% elif 'info' in msg.tags %}info{% else %}success{% endif %} fade show global-flash-message d-flex align-items-center gap-2" role="alert">
         <i class="fas {% if 'error' in msg.tags %}fa-circle-xmark{% elif 'warning' in msg.tags %}fa-triangle-exclamation{% elif 'info' in msg.tags %}fa-circle-info{% else %}fa-circle-check{% endif %}"></i>
         <span>{{ msg }}</span>
-        <button type="button" class="btn-close m-0 ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
     {% endfor %}
   {% endif %}
@@ -127,10 +135,9 @@
     if (!viewport) return;
 
     const html = `
-      <div class="alert alert-${type} alert-dismissible fade show global-flash-message d-flex align-items-center gap-2" role="alert">
+      <div class="alert alert-${type} fade show global-flash-message d-flex align-items-center gap-2" role="alert">
         <i class="fas ${icon}"></i>
         <span>${__escapeHtml(message)}</span>
-        <button type="button" class="btn-close m-0 ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>`;
     viewport.insertAdjacentHTML('afterbegin', html);
 
@@ -289,7 +296,7 @@
 
       initThemeToggle();
       normalizeIconSpacing();
-      document.querySelectorAll('.global-flash-message.alert-dismissible').forEach(scheduleAlertDismiss);
+      document.querySelectorAll('.global-flash-message').forEach(scheduleAlertDismiss);
     } catch (_) {
       if (options.fallbackSubmit) {
         options.fallbackSubmit();
@@ -308,7 +315,7 @@
     try {
       const parsed = new URL(url, window.location.href);
       if (parsed.origin !== window.location.origin) return false;
-      if (/\/(pdf|export)\//i.test(parsed.pathname)) return false;
+      if (/\/(pdf|docx|export)\//i.test(parsed.pathname)) return false;
       return true;
     } catch (_) {
       return false;
@@ -321,7 +328,7 @@
     try {
       const parsed = new URL(url, window.location.href);
       if (parsed.origin !== window.location.origin) return false;
-      return /\/(pdf|export)\//i.test(parsed.pathname);
+      return /\/(pdf|docx|export)\//i.test(parsed.pathname);
     } catch (_) {
       return false;
     }
@@ -436,29 +443,94 @@
   // Hide on back/forward navigation restore
   window.addEventListener('pageshow', hideLoader);
 
-  // Auto-dismiss floating flash messages after 5 seconds.
+  // Auto-dismiss floating flash messages after 4 seconds.
   function scheduleAlertDismiss(el) {
     if (el._autoDismissScheduled) return;
     el._autoDismissScheduled = true;
     setTimeout(function () {
       if (!document.body.contains(el)) return;
-      try { bootstrap.Alert.getOrCreateInstance(el).close(); } catch (_) { el.remove(); }
-    }, 5000);
+      el.classList.remove('show');
+      setTimeout(function () { el.remove(); }, 300);
+    }, 4000);
   }
 
   // Existing flash messages on page load
-  document.querySelectorAll('.global-flash-message.alert-dismissible').forEach(scheduleAlertDismiss);
+  document.querySelectorAll('.global-flash-message').forEach(scheduleAlertDismiss);
 
   // Future flash messages injected by JavaScript (showStatus, AJAX responses, etc.)
   new MutationObserver(function (mutations) {
     mutations.forEach(function (m) {
       m.addedNodes.forEach(function (node) {
         if (node.nodeType !== 1) return;
-        if (node.matches('.global-flash-message.alert-dismissible')) { scheduleAlertDismiss(node); }
-        node.querySelectorAll && node.querySelectorAll('.global-flash-message.alert-dismissible').forEach(scheduleAlertDismiss);
+        if (node.matches('.global-flash-message')) { scheduleAlertDismiss(node); }
+        node.querySelectorAll && node.querySelectorAll('.global-flash-message').forEach(scheduleAlertDismiss);
       });
     });
   }).observe(document.body, { childList: true, subtree: true });
+
+  // ── Credits system ─────────────────────────────────────────────────
+  {% if user_credits %}
+  window._USER_BALANCE  = {{ user_credits.balance|default:0 }};
+  window._USER_IS_FREE  = {{ user_credits.is_free_now|yesno:'true,false' }};
+  window._AI_COSTS      = {{ ai_service_costs_json|default:'{}' }};
+  // Map AI endpoint paths → service key
+  window._AI_URL_MAP = {
+    "{% url 'cv_builder:ai_generate_summary' %}": 'summary',
+    "{% url 'cv_builder:ai_generate_headline' %}": 'headline',
+    "{% url 'cv_builder:ai_generate_exp_desc' %}": 'exp_description',
+    "{% url 'cv_builder:ai_generate_proj_desc' %}": 'proj_description',
+    "{% url 'cv_builder:ai_suggest_skills' %}": 'skill_suggestions',
+    "{% url 'cv_builder:ai_ats_score' %}": 'ats_score',
+    "{% url 'cv_builder:ai_jd_match' %}": 'jd_match',
+    "{% url 'cv_builder:ai_rewrite' %}": 'rewrite',
+    "{% url 'cv_builder:ai_cover_letter' %}": 'cover_letter',
+    "{% url 'cv_builder:ai_skills_gap' %}": 'skills_gap',
+    "{% url 'cv_builder:ai_interview_questions' %}": 'interview_questions',
+  };
+
+  function _updateBalanceBadge(newBal) {
+    window._USER_BALANCE = newBal;
+    const badge = document.getElementById('navBalanceBadge');
+    if (badge) badge.textContent = newBal;
+  }
+
+  // Intercept fetch calls to AI endpoints: show pre-notice & handle insufficient credits
+  const _creditsUrl = "{% url 'credits:my_credits' %}";
+  const _origFetch = window.fetch;
+  window.fetch = async function(url, options) {
+    const path = typeof url === 'string' ? url.replace(window.location.origin, '') : '';
+    const svcKey = window._AI_URL_MAP && window._AI_URL_MAP[path];
+    if (svcKey && !window._USER_IS_FREE) {
+      const cost = (window._AI_COSTS && window._AI_COSTS[svcKey]) || 0;
+      if (cost > 0) {
+        if (window._USER_BALANCE < cost) {
+          // Insufficient — abort call, show error
+          showStatus('{% trans "Insufficient credits" %}: {% trans "need" %} ' + cost + ' {% trans "pts" %} ({% trans "have" %} ' + window._USER_BALANCE + '). <a href="' + _creditsUrl + '">{% trans "View balance" %}</a>', true);
+          return new Response(JSON.stringify({ok:false, error_code:'insufficient_credits', cost, balance:window._USER_BALANCE}), {status:402, headers:{'Content-Type':'application/json'}});
+        }
+        // Brief pre-notice toast
+        showStatus('{% trans "AI service" %}: &minus;' + cost + ' {% trans "pts" %} ({% trans "balance" %}: ' + window._USER_BALANCE + ')', false);
+      }
+    }
+    const response = await _origFetch(url, options);
+    if (svcKey && !window._USER_IS_FREE) {
+      // After a successful call, update balance from server response if provided
+      // (clone response so body can be read again by caller)
+      try {
+        const clone = response.clone();
+        clone.json().then(data => {
+          if (data && typeof data.new_balance === 'number') {
+            _updateBalanceBadge(data.new_balance);
+          } else if (data && data.ok !== false) {
+            const cost = (window._AI_COSTS && window._AI_COSTS[svcKey]) || 0;
+            _updateBalanceBadge(Math.max(0, window._USER_BALANCE - cost));
+          }
+        }).catch(()=>{});
+      } catch(_) {}
+    }
+    return response;
+  };
+  {% endif %}
 </script>
 </body>
 </html>

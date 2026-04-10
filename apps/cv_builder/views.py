@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.formats import date_format
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override as translation_override
 from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_POST
@@ -29,6 +29,31 @@ from .models import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+# ── Credits helper ────────────────────────────────────────────────────────────
+
+def _deduct_credits(request, service_key: str):
+    """
+    Check balance and deduct credits for an AI service call.
+    Returns None on success (or if user is exempt / in free period).
+    Returns a 402 JsonResponse if the user cannot afford the cost.
+    """
+    try:
+        from apps.credits.utils import check_and_deduct
+        r = check_and_deduct(request.user, service_key)
+        if not r['ok']:
+            return JsonResponse({
+                'ok': False,
+                'error_code': 'insufficient_credits',
+                'cost': r['cost'],
+                'balance': r['balance'],
+            }, status=402)
+        return None
+    except Exception:
+        # If credits system is unavailable, allow the call to proceed
+        return None
+
 
 
 def _build_site_qr_b64():
@@ -203,8 +228,6 @@ def create_resume(request, template_id=None):
     else:
         form = ResumeCreateForm(initial={'language': selected_language})
 
-    form.fields['language'].widget.attrs['disabled'] = 'disabled'
-
     if request.method == 'POST' and form.is_valid():
         resume = form.save(commit=False)
         resume.user = request.user
@@ -219,6 +242,12 @@ def create_resume(request, template_id=None):
 @require_POST
 def upload_cv(request):
     """Accept a PDF or DOCX file, parse it with AI, and create a fully populated resume."""
+    # Credits check
+    from apps.credits.utils import check_and_deduct
+    cr = check_and_deduct(request.user, 'upload_cv')
+    if not cr['ok']:
+        messages.error(request, _('Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts).') % {'cost': cr['cost'], 'bal': cr['balance']})
+        return redirect('cv_builder:dashboard')
     uploaded = request.FILES.get('cv_file')
     if not uploaded:
         messages.error(request, _('No file uploaded.'))
@@ -395,7 +424,7 @@ def upload_cv(request):
                 order=i,
             )
 
-    messages.success(request, f'"{resume.title}" imported successfully! Review and choose a template.')
+    messages.success(request, _('"%(title)s" imported successfully! Review and choose a template.') % {'title': resume.title})
     return redirect('cv_builder:choose_template', pk=resume.pk)
 
 
@@ -413,7 +442,7 @@ def edit_personal(request, pk):
         pi = form.save(commit=False)
         pi.resume = resume
         pi.save()
-        messages.success(request, 'Personal info saved.')
+        messages.success(request, _('Personal info saved.'))
         return redirect('cv_builder:edit_personal', pk=pk)
     return render(request, 'cv_builder/editor/personal.html', {
         'resume': resume, 'form': form, 'section': 'personal'
@@ -437,7 +466,7 @@ def edit_experience(request, pk):
             if not instance:
                 exp.order = resume.experiences.count()
             exp.save()
-            messages.success(request, 'Experience updated.' if instance else 'Experience added.')
+            messages.success(request, _('Experience updated.') if instance else _('Experience added.'))
             return redirect('cv_builder:edit_experience', pk=pk)
         editing = instance
     else:
@@ -479,7 +508,7 @@ def edit_education(request, pk):
             if not instance:
                 edu.order = resume.educations.count()
             edu.save()
-            messages.success(request, 'Education updated.' if instance else 'Education added.')
+            messages.success(request, _('Education updated.') if instance else _('Education added.'))
             return redirect('cv_builder:edit_education', pk=pk)
         editing = instance
     else:
@@ -521,7 +550,7 @@ def edit_skills(request, pk):
             if not instance:
                 skill.order = resume.skills.count()
             skill.save()
-            messages.success(request, 'Skill updated.' if instance else 'Skill added.')
+            messages.success(request, _('Skill updated.') if instance else _('Skill added.'))
             return redirect('cv_builder:edit_skills', pk=pk)
         editing = instance
     else:
@@ -563,7 +592,7 @@ def edit_certifications(request, pk):
             if not instance:
                 cert.order = resume.certifications.count()
             cert.save()
-            messages.success(request, 'Certification updated.' if instance else 'Certification added.')
+            messages.success(request, _('Certification updated.') if instance else _('Certification added.'))
             return redirect('cv_builder:edit_certifications', pk=pk)
         editing = instance
     else:
@@ -605,7 +634,7 @@ def edit_languages(request, pk):
             if not instance:
                 lang.order = resume.languages.count()
             lang.save()
-            messages.success(request, 'Language updated.' if instance else 'Language added.')
+            messages.success(request, _('Language updated.') if instance else _('Language added.'))
             return redirect('cv_builder:edit_languages', pk=pk)
         editing = instance
     else:
@@ -647,7 +676,7 @@ def edit_projects(request, pk):
             if not instance:
                 proj.order = resume.projects.count()
             proj.save()
-            messages.success(request, 'Project updated.' if instance else 'Project added.')
+            messages.success(request, _('Project updated.') if instance else _('Project added.'))
             return redirect('cv_builder:edit_projects', pk=pk)
         editing = instance
     else:
@@ -689,7 +718,7 @@ def edit_social(request, pk):
             if not instance:
                 link.order = resume.social_links.count()
             link.save()
-            messages.success(request, 'Social link updated.' if instance else 'Social link added.')
+            messages.success(request, _('Social link updated.') if instance else _('Social link added.'))
             return redirect('cv_builder:edit_social', pk=pk)
         editing = instance
     else:
@@ -780,8 +809,49 @@ def export_pdf(request, pk, template_id=None):
     context = _resume_render_context(resume, selected_template)
     context['for_pdf'] = True
     context['site_qr'] = _SITE_QR_B64
-    html_string = render_to_string(tpl, context, request=request)
-    pdf = HTML(string=html_string, base_url=request.build_absolute_uri('/')).write_pdf()
+    pdf_lang = resume.language if resume.language else 'en'
+    with translation_override(pdf_lang):
+        html_string = render_to_string(tpl, context, request=request)
+
+    # Custom fetcher: resolve /static/... directly from filesystem (no HTTP round-trip)
+    # This ensures fonts load reliably in both dev and production environments.
+    from weasyprint.urls import default_url_fetcher
+    from django.contrib.staticfiles import finders
+
+    def _url_fetcher(url):
+        # Strip the base URL prefix to get the path component
+        base = request.build_absolute_uri('/')
+        if url.startswith(base):
+            path = url[len(base):]
+        elif url.startswith('/'):
+            path = url.lstrip('/')
+        else:
+            return default_url_fetcher(url)
+
+        if path.startswith('static/'):
+            rel = path[len('static/'):]
+            found = finders.find(rel)
+            if found:
+                with open(found, 'rb') as f:
+                    data = f.read()
+                mime = 'application/octet-stream'
+                if found.endswith('.ttf'):
+                    mime = 'font/truetype'
+                elif found.endswith('.woff2'):
+                    mime = 'font/woff2'
+                elif found.endswith('.png'):
+                    mime = 'image/png'
+                elif found.endswith('.jpg') or found.endswith('.jpeg'):
+                    mime = 'image/jpeg'
+                return {'content': data, 'mime_type': mime}
+
+        return default_url_fetcher(url)
+
+    pdf = HTML(
+        string=html_string,
+        base_url=request.build_absolute_uri('/'),
+        url_fetcher=_url_fetcher,
+    ).write_pdf()
     filename = f"resume_{resume.slug}.pdf"
     response = HttpResponse(pdf, content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
@@ -940,6 +1010,7 @@ def public_resume(request, slug):
 def ai_generate_summary(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'summary')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -959,6 +1030,7 @@ def ai_generate_summary(request):
 def ai_generate_headline(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'headline')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -977,6 +1049,7 @@ def ai_generate_headline(request):
 def ai_generate_exp_desc(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'exp_description')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -997,6 +1070,7 @@ def ai_generate_exp_desc(request):
 def ai_generate_proj_desc(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'proj_description')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -1016,6 +1090,7 @@ def ai_generate_proj_desc(request):
 def ai_suggest_skills(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'skill_suggestions')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -1034,6 +1109,7 @@ def ai_suggest_skills(request):
 def ai_ats_score(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'ats_score')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -1054,6 +1130,7 @@ def ai_ats_score(request):
 def ai_jd_match(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'jd_match')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -1070,6 +1147,7 @@ def ai_jd_match(request):
 def ai_rewrite(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'rewrite')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -1088,6 +1166,7 @@ def ai_rewrite(request):
 def ai_cover_letter(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'cover_letter')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -1122,6 +1201,7 @@ def ai_cover_letter(request):
 def ai_skills_gap(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'skills_gap')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -1141,6 +1221,7 @@ def ai_skills_gap(request):
 def ai_interview_questions(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=405)
+    if (cr_err := _deduct_credits(request, 'interview_questions')): return cr_err
     try:
         body   = json.loads(request.body)
         resume = _owned_resume(request, body.get('resume_id'))
@@ -1176,15 +1257,22 @@ def reorder_sections(request, pk):
 def translate_resume(request, pk):
     """Create a translated copy of the resume using AI."""
     resume  = _owned_resume(request, pk)
-    lang    = request.POST.get('language', '').strip()
-    if not lang:
-        messages.error(request, 'Please select a target language.')
+    lang    = request.POST.get('language', '').strip()  # 'ar' or 'en'
+    if lang not in ('ar', 'en'):
+        messages.error(request, _('Please select a target language.'))
         return redirect('cv_builder:preview_resume', pk=pk)
+    # Credits check
+    from apps.credits.utils import check_and_deduct
+    cr = check_and_deduct(request.user, 'translate')
+    if not cr['ok']:
+        messages.error(request, _('Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts).') % {'cost': cr['cost'], 'bal': cr['balance']})
+        return redirect('cv_builder:preview_resume', pk=pk)
+    lang_display = 'Arabic' if lang == 'ar' else 'English'
 
     # Build resume_json from current data
     personal = PersonalInfo.objects.filter(resume=resume).first()
     resume_json = {
-        'title':           f"{resume.title} ({lang})",
+        'title':           f"{resume.title} ({lang_display})",
         'target_job_title': resume.target_job_title,
         'personal': {
             'full_name': personal.full_name  if personal else '',
@@ -1223,22 +1311,22 @@ def translate_resume(request, pk):
         'social_links': [{'platform': l.platform, 'url': l.url} for l in resume.social_links.all()],
     }
 
-    result = services.translate_resume_content(resume_json, lang)
+    result = services.translate_resume_content(resume_json, lang_display)
     if not result['ok']:
-        messages.error(request, f"Translation failed: {result['error']}")
+        messages.error(request, _('Translation failed: %(error)s') % {'error': result['error']})
         return redirect('cv_builder:preview_resume', pk=pk)
 
     translated = result['translated']
     AILog.objects.create(resume=resume, action=AILog.ACTION_TRANSLATE,
-        prompt=lang, response=result['content'][:1000], tokens_used=result['tokens'])
+        prompt=lang_display, response=result['content'][:1000], tokens_used=result['tokens'])
 
-    # Create new resume from translated data
-    new_pk = _create_resume_from_data(request.user, translated, template=resume.template)
-    messages.success(request, f'Translated resume ({lang}) created successfully.')
+    # Create new resume from translated data, set language field automatically
+    new_pk = _create_resume_from_data(request.user, translated, template=resume.template, language=lang)
+    messages.success(request, _('Translated resume (%(lang)s) created successfully.') % {'lang': lang_display})
     return redirect('cv_builder:edit_resume', pk=new_pk)
 
 
-def _create_resume_from_data(user, data, template=None):
+def _create_resume_from_data(user, data, template=None, language=None):
     """Create a full Resume from a parsed data dict. Returns new resume pk."""
     import datetime
 
@@ -1250,13 +1338,16 @@ def _create_resume_from_data(user, data, template=None):
         except Exception:
             return None
 
-    new_resume = Resume.objects.create(
+    create_kwargs = dict(
         user=user,
         title=data.get('title', 'Untitled'),
         target_job_title=data.get('target_job_title', ''),
         template=template,
         status=Resume.STATUS_DRAFT,
     )
+    if language in (Resume.LANG_EN, Resume.LANG_AR):
+        create_kwargs['language'] = language
+    new_resume = Resume.objects.create(**create_kwargs)
     p = data.get('personal', {})
     if p:
         PersonalInfo.objects.create(

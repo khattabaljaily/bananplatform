@@ -1,0 +1,90 @@
+{% extends 'core/base.html' %}
+{% load i18n contract_tags %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "Preview" %} – {{ contract.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Toolbar -->
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+    <a href="{% url 'contracts:edit' contract.pk %}" class="btn btn-sm py-1" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+      <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %} me-1"></i>{% trans "Edit" %}
+    </a>
+    <h5 class="fw-bold mb-0 mx-2" style="color:var(--text)">{{ contract.title }}</h5>
+    <div class="ms-auto d-flex gap-2 flex-wrap">
+
+      <!-- Toggle public -->
+      <button id="togglePublicBtn" class="btn btn-sm py-1" style="background:var(--surface);border:1px solid var(--border);color:var(--text)"
+        data-url="{% url 'contracts:toggle_public' contract.pk %}"
+        data-public="{{ contract.is_public|yesno:'true,false' }}">
+        {% if contract.is_public %}
+        <i class="fas fa-globe text-success me-1"></i>{% trans "Public" %}
+        {% else %}
+        <i class="fas fa-lock me-1"></i>{% trans "Private" %}
+        {% endif %}
+      </button>
+
+      {% if contract.is_generated %}
+      <a href="{% url 'contracts:export_pdf' contract.pk %}" class="btn btn-sm btn-success py-1">
+        <i class="fas fa-file-pdf me-1"></i>{% trans "Export PDF" %}
+      </a>
+      <a href="{% url 'contracts:export_docx' contract.pk %}" class="btn btn-sm py-1" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+        <i class="fas fa-file-word me-1"></i>{% trans "Export Word" %}
+      </a>
+      {% endif %}
+
+      {% if contract.is_public %}
+      <button onclick="navigator.clipboard.writeText('{{ request.scheme }}://{{ request.get_host }}{% url "contracts:public" contract.slug %}')" class="btn btn-sm py-1" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+        <i class="fas fa-link me-1"></i>{% trans "Copy Link" %}
+      </button>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Contract Body -->
+  {% if contract.is_generated %}
+  <div class="p-4 p-md-5 mx-auto" style="background:#fff;border:1px solid var(--border);border-radius:8px;max-width:860px;box-shadow:0 2px 12px rgba(0,0,0,.06)">
+    <style>
+      .contract-body .contract-h2 { font-size:1.15rem;font-weight:700;margin:1.1rem 0 .4rem;border-bottom:1px solid #e0e0e0;padding-bottom:.35rem; }
+      .contract-body .contract-h3 { font-size:1.05rem;font-weight:600;margin:.9rem 0 .3rem; }
+      .contract-body .contract-h4 { font-size:.97rem;font-weight:600;margin:.7rem 0 .2rem; }
+      .contract-body .contract-p  { margin-bottom:.6rem;text-align:justify;line-height:1.9; }
+      .contract-body .contract-hr { border:none;border-top:1px solid #ddd;margin:.8rem 0; }
+    </style>
+    <div class="contract-body" style="font-family:'Cairo','Segoe UI',Arial,sans-serif;font-size:1rem;color:#1a1a1a;
+      {% if contract.language == 'ar' %}direction:rtl;text-align:right{% else %}direction:ltr;text-align:left{% endif %}">
+      {{ contract.generated_content|render_contract }}
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Not generated yet -->
+  <div class="text-center py-5" style="color:var(--text-muted)">
+    <div style="width:80px;height:80px;background:rgba(108,63,197,.1);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem">
+      <i class="fas fa-robot fa-2x" style="color:var(--primary)"></i>
+    </div>
+    <h5 class="fw-bold mb-2" style="color:var(--text)">{% trans "Contract not generated yet" %}</h5>
+    <p class="mb-4">{% trans "Fill in all the details and click Generate Contract." %}</p>
+    <a href="{% url 'contracts:edit' contract.pk %}" class="btn btn-primary">
+      <i class="fas fa-pen me-2"></i>{% trans "Go to Editor" %}
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+const toggleBtn = document.getElementById('togglePublicBtn');
+if (toggleBtn) {
+  toggleBtn.addEventListener('click', async () => {
+    const resp = await fetch(toggleBtn.dataset.url, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+    });
+    const data = await resp.json();
+    if (data.ok) location.reload();
+  });
+}
+</script>
+{% endblock %}

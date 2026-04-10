@@ -1,0 +1,310 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "Edit Contract" %} – {{ contract.title }}{% endblock %}
+
+{% block extra_head %}{% endblock %}
+
+{% block content %}
+<style>
+/* ── Stepper ── */
+.stepper { display:flex; align-items:center; }
+.step-item { display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+.step-item:not(:last-child)::after {
+  content:''; position:absolute; top:18px;
+  {% if LANGUAGE_BIDI %}left:0;{% else %}right:0;{% endif %}
+  width:50%; height:2px; background:var(--border); z-index:0; transition:.3s;
+}
+.step-item:not(:first-child)::before {
+  content:''; position:absolute; top:18px;
+  {% if LANGUAGE_BIDI %}right:0;{% else %}left:0;{% endif %}
+  width:50%; height:2px; background:var(--border); z-index:0; transition:.3s;
+}
+.step-item.done::after,.step-item.done::before,.step-item.active::before { background:var(--primary) !important; }
+.step-circle {
+  width:36px; height:36px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.8rem; font-weight:700;
+  background:var(--surface); border:2px solid var(--border);
+  color:var(--text-muted); z-index:1; transition:.3s;
+}
+.step-item.active .step-circle, .step-item.done .step-circle {
+  background:var(--primary); border-color:var(--primary); color:#fff;
+}
+.step-label { font-size:.75rem; margin-top:.35rem; color:var(--text-muted); transition:.3s; }
+.step-item.active .step-label, .step-item.done .step-label { color:var(--primary); font-weight:600; }
+</style>
+<div class="container py-4">
+
+  <!-- Page header -->
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{% url 'contracts:dashboard' %}" class="btn btn-sm py-1 px-2"
+       style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+      <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %}"></i>
+    </a>
+    <div>
+      <h5 class="fw-bold mb-0" style="color:var(--text)">{{ contract.title }}</h5>
+      <small style="color:var(--text-muted)">
+        {{ contract.get_contract_type_display }} · {{ contract.get_language_display }}
+      </small>
+    </div>
+    {% if contract.is_generated %}
+    <div class="ms-auto">
+      <a href="{% url 'contracts:preview' contract.pk %}" class="btn btn-sm btn-primary py-1">
+        <i class="fas fa-eye me-1"></i>{% trans "Preview" %}
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Stepper ── -->
+  <div class="stepper mb-4 px-2">
+    <div class="step-item" id="step-ind-1">
+      <div class="step-circle"><i class="fas fa-users" style="font-size:.75rem"></i></div>
+      <span class="step-label">{% trans "Parties" %}</span>
+    </div>
+    <div class="step-item" id="step-ind-2">
+      <div class="step-circle"><i class="fas fa-list-ul" style="font-size:.75rem"></i></div>
+      <span class="step-label">{% trans "Details" %}</span>
+    </div>
+    <div class="step-item" id="step-ind-3">
+      <div class="step-circle"><i class="fas fa-robot" style="font-size:.75rem"></i></div>
+      <span class="step-label">{% trans "Generate" %}</span>
+    </div>
+  </div>
+
+  <form method="post" id="editForm">
+    {% csrf_token %}
+    <input type="hidden" name="generate" id="generateFlag" value="0">
+    <input type="hidden" name="step" id="stepFlag" value="1">
+
+    <!-- ══ Step 1 – Parties ══ -->
+    <div id="panel-1" style="display:none">
+      <div class="mb-3" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+        <div class="px-4 pt-4 pb-2">
+          <h6 class="fw-bold mb-0" style="color:var(--text)">
+            <i class="fas fa-users me-2" style="color:var(--primary)"></i>{% trans "Contract Parties" %}
+          </h6>
+        </div>
+        <div class="px-4 pb-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="h-100 p-3" style="background:var(--bg);border:1px solid var(--border);border-radius:10px">
+                <p class="fw-semibold mb-3" style="color:var(--text);font-size:.875rem">
+                  <i class="fas fa-user me-2" style="color:var(--primary)"></i>{% trans "Party A (First Party)" %}
+                </p>
+                {% for field in parties_form %}{% if 'party_a' in field.name %}
+                <div class="mb-3">
+                  <label class="form-label" style="color:var(--text);font-size:.82rem">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="text-danger" style="font-size:.78rem">{{ field.errors.0 }}</div>{% endif %}
+                </div>
+                {% endif %}{% endfor %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="h-100 p-3" style="background:var(--bg);border:1px solid var(--border);border-radius:10px">
+                <p class="fw-semibold mb-3" style="color:var(--text);font-size:.875rem">
+                  <i class="fas fa-user-tie me-2" style="color:var(--primary)"></i>{% trans "Party B (Second Party)" %}
+                </p>
+                {% for field in parties_form %}{% if 'party_b' in field.name %}
+                <div class="mb-3">
+                  <label class="form-label" style="color:var(--text);font-size:.82rem">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="text-danger" style="font-size:.78rem">{{ field.errors.0 }}</div>{% endif %}
+                </div>
+                {% endif %}{% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end">
+        <button type="button" class="btn btn-primary py-2 px-4" onclick="goStep(2)">
+          {% trans "Next" %} <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-left{% else %}fa-arrow-right{% endif %} ms-2"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ Step 2 – Contract Details ══ -->
+    <div id="panel-2" style="display:none">
+      {% if details_form %}
+      <div class="mb-3 p-4" style="background:var(--surface);border:1px solid var(--border);border-radius:14px">
+        <h6 class="fw-bold mb-3" style="color:var(--text)">
+          <i class="fas fa-list-ul me-2" style="color:var(--primary)"></i>{% trans "Contract Details" %}
+        </h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            {% for field in parties_form %}{% if field.name == 'contract_date' %}
+            <label class="form-label" style="color:var(--text);font-size:.82rem">
+              {{ field.label }}{% if field.field.required %} *{% endif %}
+            </label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger" style="font-size:.78rem">{{ field.errors.0 }}</div>{% endif %}
+            {% endif %}{% endfor %}
+          </div>
+          {% for field in details_form %}
+          <div class="{% if field.field.widget.attrs.rows %}col-12{% else %}col-md-6{% endif %}">
+            <label class="form-label" style="color:var(--text);font-size:.82rem">
+              {{ field.label }}{% if field.field.required %} *{% endif %}
+            </label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger" style="font-size:.78rem">{{ field.errors.0 }}</div>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div class="mb-3 p-4" style="background:var(--surface);border:1px solid var(--border);border-radius:14px">
+        <div class="row g-3">
+          <div class="col-md-6">
+            {% for field in parties_form %}{% if field.name == 'contract_date' %}
+            <label class="form-label" style="color:var(--text);font-size:.82rem">
+              {{ field.label }}{% if field.field.required %} *{% endif %}
+            </label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger" style="font-size:.78rem">{{ field.errors.0 }}</div>{% endif %}
+            {% endif %}{% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      <div class="d-flex justify-content-between">
+        <button type="button" class="btn py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" onclick="goStep(1)">
+          <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %} me-2"></i>{% trans "Back" %}
+        </button>
+        <button type="button" class="btn btn-primary py-2 px-4" onclick="goStep(3)">
+          {% trans "Next" %} <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-left{% else %}fa-arrow-right{% endif %} ms-2"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ Step 3 – Review & Generate ══ -->
+    <div id="panel-3" style="display:none">
+      <div class="mb-3 p-4" style="background:var(--surface);border:1px solid var(--border);border-radius:14px">
+        <h6 class="fw-bold mb-3" style="color:var(--text)">
+          <i class="fas fa-check-circle me-2" style="color:var(--primary)"></i>{% trans "Review & Generate" %}
+        </h6>
+        <p style="color:var(--text-muted);font-size:.875rem">{% trans "Review your contract details below, then save or generate with AI." %}</p>
+
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">
+            <div class="p-3" style="background:var(--bg);border:1px solid var(--border);border-radius:10px">
+              <p class="fw-bold mb-2" style="font-size:.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">{% trans "Party A" %}</p>
+              <div class="d-flex gap-2 py-1 border-bottom" style="border-color:var(--border)!important;font-size:.85rem">
+                <span style="color:var(--text-muted);flex:0 0 45%">{% trans "Name" %}</span>
+                <span style="color:var(--text);font-weight:500" id="rev-a-name">—</span>
+              </div>
+              <div class="d-flex gap-2 py-1 border-bottom" style="border-color:var(--border)!important;font-size:.85rem">
+                <span style="color:var(--text-muted);flex:0 0 45%">{% trans "ID / CR" %}</span>
+                <span style="color:var(--text);font-weight:500" id="rev-a-id">—</span>
+              </div>
+              <div class="d-flex gap-2 py-1" style="font-size:.85rem">
+                <span style="color:var(--text-muted);flex:0 0 45%">{% trans "Address" %}</span>
+                <span style="color:var(--text);font-weight:500" id="rev-a-addr">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3" style="background:var(--bg);border:1px solid var(--border);border-radius:10px">
+              <p class="fw-bold mb-2" style="font-size:.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">{% trans "Party B" %}</p>
+              <div class="d-flex gap-2 py-1 border-bottom" style="border-color:var(--border)!important;font-size:.85rem">
+                <span style="color:var(--text-muted);flex:0 0 45%">{% trans "Name" %}</span>
+                <span style="color:var(--text);font-weight:500" id="rev-b-name">—</span>
+              </div>
+              <div class="d-flex gap-2 py-1 border-bottom" style="border-color:var(--border)!important;font-size:.85rem">
+                <span style="color:var(--text-muted);flex:0 0 45%">{% trans "ID / CR" %}</span>
+                <span style="color:var(--text);font-weight:500" id="rev-b-id">—</span>
+              </div>
+              <div class="d-flex gap-2 py-1" style="font-size:.85rem">
+                <span style="color:var(--text-muted);flex:0 0 45%">{% trans "Address" %}</span>
+                <span style="color:var(--text);font-weight:500" id="rev-b-addr">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="p-3" style="background:var(--bg);border:1px solid var(--border);border-radius:10px">
+              <span style="color:var(--text-muted);font-size:.85rem">{% trans "Contract Date" %}: </span>
+              <span style="color:var(--text);font-weight:500" id="rev-date">—</span>
+            </div>
+          </div>
+        </div>
+
+        {% if contract.is_generated %}
+        <div class="mt-3 p-3 d-flex align-items-center gap-2"
+             style="background:rgba(108,63,197,.08);border:1px solid var(--primary);border-radius:10px">
+          <i class="fas fa-info-circle" style="color:var(--primary)"></i>
+          <span style="font-size:.85rem;color:var(--text)">
+            {% trans "This contract has already been generated. Regenerating will replace the existing content." %}
+          </span>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <button type="button" class="btn py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)" onclick="goStep(2)">
+          <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %} me-2"></i>{% trans "Back" %}
+        </button>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn py-2 px-4"
+                  style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+            <i class="fas fa-save me-2"></i>{% trans "Save Only" %}
+          </button>
+          <button type="button" id="generateBtn" class="btn btn-primary py-2 px-4">
+            <span id="generateLabel"><i class="fas fa-robot me-2"></i>{% trans "Save & Generate Contract" %}</span>
+            <span id="generateSpinner" class="d-none"><span class="spinner-border spinner-border-sm me-2"></span>{% trans "Generating..." %}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<script>
+var currentStep = {{ request.GET.step|default:1 }};
+{% if parties_form.errors %}currentStep = 1;{% elif details_form and details_form.errors %}currentStep = 2;{% endif %}
+
+function goStep(n) {
+  [1,2,3].forEach(function(i) {
+    var ind = document.getElementById('step-ind-' + i);
+    var panel = document.getElementById('panel-' + i);
+    ind.classList.remove('active','done');
+    panel.style.display = 'none';
+    if (i < n) ind.classList.add('done');
+    else if (i === n) ind.classList.add('active');
+  });
+  document.getElementById('panel-' + n).style.display = 'block';
+  currentStep = n;
+  document.getElementById('stepFlag').value = n;
+  if (n === 3) fillReview();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function fv(name) {
+  var el = document.querySelector('[name="' + name + '"]');
+  return el && el.value ? el.value : '—';
+}
+
+function fillReview() {
+  document.getElementById('rev-a-name').textContent = fv('party_a_name');
+  document.getElementById('rev-a-id').textContent   = fv('party_a_id');
+  document.getElementById('rev-a-addr').textContent = fv('party_a_address');
+  document.getElementById('rev-b-name').textContent = fv('party_b_name');
+  document.getElementById('rev-b-id').textContent   = fv('party_b_id');
+  document.getElementById('rev-b-addr').textContent = fv('party_b_address');
+  document.getElementById('rev-date').textContent   = fv('contract_date');
+}
+
+document.getElementById('generateBtn').addEventListener('click', function () {
+  document.getElementById('generateFlag').value = '1';
+  document.getElementById('generateLabel').classList.add('d-none');
+  document.getElementById('generateSpinner').classList.remove('d-none');
+  this.disabled = true;
+  document.getElementById('editForm').submit();
+});
+
+goStep(currentStep);
+</script>
+
+{% endblock %}

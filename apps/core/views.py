@@ -1,8 +1,10 @@
 import json
 
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.messages import get_messages
+from django.core.paginator import Paginator
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -10,6 +12,8 @@ from django.views.decorators.clickjacking import xframe_options_exempt
 
 from apps.cv_builder.models import Resume, ResumeTemplate
 from apps.cv_builder.views import _SITE_QR_B64, _active_resume_templates, _resume_render_context
+
+User = get_user_model()
 
 
 def home(request):
@@ -54,6 +58,53 @@ def admin_dashboard(request):
 		'language_chart_data_json': json.dumps([r['count'] for r in language_rows]),
 	}
 	return render(request, 'core/admin_dashboard.html', context)
+
+
+@login_required
+def admin_users_points(request):
+	if not request.user.is_superuser:
+		messages.error(request, 'Only superusers can access the control dashboard.')
+		return redirect('core:home')
+
+	from apps.credits.models import UserCredits, PointsTransaction
+
+	q = request.GET.get('q', '').strip()
+	users_qs = User.objects.order_by('username')
+	if q:
+		users_qs = (
+			User.objects.filter(username__icontains=q) |
+			User.objects.filter(email__icontains=q)
+		).order_by('username')
+
+	paginator   = Paginator(users_qs, 25)
+	page_number = request.GET.get('page', 1)
+	page_obj    = paginator.get_page(page_number)
+
+	page_user_ids = [u.pk for u in page_obj]
+	credits_map   = {
+		uc.user_id: uc
+		for uc in UserCredits.objects.filter(user_id__in=page_user_ids)
+	}
+	users_with_credits = [
+		{
+			'user': u,
+			'balance': credits_map[u.pk].balance if u.pk in credits_map else 0,
+			'is_exempt': credits_map[u.pk].is_exempt if u.pk in credits_map else False,
+		}
+		for u in page_obj
+	]
+
+	total_registered = User.objects.count()
+	total_pts = sum(uc.balance for uc in UserCredits.objects.all())
+
+	context = {
+		'users_with_credits': users_with_credits,
+		'page_obj': page_obj,
+		'q': q,
+		'total_registered': total_registered,
+		'total_pts': total_pts,
+	}
+	return render(request, 'core/admin_users_points.html', context)
 
 
 @login_required

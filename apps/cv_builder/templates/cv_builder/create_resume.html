@@ -3,6 +3,17 @@
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}New Resume – CV Builder{% endblock %}
 
+{% block extra_head %}
+<style>
+.lang-card { user-select:none; }
+.lang-card:has(.lang-radio:checked) {
+  border-color: var(--primary) !important;
+  background: rgba(108,63,197,.08);
+}
+.lang-card .fw-semibold { font-size: .95rem; }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container py-5">
   <div class="row justify-content-center">
@@ -46,9 +57,20 @@
           </div>
 
           <div class="mb-4">
-            <label class="form-label fw-bold" style="color:var(--text)">{% trans "Resume Language" %}</label>
-            {{ form.language }}
-            {% if form.language.errors %}<div class="text-danger mt-1" style="font-size:.85rem">{{ form.language.errors.0 }}</div>{% endif %}
+            <label class="form-label fw-bold d-block" style="color:var(--text)">{% trans "Resume Language" %}</label>
+            <input type="hidden" name="language" value="{{ form.language.value }}">
+            <div class="d-flex gap-2 mt-1">
+              {% for val, label in form.language.field.choices %}
+              <div class="lang-card flex-fill text-center py-2 px-3"
+                   style="border:2px solid {% if val == form.language.value %}var(--primary){% else %}var(--border){% endif %};border-radius:10px;{% if val == form.language.value %}background:rgba(108,63,197,.08);{% endif %}">
+                <span class="fw-semibold" style="color:{% if val == form.language.value %}var(--primary){% else %}var(--text-muted){% endif %};font-size:.95rem">{{ label }}</span>
+                {% if val == form.language.value %}<i class="fas fa-check ms-1" style="font-size:.75rem;color:var(--primary)"></i>{% endif %}
+              </div>
+              {% endfor %}
+            </div>
+            <p class="mt-2 mb-0" style="font-size:.8rem;color:var(--text-muted)">
+              <i class="fas fa-info-circle me-1"></i>{% trans "Language is automatically set based on the app language." %}
+            </p>
           </div>
 
           <div class="d-flex gap-2 justify-content-between">

@@ -25,6 +25,9 @@
               <a href="{% url 'core:admin_cv_builder' %}" class="btn btn-outline-secondary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
                 <span class="icon-label"><i class="fas fa-file-lines"></i>{% trans "CV Builder" %}</span>
               </a>
+              <a href="{% url 'core:admin_users_points' %}" class="btn btn-outline-secondary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
+                <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Points" %}</span>
+              </a>
             </div>
           </div>
         </div>

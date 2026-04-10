@@ -1,0 +1,180 @@
+from django.db import models
+from django.conf import settings
+from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
+
+
+# Default cost map: service_key → (display name, base points)
+SERVICE_COST_DEFAULTS = {
+    'summary':             (_('Generate Summary'),            5),
+    'headline':            (_('Generate Headline'),           3),
+    'exp_description':     (_('Experience Description'),      5),
+    'proj_description':    (_('Project Description'),         5),
+    'skill_suggestions':   (_('Suggest Skills'),              5),
+    'ats_score':           (_('ATS Score'),                  15),
+    'ats_improve':         (_('ATS Improvement'),            15),
+    'jd_match':            (_('JD Match'),                   15),
+    'rewrite':             (_('Rewrite Text'),                5),
+    'cover_letter':        (_('Cover Letter'),               10),
+    'skills_gap':          (_('Skills Gap Analysis'),        15),
+    'interview_questions': (_('Interview Questions'),        15),
+    'translate':           (_('Translate Resume'),           30),
+    'upload_cv':           (_('Upload & Parse CV'),          10),
+    'generate_contract':   (_('Generate Contract'),          20),
+}
+
+
+class PointsConfig(models.Model):
+    """Singleton: global credits / pricing configuration."""
+    points_per_dollar = models.PositiveIntegerField(
+        default=100,
+        verbose_name=_('Points per Dollar'),
+        help_text=_('How many points equal 1 USD.  e.g. 100 → $1 = 100 pts'),
+    )
+    new_user_gift = models.PositiveIntegerField(
+        default=50,
+        verbose_name=_('New User Gift'),
+        help_text=_('Points given automatically to every newly registered user.'),
+    )
+
+    class Meta:
+        verbose_name = _('Points Configuration')
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # enforce singleton
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def get(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def __str__(self):
+        return f'PointsConfig: {self.points_per_dollar} pts/$'
+
+
+class UserCredits(models.Model):
+    """Per-user point balance and exemption flags."""
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='credits',
+    )
+    balance = models.IntegerField(default=0, verbose_name=_('Balance'))
+    is_exempt = models.BooleanField(
+        default=False,
+        verbose_name=_('Exempt'),
+        help_text=_('User is never charged points for any AI service.'),
+    )
+    free_until = models.DateTimeField(
+        null=True, blank=True,
+        verbose_name=_('Free Until'),
+        help_text=_('User has unlimited free access until this datetime.'),
+    )
+
+    class Meta:
+        verbose_name = _('User Credits')
+        verbose_name_plural = _('User Credits')
+
+    def __str__(self):
+        return f'{self.user.username}: {self.balance} pts'
+
+    @property
+    def is_free_now(self):
+        if self.is_exempt:
+            return True
+        if self.free_until and self.free_until > timezone.now():
+            return True
+        return False
+
+    def can_afford(self, cost: int) -> bool:
+        return self.is_free_now or self.balance >= cost
+
+    def deduct(self, cost: int, service_key: str = '', description: str = '') -> bool:
+        """Deduct points; skip silently if user is free. Returns True on success."""
+        if self.is_free_now:
+            return True
+        if self.balance < cost:
+            return False
+        self.balance -= cost
+        self.save(update_fields=['balance'])
+        PointsTransaction.objects.create(
+            user=self.user,
+            delta=-cost,
+            action=PointsTransaction.ACTION_AI_SERVICE,
+            service_key=service_key,
+            description=description,
+        )
+        return True
+
+    def add(self, amount: int, description: str = '', action: str = 'admin_grant'):
+        """Add points to balance."""
+        self.balance += amount
+        self.save(update_fields=['balance'])
+        PointsTransaction.objects.create(
+            user=self.user,
+            delta=amount,
+            action=action,
+            description=description,
+        )
+
+
+class PointsTransaction(models.Model):
+    ACTION_RECHARGE    = 'recharge'
+    ACTION_AI_SERVICE  = 'ai_service'
+    ACTION_ADMIN_GRANT = 'admin_grant'
+    ACTION_REFUND      = 'refund'
+    ACTION_GIFT        = 'gift'
+
+    ACTION_CHOICES = [
+        (ACTION_RECHARGE,    _('Recharge')),
+        (ACTION_AI_SERVICE,  _('AI Service')),
+        (ACTION_ADMIN_GRANT, _('Top Up')),
+        (ACTION_REFUND,      _('Refund')),
+        (ACTION_GIFT,        _('Welcome Gift')),
+    ]
+
+    user        = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='points_transactions',
+    )
+    delta       = models.IntegerField(verbose_name=_('Points'))
+    action      = models.CharField(max_length=20, choices=ACTION_CHOICES)
+    service_key = models.CharField(max_length=30, blank=True)
+    description = models.TextField(blank=True)
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = _('Points Transaction')
+        verbose_name_plural = _('Points Transactions')
+
+    def __str__(self):
+        sign = '+' if self.delta >= 0 else ''
+        return f'{self.user.username}: {sign}{self.delta} ({self.action})'
+
+
+class ServiceCost(models.Model):
+    """Configurable point cost for each AI service action."""
+    service_key  = models.CharField(max_length=30, unique=True, verbose_name=_('Service Key'))
+    service_name = models.CharField(max_length=120, verbose_name=_('Service Name'))
+    base_cost    = models.PositiveIntegerField(default=5, verbose_name=_('Cost (Points)'))
+
+    class Meta:
+        ordering = ['service_key']
+        verbose_name = _('Service Cost')
+        verbose_name_plural = _('Service Costs')
+
+    def __str__(self):
+        return f'{self.service_name}: {self.base_cost} pts'
+
+    @classmethod
+    def get_cost(cls, service_key: str) -> int:
+        """Return the configured cost, falling back to defaults."""
+        defaults = SERVICE_COST_DEFAULTS.get(service_key)
+        default_cost = defaults[1] if defaults else 5
+        try:
+            return cls.objects.get(service_key=service_key).base_cost
+        except cls.DoesNotExist:
+            return default_cost

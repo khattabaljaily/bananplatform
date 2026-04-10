@@ -1,0 +1,34 @@
+from django.contrib import admin
+from .models import PointsConfig, UserCredits, PointsTransaction, ServiceCost
+
+
+@admin.register(PointsConfig)
+class PointsConfigAdmin(admin.ModelAdmin):
+    list_display = ('points_per_dollar', 'new_user_gift')
+
+
+@admin.register(UserCredits)
+class UserCreditsAdmin(admin.ModelAdmin):
+    list_display  = ('user', 'balance', 'is_exempt', 'free_until')
+    list_filter   = ('is_exempt',)
+    search_fields = ('user__username', 'user__email')
+    raw_id_fields = ('user',)
+
+
+@admin.register(PointsTransaction)
+class PointsTransactionAdmin(admin.ModelAdmin):
+    list_display  = ('user', 'delta', 'action', 'service_key', 'created_at')
+    list_filter   = ('action',)
+    search_fields = ('user__username', 'description')
+    readonly_fields = ('created_at',)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ServiceCost)
+class ServiceCostAdmin(admin.ModelAdmin):
+    list_display = ('service_key', 'service_name', 'base_cost')

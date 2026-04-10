@@ -1,3 +1,4 @@
+{% load static %}
 {% comment %}
   Branding footer — injected into every PDF template.
   Uses WeasyPrint's running element API so the footer lives in the @page margin area —
@@ -43,6 +44,61 @@
       content: element(enjazFooter);
       width: 100%;
     }
+  }
+
+  /* ── Cairo Arabic Font ─────────────────────────────────────────────────── */
+  @font-face {
+    font-family: 'Cairo';
+    font-weight: 300;
+    src: url('{% static "fonts/cairo/Cairo-Light.ttf" %}') format('truetype');
+  }
+  @font-face {
+    font-family: 'Cairo';
+    font-weight: 400;
+    src: url('{% static "fonts/cairo/Cairo-Regular.ttf" %}') format('truetype');
+  }
+  @font-face {
+    font-family: 'Cairo';
+    font-weight: 500;
+    src: url('{% static "fonts/cairo/Cairo-Medium.ttf" %}') format('truetype');
+  }
+  @font-face {
+    font-family: 'Cairo';
+    font-weight: 600;
+    src: url('{% static "fonts/cairo/Cairo-SemiBold.ttf" %}') format('truetype');
+  }
+  @font-face {
+    font-family: 'Cairo';
+    font-weight: 700;
+    src: url('{% static "fonts/cairo/Cairo-Bold.ttf" %}') format('truetype');
+  }
+  @font-face {
+    font-family: 'Cairo';
+    font-weight: 800;
+    src: url('{% static "fonts/cairo/Cairo-ExtraBold.ttf" %}') format('truetype');
+  }
+  /* Fallback: Noto Sans Arabic (system) if Cairo fails to load */
+  @font-face {
+    font-family: 'Noto Sans Arabic';
+    font-weight: 400;
+    src: local('Noto Sans Arabic'),
+         url('file:///usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf') format('truetype');
+  }
+  @font-face {
+    font-family: 'Noto Sans Arabic';
+    font-weight: 700;
+    src: local('Noto Sans Arabic Bold'),
+         url('file:///usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf') format('truetype');
+  }
+  html[dir="rtl"] body,
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4,
+  html[dir="rtl"] h5,
+  html[dir="rtl"] h6 {
+    font-family: 'Cairo', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif;
+    line-height: 1.75;
   }
 </style>
 

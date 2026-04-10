@@ -824,17 +824,8 @@
           <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Target Language" %}</label>
           <select name="language" class="form-select" style="background:var(--surface2);border-color:var(--border);color:var(--text)" required>
             <option value="">{% trans "— Select language —" %}</option>
-            <option value="Arabic">{% trans "Arabic" %} (العربية)</option>
-            <option value="French">{% trans "French" %} (Français)</option>
-            <option value="Spanish">{% trans "Spanish" %} (Español)</option>
-            <option value="German">{% trans "German" %} (Deutsch)</option>
-            <option value="Turkish">{% trans "Turkish" %} (Türkçe)</option>
-            <option value="Portuguese">{% trans "Portuguese" %} (Português)</option>
-            <option value="Italian">{% trans "Italian" %} (Italiano)</option>
-            <option value="Dutch">{% trans "Dutch" %} (Nederlands)</option>
-            <option value="Russian">{% trans "Russian" %} (Русский)</option>
-            <option value="Chinese (Simplified)">{% trans "Chinese – Simplified" %} (简体中文)</option>
-            <option value="Japanese">{% trans "Japanese" %} (日本語)</option>
+            <option value="ar" {% if resume.language == 'en' %}selected{% endif %}>{% trans "Arabic" %} (العربية)</option>
+            <option value="en" {% if resume.language == 'ar' %}selected{% endif %}>{% trans "English" %} (English)</option>
           </select>
           <p class="mt-3 mb-0" style="font-size:.77rem;color:var(--text-muted)">
             <i class="fas fa-clock me-1"></i>{% trans "Translation takes 30-60 seconds." %}

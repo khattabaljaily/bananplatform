@@ -10,9 +10,6 @@
       <h5 class="fw-bold mb-0" style="color:var(--text)"><i class="fas fa-tools me-2" style="color:var(--primary)"></i>{% trans "Skills" %}</h5>
       <p style="color:var(--text-muted);font-size:.82rem;margin:.3rem 0 0">{% trans "Technical and soft skills relevant to your target role." %}</p>
     </div>
-    <button type="button" class="btn-ai-inline" style="padding:.3rem .7rem" onclick="aiSuggestSkills(this)">
-      <i class="fas fa-wand-magic-sparkles"></i> {% trans "Suggest Skills" %}
-    </button>
   </div>
 
   <div class="d-flex align-items-center justify-content-between mb-2">
@@ -24,7 +21,7 @@
 
   {% if skills %}
   {% with total=skills|length %}
-  <div class="row g-2 mb-4">
+  <div class="row g-2 mb-2">
     {% for skill in skills %}
     <div class="{% if total == 1 %}col-12{% elif total == 2 %}col-12 col-md-6{% elif total == 3 %}col-12 col-md-6 col-lg-4{% else %}col-12 col-md-6 col-lg-3{% endif %}">
       <div class="entry-card h-100">
@@ -60,6 +57,10 @@
     <p style="margin:0;color:var(--text-muted);font-size:.86rem">{% trans "No saved skills yet. Use Suggest Skills or add one manually, then you can view, edit, and delete it here." %}</p>
   </div>
   {% endif %}
+
+  <button type="button" class="btn-ai-inline my-2" style="padding:.3rem .7rem" onclick="aiSuggestSkills(this)">
+    <i class="fas fa-wand-magic-sparkles"></i> {% trans "Suggest Skills" %}
+  </button>
 
   <div id="ai-skills-area" class="d-none mb-4 p-3" style="background:rgba(108,63,197,.06);border:1px solid rgba(108,63,197,.25);border-radius:8px">
     <div class="d-flex align-items-center gap-2 mb-2">

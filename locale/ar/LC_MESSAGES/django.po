@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-09 22:30+0000\n"
+"POT-Creation-Date: 2026-04-10 09:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -174,7 +174,7 @@ msgstr "أبدًا"
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:67
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:60
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:74
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:107
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:108
 #: apps/cv_builder/templates/cv_builder/editor/social.html:68
 msgid "Update"
 msgstr "تحديث"
@@ -196,7 +196,7 @@ msgstr "إعادة تعيين"
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:34
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:27
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:28
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:42
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:39
 #: apps/cv_builder/templates/cv_builder/editor/social.html:35
 msgid "Delete"
 msgstr "حذف"
@@ -645,7 +645,7 @@ msgstr "معاينة المشرف الأعلى"
 msgid "Owner"
 msgstr "المالك"
 
-#: apps/core/templates/core/admin_preview.html:23 apps/cv_builder/forms.py:137
+#: apps/core/templates/core/admin_preview.html:23 apps/cv_builder/forms.py:151
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:35
 msgid "Language"
 msgstr "اللغة"
@@ -780,7 +780,7 @@ msgstr "ملخص مهني..."
 msgid "+249123456789"
 msgstr "+249123456789"
 
-#: apps/cv_builder/forms.py:54 apps/cv_builder/forms.py:67
+#: apps/cv_builder/forms.py:54 apps/cv_builder/forms.py:72
 msgid "City, Country"
 msgstr "المدينة، الدولة"
 
@@ -788,68 +788,68 @@ msgstr "المدينة، الدولة"
 msgid "https://yoursite.com"
 msgstr "https://yoursite.com"
 
-#: apps/cv_builder/forms.py:65
+#: apps/cv_builder/forms.py:70
 #: apps/cv_builder/templates/cv_builder/preview.html:778
 msgid "Company name"
 msgstr "اسم الشركة"
 
-#: apps/cv_builder/forms.py:66
+#: apps/cv_builder/forms.py:71
 msgid "Job title"
 msgstr "المسمى الوظيفي المستهدف"
 
-#: apps/cv_builder/forms.py:71
+#: apps/cv_builder/forms.py:76
 msgid "Describe your responsibilities and achievements..."
 msgstr "صف المسؤوليات والإنجازات. يمكن للذكاء الاصطناعي كتابتها لك."
 
-#: apps/cv_builder/forms.py:86
+#: apps/cv_builder/forms.py:94
 msgid "University name"
 msgstr "اسم الجامعة"
 
-#: apps/cv_builder/forms.py:87
+#: apps/cv_builder/forms.py:95
 msgid "e.g. Bachelor's"
 msgstr "مثلاً: بكالوريوس"
 
-#: apps/cv_builder/forms.py:88
+#: apps/cv_builder/forms.py:96
 msgid "e.g. Computer Science"
 msgstr "مثلاً: علوم الحاسوب"
 
-#: apps/cv_builder/forms.py:91
+#: apps/cv_builder/forms.py:99
 msgid "e.g. 3.8/4.0"
 msgstr "مثلاً: 3.8/4.0"
 
-#: apps/cv_builder/forms.py:107
+#: apps/cv_builder/forms.py:118
 msgid "Skill name"
 msgstr "اسم المهارة"
 
-#: apps/cv_builder/forms.py:118
+#: apps/cv_builder/forms.py:129
 msgid "Certification name"
 msgstr "اسم الشهادة"
 
-#: apps/cv_builder/forms.py:119
+#: apps/cv_builder/forms.py:130
 msgid "Issuing organization"
 msgstr "جهة الإصدار"
 
-#: apps/cv_builder/forms.py:122 apps/cv_builder/forms.py:169
+#: apps/cv_builder/forms.py:133 apps/cv_builder/forms.py:186
 msgid "https://..."
 msgstr "https://..."
 
-#: apps/cv_builder/forms.py:147
+#: apps/cv_builder/forms.py:161
 msgid "Project name"
 msgstr "اسم المشروع"
 
-#: apps/cv_builder/forms.py:148
+#: apps/cv_builder/forms.py:162
 msgid "Your role"
 msgstr "دورك"
 
-#: apps/cv_builder/forms.py:149
+#: apps/cv_builder/forms.py:163
 msgid "https://"
 msgstr "https://"
 
-#: apps/cv_builder/forms.py:178
+#: apps/cv_builder/forms.py:195
 msgid "Paste the job description here..."
 msgstr "الصق الوصف الوظيفي هنا…"
 
-#: apps/cv_builder/forms.py:180
+#: apps/cv_builder/forms.py:197
 msgid "Job Description"
 msgstr "وصف الوظيفة"
 
@@ -914,6 +914,55 @@ msgstr ""
 msgid ""
 "Centered header with single-column timeline design and star-rated languages."
 msgstr "رأس متمركز مع تصميم خط زمني بعمود واحد ولغات بتقييم النجوم."
+
+#: apps/cv_builder/models.py:188
+msgid "Beginner"
+msgstr "مبتدئ"
+
+#: apps/cv_builder/models.py:189
+msgid "Elementary"
+msgstr "أساسي"
+
+#: apps/cv_builder/models.py:190
+msgid "Intermediate"
+msgstr "متوسط"
+
+#: apps/cv_builder/models.py:191
+msgid "Advanced"
+msgstr "متقدم"
+
+#: apps/cv_builder/models.py:192
+msgid "Expert"
+msgstr "خبير"
+
+#: apps/cv_builder/models.py:200
+#: apps/cv_builder/templates/cv_builder/choose_template.html:546
+msgid "Technical"
+msgstr "تقني"
+
+#: apps/cv_builder/models.py:201
+msgid "Soft Skills"
+msgstr "مهارات شخصية"
+
+#: apps/cv_builder/models.py:202
+msgid "Other"
+msgstr "أخرى"
+
+#: apps/cv_builder/models.py:242
+msgid "Basic"
+msgstr "أساسي"
+
+#: apps/cv_builder/models.py:243
+msgid "Conversational"
+msgstr "محادثة"
+
+#: apps/cv_builder/models.py:244
+msgid "Professional"
+msgstr "احترافي"
+
+#: apps/cv_builder/models.py:245
+msgid "Native / Bilingual"
+msgstr "اللغة الأم / ثنائي اللغة"
 
 #: apps/cv_builder/templates/cv_builder/choose_template.html:3
 msgid "Templates"
@@ -1079,10 +1128,6 @@ msgstr "فشل تحليل فجوة المهارات"
 msgid "Error running skills gap"
 msgstr "خطأ أثناء تشغيل تحليل فجوة المهارات"
 
-#: apps/cv_builder/templates/cv_builder/choose_template.html:546
-msgid "Technical"
-msgstr "تقني"
-
 #: apps/cv_builder/templates/cv_builder/choose_template.html:547
 msgid "Behavioral"
 msgstr "سلوكي"
@@ -1210,7 +1255,7 @@ msgstr "آخر تحديث"
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:29
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:24
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:25
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:39
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:36
 #: apps/cv_builder/templates/cv_builder/editor/social.html:32
 #: apps/cv_builder/templates/cv_builder/preview.html:582
 msgid "Edit"
@@ -1420,7 +1465,7 @@ msgstr "الخبرة"
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:77
 #: apps/cv_builder/templates/cv_builder/editor/education.html:9
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:120
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:95
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:96
 #: apps/cv_builder/templates/cv_builder/public_resume.html:96
 msgid "Education"
 msgstr "التعليم"
@@ -1438,7 +1483,7 @@ msgstr "المهارات"
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:91
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:7
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:54
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:104
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:105
 #: apps/cv_builder/templates/cv_builder/public_resume.html:123
 msgid "Certifications"
 msgstr "الشهادات"
@@ -1511,7 +1556,7 @@ msgstr "الشهادات المهنية والتراخيص وبيانات الا
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:26
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:23
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:24
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:38
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:35
 #: apps/cv_builder/templates/cv_builder/editor/social.html:31
 #: apps/cv_builder/templates/cv_builder/public_resume.html:141
 msgid "View"
@@ -1561,7 +1606,7 @@ msgstr "الجهة المانحة *"
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:116
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:57
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:71
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:100
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:101
 #: apps/cv_builder/templates/cv_builder/editor/social.html:65
 msgid "Cancel Edit"
 msgstr "إلغاء التعديل"
@@ -1569,7 +1614,7 @@ msgstr "إلغاء التعديل"
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:67
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:60
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:74
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:107
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:108
 #: apps/cv_builder/templates/cv_builder/editor/social.html:68
 msgid "Add"
 msgstr "إضافة"
@@ -1726,7 +1771,7 @@ msgstr "خطأ الذكاء الاصطناعي:"
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:176
 #: apps/cv_builder/templates/cv_builder/editor/personal.html:111
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:109
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:190
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:191
 #: apps/cv_builder/templates/cv_builder/preview.html:880
 msgid "Network error."
 msgstr "خطأ في الشبكة."
@@ -1829,15 +1874,11 @@ msgstr "فشل التوليد بالذكاء الاصطناعي."
 msgid "Technical and soft skills relevant to your target role."
 msgstr "المهارات التقنية والشخصية المرتبطة بالدور المستهدف."
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:14
-msgid "Suggest Skills"
-msgstr "اقتراح مهارات"
-
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:19
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:16
 msgid "Saved Skills"
 msgstr "المهارات المحفوظة"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:21
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:18
 #, python-format
 msgid "%(counter)s record"
 msgid_plural "%(counter)s records"
@@ -1848,21 +1889,21 @@ msgstr[3] "%(counter)s سجلات"
 msgstr[4] "%(counter)s سجلًا"
 msgstr[5] "%(counter)s سجل"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:35
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:52
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:32
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:49
 msgid "Level"
 msgstr "المستوى"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:50
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:47
 msgid "Skill"
 msgstr "المهارة"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:51
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:86
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:48
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:87
 msgid "Category"
 msgstr "الفئة"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:60
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:57
 msgid ""
 "No saved skills yet. Use Suggest Skills or add one manually, then you can "
 "view, edit, and delete it here."
@@ -1870,35 +1911,39 @@ msgstr ""
 "لا توجد مهارات محفوظة بعد. استخدم اقتراح مهارات أو أضف واحدة يدويًا، ثم يمكنك "
 "عرضها وتعديلها وحذفها من هنا."
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:67
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:62
+msgid "Suggest Skills"
+msgstr "اقتراح مهارات"
+
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:68
 msgid "AI Suggestions — click to fill form"
 msgstr "مقترحات الذكاء الاصطناعي — اضغط لاختيار مهارة"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:76
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:77
 msgid "Edit Skill"
 msgstr "تعديل مهارة"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:76
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:77
 msgid "Add Skill"
 msgstr "إضافة مهارة"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:82
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:83
 msgid "Skill Name *"
 msgstr "اسم المهارة *"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:89
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:90
 msgid "Level (1–5)"
 msgstr "المستوى (1–5)"
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:160
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:161
 msgid "Skill selected. Choose category/level then click Add."
 msgstr "تم اختيار المهارة. اختر الفئة/المستوى ثم اضغط إضافة."
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:172
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:173
 msgid "Using saved suggestions."
 msgstr "يتم استخدام الاقتراحات المحفوظة."
 
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:189
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:190
 msgid "No suggestions returned."
 msgstr "لم يتم إرجاع أي اقتراحات."
 

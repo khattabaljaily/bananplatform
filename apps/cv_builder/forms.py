@@ -1,5 +1,5 @@
 from django import forms
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, get_language
 from .models import (
     Resume, PersonalInfo, WorkExperience, Education,
     Skill, Certification, Language, Project, SocialLink
@@ -50,11 +50,16 @@ class PersonalInfoForm(forms.ModelForm):
             'headline':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Senior Software Engineer')}),
             'summary':   forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': _('Professional summary...')}),
             'email':     forms.EmailInput(attrs={'class': 'form-control'}),
-            'phone':     forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('+249123456789')}),
+            'phone':     forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('+249123456789'), 'dir': 'ltr'}),
             'location':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('City, Country')}),
             'website':   forms.URLInput(attrs={'class': 'form-control', 'placeholder': _('https://yoursite.com')}),
             'photo':     forms.FileInput(attrs={'class': 'form-control'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        align = 'text-end' if (get_language() or '').startswith('ar') else 'text-start'
+        self.fields['phone'].widget.attrs['class'] = f'form-control {align}'
 
 
 class WorkExperienceForm(forms.ModelForm):
@@ -76,6 +81,9 @@ class WorkExperienceForm(forms.ModelForm):
         self.fields['start_date'].input_formats = ['%Y-%m', '%Y-%m-%d']
         self.fields['end_date'].input_formats   = ['%Y-%m', '%Y-%m-%d']
         self.fields['end_date'].required = False
+        align = 'text-end' if (get_language() or '').startswith('ar') else 'text-start'
+        for f in ('start_date', 'end_date'):
+            self.fields[f].widget.attrs['class'] = f'form-control {align}'
 
 
 class EducationForm(forms.ModelForm):
@@ -97,6 +105,9 @@ class EducationForm(forms.ModelForm):
         self.fields['start_date'].input_formats = ['%Y-%m', '%Y-%m-%d']
         self.fields['end_date'].input_formats   = ['%Y-%m', '%Y-%m-%d']
         self.fields['end_date'].required = False
+        align = 'text-end' if (get_language() or '').startswith('ar') else 'text-start'
+        for f in ('start_date', 'end_date'):
+            self.fields[f].widget.attrs['class'] = f'form-control {align}'
 
 
 class SkillForm(forms.ModelForm):
@@ -127,6 +138,9 @@ class CertificationForm(forms.ModelForm):
         self.fields['issue_date'].input_formats  = ['%Y-%m', '%Y-%m-%d']
         self.fields['expiry_date'].input_formats = ['%Y-%m', '%Y-%m-%d']
         self.fields['expiry_date'].required = False
+        align = 'text-end' if (get_language() or '').startswith('ar') else 'text-start'
+        for f in ('issue_date', 'expiry_date'):
+            self.fields[f].widget.attrs['class'] = f'form-control {align}'
 
 
 class LanguageForm(forms.ModelForm):
@@ -158,6 +172,9 @@ class ProjectForm(forms.ModelForm):
         self.fields['end_date'].input_formats   = ['%Y-%m', '%Y-%m-%d']
         self.fields['start_date'].required = False
         self.fields['end_date'].required   = False
+        align = 'text-end' if (get_language() or '').startswith('ar') else 'text-start'
+        for f in ('start_date', 'end_date'):
+            self.fields[f].widget.attrs['class'] = f'form-control {align}'
 
 
 class SocialLinkForm(forms.ModelForm):

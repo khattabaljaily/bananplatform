@@ -184,16 +184,22 @@ class Education(models.Model):
 #  Skill
 # ─────────────────────────────────────────────────────
 class Skill(models.Model):
-    LEVEL_CHOICES = [(i, str(i)) for i in range(1, 6)]
+    LEVEL_CHOICES = [
+        (1, _('Beginner')),
+        (2, _('Elementary')),
+        (3, _('Intermediate')),
+        (4, _('Advanced')),
+        (5, _('Expert')),
+    ]
 
     CATEGORY_TECHNICAL  = 'technical'
     CATEGORY_SOFT       = 'soft'
     CATEGORY_LANGUAGE   = 'language'
     CATEGORY_OTHER      = 'other'
     CATEGORY_CHOICES    = [
-        (CATEGORY_TECHNICAL, 'Technical'),
-        (CATEGORY_SOFT,      'Soft Skills'),
-        (CATEGORY_OTHER,     'Other'),
+        (CATEGORY_TECHNICAL, _('Technical')),
+        (CATEGORY_SOFT,      _('Soft Skills')),
+        (CATEGORY_OTHER,     _('Other')),
     ]
 
     resume   = models.ForeignKey(Resume, on_delete=models.CASCADE, related_name='skills')
@@ -233,10 +239,10 @@ class Certification(models.Model):
 # ─────────────────────────────────────────────────────
 class Language(models.Model):
     LEVEL_CHOICES = [
-        ('basic',        'Basic'),
-        ('conversational', 'Conversational'),
-        ('professional', 'Professional'),
-        ('native',       'Native / Bilingual'),
+        ('basic',          _('Basic')),
+        ('conversational', _('Conversational')),
+        ('professional',   _('Professional')),
+        ('native',         _('Native / Bilingual')),
     ]
 
     resume   = models.ForeignKey(Resume, on_delete=models.CASCADE, related_name='languages')

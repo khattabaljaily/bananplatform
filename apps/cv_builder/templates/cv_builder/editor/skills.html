@@ -187,7 +187,7 @@
       if (data.ok && data.skills && data.skills.length) {
         setCachedSuggestions(data.skills);
         renderSuggestions(data.skills);
-      } else { showStatus(data.error || '{% trans "No suggestions returned." %}', true); }
+      } else { showAiError(data, '{% trans "No suggestions returned." %}'); }
     } catch(e) { showStatus('{% trans "Network error." %}', true); }
     finally {
       btn.innerHTML = origHtml;

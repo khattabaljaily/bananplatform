@@ -164,7 +164,7 @@
         input.style.borderColor = 'var(--primary)';
         setTimeout(function () { input.style.borderColor = ''; }, 2000);
       } else {
-        showStatus(I18N_AI_ERROR + ' ' + (data.error || I18N_UNKNOWN), true);
+        showAiError(data, I18N_AI_ERROR + ' ' + I18N_UNKNOWN);
       }
     } catch(e) { showStatus(I18N_NETWORK_ERROR, true); }
     finally {

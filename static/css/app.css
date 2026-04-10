@@ -5,6 +5,7 @@
   --bg: #101012;
   --surface: #16162a;
   --surface2: #1e1e38;
+  --card: #1e1e38;
   --text: #e8e8f5;
   --text-muted: #9090bb;
   --border: #2e2e50;
@@ -22,6 +23,7 @@
   --bg: #f5f5f7;
   --surface: #ffffff;
   --surface2: #f8f9fa;
+  --card: #ffffff;
   --text: #1a1a2e;
   --text-muted: #6c757d;
   --border: #dee2e6;
@@ -422,12 +424,12 @@ footer {
   color: #fff;
 }
 
-.global-flash-message .btn-close m-0 {
+.global-flash-message .btn-close {
   filter: invert(1);
   opacity: 0.8;
 }
 
-[data-theme="light"] .global-flash-message .btn-close m-0 {
+[data-theme="light"] .global-flash-message .btn-close {
   filter: none;
 }
 
@@ -795,6 +797,24 @@ footer {
   font-weight: 700;
 }
 
+/* RTL: align LTR-content inputs to the right */
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="number"],
+[dir="rtl"] input[type="url"] {
+  text-align: right;
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
+/* RTL: tel/date inputs — right-align without forcing LTR direction */
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="date"],
+[dir="rtl"] input[type="datetime-local"],
+[dir="rtl"] input[type="month"],
+[dir="rtl"] input[type="time"] {
+  text-align: right;
+}
+
 .intel-input:focus,
 .intel-select:focus {
   background: var(--surface2);
@@ -1079,21 +1099,21 @@ footer {
 
 /* ── Dark mode: fix invisible icons ───────────────────────────── */
 
-/* Bootstrap .btn-close m-0 uses a dark SVG — invert it in dark mode */
-:root .btn-close m-0 {
+/* Bootstrap .btn-close uses a dark SVG — invert it in dark mode */
+:root .btn-close {
   filter: invert(1) grayscale(1) brightness(1.8);
   opacity: 0.75;
 }
-[data-theme="light"] .btn-close m-0 {
+[data-theme="light"] .btn-close {
   filter: none;
   opacity: 0.55;
 }
-/* Exception: flash messages already handle their own btn-close m-0 */
-:root .global-flash-message .btn-close m-0 {
+/* Exception: flash messages already handle their own btn-close */
+:root .global-flash-message .btn-close {
   filter: invert(1);
   opacity: 0.8;
 }
-[data-theme="light"] .global-flash-message .btn-close m-0 {
+[data-theme="light"] .global-flash-message .btn-close {
   filter: none;
   opacity: 0.8;
 }

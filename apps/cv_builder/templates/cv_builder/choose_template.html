@@ -457,7 +457,7 @@
       });
       const data = await resp.json();
       if(data.ok) location.reload();
-      else showStatus(data.error || '{% trans "ATS check failed" %}', true);
+      else showAiError(data, '{% trans "ATS check failed" %}');
     } catch(e){ showStatus('{% trans "Error checking ATS" %}', true); }
     finally{ if(loader) loader.classList.add('d-none'); }
   };
@@ -483,7 +483,7 @@
         if(m.matched_keywords?.length) html += `<span class="text-success">✓ ${m.matched_keywords.slice(0,4).join(', ')}</span>`;
         if(m.missing_keywords?.length) html += ` &nbsp;<span class="text-danger">✗ {% trans "missing:" %} ${m.missing_keywords.slice(0,3).join(', ')}</span>`;
         if(detailEl) detailEl.innerHTML = html;
-      } else { showStatus(data.error || '{% trans "JD match failed" %}', true); }
+      } else { showAiError(data, '{% trans "JD match failed" %}'); }
     } catch(e){ showStatus('{% trans "Error checking job match" %}', true); }
     finally{ if(loader) loader.classList.add('d-none'); }
   };
@@ -516,7 +516,7 @@
         document.getElementById('gap-missing').innerHTML = missingHtml;
         document.getElementById('gap-wins').innerHTML = winsHtml;
         result.classList.remove('d-none');
-      } else { showStatus(data.error || '{% trans "Skills gap analysis failed" %}', true); }
+      } else { showAiError(data, '{% trans "Skills gap analysis failed" %}'); }
     } catch(e){ showStatus('{% trans "Error running skills gap" %}', true); }
     finally{ loader.classList.add('d-none'); }
   };
@@ -548,7 +548,7 @@
         html += renderGroup('{% trans "Culture Fit" %}', q.culture_fit, '#34d399');
         result.innerHTML = html || '<p style="font-size:.78rem;color:var(--text-muted)">{% trans "No questions generated." %}</p>';
         result.classList.remove('d-none');
-      } else { showStatus(data.error || '{% trans "Interview question prediction failed" %}', true); }
+      } else { showAiError(data, '{% trans "Interview question prediction failed" %}'); }
     } catch(e){ showStatus('{% trans "Error predicting interview questions" %}', true); }
     finally{ loader.classList.add('d-none'); }
   };

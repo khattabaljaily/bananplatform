@@ -18,6 +18,8 @@
   .page-item.active .page-link { background: var(--primary); border-color: var(--primary); color: #fff; }
   .search-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent); border-color: var(--primary) !important; outline: none; }
   .min-width-0 { min-width: 0; }
+  .user-card { border:1px solid var(--border);background:var(--card);border-radius:14px;padding:1.1rem 1rem;transition:box-shadow .15s,transform .12s;display:flex;flex-direction:column;gap:.55rem; }
+  .user-card:hover { box-shadow:0 4px 18px color-mix(in srgb,var(--primary) 12%,transparent);transform:translateY(-2px); }
   .search-wrap { position: relative; width: 280px; }
   .search-wrap .search-icon { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: 10px; color: var(--text-muted); font-size: .8rem; pointer-events: none; z-index: 1; }
   .search-wrap .search-input { padding-inline-start: 30px; padding-inline-end: .75rem; }
@@ -29,29 +31,7 @@
     <div class="row g-3 g-lg-4">
 
       {# ── Sidebar ──────────────────────────────────────────────────── #}
-      <div class="col-lg-3 col-xl-2">
-        <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
-          <div class="card-body">
-            <div class="mb-4">
-              <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Control" %}</div>
-              <h1 class="h5 fw-bold mb-1" style="color:var(--text)">{% trans "Admin Home" %}</h1>
-              <p class="mb-0 small" style="color:var(--text-muted)">{% trans "All apps in one place." %}</p>
-            </div>
-            <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Apps" %}</div>
-            <div class="d-grid gap-2">
-              <a href="{% url 'core:admin_dashboard' %}" class="btn btn-outline-secondary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
-                <span class="icon-label"><i class="fas fa-chart-line"></i>{% trans "Overview" %}</span>
-              </a>
-              <a href="{% url 'core:admin_cv_builder' %}" class="btn btn-outline-secondary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
-                <span class="icon-label"><i class="fas fa-file-lines"></i>{% trans "CV Builder" %}</span>
-              </a>
-              <a href="{% url 'core:admin_users_points' %}" class="btn btn-primary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
-                <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Points" %}</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include 'core/_admin_sidebar.html' %}
 
       {# ── Main Content ─────────────────────────────────────────────── #}
       <div class="col-lg-9 col-xl-10">
@@ -108,71 +88,63 @@
             </button>
           </div>
 
-          {# User list #}
-          <div id="user-list">
+          {# User cards grid #}
+          <div id="user-list" class="p-3">
+            <div class="row g-3">
             {% for item in users_with_credits %}
             {% with user=item.user letter=user.username|slice:":1"|upper %}
-            <div class="user-row d-flex align-items-center gap-3 px-4 py-2"
-                 style="border-bottom:1px solid var(--border);transition:background .12s;cursor:default"
-                 onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">     
-              {# Index #}
-              <span class="text-muted small flex-shrink-0" style="width:24px;text-align:end">{{ page_obj.start_index|add:forloop.counter0 }}</span>
+            <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+              <div class="user-card">
 
-              {# Avatar #}
-              <div class="avatar-circle flex-shrink-0"
-                   style="background:{% if letter == 'A' or letter == 'B' %}#6366f1{% elif letter == 'C' or letter == 'D' %}#0ea5e9{% elif letter == 'E' or letter == 'F' %}#10b981{% elif letter == 'G' or letter == 'H' %}#f59e0b{% elif letter == 'I' or letter == 'J' %}#ef4444{% elif letter == 'K' or letter == 'L' %}#8b5cf6{% elif letter == 'M' or letter == 'N' %}#06b6d4{% elif letter == 'O' or letter == 'P' %}#84cc16{% elif letter == 'Q' or letter == 'R' %}#f97316{% elif letter == 'S' or letter == 'T' %}#ec4899{% elif letter == 'U' or letter == 'V' %}#14b8a6{% elif letter == 'W' or letter == 'X' %}#a855f7{% else %}#64748b{% endif %}">
-                {{ letter }}
-              </div>
+                {# Card top: avatar + name + exempt #}
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-circle flex-shrink-0"
+                       style="background:{% if letter == 'A' or letter == 'B' %}#6366f1{% elif letter == 'C' or letter == 'D' %}#0ea5e9{% elif letter == 'E' or letter == 'F' %}#10b981{% elif letter == 'G' or letter == 'H' %}#f59e0b{% elif letter == 'I' or letter == 'J' %}#ef4444{% elif letter == 'K' or letter == 'L' %}#8b5cf6{% elif letter == 'M' or letter == 'N' %}#06b6d4{% elif letter == 'O' or letter == 'P' %}#84cc16{% elif letter == 'Q' or letter == 'R' %}#f97316{% elif letter == 'S' or letter == 'T' %}#ec4899{% elif letter == 'U' or letter == 'V' %}#14b8a6{% elif letter == 'W' or letter == 'X' %}#a855f7{% else %}#64748b{% endif %}">
+                    {{ letter }}
+                  </div>
+                  <div class="min-width-0 flex-grow-1">
+                    <div class="fw-semibold text-truncate" style="font-size:.88rem;color:var(--text)">{{ user.username }}</div>
+                    <div class="text-truncate" style="font-size:.75rem;color:var(--text-muted)">{{ user.email|default:"—" }}</div>
+                  </div>
+                  {% if item.is_exempt %}
+                  <span style="color:var(--primary);font-size:.8rem" title="Exempt"><i class="fas fa-shield-halved"></i></span>
+                  {% endif %}
+                </div>
 
-              {# Name + email #}
-              <div class="flex-grow-1 min-width-0">
-                <div class="fw-semibold" style="font-size:.9rem;color:var(--text)">{{ user.username }}</div>
-                <div style="font-size:.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ user.email|default:"—" }}</div>
-              </div>
+                {# Joined date #}
+                <div style="font-size:.72rem;color:var(--text-muted)">
+                  <i class="fas fa-calendar-alt me-1"></i>{% trans "Joined" %} {{ user.date_joined|date:"Y-m-d" }}
+                </div>
 
-              {# Joined date #}
-              <div class="d-none d-md-block flex-shrink-0 text-center" style="width:88px">
-                <div style="font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">{% trans "Joined" %}</div>
-                <div style="font-size:.78rem;color:var(--text)">{{ user.date_joined|date:"Y-m-d" }}</div>
-              </div>
+                {# Balance + Top Up #}
+                <div class="d-flex align-items-center justify-content-between gap-2 mt-1">
+                  <span class="badge rounded-pill px-3 py-1 bal-badge-{{ user.pk }}
+                    {% if item.balance <= 0 %}bg-danger{% elif item.balance < 20 %}bg-warning text-dark{% else %}bg-success{% endif %}"
+                    style="font-size:.8rem">
+                    {{ item.balance }} {% trans "pts" %}
+                  </span>
+                  <button class="topup-btn"
+                          style="background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);border:1px solid color-mix(in srgb,var(--primary) 25%,transparent);font-size:.75rem;padding:4px 12px;border-radius:20px;white-space:nowrap;transition:background .15s"
+                          onmouseover="this.style.background='color-mix(in srgb,var(--primary) 20%,transparent)'"
+                          onmouseout="this.style.background='color-mix(in srgb,var(--primary) 10%,transparent)'"
+                          data-uid="{{ user.pk }}"
+                          data-uname="{{ user.username }}"
+                          data-balance="{{ item.balance }}"
+                          data-bs-toggle="modal" data-bs-target="#topupModal">
+                    <i class="fas fa-coins me-1" style="font-size:.7rem"></i>{% trans "Top Up" %}
+                  </button>
+                </div>
 
-              {# Exempt badge #}
-              <div class="flex-shrink-0 text-center" style="width:60px">
-                {% if item.is_exempt %}
-                <span class="badge rounded-pill" style="font-size:.7rem;background:color-mix(in srgb,var(--primary) 15%,transparent);color:var(--primary)"><i class="fas fa-shield-halved"></i></span>
-                {% endif %}
-              </div>
-
-              {# Balance #}
-              <div class="flex-shrink-0">
-                <span class="badge rounded-pill px-3 py-1 bal-badge-{{ user.pk }}
-                  {% if item.balance <= 0 %}bg-danger{% elif item.balance < 20 %}bg-warning text-dark{% else %}bg-success{% endif %}"
-                  style="font-size:.8rem;min-width:68px;text-align:center">
-                  {{ item.balance }} {% trans "pts" %}
-                </span>
-              </div>
-
-              {# Top-up button #}
-              <div class="flex-shrink-0">
-                <button class="topup-btn"
-                        style="background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);border:1px solid color-mix(in srgb,var(--primary) 25%,transparent);font-size:.78rem;padding:5px 14px;border-radius:20px;white-space:nowrap;transition:background .15s"
-                        onmouseover="this.style.background='color-mix(in srgb,var(--primary) 20%,transparent)'"
-                        onmouseout="this.style.background='color-mix(in srgb,var(--primary) 10%,transparent)'"
-                        data-uid="{{ user.pk }}"
-                        data-uname="{{ user.username }}"
-                        data-balance="{{ item.balance }}"
-                        data-bs-toggle="modal" data-bs-target="#topupModal">
-                  <i class="fas fa-coins me-1" style="font-size:.72rem"></i>{% trans "Top Up" %}
-                </button>
               </div>
             </div>
             {% endwith %}
             {% empty %}
-            <div class="text-center py-5" style="color:var(--text-muted)">
+            <div class="col-12 text-center py-5" style="color:var(--text-muted)">
               <i class="fas fa-users fa-2x mb-3 d-block" style="opacity:.25"></i>
               {% trans "No users found." %}
             </div>
             {% endfor %}
+            </div>
           </div>
 
           {# Pagination footer #}
@@ -243,7 +215,7 @@
           <label class="form-label fw-semibold small" style="color:var(--text)">{% trans "Points to Add" %}</label>
           <input type="number" id="tuAmount" class="form-control search-input"
                  placeholder="{% trans 'e.g. 50 or -10 to deduct' %}"
-                 style="background:var(--surface2);border-color:var(--border);color:var(--text);border-radius:10px">
+                 style="background:var(--surface2);border-color:var(--border);color:var(--text);border-radius:10px;{% if LANGUAGE_BIDI %}text-align:right;{% endif %}">
           <div class="form-text small">{% trans "Use a negative number to deduct points." %}</div>
         </div>
         <div class="mb-3">
@@ -286,7 +258,7 @@
           <label class="form-label fw-semibold small" style="color:var(--text)">{% trans "Points to Add" %}</label>
           <input type="number" id="taAmount" class="form-control search-input"
                  placeholder="{% trans 'e.g. 50 or -10 to deduct' %}"
-                 style="background:var(--surface2);border-color:var(--border);color:var(--text);border-radius:10px">
+                 style="background:var(--surface2);border-color:var(--border);color:var(--text);border-radius:10px;{% if LANGUAGE_BIDI %}text-align:right;{% endif %}">
           <div class="form-text small">{% trans "Use a negative number to deduct points." %}</div>
         </div>
         <div class="mb-3">
@@ -364,6 +336,8 @@ document.getElementById('tuSubmit').addEventListener('click', function() {
       msgEl.textContent = '✓ ' + (amount > 0 ? '+' : '') + amount + ' {% trans "pts applied." %}';
       msgEl.style.color = 'var(--success,#22c55e)';
       msgEl.style.background = 'color-mix(in srgb,#22c55e 10%,transparent)';
+      // close modal after short delay
+      setTimeout(() => { bootstrap.Modal.getInstance(document.getElementById('topupModal'))?.hide(); }, 1200);
     } else {
       msgEl.textContent = '✗ ' + (data.error || '{% trans "Error" %}');
       msgEl.style.color = 'var(--danger,#ef4444)';
@@ -410,6 +384,22 @@ document.getElementById('taSubmit').addEventListener('click', function() {
       msgEl.style.background = 'color-mix(in srgb,#22c55e 10%,transparent)';
       document.getElementById('taAmount').value = '';
       document.getElementById('taDesc').value   = '';
+      // update all balance badges in the table
+      document.querySelectorAll('[class*="bal-badge-"]').forEach(badge => {
+        const cur = parseInt(badge.textContent) || 0;
+        const newBal = cur + amount;
+        badge.textContent = newBal + ' {% trans "pts" %}';
+        badge.className = badge.className.replace(/bg-\S+/g, '');
+        badge.classList.add(newBal <= 0 ? 'bg-danger' : newBal < 20 ? 'bg-warning' : 'bg-success');
+        if (newBal > 0 && newBal < 20) badge.classList.add('text-dark'); else badge.classList.remove('text-dark');
+        // update topup-btn data-balance too
+        const uidMatch = badge.className.match(/bal-badge-(\d+)/);
+        if (uidMatch) {
+          const btn = document.querySelector('.topup-btn[data-uid="'+uidMatch[1]+'"]');
+          if (btn) btn.dataset.balance = newBal;
+        }
+      });
+      setTimeout(() => { bootstrap.Modal.getInstance(document.getElementById('topupAllModal'))?.hide(); }, 1200);
     } else {
       msgEl.textContent = '✗ ' + (data.error || '{% trans "Error" %}');
       msgEl.style.color = 'var(--danger,#ef4444)';

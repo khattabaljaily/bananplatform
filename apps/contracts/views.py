@@ -21,6 +21,23 @@ from .models import Contract
 logger = logging.getLogger(__name__)
 
 
+def _deduct_credits(request):
+    """Check & deduct credits for contract generation. Returns None on success, 402 JsonResponse on failure."""
+    try:
+        from apps.credits.utils import check_and_deduct
+        r = check_and_deduct(request.user, 'generate_contract')
+        if not r['ok']:
+            return JsonResponse({
+                'ok': False,
+                'error_code': 'insufficient_credits',
+                'cost': r['cost'],
+                'balance': r['balance'],
+            }, status=402)
+        return None
+    except Exception:
+        return None
+
+
 # ─────────────────────────────────────────────────────
 #  Dashboard
 # ─────────────────────────────────────────────────────
@@ -81,6 +98,13 @@ def edit_contract(request, pk):
             contract.save()
 
             if request.POST.get('generate') == '1':
+                # Credits check
+                from apps.credits.utils import check_and_deduct
+                cr = check_and_deduct(request.user, 'generate_contract')
+                if not cr['ok']:
+                    messages.error(request, _('Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts).') % {'cost': cr['cost'], 'bal': cr['balance']})
+                    step = request.POST.get('step', '3')
+                    return redirect('{}?step={}'.format(reverse('contracts:edit', args=[contract.pk]), step))
                 result = services.generate_contract(contract)
                 if result['ok']:
                     contract.generated_content = result['content']
@@ -116,7 +140,10 @@ def generate_contract(request, pk):
     contract = get_object_or_404(Contract, pk=pk, user=request.user)
 
     if not contract.party_a_name or not contract.party_b_name or not contract.contract_date:
-        return JsonResponse({'ok': False, 'error': 'Please fill in all required fields first.'})
+        return JsonResponse({'ok': False, 'error': _('Please fill in all required fields first.')})
+
+    # Credits check
+    if (cr_err := _deduct_credits(request)): return cr_err
 
     result = services.generate_contract(contract)
     if result['ok']:

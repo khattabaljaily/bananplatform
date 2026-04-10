@@ -100,8 +100,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter:var(--btn-close-filter,none)"></button>
       </div>
       <div class="modal-body" style="color:var(--text-muted)">
-        {% trans "Are you sure you want to delete" %} <strong id="deleteContractName" style="color:var(--text)"></strong>?
-        <p class="mt-2 mb-0 small" style="color:var(--danger,#dc3545)">{% trans "This action cannot be undone." %}</p>
+        {% trans "Delete item? This action cannot be undone." %}
       </div>
       <div class="modal-footer" style="border-color:var(--border)">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
@@ -119,7 +118,6 @@
 
   document.getElementById('deleteContractModal').addEventListener('show.bs.modal', function (e) {
     const btn = e.relatedTarget;
-    document.getElementById('deleteContractName').textContent = btn.dataset.contractTitle;
     document.getElementById('deleteContractForm').action = btn.dataset.deleteUrl;
   });
 

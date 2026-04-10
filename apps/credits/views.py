@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction as db_transaction
+from django.db.models import F
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
@@ -62,32 +64,71 @@ def admin_credits(request):
 @staff_member_required
 @require_POST
 def admin_add_points(request):
-    """Add/remove points for one or multiple users."""
+    """Add/remove points for one or multiple users — fully atomic."""
     try:
         body        = json.loads(request.body)
-        user_ids    = body.get('user_ids', [])   # list or 'all'
+        user_ids    = body.get('user_ids', [])   # list of PKs or 'all'
         username    = body.get('username', '').strip()
         amount      = int(body.get('amount', 0))
-        description = body.get('description', _('Admin top-up'))
+        description = body.get('description', '') or _('Admin top-up')
+        action      = PointsTransaction.ACTION_ADMIN_GRANT if amount >= 0 else PointsTransaction.ACTION_REFUND
+
+        if not amount:
+            return JsonResponse({'ok': False, 'error': _('Amount cannot be zero.')}, status=400)
 
         if username:
-            try:
-                users = User.objects.filter(username=username)
-                if not users.exists():
-                    return JsonResponse({'ok': False, 'error': _('User not found: ') + username}, status=404)
-            except User.DoesNotExist:
+            users_qs = User.objects.filter(username=username)
+            if not users_qs.exists():
                 return JsonResponse({'ok': False, 'error': _('User not found: ') + username}, status=404)
         elif user_ids == 'all':
-            users = User.objects.all()
+            users_qs = User.objects.all()
         else:
-            users = User.objects.filter(pk__in=user_ids)
+            users_qs = User.objects.filter(pk__in=user_ids)
 
-        action = PointsTransaction.ACTION_ADMIN_GRANT if amount >= 0 else PointsTransaction.ACTION_REFUND
-        for u in users:
-            creds = get_or_create_credits(u)
-            creds.add(amount, description=description, action=action)
+        with db_transaction.atomic():
+            if user_ids == 'all' or users_qs.count() > 10:
+                # ── Bulk path: ensure every user has a UserCredits row ──────
+                existing_ids = set(UserCredits.objects.filter(
+                    user__in=users_qs
+                ).values_list('user_id', flat=True))
+                missing = [u for u in users_qs.only('pk') if u.pk not in existing_ids]
+                if missing:
+                    UserCredits.objects.bulk_create(
+                        [UserCredits(user=u, balance=0) for u in missing],
+                        ignore_conflicts=True,
+                    )
+                # Single atomic SQL UPDATE — no stale-read race possible
+                updated = UserCredits.objects.filter(user__in=users_qs).update(
+                    balance=F('balance') + amount
+                )
+                # Bulk-create one transaction per user
+                all_user_ids = list(users_qs.values_list('pk', flat=True))
+                PointsTransaction.objects.bulk_create([
+                    PointsTransaction(
+                        user_id=uid,
+                        delta=amount,
+                        action=action,
+                        description=description,
+                    )
+                    for uid in all_user_ids
+                ])
+                count = updated
+            else:
+                # ── Single / small-list path: row-level lock ─────────────────
+                count = 0
+                for u in users_qs:
+                    creds, _created = UserCredits.objects.select_for_update().get_or_create(user=u)
+                    creds.balance = F('balance') + amount
+                    creds.save(update_fields=['balance'])
+                    PointsTransaction.objects.create(
+                        user=u,
+                        delta=amount,
+                        action=action,
+                        description=description,
+                    )
+                    count += 1
 
-        return JsonResponse({'ok': True, 'count': users.count(), 'username': username or None})
+        return JsonResponse({'ok': True, 'count': count, 'username': username or None})
     except Exception as e:
         return JsonResponse({'ok': False, 'error': str(e)}, status=400)
 

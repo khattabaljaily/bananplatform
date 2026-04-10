@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.db.models import F
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
@@ -27,9 +28,9 @@ SERVICE_COST_DEFAULTS = {
 class PointsConfig(models.Model):
     """Singleton: global credits / pricing configuration."""
     points_per_dollar = models.PositiveIntegerField(
-        default=100,
+        default=1000,
         verbose_name=_('Points per Dollar'),
-        help_text=_('How many points equal 1 USD.  e.g. 100 → $1 = 100 pts'),
+        help_text=_('How many points equal 1 USD.  e.g. 1000 → $1 = 1000 pts'),
     )
     new_user_gift = models.PositiveIntegerField(
         default=50,
@@ -108,9 +109,9 @@ class UserCredits(models.Model):
         return True
 
     def add(self, amount: int, description: str = '', action: str = 'admin_grant'):
-        """Add points to balance."""
-        self.balance += amount
-        self.save(update_fields=['balance'])
+        """Add points to balance atomically."""
+        UserCredits.objects.filter(pk=self.pk).update(balance=F('balance') + amount)
+        self.refresh_from_db(fields=['balance'])  # keep instance in sync
         PointsTransaction.objects.create(
             user=self.user,
             delta=amount,

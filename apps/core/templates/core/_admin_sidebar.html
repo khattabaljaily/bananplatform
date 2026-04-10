@@ -1,0 +1,40 @@
+{% load i18n %}
+<div class="col-12 col-lg-3 col-xl-2">
+  <div class="d-lg-none mb-2">
+    <button class="btn btn-primary w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#adminSidebarMenu" aria-expanded="false">
+      {% if request.resolver_match.url_name == 'admin_dashboard' %}
+        <span class="icon-label"><i class="fas fa-chart-line"></i>{% trans "Overview" %}</span>
+      {% elif request.resolver_match.url_name == 'admin_cv_builder' %}
+        <span class="icon-label"><i class="fas fa-file-lines"></i>{% trans "CV Builder" %}</span>
+      {% elif request.resolver_match.url_name == 'admin_users_points' %}
+        <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Points" %}</span>
+      {% else %}
+        <span class="icon-label"><i class="fas fa-bars-staggered"></i>{% trans "Admin Menu" %}</span>
+      {% endif %}
+      <i class="fas fa-chevron-down float-end mt-1"></i>
+    </button>
+  </div>
+  <div class="collapse d-lg-block" id="adminSidebarMenu">
+    <div class="card" style="border:1px solid var(--border);background:var(--card)">
+      <div class="card-body">
+        <div class="mb-4 d-none d-lg-block">
+          <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Control" %}</div>
+          <h1 class="h5 fw-bold mb-1" style="color:var(--text)">{% trans "Admin Home" %}</h1>
+          <p class="mb-0 small" style="color:var(--text-muted)">{% trans "All apps in one place." %}</p>
+        </div>
+        <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Apps" %}</div>
+        <div class="d-grid gap-2">
+          <a href="{% url 'core:admin_dashboard' %}" class="btn text-start {% if request.resolver_match.url_name == 'admin_dashboard' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <span class="icon-label"><i class="fas fa-chart-line"></i>{% trans "Overview" %}</span>
+          </a>
+          <a href="{% url 'core:admin_cv_builder' %}" class="btn text-start {% if request.resolver_match.url_name == 'admin_cv_builder' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <span class="icon-label"><i class="fas fa-file-lines"></i>{% trans "CV Builder" %}</span>
+          </a>
+          <a href="{% url 'core:admin_users_points' %}" class="btn text-start {% if request.resolver_match.url_name == 'admin_users_points' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Points" %}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

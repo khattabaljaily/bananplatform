@@ -7,13 +7,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}ENJAZPLATFORM{% endblock %} | ENJAZPLATFORM</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  {% if LANGUAGE_BIDI %}
+  <link id="bootstrapCss" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.rtl.min.css" />
+  {% else %}
+  <link id="bootstrapCss" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  {% endif %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=3" />
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=8" />
   <style>
+    /* Ensure direction propagates correctly even if Bootstrap CSS is stale */
+    html[dir="rtl"] body { direction: rtl; }
+
     #appNavbar .navbar-brand {
       direction: ltr;
       unicode-bidi: isolate;
@@ -23,10 +30,66 @@
       margin-inline-start: auto;
     }
 
+    @media (max-width: 991.98px) {
+      #appNavbar .navbar-actions {
+        flex-direction: column;
+        align-items: stretch !important;
+        width: 100%;
+        padding: .5rem 0;
+        gap: .5rem !important;
+      }
+      #appNavbar .navbar-actions .btn,
+      #appNavbar .navbar-actions .form-select {
+        width: 100%;
+        text-align: start;
+      }
+    }
+
     .icon-label {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
+    }
+
+    /* ── RTL: flip Bootstrap LTR margin/padding/text utilities ──────── */
+    [dir="rtl"] .me-1  { margin-right: 0 !important; margin-left: .25rem !important; }
+    [dir="rtl"] .me-2  { margin-right: 0 !important; margin-left: .5rem  !important; }
+    [dir="rtl"] .me-3  { margin-right: 0 !important; margin-left: 1rem   !important; }
+    [dir="rtl"] .me-4  { margin-right: 0 !important; margin-left: 1.5rem !important; }
+    [dir="rtl"] .me-5  { margin-right: 0 !important; margin-left: 3rem   !important; }
+    [dir="rtl"] .me-auto { margin-right: 0 !important; margin-left: auto !important; }
+    [dir="rtl"] .ms-1  { margin-left: 0 !important; margin-right: .25rem !important; }
+    [dir="rtl"] .ms-2  { margin-left: 0 !important; margin-right: .5rem  !important; }
+    [dir="rtl"] .ms-3  { margin-left: 0 !important; margin-right: 1rem   !important; }
+    [dir="rtl"] .ms-4  { margin-left: 0 !important; margin-right: 1.5rem !important; }
+    [dir="rtl"] .ms-5  { margin-left: 0 !important; margin-right: 3rem   !important; }
+    [dir="rtl"] .ms-auto { margin-left: 0 !important; margin-right: auto !important; }
+    [dir="rtl"] .pe-1  { padding-right: 0 !important; padding-left: .25rem !important; }
+    [dir="rtl"] .pe-2  { padding-right: 0 !important; padding-left: .5rem  !important; }
+    [dir="rtl"] .pe-3  { padding-right: 0 !important; padding-left: 1rem   !important; }
+    [dir="rtl"] .pe-4  { padding-right: 0 !important; padding-left: 1.5rem !important; }
+    [dir="rtl"] .pe-5  { padding-right: 0 !important; padding-left: 3rem   !important; }
+    [dir="rtl"] .ps-1  { padding-left: 0 !important; padding-right: .25rem !important; }
+    [dir="rtl"] .ps-2  { padding-left: 0 !important; padding-right: .5rem  !important; }
+    [dir="rtl"] .ps-3  { padding-left: 0 !important; padding-right: 1rem   !important; }
+    [dir="rtl"] .ps-4  { padding-left: 0 !important; padding-right: 1.5rem !important; }
+    [dir="rtl"] .ps-5  { padding-left: 0 !important; padding-right: 3rem   !important; }
+    [dir="rtl"] .text-start { text-align: right !important; }
+    [dir="rtl"] .text-end   { text-align: left  !important; }
+    [dir="rtl"] .float-start { float: right !important; }
+    [dir="rtl"] .float-end   { float: left  !important; }
+    [dir="rtl"] .border-start { border-left: 0 !important; border-right: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important; }
+    [dir="rtl"] .border-end   { border-right: 0 !important; border-left: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color) !important; }
+    [dir="rtl"] .rounded-start { border-radius: 0 .375rem .375rem 0 !important; }
+    [dir="rtl"] .rounded-end   { border-radius: .375rem 0 0 .375rem !important; }
+    /* Date/time inputs always display LTR (browser-native UI) */
+    [dir="rtl"] input[type="date"],
+    [dir="rtl"] input[type="month"],
+    [dir="rtl"] input[type="time"],
+    [dir="rtl"] input[type="datetime-local"],
+    [dir="rtl"] input[type="week"] {
+      direction: ltr;
+      text-align: start;
     }
   </style>
   {% block extra_head %}{% endblock %}
@@ -51,7 +114,7 @@
           {% if request.user.is_staff and not request.user.is_superuser %}
             <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Dashboard" %}</a>
           {% endif %}
-          {% if user_credits %}
+          {% if user_credits and request.resolver_match.url_name != 'admin_dashboard' and request.resolver_match.url_name != 'admin_cv_builder' and request.resolver_match.url_name != 'admin_users_points' %}
             <a href="{% url 'credits:my_credits' %}" class="d-flex align-items-center gap-1 text-decoration-none" title="{% trans 'My Credits' %}" data-no-loader>
               <span class="badge rounded-pill d-flex align-items-center gap-1"
                     style="background:var(--surface2);color:var(--primary);border:1px solid var(--border);font-size:.8rem;padding:4px 10px">
@@ -127,28 +190,39 @@
       .replace(/'/g, '&#039;');
   }
 
-  function showStatus(message, isError = false, targetId = 'statusBox') {
+  // Shared flash helper — always finds or creates the viewport.
+  function _showFlash(innerHtml, isError) {
     const type = isError ? 'danger' : 'success';
-    const icon = isError ? 'fa-circle-xmark' : 'fa-circle-check';
-    const viewport = document.getElementById('flashMessageViewport');
-
-    if (!viewport) return;
-
-    const html = `
-      <div class="alert alert-${type} fade show global-flash-message d-flex align-items-center gap-2" role="alert">
-        <i class="fas ${icon}"></i>
-        <span>${__escapeHtml(message)}</span>
-      </div>`;
-    viewport.insertAdjacentHTML('afterbegin', html);
-
-    const latest = viewport.firstElementChild;
-    if (latest) scheduleAlertDismiss(latest);
-
-    const box = document.getElementById(targetId);
-    if (box) {
-      box.innerHTML = '';
+    let viewport = document.getElementById('flashMessageViewport');
+    if (!viewport) {
+      // Viewport not in DOM yet — create a temporary one attached to body.
+      viewport = document.createElement('div');
+      viewport.id = 'flashMessageViewport';
+      viewport.className = 'flash-message-viewport';
+      document.body.appendChild(viewport);
     }
+    const el = document.createElement('div');
+    el.className = `alert alert-${type} fade show global-flash-message d-flex align-items-center gap-2`;
+    el.setAttribute('role', 'alert');
+    el.innerHTML = innerHtml;
+    viewport.insertAdjacentElement('afterbegin', el);
+    scheduleAlertDismiss(el);
   }
+
+  function showStatus(message, isError = false, targetId = 'statusBox') {
+    const icon = isError ? 'fa-circle-xmark' : 'fa-circle-check';
+    _showFlash(`<i class="fas ${icon}"></i><span>${__escapeHtml(message)}</span>`, isError);
+    const box = document.getElementById(targetId);
+    if (box) box.innerHTML = '';
+  }
+  window.showStatus = showStatus;
+
+  // Like showStatus but accepts trusted HTML content (use only with server-translated strings).
+  function showStatusHtml(safeHtml, isError = false) {
+    const icon = isError ? 'fa-circle-xmark' : 'fa-circle-check';
+    _showFlash(`<i class="fas ${icon}"></i><span>${safeHtml}</span>`, isError);
+  }
+  window.showStatusHtml = showStatusHtml;
 
   async function copyToClipboard(value) {
     const text = String(value ?? '').trim();
@@ -191,25 +265,6 @@
     });
   }
   initThemeToggle();
-
-  function normalizeIconSpacing(root = document) {
-    const isRtl = (document.documentElement.dir || '').toLowerCase() === 'rtl';
-    const targetPrefix = isRtl ? 'ms-' : 'me-';
-
-    // Normalize spacing for icons in any context, not only links/buttons.
-    const icons = root.querySelectorAll('i[class*="me-"], i[class*="ms-"], svg[class*="me-"], svg[class*="ms-"], span[class*="me-"][class*="fa"], span[class*="ms-"][class*="fa"]');
-    icons.forEach((icon) => {
-      const classes = Array.from(icon.classList);
-      classes.forEach((cls) => {
-        const match = cls.match(/^(me|ms)-(\d|auto)$/);
-        if (!match) return;
-        if (cls.startsWith(targetPrefix)) return;
-        icon.classList.remove(cls);
-        icon.classList.add(targetPrefix + cls.slice(3));
-      });
-    });
-  }
-  normalizeIconSpacing();
 
   function executeScriptsWithin(root) {
     if (!root) return;
@@ -290,12 +345,24 @@
         document.title = doc.title;
       }
 
+      // Sync <html dir> and <lang> so RTL/LTR CSS applies correctly after SPA navigation
+      const nextDir = doc.documentElement.getAttribute('dir');
+      const nextLang = doc.documentElement.getAttribute('lang');
+      if (nextDir) document.documentElement.setAttribute('dir', nextDir);
+      if (nextLang) document.documentElement.setAttribute('lang', nextLang);
+
+      // Swap Bootstrap CSS link (LTR ↔ RTL) if the fetched page uses a different one
+      const nextBsCss = doc.getElementById('bootstrapCss');
+      const currentBsCss = document.getElementById('bootstrapCss');
+      if (nextBsCss && currentBsCss && nextBsCss.href !== currentBsCss.href) {
+        currentBsCss.href = nextBsCss.href;
+      }
+
       if (!options.noHistory) {
         window.history.pushState({}, '', historyUrl);
       }
 
       initThemeToggle();
-      normalizeIconSpacing();
       document.querySelectorAll('.global-flash-message').forEach(scheduleAlertDismiss);
     } catch (_) {
       if (options.fallbackSubmit) {
@@ -436,7 +503,7 @@
       return;
     }
     if (!shouldUsePartialNavigation(action, form)) {
-      showLoader('Processing…');
+      showLoader(I18N_PROCESSING);
     }
   });
 
@@ -469,10 +536,16 @@
   }).observe(document.body, { childList: true, subtree: true });
 
   // ── Credits system ─────────────────────────────────────────────────
+  // Fallback showAiError for pages without user_credits context.
+  if (typeof window.showAiError === 'undefined') {
+    window.showAiError = function(data, fallback) {
+      showStatus((data && data.error) || fallback, true);
+    };
+  }
   {% if user_credits %}
   window._USER_BALANCE  = {{ user_credits.balance|default:0 }};
   window._USER_IS_FREE  = {{ user_credits.is_free_now|yesno:'true,false' }};
-  window._AI_COSTS      = {{ ai_service_costs_json|default:'{}' }};
+  window._AI_COSTS      = {{ ai_service_costs_json|default:'{}'|safe }};
   // Map AI endpoint paths → service key
   window._AI_URL_MAP = {
     "{% url 'cv_builder:ai_generate_summary' %}": 'summary',
@@ -496,20 +569,40 @@
 
   // Intercept fetch calls to AI endpoints: show pre-notice & handle insufficient credits
   const _creditsUrl = "{% url 'credits:my_credits' %}";
+
+  // Global helper: show a proper "insufficient credits" toast or a generic AI error.
+  // Usage: showAiError(data, fallbackMsg)
+  window.showAiError = function(data, fallback) {
+    if (data && (data.error_code === 'insufficient_credits' || data.status === 402)) {
+      const cost = data.cost !== undefined ? data.cost : '?';
+      const bal  = data.balance !== undefined ? data.balance : window._USER_BALANCE;
+      showStatusHtml(
+        '<strong>{% trans "Insufficient credits" %}</strong> &mdash; ' +
+        '{% trans "need" %} <strong>' + cost + '</strong> {% trans "pts" %}, ' +
+        '{% trans "have" %} <strong>' + bal + '</strong> {% trans "pts" %}. ' +
+        '<a href="' + _creditsUrl + '" class="alert-link">{% trans "Top up your balance" %}</a>',
+        true
+      );
+    } else {
+      showStatus((data && data.error) || fallback, true);
+    }
+  };
+
   const _origFetch = window.fetch;
   window.fetch = async function(url, options) {
     const path = typeof url === 'string' ? url.replace(window.location.origin, '') : '';
-    const svcKey = window._AI_URL_MAP && window._AI_URL_MAP[path];
+    // Exact-match AI endpoints + regex for dynamic-PK contract generate URL
+    const svcKey = (window._AI_URL_MAP && window._AI_URL_MAP[path]) ||
+                   (/^\/contracts\/\d+\/generate\/$/.test(path) ? 'generate_contract' : null);
     if (svcKey && !window._USER_IS_FREE) {
       const cost = (window._AI_COSTS && window._AI_COSTS[svcKey]) || 0;
       if (cost > 0) {
         if (window._USER_BALANCE < cost) {
-          // Insufficient — abort call, show error
-          showStatus('{% trans "Insufficient credits" %}: {% trans "need" %} ' + cost + ' {% trans "pts" %} ({% trans "have" %} ' + window._USER_BALANCE + '). <a href="' + _creditsUrl + '">{% trans "View balance" %}</a>', true);
+          // Insufficient — abort call; the caller's showAiError will handle the toast (avoid double-show)
           return new Response(JSON.stringify({ok:false, error_code:'insufficient_credits', cost, balance:window._USER_BALANCE}), {status:402, headers:{'Content-Type':'application/json'}});
         }
         // Brief pre-notice toast
-        showStatus('{% trans "AI service" %}: &minus;' + cost + ' {% trans "pts" %} ({% trans "balance" %}: ' + window._USER_BALANCE + ')', false);
+        showStatusHtml('<i class="fas fa-coins me-1"></i>{% trans "AI service" %}: \u2212' + cost + ' {% trans "pts" %} ({% trans "balance" %}: ' + window._USER_BALANCE + ')', false);
       }
     }
     const response = await _origFetch(url, options);
@@ -524,6 +617,10 @@
           } else if (data && data.ok !== false) {
             const cost = (window._AI_COSTS && window._AI_COSTS[svcKey]) || 0;
             _updateBalanceBadge(Math.max(0, window._USER_BALANCE - cost));
+          }
+          // If server returns 402 / insufficient_credits, show the error
+          if (data && data.error_code === 'insufficient_credits') {
+            window.showAiError(data, '');
           }
         }).catch(()=>{});
       } catch(_) {}

@@ -1,10 +1,10 @@
 from django import forms
-from django.utils.translation import gettext_lazy as _, get_language
+from django.utils.translation import gettext_lazy as _
 from .models import Contract
 
 
 def _align():
-    return 'text-end' if (get_language() or '').startswith('ar') else 'text-start'
+    return 'text-start'
 
 
 class ContractCreateForm(forms.ModelForm):

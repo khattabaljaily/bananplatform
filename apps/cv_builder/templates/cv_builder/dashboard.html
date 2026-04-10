@@ -197,7 +197,7 @@
 {% trans "No resumes yet" as i18n_no_resumes_yet %}
 {% trans "Create your first professional resume in minutes." as i18n_create_first_resume %}
 {% trans "Create Resume" as i18n_create_resume %}
-{% trans "Delete \"{title}\"? This action cannot be undone." as i18n_delete_confirm %}
+{% trans "Delete item? This action cannot be undone." as i18n_delete_confirm %}
 {% trans "Delete failed." as i18n_deleting_failed %}
 {% trans "CV deleted." as i18n_cv_deleted %}
 {% trans "Network error while deleting." as i18n_deleting_network_error %}
@@ -244,6 +244,7 @@
 
   var pendingDelete = null;
   var pendingRename = null;
+  var _activeDeleteModal = null;
 
   function escapeHtml(value) {
     return String(value || '')
@@ -401,37 +402,54 @@
   }
 
   window.openDeleteResumeModal = function (resumeId, title, btn) {
-    pendingDelete = { id: resumeId, title: title, button: btn, form: btn.closest('form') };
-    document.getElementById('deleteResumeMsg').textContent = I18N.deleteConfirm.replace('{title}', title);
-    new bootstrap.Modal(document.getElementById('deleteResumeModal')).show();
+    // Extract URL and CSRF token as plain strings immediately — no live DOM refs stored.
+    var form = btn ? btn.closest('form') : null;
+    var csrfEl = form ? form.querySelector('[name=csrfmiddlewaretoken]') : document.querySelector('[name=csrfmiddlewaretoken]');
+    pendingDelete = {
+      id: resumeId,
+      title: title,
+      deleteUrl: form ? form.action : '',
+      csrfToken: csrfEl ? csrfEl.value : '',
+    };
+    document.getElementById('deleteResumeMsg').textContent = I18N.deleteConfirm;
+    _activeDeleteModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteResumeModal'));
+    _activeDeleteModal.show();
   };
 
   document.getElementById('confirmDeleteResumeBtn').addEventListener('click', async function () {
-    if (!pendingDelete || !pendingDelete.form) return;
-    var modal = bootstrap.Modal.getInstance(document.getElementById('deleteResumeModal'));
-    if (modal) modal.hide();
+    if (!pendingDelete || !pendingDelete.deleteUrl) {
+      console.error('[DELETE] pendingDelete missing or no deleteUrl', pendingDelete);
+      return;
+    }
+    var modal = _activeDeleteModal || bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteResumeModal'));
     var btn = this;
     var orig = btn.innerHTML;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
     btn.disabled = true;
     try {
-      var formData = new FormData(pendingDelete.form);
-      var response = await fetch(pendingDelete.form.action, {
+      var fd = new FormData();
+      fd.append('csrfmiddlewaretoken', pendingDelete.csrfToken);
+      var response = await fetch(pendingDelete.deleteUrl, {
         method: 'POST',
         headers: {'X-Requested-With': 'XMLHttpRequest'},
-        body: formData,
+        body: fd,
         credentials: 'same-origin'
       });
       var data = await response.json();
       if (!response.ok || !data.ok) {
+        if (modal) { modal.hide(); _activeDeleteModal = null; }
         showStatus((data && data.error) || I18N.deletingFailed, true);
         return;
       }
+      // Hide the modal FIRST, then show the success toast so it's always visible.
+      if (modal) { modal.hide(); _activeDeleteModal = null; }
       var col = document.getElementById('resume-card-col-' + pendingDelete.id);
       if (col) col.remove();
       ensureEmptyState();
       showStatus(data.message || I18N.cvDeleted);
     } catch (e) {
+      console.error('[DELETE] fetch error:', e);
+      if (modal) { modal.hide(); _activeDeleteModal = null; }
       showStatus(I18N.deletingNetworkError, true);
     } finally {
       btn.innerHTML = orig;

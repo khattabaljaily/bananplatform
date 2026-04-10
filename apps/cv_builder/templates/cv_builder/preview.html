@@ -703,7 +703,7 @@
         });
         let data = await resp.json();
         if(data.ok) location.reload();
-        else showStatus(data.error || '{% trans "ATS check failed" %}', true);
+        else showAiError(data, '{% trans "ATS check failed" %}');
       } catch(e) { showStatus('{% trans "Error checking ATS" %}', true); }
       finally { if(loader) loader.classList.add('d-none'); }
     };
@@ -748,7 +748,7 @@
           if(detailElem) detailElem.innerHTML = html;
           if(resultDiv) resultDiv.classList.remove('d-none');
         } else {
-          showStatus(data.error || '{% trans "JD match analysis failed" %}', true);
+          showAiError(data, '{% trans "JD match analysis failed" %}');
         }
       } catch(e) { showStatus('{% trans "Error checking job match" %}', true); }
       finally { if(loader) loader.classList.add('d-none'); }
@@ -866,7 +866,7 @@
         textArea.value = data.text;
         result.classList.remove('d-none');
       } else {
-        showStatus(data.error || '{% trans "Cover letter generation failed." %}', true);
+        showAiError(data, '{% trans "Cover letter generation failed." %}');
       }
     } catch(e) { showStatus('{% trans "Network error." %}', true); }
     finally { loader.classList.add('d-none'); }

@@ -103,7 +103,7 @@
         ta.style.borderColor = '#6c3fc5';
         setTimeout(function () { ta.style.borderColor = ''; }, 2000);
       } else {
-        showStatus(d.error || '{% trans "AI generation failed." %}', true);
+        showAiError(d, '{% trans "AI generation failed." %}');
       }
     }).catch(function () {
       showStatus('{% trans "Network error." %}', true);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:17+0000\n"
+"POT-Creation-Date: 2026-04-10 19:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,13 +19,13 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: PROJECT/settings.py:134 apps/contracts/models.py:53
-#: apps/core/templates/core/base.html:73 apps/cv_builder/models.py:68
+#: apps/core/templates/core/base.html:105 apps/cv_builder/models.py:68
 #: apps/cv_builder/templates/cv_builder/preview.html:828
 msgid "English"
 msgstr ""
 
 #: PROJECT/settings.py:135 apps/contracts/models.py:54
-#: apps/core/templates/core/base.html:74 apps/cv_builder/models.py:69
+#: apps/core/templates/core/base.html:106 apps/cv_builder/models.py:69
 #: apps/cv_builder/templates/cv_builder/preview.html:827
 msgid "Arabic"
 msgstr ""
@@ -42,7 +42,7 @@ msgstr ""
 msgid "Account Locked"
 msgstr ""
 
-#: apps/accounts/models.py:23 apps/core/templates/core/base.html:63
+#: apps/accounts/models.py:23 apps/core/templates/core/base.html:95
 msgid "Logout"
 msgstr ""
 
@@ -191,7 +191,7 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:95
 #: apps/accounts/templates/accounts/admin_dashboard.html:211
-#: apps/contracts/templates/contracts/dashboard.html:110
+#: apps/contracts/templates/contracts/dashboard.html:109
 #: apps/cv_builder/templates/cv_builder/dashboard.html:123
 #: apps/cv_builder/templates/cv_builder/dashboard.html:160
 #: apps/cv_builder/templates/cv_builder/dashboard.html:195
@@ -208,7 +208,7 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:104
 #: apps/accounts/templates/accounts/admin_dashboard.html:212
-#: apps/core/templates/core/admin_users_points.html:172
+#: apps/core/templates/core/admin_users_points.html:166
 msgid "No users found."
 msgstr ""
 
@@ -266,15 +266,15 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:172
 #: apps/accounts/templates/accounts/admin_dashboard.html:192
-#: apps/contracts/templates/contracts/dashboard.html:107
-#: apps/core/templates/core/admin_users_points.html:259
-#: apps/core/templates/core/admin_users_points.html:302
+#: apps/contracts/templates/contracts/dashboard.html:106
+#: apps/core/templates/core/admin_users_points.html:254
+#: apps/core/templates/core/admin_users_points.html:297
 #: apps/credits/templates/credits/admin_credits.html:316
 #: apps/credits/templates/credits/admin_credits.html:340
 #: apps/cv_builder/templates/cv_builder/dashboard.html:159
 #: apps/cv_builder/templates/cv_builder/dashboard.html:178
-#: apps/cv_builder/templates/cv_builder/dashboard.html:586
-#: apps/cv_builder/templates/cv_builder/dashboard.html:621
+#: apps/cv_builder/templates/cv_builder/dashboard.html:595
+#: apps/cv_builder/templates/cv_builder/dashboard.html:630
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:494
 #: apps/cv_builder/templates/cv_builder/preview.html:835
 msgid "Cancel"
@@ -372,13 +372,12 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/audit_logs.html:55
 #: apps/accounts/templates/accounts/audit_logs.html:88
-#: apps/cv_builder/templates/cv_builder/editor/experience.html:174
 #: apps/cv_builder/templates/cv_builder/editor/personal.html:110
 msgid "Unknown"
 msgstr ""
 
 #: apps/accounts/templates/accounts/audit_logs.html:62
-#: apps/core/templates/core/admin_users_points.html:261
+#: apps/core/templates/core/admin_users_points.html:256
 msgid "Apply"
 msgstr ""
 
@@ -422,7 +421,7 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/login.html:40
 #: apps/accounts/templates/accounts/password_reset_complete.html:16
-#: apps/core/templates/core/base.html:65
+#: apps/core/templates/core/base.html:97
 msgid "Sign In"
 msgstr ""
 
@@ -1087,11 +1086,10 @@ msgid "Delete Contract"
 msgstr ""
 
 #: apps/contracts/templates/contracts/dashboard.html:103
-msgid "Are you sure you want to delete"
-msgstr ""
-
-#: apps/contracts/templates/contracts/dashboard.html:104
-msgid "This action cannot be undone."
+#: apps/cv_builder/templates/cv_builder/dashboard.html:200
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:491
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:502
+msgid "Delete item? This action cannot be undone."
 msgstr ""
 
 #: apps/contracts/templates/contracts/edit.html:4
@@ -1205,59 +1203,70 @@ msgstr ""
 msgid "Download PDF"
 msgstr ""
 
-#: apps/contracts/views.py:91
+#: apps/contracts/views.py:105 apps/cv_builder/views.py:249
+#: apps/cv_builder/views.py:1268
+#, python-format
+msgid ""
+"Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)."
+msgstr ""
+
+#: apps/contracts/views.py:115
 msgid "Generation failed. Please try again."
 msgstr ""
 
-#: apps/contracts/views.py:95
+#: apps/contracts/views.py:119
 msgid "Contract details saved."
 msgstr ""
 
-#: apps/contracts/views.py:146 apps/contracts/views.py:269
+#: apps/contracts/views.py:143
+msgid "Please fill in all required fields first."
+msgstr ""
+
+#: apps/contracts/views.py:173 apps/contracts/views.py:296
 msgid "Generate the contract first."
 msgstr ""
 
-#: apps/contracts/views.py:291
+#: apps/contracts/views.py:318
 msgid "Contract deleted."
 msgstr ""
 
 #: apps/core/templates/core/admin_cv_builder.html:22
 #: apps/core/templates/core/admin_dashboard.html:15
-#: apps/core/templates/core/admin_users_points.html:32
+#: apps/core/templates/core/admin_users_points.html:38
 #: apps/credits/templates/credits/admin_credits.html:17
 msgid "Control"
 msgstr ""
 
 #: apps/core/templates/core/admin_cv_builder.html:23
 #: apps/core/templates/core/admin_dashboard.html:16
-#: apps/core/templates/core/admin_users_points.html:33
+#: apps/core/templates/core/admin_users_points.html:39
 #: apps/credits/templates/credits/admin_credits.html:18
 msgid "Admin Home"
 msgstr ""
 
 #: apps/core/templates/core/admin_cv_builder.html:24
 #: apps/core/templates/core/admin_dashboard.html:17
-#: apps/core/templates/core/admin_users_points.html:34
+#: apps/core/templates/core/admin_users_points.html:40
 msgid "All apps in one place."
 msgstr ""
 
 #: apps/core/templates/core/admin_cv_builder.html:27
 #: apps/core/templates/core/admin_dashboard.html:20
-#: apps/core/templates/core/admin_users_points.html:36
+#: apps/core/templates/core/admin_users_points.html:42
 #: apps/credits/templates/credits/admin_credits.html:20
 msgid "Apps"
 msgstr ""
 
 #: apps/core/templates/core/admin_cv_builder.html:30
 #: apps/core/templates/core/admin_dashboard.html:23
-#: apps/core/templates/core/admin_users_points.html:39
+#: apps/core/templates/core/admin_users_points.html:45
 #: apps/credits/templates/credits/admin_credits.html:23
 msgid "Overview"
 msgstr ""
 
 #: apps/core/templates/core/admin_cv_builder.html:33
 #: apps/core/templates/core/admin_dashboard.html:26
-#: apps/core/templates/core/admin_users_points.html:42
+#: apps/core/templates/core/admin_users_points.html:48
 #: apps/core/templates/core/home.html:23
 #: apps/credits/templates/credits/admin_credits.html:26
 #: apps/credits/templates/credits/user_credits.html:72
@@ -1266,8 +1275,8 @@ msgstr ""
 
 #: apps/core/templates/core/admin_cv_builder.html:36
 #: apps/core/templates/core/admin_dashboard.html:29
-#: apps/core/templates/core/admin_users_points.html:45
-#: apps/core/templates/core/admin_users_points.html:59
+#: apps/core/templates/core/admin_users_points.html:51
+#: apps/core/templates/core/admin_users_points.html:65
 msgid "Users & Points"
 msgstr ""
 
@@ -1300,7 +1309,7 @@ msgid "No resumes found."
 msgstr ""
 
 #: apps/core/templates/core/admin_dashboard.html:39
-#: apps/core/templates/core/admin_users_points.html:58
+#: apps/core/templates/core/admin_users_points.html:64
 msgid "Superuser Dashboard"
 msgstr ""
 
@@ -1362,39 +1371,40 @@ msgstr ""
 msgid "Resume preview"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:60
+#: apps/core/templates/core/admin_users_points.html:66
 msgid "Manage user accounts and top up points."
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:68
+#: apps/core/templates/core/admin_users_points.html:74
 #: apps/credits/templates/credits/admin_credits.html:73
 msgid "Total Users"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:74
+#: apps/core/templates/core/admin_users_points.html:80
 msgid "Points in Circulation"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:86
+#: apps/core/templates/core/admin_users_points.html:92
 msgid "All Users"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:95
+#: apps/core/templates/core/admin_users_points.html:99
 msgid "Search by name or email…"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:106
+#: apps/core/templates/core/admin_users_points.html:109
 msgid "Top Up All"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:134
+#: apps/core/templates/core/admin_users_points.html:138
 msgid "Joined"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:150
-#: apps/core/templates/core/admin_users_points.html:355
-#: apps/core/templates/core/base.html:508
-#: apps/core/templates/core/base.html:512
+#: apps/core/templates/core/admin_users_points.html:146
+#: apps/core/templates/core/admin_users_points.html:350
+#: apps/core/templates/core/base.html:526
+#: apps/core/templates/core/base.html:527
+#: apps/core/templates/core/base.html:551
 #: apps/credits/templates/credits/admin_credits.html:65
 #: apps/credits/templates/credits/admin_credits.html:460
 #: apps/credits/templates/credits/user_credits.html:28
@@ -1405,47 +1415,47 @@ msgstr ""
 msgid "pts"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:164
-#: apps/credits/models.py:132
+#: apps/core/templates/core/admin_users_points.html:156
+#: apps/credits/models.py:133
 msgid "Top Up"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:181
+#: apps/core/templates/core/admin_users_points.html:176
 #: apps/credits/templates/credits/admin_credits.html:165
 msgid "Showing"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:182
+#: apps/core/templates/core/admin_users_points.html:177
 #: apps/credits/templates/credits/admin_credits.html:165
 msgid "of"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:225
+#: apps/core/templates/core/admin_users_points.html:220
 msgid "Top Up Points"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:236
+#: apps/core/templates/core/admin_users_points.html:231
 #: apps/credits/templates/credits/user_credits.html:25
 msgid "Current Balance"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:242
-#: apps/core/templates/core/admin_users_points.html:285
+#: apps/core/templates/core/admin_users_points.html:237
+#: apps/core/templates/core/admin_users_points.html:280
 msgid "Points to Add"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:244
-#: apps/core/templates/core/admin_users_points.html:287
+#: apps/core/templates/core/admin_users_points.html:239
+#: apps/core/templates/core/admin_users_points.html:282
 msgid "e.g. 50 or -10 to deduct"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:246
-#: apps/core/templates/core/admin_users_points.html:289
+#: apps/core/templates/core/admin_users_points.html:241
+#: apps/core/templates/core/admin_users_points.html:284
 msgid "Use a negative number to deduct points."
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:250
-#: apps/core/templates/core/admin_users_points.html:293
+#: apps/core/templates/core/admin_users_points.html:245
+#: apps/core/templates/core/admin_users_points.html:288
 #: apps/credits/templates/credits/admin_credits.html:263
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:49
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:92
@@ -1454,111 +1464,111 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:250
-#: apps/core/templates/core/admin_users_points.html:293
+#: apps/core/templates/core/admin_users_points.html:245
+#: apps/core/templates/core/admin_users_points.html:288
 msgid "optional"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:253
-#: apps/core/templates/core/admin_users_points.html:296
+#: apps/core/templates/core/admin_users_points.html:248
+#: apps/core/templates/core/admin_users_points.html:291
 msgid "e.g. Monthly gift"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:275
+#: apps/core/templates/core/admin_users_points.html:270
 msgid "Top Up All Users"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:278
+#: apps/core/templates/core/admin_users_points.html:273
 #, python-format
 msgid "Applies to all %(n)s users"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:304
+#: apps/core/templates/core/admin_users_points.html:299
 msgid "Apply to All"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:334
-#: apps/core/templates/core/admin_users_points.html:392
+#: apps/core/templates/core/admin_users_points.html:329
+#: apps/core/templates/core/admin_users_points.html:387
 msgid "Enter a valid amount."
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:363
+#: apps/core/templates/core/admin_users_points.html:358
 msgid "pts applied."
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:367
-#: apps/core/templates/core/admin_users_points.html:413
+#: apps/core/templates/core/admin_users_points.html:362
+#: apps/core/templates/core/admin_users_points.html:408
 msgid "Error"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:373
-#: apps/core/templates/core/admin_users_points.html:419
+#: apps/core/templates/core/admin_users_points.html:368
+#: apps/core/templates/core/admin_users_points.html:414
 #: apps/cv_builder/templates/cv_builder/preview.html:686
 msgid "Network error"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:407
+#: apps/core/templates/core/admin_users_points.html:402
 msgid "pts applied to"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:407
+#: apps/core/templates/core/admin_users_points.html:402
 msgid "users."
 msgstr ""
 
-#: apps/core/templates/core/base.html:49
+#: apps/core/templates/core/base.html:81
 msgid "Control Panel"
 msgstr ""
 
-#: apps/core/templates/core/base.html:52
+#: apps/core/templates/core/base.html:84
 #: apps/cv_builder/templates/cv_builder/editor/personal.html:93
 msgid "Dashboard"
 msgstr ""
 
-#: apps/core/templates/core/base.html:55
+#: apps/core/templates/core/base.html:87
 #: apps/credits/templates/credits/user_credits.html:3
 #: apps/credits/templates/credits/user_credits.html:16
 msgid "My Credits"
 msgstr ""
 
-#: apps/core/templates/core/base.html:66
+#: apps/core/templates/core/base.html:98
 msgid "Sign Up"
 msgstr ""
 
-#: apps/core/templates/core/base.html:78
+#: apps/core/templates/core/base.html:110
 msgid "Toggle theme"
 msgstr ""
 
-#: apps/core/templates/core/base.html:110
-#: apps/core/templates/core/base.html:111
-#: apps/core/templates/core/base.html:118
+#: apps/core/templates/core/base.html:142
+#: apps/core/templates/core/base.html:143
+#: apps/core/templates/core/base.html:150
 msgid "Loading..."
 msgstr ""
 
-#: apps/core/templates/core/base.html:119
+#: apps/core/templates/core/base.html:151
 msgid "Processing..."
 msgstr ""
 
-#: apps/core/templates/core/base.html:508
+#: apps/core/templates/core/base.html:525
 msgid "Insufficient credits"
 msgstr ""
 
-#: apps/core/templates/core/base.html:508
+#: apps/core/templates/core/base.html:526
 msgid "need"
 msgstr ""
 
-#: apps/core/templates/core/base.html:508
+#: apps/core/templates/core/base.html:527
 msgid "have"
 msgstr ""
 
-#: apps/core/templates/core/base.html:508
-msgid "View balance"
+#: apps/core/templates/core/base.html:528
+msgid "Top up your balance"
 msgstr ""
 
-#: apps/core/templates/core/base.html:512
+#: apps/core/templates/core/base.html:551
 msgid "AI service"
 msgstr ""
 
-#: apps/core/templates/core/base.html:512
+#: apps/core/templates/core/base.html:551
 msgid "balance"
 msgstr ""
 
@@ -1598,33 +1608,33 @@ msgstr ""
 msgid "Developed by"
 msgstr ""
 
-#: apps/credits/models.py:9
+#: apps/credits/models.py:10
 #: apps/credits/templates/credits/user_credits.html:104
 msgid "Generate Summary"
 msgstr ""
 
-#: apps/credits/models.py:10
+#: apps/credits/models.py:11
 #: apps/credits/templates/credits/user_credits.html:105
 msgid "Generate Headline"
 msgstr ""
 
-#: apps/credits/models.py:11
+#: apps/credits/models.py:12
 #: apps/credits/templates/credits/user_credits.html:106
 msgid "Experience Description"
 msgstr ""
 
-#: apps/credits/models.py:12
+#: apps/credits/models.py:13
 #: apps/credits/templates/credits/user_credits.html:107
 msgid "Project Description"
 msgstr ""
 
-#: apps/credits/models.py:13
+#: apps/credits/models.py:14
 #: apps/credits/templates/credits/user_credits.html:108
 #: apps/cv_builder/templates/cv_builder/editor/skills.html:62
 msgid "Suggest Skills"
 msgstr ""
 
-#: apps/credits/models.py:14
+#: apps/credits/models.py:15
 #: apps/credits/templates/credits/user_credits.html:109
 #: apps/cv_builder/templates/cv_builder/dashboard.html:66
 #: apps/cv_builder/templates/cv_builder/dashboard.html:187
@@ -1632,153 +1642,153 @@ msgstr ""
 msgid "ATS Score"
 msgstr ""
 
-#: apps/credits/models.py:15
+#: apps/credits/models.py:16
 #: apps/credits/templates/credits/user_credits.html:110
 msgid "ATS Improvement"
 msgstr ""
 
-#: apps/credits/models.py:16
+#: apps/credits/models.py:17
 #: apps/credits/templates/credits/user_credits.html:111
 #: apps/cv_builder/templates/cv_builder/choose_template.html:322
 msgid "JD Match"
 msgstr ""
 
-#: apps/credits/models.py:17
+#: apps/credits/models.py:18
 #: apps/credits/templates/credits/user_credits.html:112
 msgid "Rewrite Text"
 msgstr ""
 
-#: apps/credits/models.py:18
+#: apps/credits/models.py:19
 #: apps/credits/templates/credits/user_credits.html:113
 #: apps/cv_builder/templates/cv_builder/preview.html:594
 msgid "Cover Letter"
 msgstr ""
 
-#: apps/credits/models.py:19
+#: apps/credits/models.py:20
 #: apps/credits/templates/credits/user_credits.html:114
 #: apps/cv_builder/templates/cv_builder/choose_template.html:346
 msgid "Skills Gap Analysis"
 msgstr ""
 
-#: apps/credits/models.py:20
+#: apps/credits/models.py:21
 #: apps/credits/templates/credits/user_credits.html:115
 #: apps/cv_builder/templates/cv_builder/choose_template.html:368
 msgid "Interview Questions"
 msgstr ""
 
-#: apps/credits/models.py:21
+#: apps/credits/models.py:22
 #: apps/credits/templates/credits/user_credits.html:116
 #: apps/cv_builder/templates/cv_builder/preview.html:814
 msgid "Translate Resume"
 msgstr ""
 
-#: apps/credits/models.py:22
+#: apps/credits/models.py:23
 #: apps/credits/templates/credits/user_credits.html:117
 msgid "Upload & Parse CV"
 msgstr ""
 
-#: apps/credits/models.py:23
+#: apps/credits/models.py:24
 #: apps/credits/templates/credits/user_credits.html:161
 msgid "Generate Contract"
 msgstr ""
 
-#: apps/credits/models.py:31
+#: apps/credits/models.py:32
 msgid "Points per Dollar"
 msgstr ""
 
-#: apps/credits/models.py:32
-msgid "How many points equal 1 USD.  e.g. 100 → $1 = 100 pts"
+#: apps/credits/models.py:33
+msgid "How many points equal 1 USD.  e.g. 1000 → $1 = 1000 pts"
 msgstr ""
 
-#: apps/credits/models.py:36
+#: apps/credits/models.py:37
 #: apps/credits/templates/credits/admin_credits.html:63
 msgid "New User Gift"
 msgstr ""
 
-#: apps/credits/models.py:37
+#: apps/credits/models.py:38
 msgid "Points given automatically to every newly registered user."
 msgstr ""
 
-#: apps/credits/models.py:41
+#: apps/credits/models.py:42
 msgid "Points Configuration"
 msgstr ""
 
-#: apps/credits/models.py:63
+#: apps/credits/models.py:64
 #: apps/credits/templates/credits/admin_credits.html:116
 msgid "Balance"
 msgstr ""
 
-#: apps/credits/models.py:66
+#: apps/credits/models.py:67
 #: apps/credits/templates/credits/admin_credits.html:117
 msgid "Exempt"
 msgstr ""
 
-#: apps/credits/models.py:67
+#: apps/credits/models.py:68
 msgid "User is never charged points for any AI service."
 msgstr ""
 
-#: apps/credits/models.py:71
+#: apps/credits/models.py:72
 #: apps/credits/templates/credits/admin_credits.html:118
 #: apps/credits/templates/credits/admin_credits.html:335
 msgid "Free Until"
 msgstr ""
 
-#: apps/credits/models.py:72
+#: apps/credits/models.py:73
 msgid "User has unlimited free access until this datetime."
 msgstr ""
 
-#: apps/credits/models.py:76 apps/credits/models.py:77
+#: apps/credits/models.py:77 apps/credits/models.py:78
 msgid "User Credits"
 msgstr ""
 
-#: apps/credits/models.py:130
+#: apps/credits/models.py:131
 msgid "Recharge"
 msgstr ""
 
-#: apps/credits/models.py:131
+#: apps/credits/models.py:132
 msgid "AI Service"
 msgstr ""
 
-#: apps/credits/models.py:133
+#: apps/credits/models.py:134
 msgid "Refund"
 msgstr ""
 
-#: apps/credits/models.py:134
+#: apps/credits/models.py:135
 msgid "Welcome Gift"
 msgstr ""
 
-#: apps/credits/models.py:142
+#: apps/credits/models.py:143
 #: apps/credits/templates/credits/admin_credits.html:150
 #: apps/credits/templates/credits/admin_credits.html:260
 #: apps/credits/templates/credits/admin_credits.html:307
 msgid "Points"
 msgstr ""
 
-#: apps/credits/models.py:150
+#: apps/credits/models.py:151
 msgid "Points Transaction"
 msgstr ""
 
-#: apps/credits/models.py:151
+#: apps/credits/models.py:152
 msgid "Points Transactions"
 msgstr ""
 
-#: apps/credits/models.py:160
+#: apps/credits/models.py:161
 msgid "Service Key"
 msgstr ""
 
-#: apps/credits/models.py:161
+#: apps/credits/models.py:162
 msgid "Service Name"
 msgstr ""
 
-#: apps/credits/models.py:162
+#: apps/credits/models.py:163
 msgid "Cost (Points)"
 msgstr ""
 
-#: apps/credits/models.py:166
+#: apps/credits/models.py:167
 msgid "Service Cost"
 msgstr ""
 
-#: apps/credits/models.py:167
+#: apps/credits/models.py:168
 #: apps/credits/templates/credits/admin_credits.html:83
 msgid "Service Costs"
 msgstr ""
@@ -1912,7 +1922,7 @@ msgstr ""
 
 #: apps/credits/templates/credits/admin_credits.html:312
 #: apps/credits/templates/credits/admin_credits.html:413
-#: apps/credits/views.py:71
+#: apps/credits/views.py:73
 msgid "Admin top-up"
 msgstr ""
 
@@ -2004,7 +2014,11 @@ msgstr ""
 msgid "Your activity will appear here after using an AI service."
 msgstr ""
 
-#: apps/credits/views.py:77 apps/credits/views.py:79
+#: apps/credits/views.py:77
+msgid "Amount cannot be zero."
+msgstr ""
+
+#: apps/credits/views.py:82
 msgid "User not found: "
 msgstr ""
 
@@ -2538,11 +2552,6 @@ msgstr ""
 msgid "Choose template and download PDF"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:200
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:502
-msgid "Delete \\"
-msgstr ""
-
 #: apps/cv_builder/templates/cv_builder/dashboard.html:202
 msgid "CV deleted."
 msgstr ""
@@ -2584,67 +2593,67 @@ msgstr ""
 msgid "Network error while duplicating."
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:554
+#: apps/cv_builder/templates/cv_builder/dashboard.html:563
 msgid "Import Existing CV"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:562
+#: apps/cv_builder/templates/cv_builder/dashboard.html:571
 msgid ""
 "Upload your existing CV and our AI will automatically extract all your "
 "information - experience, education, skills, and more."
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:572
+#: apps/cv_builder/templates/cv_builder/dashboard.html:581
 msgid "Click to choose a file"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:573
+#: apps/cv_builder/templates/cv_builder/dashboard.html:582
 msgid "PDF or Word (.doc / .docx) - max 10 MB"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:582
+#: apps/cv_builder/templates/cv_builder/dashboard.html:591
 msgid ""
 "AI will pre-fill all CV sections. Review and edit everything before "
 "publishing."
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:588
+#: apps/cv_builder/templates/cv_builder/dashboard.html:597
 msgid "Import & Parse"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:601
+#: apps/cv_builder/templates/cv_builder/dashboard.html:610
 msgid "Import from LinkedIn"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:609
+#: apps/cv_builder/templates/cv_builder/dashboard.html:618
 msgid ""
 "Paste your public LinkedIn profile URL. Our AI will read and extract your "
 "professional information."
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:611
+#: apps/cv_builder/templates/cv_builder/dashboard.html:620
 msgid "LinkedIn Profile URL"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:613
+#: apps/cv_builder/templates/cv_builder/dashboard.html:622
 msgid "https://linkedin.com/in/your-name"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:617
+#: apps/cv_builder/templates/cv_builder/dashboard.html:626
 msgid ""
 "Your profile must be publicly visible. If blocked, export your LinkedIn PDF "
 "and use From PDF instead."
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:623
+#: apps/cv_builder/templates/cv_builder/dashboard.html:632
 msgid "Import Profile"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:635
+#: apps/cv_builder/templates/cv_builder/dashboard.html:644
 msgid "Importing..."
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:665
+#: apps/cv_builder/templates/cv_builder/dashboard.html:674
 msgid "Parsing..."
 msgstr ""
 
@@ -2747,10 +2756,6 @@ msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:490
 msgid "Delete Entry"
-msgstr ""
-
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:491
-msgid "Are you sure? This action cannot be undone."
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:501
@@ -2966,8 +2971,7 @@ msgid "Please enter the Position/Job Title first."
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:174
-#: apps/cv_builder/templates/cv_builder/editor/personal.html:109
-msgid "AI error:"
+msgid "AI error."
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:176
@@ -3020,6 +3024,10 @@ msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/personal.html:66
 msgid "3-4 sentences about your experience and goals."
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/personal.html:109
+msgid "AI error:"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:8
@@ -3259,12 +3267,6 @@ msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/public_resume.html:40
 msgid "Scan to view this resume online"
-msgstr ""
-
-#: apps/cv_builder/views.py:249 apps/cv_builder/views.py:1268
-#, python-format
-msgid ""
-"Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)."
 msgstr ""
 
 #: apps/cv_builder/views.py:253

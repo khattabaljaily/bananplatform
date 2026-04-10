@@ -171,7 +171,7 @@
         textarea.style.borderColor = 'var(--primary)';
         setTimeout(function () { textarea.style.borderColor = ''; }, 2000);
       } else {
-        showStatus('{% trans "AI error:" %} ' + (data.error || '{% trans "Unknown" %}'), true);
+        showAiError(data, '{% trans "AI error." %}');
       }
     } catch(e) { showStatus('{% trans "Network error." %}', true); }
     finally {

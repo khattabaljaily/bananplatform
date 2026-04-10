@@ -256,10 +256,11 @@ html[dir="rtl"] .dropdown-menu[data-bs-popper] {
 }
 
 .hero h1 {
-  font-size: 4rem;
+  font-size: clamp(1.75rem, 8vw, 4rem);
   font-weight: 900;
   color: var(--secondary);
-  letter-spacing: 4px;
+  letter-spacing: clamp(1px, 1vw, 4px);
+  word-break: break-word;
 }
 
 .hero p {

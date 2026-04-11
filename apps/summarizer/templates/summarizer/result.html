@@ -207,16 +207,17 @@
 
 <style>
 @media print {
-  @page { size: A4 portrait; margin: 1.8cm 2.2cm; }
+  @page { size: A4 portrait; margin: 1.5cm 1.8cm; }
+  html, body {
+    background: #fff !important;
+    color: #1a1a1a !important;
+  }
   body * { visibility: hidden !important; }
   #pdfPage, #pdfPage * { visibility: visible !important; }
   #pdfPage {
     display: block !important;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    background: #fff;
+    position: static !important;
+    background: #fff !important;
     font-family: 'Segoe UI', 'Cairo', Arial, sans-serif;
     font-size: 10.5pt;
     color: #1a1a1a;

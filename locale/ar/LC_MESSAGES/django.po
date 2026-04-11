@@ -3716,10 +3716,8 @@ msgid "Uploading file..."
 msgstr "جارٍ رفع الملف..."
 
 #: apps/translator/templates/translator/translate.html:214
-#, fuzzy
-#| msgid "Translating…"
 msgid "Translating with AI..."
-msgstr "جارٍ الترجمة…"
+msgstr "جارٍ الترجمة بالذكاء الاصطناعي..."
 
 #: apps/translator/views.py:37
 msgid "Only .docx and .pdf files are allowed."

@@ -7,5 +7,6 @@ urlpatterns = [
     path('',              views.compare_view, name='compare'),
     path('<int:pk>/do/',  views.do_compare,   name='do_compare'),
     path('<int:pk>/',     views.result_view,  name='result'),
+    path('<int:pk>/pdf/', views.pdf_view,     name='pdf'),
     path('history/',      views.history_view, name='history'),
 ]

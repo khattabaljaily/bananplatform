@@ -154,6 +154,35 @@ def download_view(request, pk, fmt):
     return response
 
 
+@login_required
+def pdf_view(request, pk):
+    import markdown as md
+    from django.template.loader import render_to_string
+    from weasyprint import HTML
+
+    job = get_object_or_404(Summary, pk=pk, user=request.user,
+                            status=Summary.STATUS_COMPLETE)
+
+    content_html = md.markdown(
+        job.summary_text,
+        extensions=['tables', 'nl2br'],
+    )
+    base = os.path.splitext(job.original_filename)[0]
+    ctx  = {
+        'lang':    job.output_lang,
+        'dir':     'rtl' if job.output_lang == 'ar' else 'ltr',
+        'title':   base if job.original_filename != 'pasted_text.txt' else 'Summary',
+        'date':    job.created_at.strftime('%Y-%m-%d'),
+        'content': content_html,
+    }
+    html_str = render_to_string('summarizer/pdf.html', ctx)
+    pdf      = HTML(string=html_str).write_pdf()
+
+    response = HttpResponse(pdf, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="{base}_summary.pdf"'
+    return response
+
+
 # ─────────────────────────────────────────────────────
 #  History
 # ─────────────────────────────────────────────────────

@@ -1,8 +1,9 @@
 import logging
 
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -107,3 +108,35 @@ def result_view(request, pk):
 def history_view(request):
     comparisons = Comparison.objects.filter(user=request.user)
     return render(request, 'comparator/history.html', {'comparisons': comparisons})
+
+
+# ─────────────────────────────────────────────────────
+#  PDF download (server-side via WeasyPrint)
+# ─────────────────────────────────────────────────────
+
+@login_required
+def pdf_view(request, pk):
+    import markdown as md
+    from weasyprint import HTML
+
+    job = get_object_or_404(Comparison, pk=pk, user=request.user,
+                            status=Comparison.STATUS_COMPLETE)
+
+    content_html = md.markdown(
+        job.result_text,
+        extensions=['tables', 'nl2br'],
+    )
+    ctx = {
+        'lang':    job.output_lang,
+        'dir':     'rtl' if job.output_lang == 'ar' else 'ltr',
+        'title':   f'{job.device_a} vs {job.device_b}',
+        'date':    job.created_at.strftime('%Y-%m-%d'),
+        'content': content_html,
+    }
+    html_str = render_to_string('comparator/pdf.html', ctx)
+    pdf      = HTML(string=html_str).write_pdf()
+
+    fname    = f"{job.device_a}_vs_{job.device_b}.pdf".replace(' ', '_')
+    response = HttpResponse(pdf, content_type='application/pdf')
+    response['Content-Disposition'] = f'attachment; filename="{fname}"'
+    return response

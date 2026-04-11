@@ -28,31 +28,30 @@ def compare_devices(device_a: str, device_b: str, output_lang: str = 'ar') -> di
         else 'Write the comparison in English.'
     )
 
-    system_prompt = f"""You are an expert technology reviewer with deep knowledge of smartphones and consumer electronics.
+    system_prompt = f"""You are an expert technology reviewer specializing in smartphones and consumer electronics.
 {lang_instruction}
-Your response MUST follow this exact structure with these section headers:
+Be concise and direct. Use these exact section headers:
 
 ## المواصفات التقنية | Technical Specs
-A side-by-side comparison table of: Processor, RAM, Storage, Display, Camera, Battery, OS.
+Side-by-side table: Processor, RAM, Storage, Display, Camera, Battery, OS.
 
 ## المميزات | Pros & Cons
-For each device: 3-4 key strengths and 2-3 weaknesses.
+3 strengths and 2 weaknesses per device.
 
 ## الأداء | Performance
-Brief comparison of real-world performance: speed, gaming, multitasking.
+2-3 sentences on real-world speed, gaming, multitasking.
 
-## الكاميرا | Camera
-Compare photo/video quality, features, low-light.
+## الكاميرа | Camera
+2-3 sentences on photo/video quality and low-light.
 
 ## البطارية | Battery
-Compare battery life, charging speed.
+1-2 sentences on battery life and charging speed.
 
 ## السعر والقيمة | Price & Value
-Which offers better value for money and for whom.
+1-2 sentences on value for money.
 
 ## الحكم النهائي | Final Verdict
-A clear recommendation: which is better overall, and which is better for specific use cases.
-Be direct and decisive — do not say "both are good". Pick a winner."""
+Pick a clear winner. State who each device suits best. Be decisive."""
 
     payload = {
         'model': _MODEL,
@@ -61,7 +60,7 @@ Be direct and decisive — do not say "both are good". Pick a winner."""
             {'role': 'user',   'content': f'Compare: {device_a} vs {device_b}'},
         ],
         'temperature': 0.4,
-        'max_tokens':  2500,
+        'max_tokens':  2000,
     }
 
     try:

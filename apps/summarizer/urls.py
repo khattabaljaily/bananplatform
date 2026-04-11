@@ -8,5 +8,6 @@ urlpatterns = [
     path('<int:pk>/do/',                 views.do_summarize,   name='do_summarize'),
     path('<int:pk>/',                    views.result_view,    name='result'),
     path('<int:pk>/download/<str:fmt>/', views.download_view,  name='download'),
+    path('<int:pk>/pdf/',                views.pdf_view,       name='pdf'),
     path('history/',                     views.history_view,   name='history'),
 ]

@@ -263,6 +263,12 @@
   // wrap tables for horizontal scroll
   html = html.replace(/<table/g, '<div class="table-wrap"><table').replace(/<\/table>/g, '</table></div>');
   out.innerHTML = html;
+  // strip English part " | ..." from headings when output lang is Arabic
+  {% if job.output_lang == 'ar' %}
+  out.querySelectorAll('h1,h2,h3,h4').forEach(function(h) {
+    h.textContent = h.textContent.replace(/\s*\|[^|]+$/, '').trim();
+  });
+  {% endif %}
   // add data-label attributes for mobile card layout
   out.querySelectorAll('table').forEach(function(table) {
     var headers = Array.from(table.querySelectorAll('thead th')).map(function(th) { return th.textContent.trim(); });

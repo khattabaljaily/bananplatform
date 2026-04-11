@@ -23,7 +23,7 @@ def compare_devices(device_a: str, device_b: str, output_lang: str = 'ar') -> di
     Returns {'ok': True, 'content': str} or {'ok': False, 'error': str}.
     """
     if output_lang == 'ar':
-        lang_instruction = 'اكتب المقارنة كاملةً باللغة العربية.'
+        lang_instruction = 'اكتب المقارنة كاملةً باللغة العربية. لا تكتب أي كلمة بالإنجليزية، بما في ذلك عناوين الأقسام.'
         h = {
             'specs':   '## المواصفات التقنية',
             'pros':    '## المميزات والعيوب',

@@ -3768,10 +3768,6 @@ msgid "Max 20,000 characters"
 msgstr "الحد الأقصى 20,000 حرف"
 
 #: apps/translator/templates/translator/translate.html
-msgid "Translate"
-msgstr "ترجمة"
-
-#: apps/translator/templates/translator/translate.html
 msgid "Pasted Text"
 msgstr "نص ملصوق"
 

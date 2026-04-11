@@ -43,9 +43,21 @@ def extract_text_from_pdf(file_obj) -> str:
 # ─────────────────────────────────────────────────────
 
 _LENGTH_INSTRUCTIONS = {
-    'short':    'Provide a very brief summary in 3-5 bullet points.',
-    'medium':   'Provide a clear summary in 1-2 short paragraphs covering the main ideas.',
-    'detailed': 'Provide a comprehensive summary with key points, sub-points, and important details.',
+    'short': (
+        'Provide a brief summary using **3-5 bullet points** only. '
+        'Each bullet must start with a bold keyword followed by a short explanation.'
+    ),
+    'medium': (
+        'Provide a structured summary with:\n'
+        '- A short introductory paragraph (2-3 sentences)\n'
+        '- A "## Key Points" section with 4-6 bullet points\n'
+        '- A "## Conclusion" section with 1-2 sentences'
+    ),
+    'detailed': (
+        'Provide a comprehensive structured summary with clearly titled sections using ## headings. '
+        'Each section should have bullet points or short paragraphs. '
+        'Include: main topic, key ideas, important details, and a final conclusion.'
+    ),
 }
 
 _LANG_INSTRUCTIONS = {
@@ -70,6 +82,8 @@ def summarize_document(text: str, length: str = 'medium', output_lang: str = 'ar
     system_prompt = (
         'You are a professional document summarizer. '
         f'{lang_inst} '
+        'Format your response using clean Markdown: use ## for section headings, '
+        '**bold** for important terms, and - for bullet points. '
         f'{length_inst} '
         'Do not add any preamble like "Here is the summary" — go straight to the content.'
     )

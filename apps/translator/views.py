@@ -25,22 +25,48 @@ ALLOWED_EXTENSIONS = {'.pdf', '.docx'}
 def translate_view(request):
     """GET: upload form.  POST (AJAX): extract text, deduct credits, create job."""
     if request.method == 'POST':
-        file        = request.FILES.get('document')
         source_lang = request.POST.get('source_lang', 'ar')
         target_lang = request.POST.get('target_lang', 'en')
-
-        if not file:
-            return JsonResponse({'ok': False, 'error': _('Please select a file.')})
-
-        ext = os.path.splitext(file.name)[1].lower()
-        if ext not in ALLOWED_EXTENSIONS:
-            return JsonResponse({'ok': False, 'error': _('Only .docx and .pdf files are allowed.')})
-
-        if file.size > MAX_FILE_MB * 1024 * 1024:
-            return JsonResponse({'ok': False, 'error': _('File too large. Maximum size is %(mb)s MB.') % {'mb': MAX_FILE_MB}})
+        input_type  = request.POST.get('input_type', 'file')  # 'file' or 'paste'
 
         if source_lang == target_lang:
             return JsonResponse({'ok': False, 'error': _('Source and target languages must be different.')})
+
+        # ── Paste mode ──────────────────────────────────────
+        if input_type == 'paste':
+            text = request.POST.get('paste_text', '').strip()
+            if not text:
+                return JsonResponse({'ok': False, 'error': _('Please enter text to translate.')})
+            if len(text) > 20_000:
+                return JsonResponse({'ok': False, 'error': _('Text is too long. Maximum is 20,000 characters.')})
+            filename = 'pasted_text.txt'
+
+        # ── File mode ────────────────────────────────────────
+        else:
+            file = request.FILES.get('document')
+            if not file:
+                return JsonResponse({'ok': False, 'error': _('Please select a file.')})
+
+            ext = os.path.splitext(file.name)[1].lower()
+            if ext not in ALLOWED_EXTENSIONS:
+                return JsonResponse({'ok': False, 'error': _('Only .docx and .pdf files are allowed.')})
+
+            if file.size > MAX_FILE_MB * 1024 * 1024:
+                return JsonResponse({'ok': False, 'error': _('File too large. Maximum size is %(mb)s MB.') % {'mb': MAX_FILE_MB}})
+
+            try:
+                if ext == '.pdf':
+                    text = services.extract_text_from_pdf(file)
+                else:
+                    text = services.extract_text_from_docx(file)
+            except Exception:
+                logger.exception('Text extraction failed')
+                return JsonResponse({'ok': False, 'error': _('Could not read the file. Please make sure it is not corrupted.')})
+
+            if not text.strip():
+                return JsonResponse({'ok': False, 'error': _('The file appears to be empty or contains only images.')})
+
+            filename = file.name
 
         # Credits check & deduction
         from apps.credits.utils import check_and_deduct
@@ -53,23 +79,10 @@ def translate_view(request):
                 'balance':    cr['balance'],
             }, status=402)
 
-        # Extract text
-        try:
-            if ext == '.pdf':
-                text = services.extract_text_from_pdf(file)
-            else:
-                text = services.extract_text_from_docx(file)
-        except Exception:
-            logger.exception('Text extraction failed')
-            return JsonResponse({'ok': False, 'error': _('Could not read the file. Please make sure it is not corrupted.')})
-
-        if not text.strip():
-            return JsonResponse({'ok': False, 'error': _('The file appears to be empty or contains only images.')})
-
         # Save pending job
         job = Translation.objects.create(
             user              = request.user,
-            original_filename = file.name,
+            original_filename = filename,
             source_lang       = source_lang,
             target_lang       = target_lang,
             original_text     = text,

@@ -3743,6 +3743,38 @@ msgstr "تعذر قراءة الملف. تأكد أنه ملف PDF أو Word ص�
 msgid "The file appears to be empty or contains only images."
 msgstr "يبدو أن الملف فارغ أو يحتوي فقط على صور."
 
+#: apps/translator/views.py
+msgid "Please enter text to translate."
+msgstr "يرجى إدخال النص المراد ترجمته."
+
+#: apps/translator/views.py
+msgid "Text is too long. Maximum is 20,000 characters."
+msgstr "النص طويل جداً. الحد الأقصى 20,000 حرف."
+
+#: apps/translator/templates/translator/translate.html
+msgid "Upload File"
+msgstr "رفع ملف"
+
+#: apps/translator/templates/translator/translate.html
+msgid "Paste Text"
+msgstr "لصق نص"
+
+#: apps/translator/templates/translator/translate.html
+msgid "Paste your text here..."
+msgstr "الصق نصك هنا..."
+
+#: apps/translator/templates/translator/translate.html
+msgid "Max 20,000 characters"
+msgstr "الحد الأقصى 20,000 حرف"
+
+#: apps/translator/templates/translator/translate.html
+msgid "Translate"
+msgstr "ترجمة"
+
+#: apps/translator/templates/translator/translate.html
+msgid "Pasted Text"
+msgstr "نص ملصوق"
+
 #~ msgid "Contract deleted."
 #~ msgstr "تم حذف العقد."
 

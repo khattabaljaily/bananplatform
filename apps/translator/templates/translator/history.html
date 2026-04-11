@@ -32,8 +32,8 @@
         {% for t in translations %}
         <tr style="border-top:1px solid var(--border)">
           <td class="px-4 py-3">
-            <i class="fas fa-file-{% if t.original_filename|lower|slice:'-3:' == 'pdf' %}pdf" style="color:#ef4444{% else %}word" style="color:#3b82f6{% endif %} me-2"></i>
-            <span style="font-size:.875rem">{{ t.original_filename }}</span>
+            <i class="fas fa-file-{% if t.original_filename == 'pasted_text.txt' %}lines" style="color:#06b6d4{% elif t.original_filename|lower|slice:'-3:' == 'pdf' %}pdf" style="color:#ef4444{% else %}word" style="color:#3b82f6{% endif %} me-2"></i>
+            <span style="font-size:.875rem">{% if t.original_filename == 'pasted_text.txt' %}{% trans "Pasted Text" %}{% else %}{{ t.original_filename }}{% endif %}</span>
           </td>
           <td class="py-3">
             <span class="badge rounded-pill px-3"

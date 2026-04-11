@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 19:29+0000\n"
+"POT-Creation-Date: 2026-04-11 09:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,15 +18,17 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
-#: PROJECT/settings.py:134 apps/contracts/models.py:53
-#: apps/core/templates/core/base.html:105 apps/cv_builder/models.py:68
+#: PROJECT/settings.py:136 apps/contracts/models.py:53
+#: apps/core/templates/core/base.html:136 apps/cv_builder/models.py:68
 #: apps/cv_builder/templates/cv_builder/preview.html:828
+#: apps/translator/models.py:10
 msgid "English"
 msgstr "الإنجليزية"
 
-#: PROJECT/settings.py:135 apps/contracts/models.py:54
-#: apps/core/templates/core/base.html:106 apps/cv_builder/models.py:69
+#: PROJECT/settings.py:137 apps/contracts/models.py:54
+#: apps/core/templates/core/base.html:137 apps/cv_builder/models.py:69
 #: apps/cv_builder/templates/cv_builder/preview.html:827
+#: apps/translator/models.py:11
 msgid "Arabic"
 msgstr "العربية"
 
@@ -42,7 +44,7 @@ msgstr "فشل تسجيل الدخول"
 msgid "Account Locked"
 msgstr "تم قفل الحساب"
 
-#: apps/accounts/models.py:23 apps/core/templates/core/base.html:95
+#: apps/accounts/models.py:23 apps/core/templates/core/base.html:126
 msgid "Logout"
 msgstr "تسجيل الخروج"
 
@@ -119,6 +121,7 @@ msgid "User"
 msgstr "المستخدم"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:49
+#: apps/translator/templates/translator/history.html:27
 msgid "Status"
 msgstr "الحالة"
 
@@ -191,7 +194,7 @@ msgstr "إعادة تعيين"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:95
 #: apps/accounts/templates/accounts/admin_dashboard.html:211
-#: apps/contracts/templates/contracts/dashboard.html:109
+#: apps/contracts/templates/contracts/dashboard.html:112
 #: apps/cv_builder/templates/cv_builder/dashboard.html:123
 #: apps/cv_builder/templates/cv_builder/dashboard.html:160
 #: apps/cv_builder/templates/cv_builder/dashboard.html:195
@@ -208,7 +211,7 @@ msgstr "حذف"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:104
 #: apps/accounts/templates/accounts/admin_dashboard.html:212
-#: apps/core/templates/core/admin_users_points.html:166
+#: apps/core/templates/core/admin_users_points.html:144
 msgid "No users found."
 msgstr "لا يوجد مستخدمون."
 
@@ -223,6 +226,8 @@ msgstr "رمز QR"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:129
 #: apps/cv_builder/templates/cv_builder/preview.html:797
+#: apps/translator/templates/translator/result.html:65
+#: apps/translator/templates/translator/result.html:84
 msgid "Copy"
 msgstr "نسخ"
 
@@ -266,15 +271,15 @@ msgstr "إبقاء الحساب نشطاً"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:172
 #: apps/accounts/templates/accounts/admin_dashboard.html:192
-#: apps/contracts/templates/contracts/dashboard.html:106
-#: apps/core/templates/core/admin_users_points.html:254
-#: apps/core/templates/core/admin_users_points.html:297
+#: apps/contracts/templates/contracts/dashboard.html:111
+#: apps/core/templates/core/admin_users_points.html:232
+#: apps/core/templates/core/admin_users_points.html:275
 #: apps/credits/templates/credits/admin_credits.html:316
 #: apps/credits/templates/credits/admin_credits.html:340
 #: apps/cv_builder/templates/cv_builder/dashboard.html:159
 #: apps/cv_builder/templates/cv_builder/dashboard.html:178
-#: apps/cv_builder/templates/cv_builder/dashboard.html:595
-#: apps/cv_builder/templates/cv_builder/dashboard.html:630
+#: apps/cv_builder/templates/cv_builder/dashboard.html:604
+#: apps/cv_builder/templates/cv_builder/dashboard.html:639
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:494
 #: apps/cv_builder/templates/cv_builder/preview.html:835
 msgid "Cancel"
@@ -326,6 +331,7 @@ msgid "Deleting user..."
 msgstr "جارٍ حذف المستخدم..."
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:221
+#: apps/contracts/templates/contracts/dashboard.html:96
 #: apps/cv_builder/templates/cv_builder/dashboard.html:201
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:503
 msgid "Delete failed."
@@ -377,7 +383,7 @@ msgid "Unknown"
 msgstr "غير معروف"
 
 #: apps/accounts/templates/accounts/audit_logs.html:62
-#: apps/core/templates/core/admin_users_points.html:256
+#: apps/core/templates/core/admin_users_points.html:234
 msgid "Apply"
 msgstr "تطبيق"
 
@@ -421,7 +427,7 @@ msgstr "كلمة المرور"
 
 #: apps/accounts/templates/accounts/login.html:40
 #: apps/accounts/templates/accounts/password_reset_complete.html:16
-#: apps/core/templates/core/base.html:97
+#: apps/core/templates/core/base.html:128
 msgid "Sign In"
 msgstr "تسجيل الدخول"
 
@@ -569,7 +575,7 @@ msgid "National ID / CR number"
 msgstr "رقم الهوية الوطنية / السجل التجاري"
 
 #: apps/contracts/forms.py:32 apps/contracts/forms.py:35
-#: apps/cv_builder/forms.py:54 apps/cv_builder/forms.py:72
+#: apps/cv_builder/forms.py:54 apps/cv_builder/forms.py:71
 msgid "City, Country"
 msgstr "المدينة، الدولة"
 
@@ -954,7 +960,7 @@ msgstr "عقد مخصص"
 msgid "Draft"
 msgstr "مسودة"
 
-#: apps/contracts/models.py:62
+#: apps/contracts/models.py:62 apps/translator/models.py:19
 msgid "Complete"
 msgstr "مكتمل"
 
@@ -989,7 +995,7 @@ msgstr "تاريخ العقد"
 #: apps/contracts/templates/contracts/create.html:4
 #: apps/contracts/templates/contracts/create.html:26
 #: apps/contracts/templates/contracts/dashboard.html:15
-#: apps/contracts/templates/contracts/dashboard.html:86
+#: apps/contracts/templates/contracts/dashboard.html:87
 msgid "New Contract"
 msgstr "عقد جديد"
 
@@ -1063,7 +1069,7 @@ msgstr "تعديل"
 #: apps/contracts/templates/contracts/dashboard.html:58
 #: apps/contracts/templates/contracts/edit.html:54
 #: apps/contracts/templates/contracts/preview.html:4
-#: apps/core/templates/core/admin_cv_builder.html:76
+#: apps/core/templates/core/admin_cv_builder.html:53
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:36
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:124
 #: apps/cv_builder/templates/cv_builder/editor/social.html:67
@@ -1075,19 +1081,31 @@ msgstr "معاينة"
 msgid "PDF"
 msgstr "PDF"
 
-#: apps/contracts/templates/contracts/dashboard.html:83
+#: apps/contracts/templates/contracts/dashboard.html:84
 msgid "No contracts yet"
 msgstr "لا توجد عقود بعد"
 
-#: apps/contracts/templates/contracts/dashboard.html:84
+#: apps/contracts/templates/contracts/dashboard.html:85
 msgid "Create your first AI-powered contract in minutes."
 msgstr "أنشئ أول عقد ذكي في دقائق."
 
-#: apps/contracts/templates/contracts/dashboard.html:99
+#: apps/contracts/templates/contracts/dashboard.html:95
+#: apps/contracts/views.py:319 apps/contracts/views.py:320
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:504
+msgid "Deleted successfully."
+msgstr "تم الحذف بنجاح."
+
+#: apps/contracts/templates/contracts/dashboard.html:97
+#: apps/cv_builder/templates/cv_builder/dashboard.html:203
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:505
+msgid "Network error while deleting."
+msgstr "خطأ في الشبكة أثناء الحذف."
+
+#: apps/contracts/templates/contracts/dashboard.html:104
 msgid "Delete Contract"
 msgstr "حذف العقد"
 
-#: apps/contracts/templates/contracts/dashboard.html:103
+#: apps/contracts/templates/contracts/dashboard.html:108
 #: apps/cv_builder/templates/cv_builder/dashboard.html:200
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:491
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:502
@@ -1177,6 +1195,31 @@ msgstr "حفظ وتوليد العقد"
 msgid "Generating..."
 msgstr "جارٍ التوليد..."
 
+#: apps/contracts/templates/contracts/edit.html:327
+msgid "Failed to save. Please try again."
+msgstr "فشل الحفظ. يرجى المحاولة مرة أخرى."
+
+#: apps/contracts/templates/contracts/edit.html:354
+#: apps/translator/templates/translator/translate.html:205
+#, fuzzy, python-format
+#| msgid ""
+#| "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s "
+#| "pts)."
+msgid ""
+"Insufficient credits. This service costs %%(cost)s pts (you have %%(bal)s "
+"pts)."
+msgstr "رصيد غير كافٍ. تكلف هذه الخدمة %(cost)s نقطة (لديك %(bal)s نقطة)."
+
+#: apps/contracts/templates/contracts/edit.html:359 apps/contracts/views.py:115
+msgid "Generation failed. Please try again."
+msgstr "فشل التوليد. يرجى المحاولة مرة أخرى."
+
+#: apps/contracts/templates/contracts/edit.html:364
+#: apps/translator/templates/translator/translate.html:208
+#: apps/translator/templates/translator/translate.html:230
+msgid "An error occurred. Please try again."
+msgstr "حدث خطأ. يرجى المحاولة مرة أخرى."
+
 #: apps/contracts/templates/contracts/preview.html:30
 msgid "Export PDF"
 msgstr "تصدير PDF"
@@ -1212,10 +1255,6 @@ msgid ""
 "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)."
 msgstr "رصيد غير كافٍ. تكلف هذه الخدمة %(cost)s نقطة (لديك %(bal)s نقطة)."
 
-#: apps/contracts/views.py:115
-msgid "Generation failed. Please try again."
-msgstr "فشل التوليد. يرجى المحاولة مرة أخرى."
-
 #: apps/contracts/views.py:119
 msgid "Contract details saved."
 msgstr "تم حفظ تفاصيل العقد."
@@ -1224,132 +1263,117 @@ msgstr "تم حفظ تفاصيل العقد."
 msgid "Please fill in all required fields first."
 msgstr "يرجى ملء جميع الحقول المطلوبة أولاً."
 
-msgid "Failed to save. Please try again."
-msgstr "فشل الحفظ. يرجى المحاولة مرة أخرى."
-
-msgid "An error occurred. Please try again."
-msgstr "حدث خطأ. يرجى المحاولة مرة أخرى."
-
 #: apps/contracts/views.py:173 apps/contracts/views.py:296
 msgid "Generate the contract first."
 msgstr "ولّد العقد أولاً."
 
-#: apps/contracts/views.py:318
-msgid "Contract deleted."
-msgstr "تم حذف العقد."
-
-#: apps/core/templates/core/admin_cv_builder.html:22
-#: apps/core/templates/core/admin_dashboard.html:15
-#: apps/core/templates/core/admin_users_points.html:38
-#: apps/credits/templates/credits/admin_credits.html:17
-msgid "Control"
-msgstr "التحكم"
-
-#: apps/core/templates/core/admin_cv_builder.html:23
-#: apps/core/templates/core/admin_dashboard.html:16
-#: apps/core/templates/core/admin_users_points.html:39
-#: apps/credits/templates/credits/admin_credits.html:18
-msgid "Admin Home"
-msgstr "الرئيسية الإدارية"
-
-#: apps/core/templates/core/admin_cv_builder.html:24
-#: apps/core/templates/core/admin_dashboard.html:17
-#: apps/core/templates/core/admin_users_points.html:40
-msgid "All apps in one place."
-msgstr "كل خدماتك في مكان واحد."
-
-#: apps/core/templates/core/admin_cv_builder.html:27
-#: apps/core/templates/core/admin_dashboard.html:20
-#: apps/core/templates/core/admin_users_points.html:42
-#: apps/credits/templates/credits/admin_credits.html:20
-msgid "Apps"
-msgstr "التطبيقات"
-
-#: apps/core/templates/core/admin_cv_builder.html:30
-#: apps/core/templates/core/admin_dashboard.html:23
-#: apps/core/templates/core/admin_users_points.html:45
+#: apps/core/templates/core/_admin_sidebar.html:6
+#: apps/core/templates/core/_admin_sidebar.html:28
 #: apps/credits/templates/credits/admin_credits.html:23
 msgid "Overview"
 msgstr "نظرة عامة"
 
-#: apps/core/templates/core/admin_cv_builder.html:33
-#: apps/core/templates/core/admin_dashboard.html:26
-#: apps/core/templates/core/admin_users_points.html:48
+#: apps/core/templates/core/_admin_sidebar.html:8
+#: apps/core/templates/core/_admin_sidebar.html:31
 #: apps/core/templates/core/home.html:23
 #: apps/credits/templates/credits/admin_credits.html:26
 #: apps/credits/templates/credits/user_credits.html:72
 msgid "CV Builder"
 msgstr "منشئ السيرة الذاتية"
 
-#: apps/core/templates/core/admin_cv_builder.html:36
-#: apps/core/templates/core/admin_dashboard.html:29
-#: apps/core/templates/core/admin_users_points.html:51
-#: apps/core/templates/core/admin_users_points.html:65
+#: apps/core/templates/core/_admin_sidebar.html:10
+#: apps/core/templates/core/_admin_sidebar.html:34
+#: apps/core/templates/core/admin_users_points.html:43
 msgid "Users & Points"
 msgstr "المستخدمون والنقاط"
 
-#: apps/core/templates/core/admin_cv_builder.html:47
+#: apps/core/templates/core/_admin_sidebar.html:12
+#, fuzzy
+#| msgid "Admin Home"
+msgid "Admin Menu"
+msgstr "الرئيسية الإدارية"
+
+#: apps/core/templates/core/_admin_sidebar.html:21
+#: apps/credits/templates/credits/admin_credits.html:17
+msgid "Control"
+msgstr "التحكم"
+
+#: apps/core/templates/core/_admin_sidebar.html:22
+#: apps/credits/templates/credits/admin_credits.html:18
+msgid "Admin Home"
+msgstr "الرئيسية الإدارية"
+
+#: apps/core/templates/core/_admin_sidebar.html:23
+msgid "All apps in one place."
+msgstr "كل خدماتك في مكان واحد."
+
+#: apps/core/templates/core/_admin_sidebar.html:25
+#: apps/credits/templates/credits/admin_credits.html:20
+msgid "Apps"
+msgstr "التطبيقات"
+
+#: apps/core/templates/core/admin_cv_builder.html:24
 msgid "All CVs"
 msgstr "كل السير الذاتية"
 
-#: apps/core/templates/core/admin_cv_builder.html:48
+#: apps/core/templates/core/admin_cv_builder.html:25
 #, python-format
 msgid "%(count)s items"
 msgstr "%(count)s عنصر"
 
-#: apps/core/templates/core/admin_cv_builder.html:68
+#: apps/core/templates/core/admin_cv_builder.html:45
 msgid "No template selected"
 msgstr "لم يتم اختيار قالب"
 
-#: apps/core/templates/core/admin_cv_builder.html:80
+#: apps/core/templates/core/admin_cv_builder.html:57
 msgid "Current template"
 msgstr "القالب الحالي"
 
-#: apps/core/templates/core/admin_cv_builder.html:84
+#: apps/core/templates/core/admin_cv_builder.html:61
 #: apps/cv_builder/templates/cv_builder/dashboard.html:89
 #: apps/cv_builder/templates/cv_builder/dashboard.html:185
 #: apps/cv_builder/views.py:945
 msgid "Default template"
 msgstr "القالب الافتراضي"
 
-#: apps/core/templates/core/admin_cv_builder.html:96
+#: apps/core/templates/core/admin_cv_builder.html:73
 msgid "No resumes found."
 msgstr "لا توجد سير ذاتية."
 
-#: apps/core/templates/core/admin_dashboard.html:39
-#: apps/core/templates/core/admin_users_points.html:64
+#: apps/core/templates/core/admin_dashboard.html:16
+#: apps/core/templates/core/admin_users_points.html:42
 msgid "Superuser Dashboard"
 msgstr "لوحة المشرف الأعلى"
 
-#: apps/core/templates/core/admin_dashboard.html:40
+#: apps/core/templates/core/admin_dashboard.html:17
 msgid "CV Analytics & Management"
 msgstr "تحليلات وإدارة السير الذاتية"
 
-#: apps/core/templates/core/admin_dashboard.html:41
+#: apps/core/templates/core/admin_dashboard.html:18
 msgid "Preview any CV across all users and monitor usage stats."
 msgstr "عاين أي سيرة ذاتية لجميع المستخدمين وتابع إحصاءات الاستخدام."
 
-#: apps/core/templates/core/admin_dashboard.html:49
+#: apps/core/templates/core/admin_dashboard.html:26
 msgid "Total CVs"
 msgstr "إجمالي السير الذاتية"
 
-#: apps/core/templates/core/admin_dashboard.html:57
+#: apps/core/templates/core/admin_dashboard.html:34
 msgid "Users With CVs"
 msgstr "مستخدمون لديهم سير ذاتية"
 
-#: apps/core/templates/core/admin_dashboard.html:65
+#: apps/core/templates/core/admin_dashboard.html:42
 msgid "Public CVs"
 msgstr "السير الذاتية العامة"
 
-#: apps/core/templates/core/admin_dashboard.html:76
+#: apps/core/templates/core/admin_dashboard.html:53
 msgid "CV Status"
 msgstr "حالة السيرة الذاتية"
 
-#: apps/core/templates/core/admin_dashboard.html:86
+#: apps/core/templates/core/admin_dashboard.html:63
 msgid "CV Language"
 msgstr "لغة السيرة الذاتية"
 
-#: apps/core/templates/core/admin_dashboard.html:118
+#: apps/core/templates/core/admin_dashboard.html:95
 msgid "CVs"
 msgstr "السير الذاتية"
 
@@ -1361,7 +1385,7 @@ msgstr "معاينة المشرف الأعلى"
 msgid "Owner"
 msgstr "المالك"
 
-#: apps/core/templates/core/admin_preview.html:23 apps/cv_builder/forms.py:151
+#: apps/core/templates/core/admin_preview.html:23 apps/cv_builder/forms.py:147
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:35
 msgid "Language"
 msgstr "اللغة"
@@ -1379,42 +1403,43 @@ msgstr "القالب"
 msgid "Resume preview"
 msgstr "معاينة السيرة الذاتية"
 
-#: apps/core/templates/core/admin_users_points.html:66
+#: apps/core/templates/core/admin_users_points.html:44
 msgid "Manage user accounts and top up points."
 msgstr "إدارة حسابات المستخدمين وشحن النقاط."
 
-#: apps/core/templates/core/admin_users_points.html:74
+#: apps/core/templates/core/admin_users_points.html:52
 #: apps/credits/templates/credits/admin_credits.html:73
 #, fuzzy
 #| msgid "Total users"
 msgid "Total Users"
 msgstr "إجمالي المستخدمين"
 
-#: apps/core/templates/core/admin_users_points.html:80
+#: apps/core/templates/core/admin_users_points.html:58
 msgid "Points in Circulation"
 msgstr "النقاط المتداولة"
 
-#: apps/core/templates/core/admin_users_points.html:92
+#: apps/core/templates/core/admin_users_points.html:70
 msgid "All Users"
 msgstr "جميع المستخدمين"
 
-#: apps/core/templates/core/admin_users_points.html:99
+#: apps/core/templates/core/admin_users_points.html:77
 msgid "Search by name or email…"
 msgstr "ابحث باسم المستخدم أو البريد…"
 
-#: apps/core/templates/core/admin_users_points.html:109
+#: apps/core/templates/core/admin_users_points.html:87
 msgid "Top Up All"
 msgstr "شحن رصيد جميع المستخدمين"
 
-#: apps/core/templates/core/admin_users_points.html:138
+#: apps/core/templates/core/admin_users_points.html:116
 msgid "Joined"
 msgstr "تاريخ الانضمام"
 
-#: apps/core/templates/core/admin_users_points.html:146
-#: apps/core/templates/core/admin_users_points.html:350
-#: apps/core/templates/core/base.html:526
-#: apps/core/templates/core/base.html:527
-#: apps/core/templates/core/base.html:551
+#: apps/core/templates/core/admin_users_points.html:124
+#: apps/core/templates/core/admin_users_points.html:328
+#: apps/core/templates/core/admin_users_points.html:391
+#: apps/core/templates/core/base.html:581
+#: apps/core/templates/core/base.html:582
+#: apps/core/templates/core/base.html:605
 #: apps/credits/templates/credits/admin_credits.html:65
 #: apps/credits/templates/credits/admin_credits.html:460
 #: apps/credits/templates/credits/user_credits.html:28
@@ -1422,52 +1447,55 @@ msgstr "تاريخ الانضمام"
 #: apps/credits/templates/credits/user_credits.html:121
 #: apps/credits/templates/credits/user_credits.html:165
 #: apps/credits/templates/credits/user_credits.html:213
+#: apps/translator/templates/translator/history.html:45
+#: apps/translator/templates/translator/translate.html:22
+#: apps/translator/templates/translator/translate.html:23
 msgid "pts"
 msgstr "نقطة"
 
-#: apps/core/templates/core/admin_users_points.html:156
+#: apps/core/templates/core/admin_users_points.html:134
 #: apps/credits/models.py:133
 msgid "Top Up"
 msgstr "شحن رصيد"
 
-#: apps/core/templates/core/admin_users_points.html:176
+#: apps/core/templates/core/admin_users_points.html:154
 #: apps/credits/templates/credits/admin_credits.html:165
 msgid "Showing"
 msgstr "عرض"
 
-#: apps/core/templates/core/admin_users_points.html:177
+#: apps/core/templates/core/admin_users_points.html:155
 #: apps/credits/templates/credits/admin_credits.html:165
 msgid "of"
 msgstr "من"
 
-#: apps/core/templates/core/admin_users_points.html:220
+#: apps/core/templates/core/admin_users_points.html:198
 #, fuzzy
 #| msgid "Points"
 msgid "Top Up Points"
 msgstr "النقاط"
 
-#: apps/core/templates/core/admin_users_points.html:231
+#: apps/core/templates/core/admin_users_points.html:209
 #: apps/credits/templates/credits/user_credits.html:25
 msgid "Current Balance"
 msgstr "الرصيد الحالي"
 
-#: apps/core/templates/core/admin_users_points.html:237
-#: apps/core/templates/core/admin_users_points.html:280
+#: apps/core/templates/core/admin_users_points.html:215
+#: apps/core/templates/core/admin_users_points.html:258
 msgid "Points to Add"
 msgstr "النقاط المراد إضافتها"
 
-#: apps/core/templates/core/admin_users_points.html:239
-#: apps/core/templates/core/admin_users_points.html:282
+#: apps/core/templates/core/admin_users_points.html:217
+#: apps/core/templates/core/admin_users_points.html:260
 msgid "e.g. 50 or -10 to deduct"
 msgstr "مثال: 50 أو -10 للخصم"
 
-#: apps/core/templates/core/admin_users_points.html:241
-#: apps/core/templates/core/admin_users_points.html:284
+#: apps/core/templates/core/admin_users_points.html:219
+#: apps/core/templates/core/admin_users_points.html:262
 msgid "Use a negative number to deduct points."
 msgstr "استخدم رقمًا سالبًا لخصم النقاط."
 
-#: apps/core/templates/core/admin_users_points.html:245
-#: apps/core/templates/core/admin_users_points.html:288
+#: apps/core/templates/core/admin_users_points.html:223
+#: apps/core/templates/core/admin_users_points.html:266
 #: apps/credits/templates/credits/admin_credits.html:263
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:49
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:92
@@ -1476,111 +1504,111 @@ msgstr "استخدم رقمًا سالبًا لخصم النقاط."
 msgid "Description"
 msgstr "الوصف"
 
-#: apps/core/templates/core/admin_users_points.html:245
-#: apps/core/templates/core/admin_users_points.html:288
+#: apps/core/templates/core/admin_users_points.html:223
+#: apps/core/templates/core/admin_users_points.html:266
 msgid "optional"
 msgstr "اختياري"
 
-#: apps/core/templates/core/admin_users_points.html:248
-#: apps/core/templates/core/admin_users_points.html:291
+#: apps/core/templates/core/admin_users_points.html:226
+#: apps/core/templates/core/admin_users_points.html:269
 msgid "e.g. Monthly gift"
 msgstr "مثل: هدية شهرية"
 
-#: apps/core/templates/core/admin_users_points.html:270
+#: apps/core/templates/core/admin_users_points.html:248
 msgid "Top Up All Users"
 msgstr "شحن رصيد جميع المستخدمين"
 
-#: apps/core/templates/core/admin_users_points.html:273
+#: apps/core/templates/core/admin_users_points.html:251
 #, python-format
 msgid "Applies to all %(n)s users"
 msgstr "يُطبَّق على جميع %(n)s مستخدم"
 
-#: apps/core/templates/core/admin_users_points.html:299
+#: apps/core/templates/core/admin_users_points.html:277
 msgid "Apply to All"
 msgstr "تطبيق على الكل"
 
-#: apps/core/templates/core/admin_users_points.html:329
-#: apps/core/templates/core/admin_users_points.html:387
+#: apps/core/templates/core/admin_users_points.html:307
+#: apps/core/templates/core/admin_users_points.html:367
 msgid "Enter a valid amount."
 msgstr "أدخل قيمة صحيحة."
 
-#: apps/core/templates/core/admin_users_points.html:358
+#: apps/core/templates/core/admin_users_points.html:336
 msgid "pts applied."
 msgstr "نقطة تمت إضافتها."
 
-#: apps/core/templates/core/admin_users_points.html:362
-#: apps/core/templates/core/admin_users_points.html:408
+#: apps/core/templates/core/admin_users_points.html:342
+#: apps/core/templates/core/admin_users_points.html:404
 msgid "Error"
 msgstr "خطأ"
 
-#: apps/core/templates/core/admin_users_points.html:368
-#: apps/core/templates/core/admin_users_points.html:414
+#: apps/core/templates/core/admin_users_points.html:348
+#: apps/core/templates/core/admin_users_points.html:410
 #: apps/cv_builder/templates/cv_builder/preview.html:686
 msgid "Network error"
 msgstr "خطأ في الشبكة"
 
-#: apps/core/templates/core/admin_users_points.html:402
+#: apps/core/templates/core/admin_users_points.html:382
 msgid "pts applied to"
 msgstr "نقطة تمت إضافتها لـ"
 
-#: apps/core/templates/core/admin_users_points.html:402
+#: apps/core/templates/core/admin_users_points.html:382
 msgid "users."
 msgstr "مستخدم."
 
-#: apps/core/templates/core/base.html:81
+#: apps/core/templates/core/base.html:112
 msgid "Control Panel"
 msgstr "لوحة التحكم"
 
-#: apps/core/templates/core/base.html:84
+#: apps/core/templates/core/base.html:115
 #: apps/cv_builder/templates/cv_builder/editor/personal.html:93
 msgid "Dashboard"
 msgstr "لوحة المعلومات"
 
-#: apps/core/templates/core/base.html:87
+#: apps/core/templates/core/base.html:118
 #: apps/credits/templates/credits/user_credits.html:3
 #: apps/credits/templates/credits/user_credits.html:16
 msgid "My Credits"
 msgstr "نقاطي"
 
-#: apps/core/templates/core/base.html:98
+#: apps/core/templates/core/base.html:129
 msgid "Sign Up"
 msgstr "إنشاء حساب"
 
-#: apps/core/templates/core/base.html:110
+#: apps/core/templates/core/base.html:141
 msgid "Toggle theme"
 msgstr "تبديل المظهر"
 
-#: apps/core/templates/core/base.html:142
-#: apps/core/templates/core/base.html:143
-#: apps/core/templates/core/base.html:150
+#: apps/core/templates/core/base.html:173
+#: apps/core/templates/core/base.html:174
+#: apps/core/templates/core/base.html:181
 msgid "Loading..."
 msgstr "جارٍ التحميل..."
 
-#: apps/core/templates/core/base.html:151
+#: apps/core/templates/core/base.html:182
 msgid "Processing..."
 msgstr "جارٍ المعالجة..."
 
-#: apps/core/templates/core/base.html:525
+#: apps/core/templates/core/base.html:580
 msgid "Insufficient credits"
 msgstr "رصيد غير كافٍ"
 
-#: apps/core/templates/core/base.html:526
+#: apps/core/templates/core/base.html:581
 msgid "need"
 msgstr "تحتاج"
 
-#: apps/core/templates/core/base.html:527
+#: apps/core/templates/core/base.html:582
 msgid "have"
 msgstr "لديك"
 
-#: apps/core/templates/core/base.html:528
+#: apps/core/templates/core/base.html:583
 msgid "Top up your balance"
 msgstr "اشحن رصيدك"
 
-#: apps/core/templates/core/base.html:551
+#: apps/core/templates/core/base.html:605
 msgid "AI service"
 msgstr "خدمة الذكاء الاصطناعي"
 
-#: apps/core/templates/core/base.html:551
+#: apps/core/templates/core/base.html:605
 #, fuzzy
 #| msgid "Balance"
 msgid "balance"
@@ -1613,6 +1641,20 @@ msgid ""
 msgstr ""
 "أنشئ عقوداً قانونية احترافية بالذكاء الاصطناعي. إيجار، عمل حر، شراكة، NDA "
 "والمزيد. تصدير PDF ومشاركة عامة."
+
+#: apps/core/templates/core/home.html:47
+#: apps/translator/templates/translator/translate.html:4
+#: apps/translator/templates/translator/translate.html:12
+msgid "Document Translator"
+msgstr "مترجم المستندات"
+
+#: apps/core/templates/core/home.html:48
+msgid ""
+"Translate .docx and .pdf documents between Arabic and English with AI. "
+"Download as Word file."
+msgstr ""
+"ترجم مستندات .docx و .pdf بين العربية والإنجليزية بالذكاء الاصطناعي. "
+"تنزيل كملف Word."
 
 #: apps/core/templates/emails/base_email.html:40
 msgid "You received this email from"
@@ -1846,6 +1888,7 @@ msgid "Credits Management"
 msgstr "إدارة النقاط والاعتمادات"
 
 #: apps/credits/templates/credits/admin_credits.html:29
+#: apps/translator/templates/translator/history.html:25
 msgid "Credits"
 msgstr "النقاط"
 
@@ -2154,68 +2197,68 @@ msgstr "+249123456789"
 msgid "https://yoursite.com"
 msgstr "https://yoursite.com"
 
-#: apps/cv_builder/forms.py:70
+#: apps/cv_builder/forms.py:69
 #: apps/cv_builder/templates/cv_builder/preview.html:778
 msgid "Company name"
 msgstr "اسم الشركة"
 
-#: apps/cv_builder/forms.py:71
+#: apps/cv_builder/forms.py:70
 msgid "Job title"
 msgstr "المسمى الوظيفي المستهدف"
 
-#: apps/cv_builder/forms.py:76
+#: apps/cv_builder/forms.py:75
 msgid "Describe your responsibilities and achievements..."
 msgstr "صف المسؤوليات والإنجازات. يمكن للذكاء الاصطناعي كتابتها لك."
 
-#: apps/cv_builder/forms.py:94
+#: apps/cv_builder/forms.py:92
 msgid "University name"
 msgstr "اسم الجامعة"
 
-#: apps/cv_builder/forms.py:95
+#: apps/cv_builder/forms.py:93
 msgid "e.g. Bachelor's"
 msgstr "مثلاً: بكالوريوس"
 
-#: apps/cv_builder/forms.py:96
+#: apps/cv_builder/forms.py:94
 msgid "e.g. Computer Science"
 msgstr "مثلاً: علوم الحاسوب"
 
-#: apps/cv_builder/forms.py:99
+#: apps/cv_builder/forms.py:97
 msgid "e.g. 3.8/4.0"
 msgstr "مثلاً: 3.8/4.0"
 
-#: apps/cv_builder/forms.py:118
+#: apps/cv_builder/forms.py:115
 msgid "Skill name"
 msgstr "اسم المهارة"
 
-#: apps/cv_builder/forms.py:129
+#: apps/cv_builder/forms.py:126
 msgid "Certification name"
 msgstr "اسم الشهادة"
 
-#: apps/cv_builder/forms.py:130
+#: apps/cv_builder/forms.py:127
 msgid "Issuing organization"
 msgstr "جهة الإصدار"
 
-#: apps/cv_builder/forms.py:133 apps/cv_builder/forms.py:186
+#: apps/cv_builder/forms.py:130 apps/cv_builder/forms.py:181
 msgid "https://..."
 msgstr "https://..."
 
-#: apps/cv_builder/forms.py:161
+#: apps/cv_builder/forms.py:157
 msgid "Project name"
 msgstr "اسم المشروع"
 
-#: apps/cv_builder/forms.py:162
+#: apps/cv_builder/forms.py:158
 msgid "Your role"
 msgstr "دورك"
 
-#: apps/cv_builder/forms.py:163
+#: apps/cv_builder/forms.py:159
 msgid "https://"
 msgstr "https://"
 
-#: apps/cv_builder/forms.py:195
+#: apps/cv_builder/forms.py:190
 msgid "Paste the job description here..."
 msgstr "الصق الوصف الوظيفي هنا…"
 
-#: apps/cv_builder/forms.py:197
+#: apps/cv_builder/forms.py:192
 msgid "Job Description"
 msgstr "وصف الوظيفة"
 
@@ -2631,11 +2674,6 @@ msgstr "اختر قالبًا ونزّل PDF"
 msgid "CV deleted."
 msgstr "تم حذف السيرة الذاتية."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:203
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:505
-msgid "Network error while deleting."
-msgstr "خطأ في الشبكة أثناء الحذف."
-
 #: apps/cv_builder/templates/cv_builder/dashboard.html:204
 msgid "CV title is required."
 msgstr "عنوان السيرة الذاتية مطلوب."
@@ -2668,11 +2706,11 @@ msgstr "تم نسخ السيرة الذاتية."
 msgid "Network error while duplicating."
 msgstr "خطأ في الشبكة أثناء النسخ."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:563
+#: apps/cv_builder/templates/cv_builder/dashboard.html:572
 msgid "Import Existing CV"
 msgstr "استيراد سيرتك الحالية"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:571
+#: apps/cv_builder/templates/cv_builder/dashboard.html:580
 msgid ""
 "Upload your existing CV and our AI will automatically extract all your "
 "information - experience, education, skills, and more."
@@ -2680,15 +2718,15 @@ msgstr ""
 "ارفع سيرتك الذاتية الحالية وسيقوم الذكاء الاصطناعي تلقائيًا باستخراج جميع "
 "معلوماتك - الخبرات والتعليم والمهارات وغيرها."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:581
+#: apps/cv_builder/templates/cv_builder/dashboard.html:590
 msgid "Click to choose a file"
 msgstr "اضغط هنا لاختيار ملف"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:582
+#: apps/cv_builder/templates/cv_builder/dashboard.html:591
 msgid "PDF or Word (.doc / .docx) - max 10 MB"
 msgstr "PDF أو Word (.doc / .docx) - الحد الأقصى 10 ميجابايت"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:591
+#: apps/cv_builder/templates/cv_builder/dashboard.html:600
 msgid ""
 "AI will pre-fill all CV sections. Review and edit everything before "
 "publishing."
@@ -2696,15 +2734,15 @@ msgstr ""
 "سيقوم الذكاء الاصطناعي بملء جميع أقسام السيرة الذاتية مسبقًا. راجع وعدّل كل "
 "شيء قبل النشر."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:597
+#: apps/cv_builder/templates/cv_builder/dashboard.html:606
 msgid "Import & Parse"
 msgstr "استيراد وتحليل"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:610
+#: apps/cv_builder/templates/cv_builder/dashboard.html:619
 msgid "Import from LinkedIn"
 msgstr "استيراد من LinkedIn"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:618
+#: apps/cv_builder/templates/cv_builder/dashboard.html:627
 msgid ""
 "Paste your public LinkedIn profile URL. Our AI will read and extract your "
 "professional information."
@@ -2712,15 +2750,15 @@ msgstr ""
 "ألصق رابط ملفك الشخصي العام في LinkedIn. سيقرأ الذكاء الاصطناعي معلوماتك "
 "المهنية ويستخرجها."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:620
+#: apps/cv_builder/templates/cv_builder/dashboard.html:629
 msgid "LinkedIn Profile URL"
 msgstr "رابط ملف LinkedIn الشخصي"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:622
+#: apps/cv_builder/templates/cv_builder/dashboard.html:631
 msgid "https://linkedin.com/in/your-name"
 msgstr "https://linkedin.com/in/your-name"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:626
+#: apps/cv_builder/templates/cv_builder/dashboard.html:635
 msgid ""
 "Your profile must be publicly visible. If blocked, export your LinkedIn PDF "
 "and use From PDF instead."
@@ -2728,15 +2766,15 @@ msgstr ""
 "يجب أن يكون ملفك الشخصي ظاهرًا للعامة. إذا كان محجوبًا، صدّر ملف PDF من "
 "LinkedIn واستخدم خيار من PDF بدلًا من ذلك."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:632
+#: apps/cv_builder/templates/cv_builder/dashboard.html:641
 msgid "Import Profile"
 msgstr "استيراد الملف الشخصي"
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:644
+#: apps/cv_builder/templates/cv_builder/dashboard.html:653
 msgid "Importing..."
 msgstr "جارٍ الاستيراد..."
 
-#: apps/cv_builder/templates/cv_builder/dashboard.html:674
+#: apps/cv_builder/templates/cv_builder/dashboard.html:683
 msgid "Parsing..."
 msgstr "جارٍ التحليل..."
 
@@ -2845,10 +2883,6 @@ msgstr "حذف العنصر"
 msgid "this entry"
 msgstr "هذا العنصر"
 
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:504
-msgid "Deleted successfully."
-msgstr "تم الحذف بنجاح."
-
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:8
 msgid "Professional certifications, licenses, and credentials."
 msgstr "الشهادات المهنية والتراخيص وبيانات الاعتماد."
@@ -2861,6 +2895,8 @@ msgstr "الشهادات المهنية والتراخيص وبيانات الا
 #: apps/cv_builder/templates/cv_builder/editor/skills.html:35
 #: apps/cv_builder/templates/cv_builder/editor/social.html:31
 #: apps/cv_builder/templates/cv_builder/public_resume.html:141
+#: apps/translator/templates/translator/history.html:60
+#: apps/translator/templates/translator/translate.html:95
 msgid "View"
 msgstr "عرض"
 
@@ -3510,6 +3546,207 @@ msgstr "تعذر تحليل ملف LinkedIn الشخصي: %(error)s"
 msgid ""
 "LinkedIn profile imported successfully! Review and complete your resume."
 msgstr "تم استيراد ملف LinkedIn الشخصي بنجاح! راجع سيرتك الذاتية وأكملها."
+
+#: apps/translator/models.py:18
+#: apps/translator/templates/translator/history.html:53
+#: apps/translator/templates/translator/translate.html:99
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+#: apps/translator/models.py:20
+#: apps/translator/templates/translator/history.html:51
+#: apps/translator/templates/translator/translate.html:97
+#, fuzzy
+#| msgid "Failed Login"
+msgid "Failed"
+msgstr "فشل تسجيل الدخول"
+
+#: apps/translator/models.py:35
+#, fuzzy
+#| msgid "Translating…"
+msgid "Translation"
+msgstr "جارٍ الترجمة…"
+
+#: apps/translator/models.py:36
+#, fuzzy
+#| msgid "Translating…"
+msgid "Translations"
+msgstr "جارٍ الترجمة…"
+
+#: apps/translator/templates/translator/history.html:3
+#: apps/translator/templates/translator/history.html:10
+#, fuzzy
+#| msgid "Transaction History"
+msgid "Translation History"
+msgstr "سجل الترجمات"
+
+#: apps/translator/templates/translator/history.html:13
+msgid "Translate New"
+msgstr "ترجمة جديدة"
+
+#: apps/translator/templates/translator/history.html:22
+msgid "File"
+msgstr "الملف"
+
+#: apps/translator/templates/translator/history.html:23
+msgid "Direction"
+msgstr "الاتجاه"
+
+#: apps/translator/templates/translator/history.html:24
+msgid "Words"
+msgstr "الكلمات"
+
+#: apps/translator/templates/translator/history.html:26
+msgid "Date"
+msgstr "التاريخ"
+
+#: apps/translator/templates/translator/history.html:49
+#: apps/translator/templates/translator/translate.html:94
+msgid "Done"
+msgstr "مكتمل"
+
+#: apps/translator/templates/translator/history.html:75
+msgid "No translations yet."
+msgstr "لا توجد ترجمات بعد."
+
+#: apps/translator/templates/translator/history.html:76
+msgid "Translate a Document"
+msgstr "ترجمة مستند"
+
+#: apps/translator/templates/translator/result.html:4
+msgid "Translation Result"
+msgstr "نتيجة الترجمة"
+
+#: apps/translator/templates/translator/result.html:14
+msgid "Translate Another"
+msgstr "ترجمة مستند آخر"
+
+#: apps/translator/templates/translator/result.html:21
+msgid "words in"
+msgstr "كلمة في المصدر"
+
+#: apps/translator/templates/translator/result.html:22
+msgid "words out"
+msgstr "كلمة في الترجمة"
+
+#: apps/translator/templates/translator/result.html:23
+msgid "pts used"
+msgstr "نقطة مستخدمة"
+
+#: apps/translator/templates/translator/result.html:33
+msgid "Download .docx"
+msgstr "تحميل .docx"
+
+#: apps/translator/templates/translator/result.html:38
+msgid "Download .txt"
+msgstr "تحميل .txt"
+
+#: apps/translator/templates/translator/result.html:47
+#: apps/translator/templates/translator/translate.html:226
+msgid "Translation failed. Please try again."
+msgstr "فشلت الترجمة. يرجى المحاولة مرة أخرى."
+
+#: apps/translator/templates/translator/result.html:51
+msgid "Translation is still processing..."
+msgstr "لا تزال الترجمة قيد المعالجة..."
+
+#: apps/translator/templates/translator/result.html:60
+msgid "Translated Text"
+msgstr "النص المترجم"
+
+#: apps/translator/templates/translator/result.html:83
+msgid "Copied!"
+msgstr "تم النسخ!"
+
+#: apps/translator/templates/translator/translate.html:14
+msgid "Translate .docx and .pdf files between Arabic and English using AI."
+msgstr "ترجمة ملفات .docx و .pdf بين العربية والإنجليزية باستخدام الذكاء الاصطناعي."
+
+#: apps/translator/templates/translator/translate.html:22
+msgid "This service costs"
+msgstr "تكلفة الخدمة"
+
+#: apps/translator/templates/translator/translate.html:23
+msgid "Your balance:"
+msgstr "رصيدك:"
+
+#: apps/translator/templates/translator/translate.html:32
+msgid "Translation Direction"
+msgstr "اتجاه الترجمة"
+
+#: apps/translator/templates/translator/translate.html:37
+msgid "Arabic to English"
+msgstr "من العربية إلى الإنجليزية"
+
+#: apps/translator/templates/translator/translate.html:42
+msgid "English to Arabic"
+msgstr "من الإنجليزية إلى العربية"
+
+#: apps/translator/templates/translator/translate.html:53
+msgid "Click to upload or drag & drop"
+msgstr "انقر للرفع أو اسحب وأفلت"
+
+#: apps/translator/templates/translator/translate.html:54
+msgid ".docx or .pdf — max 5 MB"
+msgstr ".docx أو .pdf — بحد أقصى 5 ميجابايت"
+
+#: apps/translator/templates/translator/translate.html:71
+msgid "Translate Document"
+msgstr "ترجمة المستند"
+
+#: apps/translator/templates/translator/translate.html:72
+msgid "Uploading..."
+msgstr "جارٍ الرفع..."
+
+#: apps/translator/templates/translator/translate.html:81
+msgid "Recent Translations"
+msgstr "الترجمات الأخيرة"
+
+#: apps/translator/templates/translator/translate.html:82
+msgid "View All"
+msgstr "عرض الكل"
+
+#: apps/translator/templates/translator/translate.html:175
+#: apps/translator/views.py:33
+msgid "Please select a file."
+msgstr "يرجى اختيار ملف."
+
+#: apps/translator/templates/translator/translate.html:182
+msgid "Uploading file..."
+msgstr "جارٍ رفع الملف..."
+
+#: apps/translator/templates/translator/translate.html:214
+#, fuzzy
+#| msgid "Translating…"
+msgid "Translating with AI..."
+msgstr "جارٍ الترجمة…"
+
+#: apps/translator/views.py:37
+msgid "Only .docx and .pdf files are allowed."
+msgstr "يُسمح فقط بملفات .docx و .pdf."
+
+#: apps/translator/views.py:40
+#, python-format
+msgid "File too large. Maximum size is %(mb)s MB."
+msgstr "الملف كبير جداً. الحد الأقصى %(mb)s ميجابايت."
+
+#: apps/translator/views.py:43
+msgid "Source and target languages must be different."
+msgstr "يجب أن تكون لغة المصدر والهدف مختلفتين."
+
+#: apps/translator/views.py:64
+#, fuzzy
+#| msgid ""
+#| "Could not read the file. Make sure it is a valid PDF or Word document."
+msgid "Could not read the file. Please make sure it is not corrupted."
+msgstr "تعذر قراءة الملف. تأكد أنه ملف PDF أو Word صالح."
+
+#: apps/translator/views.py:67
+msgid "The file appears to be empty or contains only images."
+msgstr "يبدو أن الملف فارغ أو يحتوي فقط على صور."
+
+#~ msgid "Contract deleted."
+#~ msgstr "تم حذف العقد."
 
 #~ msgid "View balance"
 #~ msgstr "عرض الرصيد"

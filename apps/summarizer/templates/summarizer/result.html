@@ -207,21 +207,21 @@
 
 <style>
 @media print {
-  @page { size: A4 portrait; margin: 1.5cm 1.8cm; }
+  @page { size: A4 portrait; margin: 1cm 1.2cm; }
   html, body {
     background: #fff !important;
     color: #1a1a1a !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
-  body * { visibility: hidden !important; }
-  #pdfPage, #pdfPage * { visibility: visible !important; }
+  body > *:not(#pdfPage) { display: none !important; }
   #pdfPage {
     display: block !important;
-    position: static !important;
     background: #fff !important;
     font-family: 'Segoe UI', 'Cairo', Arial, sans-serif;
-    font-size: 10.5pt;
+    font-size: 10pt;
     color: #1a1a1a;
-    line-height: 1.75;
+    line-height: 1.7;
   }
   .pdf-header {
     display: flex;
@@ -284,7 +284,15 @@
 })();
 
 function exportPDF() {
+  var pdfPage = document.getElementById('pdfPage');
+  var marker = document.createComment('pdf-placeholder');
+  pdfPage.parentNode.insertBefore(marker, pdfPage);
+  document.body.insertBefore(pdfPage, document.body.firstChild);
+  pdfPage.style.display = 'block';
   window.print();
+  pdfPage.style.display = 'none';
+  marker.parentNode.insertBefore(pdfPage, marker);
+  marker.parentNode.removeChild(marker);
 }
 </script>
 {% endblock %}

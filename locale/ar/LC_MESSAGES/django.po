@@ -3940,6 +3940,18 @@ msgstr "لا توجد مقارنات بعد."
 msgid "Compare any two phones or devices and get a detailed AI analysis with a clear winner."
 msgstr "قارن بين أي جهازين تقنياً واحصل على تحليل مفصّل وتوصية واضحة بالأفضل."
 
+#: apps/comparator/templates/comparator/result.html
+msgid "AI Comparison"
+msgstr "المقارنة بالذكاء الاصطناعي"
+
+#: apps/summarizer/templates/summarizer/result.html
+msgid "AI Summary"
+msgstr "الملخص بالذكاء الاصطناعي"
+
+#: apps/translator/templates/translator/result.html
+msgid "AI Translation"
+msgstr "الترجمة بالذكاء الاصطناعي"
+
 #~ msgid "Contract deleted."
 #~ msgstr "تم حذف العقد."
 

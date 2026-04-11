@@ -22,35 +22,52 @@ def compare_devices(device_a: str, device_b: str, output_lang: str = 'ar') -> di
     Compare two devices using DeepSeek.
     Returns {'ok': True, 'content': str} or {'ok': False, 'error': str}.
     """
-    lang_instruction = (
-        'اكتب المقارنة باللغة العربية.'
-        if output_lang == 'ar'
-        else 'Write the comparison in English.'
-    )
+    if output_lang == 'ar':
+        lang_instruction = 'اكتب المقارنة كاملةً باللغة العربية.'
+        h = {
+            'specs':   '## المواصفات التقنية',
+            'pros':    '## المميزات والعيوب',
+            'perf':    '## الأداء',
+            'cam':     '## الكاميرا',
+            'bat':     '## البطارية',
+            'price':   '## السعر والقيمة',
+            'verdict': '## الحكم النهائي',
+        }
+    else:
+        lang_instruction = 'Write the full comparison in English.'
+        h = {
+            'specs':   '## Technical Specs',
+            'pros':    '## Pros & Cons',
+            'perf':    '## Performance',
+            'cam':     '## Camera',
+            'bat':     '## Battery',
+            'price':   '## Price & Value',
+            'verdict': '## Final Verdict',
+        }
 
     system_prompt = f"""You are an expert technology reviewer specializing in smartphones and consumer electronics.
 {lang_instruction}
 Be concise and direct. Use these exact section headers:
 
-## المواصفات التقنية | Technical Specs
+{h['specs']}
 Side-by-side table: Processor, RAM, Storage, Display, Camera, Battery, OS.
 
-## المميزات | Pros & Cons
+{h['pros']}
 3 strengths and 2 weaknesses per device.
 
-## الأداء | Performance
+{h['perf']}
 2-3 sentences on real-world speed, gaming, multitasking.
 
-## الكاميرа | Camera
+{h['cam']}
 2-3 sentences on photo/video quality and low-light.
 
-## البطارية | Battery
+{h['bat']}
 1-2 sentences on battery life and charging speed.
 
-## السعر والقيمة | Price & Value
+{h['price']}
 1-2 sentences on value for money.
 
-## الحكم النهائي | Final Verdict
+{h['verdict']}
 Pick a clear winner. State who each device suits best. Be decisive."""
 
     payload = {

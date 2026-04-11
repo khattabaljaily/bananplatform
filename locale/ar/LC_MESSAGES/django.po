@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-11 09:45+0000\n"
+"POT-Creation-Date: 2026-04-11 12:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,17 +18,19 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
-#: PROJECT/settings.py:136 apps/contracts/models.py:53
-#: apps/core/templates/core/base.html:136 apps/cv_builder/models.py:68
+#: PROJECT/settings.py:139 apps/comparator/models.py:20
+#: apps/contracts/models.py:53 apps/core/templates/core/base.html:136
+#: apps/cv_analyzer/models.py:10 apps/cv_builder/models.py:68
 #: apps/cv_builder/templates/cv_builder/preview.html:828
-#: apps/translator/models.py:10
+#: apps/summarizer/models.py:19 apps/translator/models.py:10
 msgid "English"
 msgstr "الإنجليزية"
 
-#: PROJECT/settings.py:137 apps/contracts/models.py:54
-#: apps/core/templates/core/base.html:137 apps/cv_builder/models.py:69
+#: PROJECT/settings.py:140 apps/comparator/models.py:19
+#: apps/contracts/models.py:54 apps/core/templates/core/base.html:137
+#: apps/cv_analyzer/models.py:11 apps/cv_builder/models.py:69
 #: apps/cv_builder/templates/cv_builder/preview.html:827
-#: apps/translator/models.py:11
+#: apps/summarizer/models.py:20 apps/translator/models.py:11
 msgid "Arabic"
 msgstr "العربية"
 
@@ -560,6 +562,253 @@ msgstr "لديك حساب؟"
 msgid "Sign in"
 msgstr "سجّل الدخول"
 
+#: apps/comparator/models.py:11
+#: apps/comparator/templates/comparator/compare.html:88
+#: apps/comparator/templates/comparator/history.html:48
+#: apps/cv_analyzer/models.py:18
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:113
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:43
+#: apps/summarizer/models.py:27
+#: apps/summarizer/templates/summarizer/history.html:58
+#: apps/summarizer/templates/summarizer/summarize.html:140
+#: apps/translator/models.py:18
+#: apps/translator/templates/translator/history.html:53
+#: apps/translator/templates/translator/translate.html:124
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+#: apps/comparator/models.py:12 apps/contracts/models.py:62
+#: apps/cv_analyzer/models.py:19 apps/summarizer/models.py:28
+#: apps/translator/models.py:19
+msgid "Complete"
+msgstr "مكتمل"
+
+#: apps/comparator/models.py:13
+#: apps/comparator/templates/comparator/compare.html:86
+#: apps/comparator/templates/comparator/history.html:46
+#: apps/cv_analyzer/models.py:20
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:111
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:41
+#: apps/summarizer/models.py:29
+#: apps/summarizer/templates/summarizer/history.html:56
+#: apps/summarizer/templates/summarizer/summarize.html:138
+#: apps/translator/models.py:20
+#: apps/translator/templates/translator/history.html:51
+#: apps/translator/templates/translator/translate.html:122
+#, fuzzy
+#| msgid "Failed Login"
+msgid "Failed"
+msgstr "فشل تسجيل الدخول"
+
+#: apps/comparator/templates/comparator/compare.html:4
+#: apps/comparator/templates/comparator/compare.html:12
+#: apps/core/templates/core/home.html:71
+msgid "Device Comparator"
+msgstr "مقارن الأجهزة"
+
+#: apps/comparator/templates/comparator/compare.html:14
+msgid "Compare any two phones or devices and get a detailed AI analysis."
+msgstr "قارن بين أي جهازين تقنياً واحصل على تحليل مفصّل بالذكاء الاصطناعي."
+
+#: apps/comparator/templates/comparator/compare.html:22
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:21
+#: apps/summarizer/templates/summarizer/summarize.html:22
+#: apps/translator/templates/translator/translate.html:22
+msgid "This service costs"
+msgstr "تكلفة الخدمة"
+
+#: apps/comparator/templates/comparator/compare.html:22
+#: apps/comparator/templates/comparator/compare.html:23
+#: apps/comparator/templates/comparator/result.html:57
+#: apps/core/templates/core/admin_users_points.html:124
+#: apps/core/templates/core/admin_users_points.html:328
+#: apps/core/templates/core/admin_users_points.html:391
+#: apps/core/templates/core/base.html:581
+#: apps/core/templates/core/base.html:582
+#: apps/core/templates/core/base.html:605
+#: apps/credits/templates/credits/admin_credits.html:65
+#: apps/credits/templates/credits/admin_credits.html:460
+#: apps/credits/templates/credits/user_credits.html:28
+#: apps/credits/templates/credits/user_credits.html:44
+#: apps/credits/templates/credits/user_credits.html:121
+#: apps/credits/templates/credits/user_credits.html:165
+#: apps/credits/templates/credits/user_credits.html:213
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:21
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:22
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:33
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:48
+#: apps/summarizer/templates/summarizer/result.html:38
+#: apps/summarizer/templates/summarizer/summarize.html:22
+#: apps/summarizer/templates/summarizer/summarize.html:23
+#: apps/translator/templates/translator/history.html:45
+#: apps/translator/templates/translator/translate.html:22
+#: apps/translator/templates/translator/translate.html:23
+msgid "pts"
+msgstr "نقطة"
+
+#: apps/comparator/templates/comparator/compare.html:23
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:22
+#: apps/summarizer/templates/summarizer/summarize.html:23
+#: apps/translator/templates/translator/translate.html:23
+msgid "Your balance:"
+msgstr "رصيدك:"
+
+#: apps/comparator/templates/comparator/compare.html:33
+msgid "First Device"
+msgstr "الجهاز الأول"
+
+#: apps/comparator/templates/comparator/compare.html:35
+msgid "e.g. iPhone 16 Pro"
+msgstr "مثال: iPhone 16 Pro"
+
+#: apps/comparator/templates/comparator/compare.html:42
+msgid "Second Device"
+msgstr "الجهاز الثاني"
+
+#: apps/comparator/templates/comparator/compare.html:44
+msgid "e.g. Samsung Galaxy S25"
+msgstr "مثال: Samsung Galaxy S25"
+
+#: apps/comparator/templates/comparator/compare.html:56
+#: apps/comparator/templates/comparator/history.html:60
+msgid "Compare Now"
+msgstr "قارن الآن"
+
+#: apps/comparator/templates/comparator/compare.html:59
+#: apps/comparator/templates/comparator/compare.html:141
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:80
+msgid "Analyzing..."
+msgstr "جارٍ التحليل..."
+
+#: apps/comparator/templates/comparator/compare.html:69
+msgid "Recent Comparisons"
+msgstr "المقارنات الأخيرة"
+
+#: apps/comparator/templates/comparator/compare.html:70
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:91
+#: apps/summarizer/templates/summarizer/summarize.html:121
+#: apps/translator/templates/translator/translate.html:107
+msgid "View All"
+msgstr "عرض الكل"
+
+#: apps/comparator/templates/comparator/compare.html:83
+#: apps/comparator/templates/comparator/history.html:42
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:108
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:38
+#: apps/summarizer/templates/summarizer/history.html:51
+#: apps/summarizer/templates/summarizer/summarize.html:135
+#: apps/translator/templates/translator/history.html:49
+#: apps/translator/templates/translator/translate.html:119
+msgid "Done"
+msgstr "مكتمل"
+
+#: apps/comparator/templates/comparator/compare.html:84
+#: apps/comparator/templates/comparator/history.html:43
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:109
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:39
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:24
+#: apps/cv_builder/templates/cv_builder/editor/education.html:26
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:26
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:23
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:24
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:35
+#: apps/cv_builder/templates/cv_builder/editor/social.html:31
+#: apps/cv_builder/templates/cv_builder/public_resume.html:141
+#: apps/summarizer/templates/summarizer/history.html:52
+#: apps/summarizer/templates/summarizer/summarize.html:136
+#: apps/translator/templates/translator/history.html:60
+#: apps/translator/templates/translator/translate.html:120
+msgid "View"
+msgstr "عرض"
+
+#: apps/comparator/templates/comparator/compare.html:130
+#: apps/comparator/views.py:34
+msgid "Please enter both device names."
+msgstr "يرجى إدخال اسم كلا الجهازين."
+
+#: apps/comparator/templates/comparator/compare.html:134
+#: apps/comparator/views.py:37
+msgid "Please enter two different devices."
+msgstr "يرجى إدخال جهازين مختلفين."
+
+#: apps/comparator/templates/comparator/compare.html:154
+#: apps/contracts/templates/contracts/edit.html:354
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:207
+#: apps/summarizer/templates/summarizer/summarize.html:268
+#: apps/translator/templates/translator/translate.html:273
+#, fuzzy, python-format
+#| msgid ""
+#| "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s "
+#| "pts)."
+msgid ""
+"Insufficient credits. This service costs %%(cost)s pts (you have %%(bal)s "
+"pts)."
+msgstr "رصيد غير كافٍ. تكلف هذه الخدمة %(cost)s نقطة (لديك %(bal)s نقطة)."
+
+#: apps/comparator/templates/comparator/compare.html:157
+#: apps/comparator/templates/comparator/compare.html:177
+#: apps/contracts/templates/contracts/edit.html:364
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:210
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:230
+#: apps/summarizer/templates/summarizer/summarize.html:271
+#: apps/summarizer/templates/summarizer/summarize.html:291
+#: apps/translator/templates/translator/translate.html:276
+#: apps/translator/templates/translator/translate.html:297
+msgid "An error occurred. Please try again."
+msgstr "حدث خطأ. يرجى المحاولة مرة أخرى."
+
+#: apps/comparator/templates/comparator/compare.html:162
+msgid "Comparing with AI..."
+msgstr "جارٍ المقارنة بالذكاء الاصطناعي..."
+
+#: apps/comparator/templates/comparator/compare.html:173
+#: apps/comparator/templates/comparator/result.html:17
+msgid "Comparison failed. Please try again."
+msgstr "فشلت المقارنة. يرجى المحاولة مرة أخرى."
+
+#: apps/comparator/templates/comparator/history.html:3
+#: apps/comparator/templates/comparator/history.html:10
+msgid "Comparison History"
+msgstr "سجل المقارنات"
+
+#: apps/comparator/templates/comparator/history.html:13
+#: apps/comparator/templates/comparator/result.html:13
+msgid "New Comparison"
+msgstr "مقارنة جديدة"
+
+#: apps/comparator/templates/comparator/history.html:22
+msgid "Devices"
+msgstr "الأجهزة"
+
+#: apps/comparator/templates/comparator/history.html:23
+#: apps/core/templates/core/admin_preview.html:23 apps/cv_builder/forms.py:147
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:35
+#: apps/summarizer/templates/summarizer/history.html:24
+msgid "Language"
+msgstr "اللغة"
+
+#: apps/comparator/templates/comparator/history.html:24
+#: apps/summarizer/templates/summarizer/history.html:26
+#: apps/translator/templates/translator/history.html:26
+msgid "Date"
+msgstr "التاريخ"
+
+#: apps/comparator/templates/comparator/history.html:59
+msgid "No comparisons yet."
+msgstr "لا توجد مقارنات بعد."
+
+#: apps/comparator/templates/comparator/result.html:19
+msgid "Comparison is still processing..."
+msgstr "المقارنة لا تزال قيد المعالجة..."
+
+#: apps/comparator/templates/comparator/result.html:86
+msgid "AI Comparison"
+msgstr "المقارنة بالذكاء الاصطناعي"
+
+#: apps/comparator/views.py:40
+msgid "Device name is too long."
+msgstr ""
+
 #: apps/contracts/forms.py:15
 msgid ""
 "e.g. Apartment Rental – Riyadh 2025, Toyota Camry Sale, Employment – Ahmad "
@@ -960,10 +1209,6 @@ msgstr "عقد مخصص"
 msgid "Draft"
 msgstr "مسودة"
 
-#: apps/contracts/models.py:62 apps/translator/models.py:19
-msgid "Complete"
-msgstr "مكتمل"
-
 #: apps/contracts/models.py:75
 msgid "Party A – Name"
 msgstr "الطرف الأول – الاسم"
@@ -1199,26 +1444,9 @@ msgstr "جارٍ التوليد..."
 msgid "Failed to save. Please try again."
 msgstr "فشل الحفظ. يرجى المحاولة مرة أخرى."
 
-#: apps/contracts/templates/contracts/edit.html:354
-#: apps/translator/templates/translator/translate.html:205
-#, fuzzy, python-format
-#| msgid ""
-#| "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s "
-#| "pts)."
-msgid ""
-"Insufficient credits. This service costs %%(cost)s pts (you have %%(bal)s "
-"pts)."
-msgstr "رصيد غير كافٍ. تكلف هذه الخدمة %(cost)s نقطة (لديك %(bal)s نقطة)."
-
 #: apps/contracts/templates/contracts/edit.html:359 apps/contracts/views.py:115
 msgid "Generation failed. Please try again."
 msgstr "فشل التوليد. يرجى المحاولة مرة أخرى."
-
-#: apps/contracts/templates/contracts/edit.html:364
-#: apps/translator/templates/translator/translate.html:208
-#: apps/translator/templates/translator/translate.html:230
-msgid "An error occurred. Please try again."
-msgstr "حدث خطأ. يرجى المحاولة مرة أخرى."
 
 #: apps/contracts/templates/contracts/preview.html:30
 msgid "Export PDF"
@@ -1385,11 +1613,6 @@ msgstr "معاينة المشرف الأعلى"
 msgid "Owner"
 msgstr "المالك"
 
-#: apps/core/templates/core/admin_preview.html:23 apps/cv_builder/forms.py:147
-#: apps/cv_builder/templates/cv_builder/editor/languages.html:35
-msgid "Language"
-msgstr "اللغة"
-
 #: apps/core/templates/core/admin_preview.html:31
 msgid "Open Full"
 msgstr "فتح بالكامل"
@@ -1434,27 +1657,8 @@ msgstr "شحن رصيد جميع المستخدمين"
 msgid "Joined"
 msgstr "تاريخ الانضمام"
 
-#: apps/core/templates/core/admin_users_points.html:124
-#: apps/core/templates/core/admin_users_points.html:328
-#: apps/core/templates/core/admin_users_points.html:391
-#: apps/core/templates/core/base.html:581
-#: apps/core/templates/core/base.html:582
-#: apps/core/templates/core/base.html:605
-#: apps/credits/templates/credits/admin_credits.html:65
-#: apps/credits/templates/credits/admin_credits.html:460
-#: apps/credits/templates/credits/user_credits.html:28
-#: apps/credits/templates/credits/user_credits.html:44
-#: apps/credits/templates/credits/user_credits.html:121
-#: apps/credits/templates/credits/user_credits.html:165
-#: apps/credits/templates/credits/user_credits.html:213
-#: apps/translator/templates/translator/history.html:45
-#: apps/translator/templates/translator/translate.html:22
-#: apps/translator/templates/translator/translate.html:23
-msgid "pts"
-msgstr "نقطة"
-
 #: apps/core/templates/core/admin_users_points.html:134
-#: apps/credits/models.py:133
+#: apps/credits/models.py:134
 msgid "Top Up"
 msgstr "شحن رصيد"
 
@@ -1506,6 +1710,7 @@ msgstr "الوصف"
 
 #: apps/core/templates/core/admin_users_points.html:223
 #: apps/core/templates/core/admin_users_points.html:266
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:62
 msgid "optional"
 msgstr "اختياري"
 
@@ -1653,8 +1858,41 @@ msgid ""
 "Translate .docx and .pdf documents between Arabic and English with AI. "
 "Download as Word file."
 msgstr ""
-"ترجم مستندات .docx و .pdf بين العربية والإنجليزية بالذكاء الاصطناعي. "
-"تنزيل كملف Word."
+"ترجم مستندات .docx و .pdf بين العربية والإنجليزية بالذكاء الاصطناعي. تنزيل "
+"كملف Word."
+
+#: apps/core/templates/core/home.html:59
+#: apps/summarizer/templates/summarizer/summarize.html:4
+#: apps/summarizer/templates/summarizer/summarize.html:12
+msgid "Document Summarizer"
+msgstr "ملخص المستندات"
+
+#: apps/core/templates/core/home.html:60
+msgid ""
+"Summarize long .docx and .pdf documents or any text into concise points "
+"using AI."
+msgstr ""
+"لخّص المستندات الطويلة أو أي نص إلى نقاط موجزة باستخدام الذكاء الاصطناعي."
+
+#: apps/core/templates/core/home.html:72
+msgid ""
+"Compare any two phones or devices and get a detailed AI analysis with a "
+"clear winner."
+msgstr "قارن بين أي جهازين تقنياً واحصل على تحليل مفصّل وتوصية واضحة بالأفضل."
+
+#: apps/core/templates/core/home.html:83
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:3
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:11
+msgid "CV Analyzer"
+msgstr "محلل السيرة الذاتية"
+
+#: apps/core/templates/core/home.html:84
+msgid ""
+"Upload your CV and get an AI-powered detailed analysis with strengths, "
+"weaknesses, and improvement tips."
+msgstr ""
+"ارفع سيرتك الذاتية واحصل على تحليل مفصّل بالذكاء الاصطناعي — نقاط القوة، "
+"نقاط الضعف، واقتراحات التحسين."
 
 #: apps/core/templates/emails/base_email.html:40
 msgid "You received this email from"
@@ -1752,129 +1990,133 @@ msgstr "رفع وتحليل السيرة الذاتية"
 msgid "Generate Contract"
 msgstr "توليد العقد"
 
-#: apps/credits/models.py:32
+#: apps/credits/models.py:25 apps/cv_analyzer/views.py:149
+msgid "CV Analysis"
+msgstr "تحليل السيرة الذاتية"
+
+#: apps/credits/models.py:33
 #, fuzzy
 #| msgid "Points per Dollar ($1 = X points)"
 msgid "Points per Dollar"
 msgstr "النقاط لكل دولار ($1 = X نقاط)"
 
-#: apps/credits/models.py:33
+#: apps/credits/models.py:34
 #, fuzzy
 #| msgid "How many points equal 1 USD.  e.g. 100 → $1 = 100 pts"
 msgid "How many points equal 1 USD.  e.g. 1000 → $1 = 1000 pts"
 msgstr "عدد النقاط المعادلة لـ 1 دولار. مثال: 100 → 1$ = 100 نقطة"
 
-#: apps/credits/models.py:37
+#: apps/credits/models.py:38
 #: apps/credits/templates/credits/admin_credits.html:63
 msgid "New User Gift"
 msgstr "هدية المستخدم الجديد"
 
-#: apps/credits/models.py:38
+#: apps/credits/models.py:39
 #, fuzzy
 #| msgid "Points given automatically to new registrations. Set 0 to disable."
 msgid "Points given automatically to every newly registered user."
 msgstr "نقاط تُمنح تلقائياً عند التسجيل. اضبط على 0 للتعطيل."
 
-#: apps/credits/models.py:42
+#: apps/credits/models.py:43
 #, fuzzy
 #| msgid "Pricing Configuration"
 msgid "Points Configuration"
 msgstr "إعدادات التسعير"
 
-#: apps/credits/models.py:64
+#: apps/credits/models.py:65
 #: apps/credits/templates/credits/admin_credits.html:116
 msgid "Balance"
 msgstr "الرصيد"
 
-#: apps/credits/models.py:67
+#: apps/credits/models.py:68
 #: apps/credits/templates/credits/admin_credits.html:117
 msgid "Exempt"
 msgstr "معفى"
 
-#: apps/credits/models.py:68
+#: apps/credits/models.py:69
 msgid "User is never charged points for any AI service."
 msgstr "لا يُخصم من هذا المستخدم أي نقاط مقابل خدمات الذكاء الاصطناعي."
 
-#: apps/credits/models.py:72
+#: apps/credits/models.py:73
 #: apps/credits/templates/credits/admin_credits.html:118
 #: apps/credits/templates/credits/admin_credits.html:335
 msgid "Free Until"
 msgstr "مجاني حتى"
 
-#: apps/credits/models.py:73
+#: apps/credits/models.py:74
 msgid "User has unlimited free access until this datetime."
 msgstr "يتمتع المستخدم بوصول مجاني غير محدود حتى هذا التاريخ."
 
-#: apps/credits/models.py:77 apps/credits/models.py:78
+#: apps/credits/models.py:78 apps/credits/models.py:79
 #, fuzzy
 #| msgid "User Created"
 msgid "User Credits"
 msgstr "تم إنشاء مستخدم"
 
-#: apps/credits/models.py:131
+#: apps/credits/models.py:132
 msgid "Recharge"
 msgstr "شحن"
 
-#: apps/credits/models.py:132
+#: apps/credits/models.py:133
 #, fuzzy
 #| msgid "AI service"
 msgid "AI Service"
 msgstr "خدمة الذكاء الاصطناعي"
 
-#: apps/credits/models.py:134
+#: apps/credits/models.py:135
 msgid "Refund"
 msgstr "استرداد"
 
-#: apps/credits/models.py:135
+#: apps/credits/models.py:136
 #, fuzzy
 #| msgid "Welcome gift"
 msgid "Welcome Gift"
 msgstr "هدية الترحيب"
 
-#: apps/credits/models.py:143
+#: apps/credits/models.py:144
 #: apps/credits/templates/credits/admin_credits.html:150
 #: apps/credits/templates/credits/admin_credits.html:260
 #: apps/credits/templates/credits/admin_credits.html:307
 msgid "Points"
 msgstr "النقاط"
 
-#: apps/credits/models.py:151
+#: apps/credits/models.py:152
 #, fuzzy
 #| msgid "Recent Transactions"
 msgid "Points Transaction"
 msgstr "المعاملات الأخيرة"
 
-#: apps/credits/models.py:152
+#: apps/credits/models.py:153
 #, fuzzy
 #| msgid "Recent Transactions"
 msgid "Points Transactions"
 msgstr "المعاملات الأخيرة"
 
-#: apps/credits/models.py:161
+#: apps/credits/models.py:162
 #, fuzzy
 #| msgid "Service Fee"
 msgid "Service Key"
 msgstr "أتعاب الخدمة"
 
-#: apps/credits/models.py:162
+#: apps/credits/models.py:163
 #, fuzzy
 #| msgid "Service Fee"
 msgid "Service Name"
 msgstr "أتعاب الخدمة"
 
-#: apps/credits/models.py:163
+#: apps/credits/models.py:164
 #, fuzzy
 #| msgid "Cost (pts)"
 msgid "Cost (Points)"
 msgstr "التكلفة (نقاط)"
 
-#: apps/credits/models.py:167
+#: apps/credits/models.py:168
 #, fuzzy
 #| msgid "Services"
 msgid "Service Cost"
 msgstr "الخدمات"
 
-#: apps/credits/models.py:168
+#: apps/credits/models.py:169
 #: apps/credits/templates/credits/admin_credits.html:83
 #, fuzzy
 #| msgid "Services"
@@ -2130,6 +2372,140 @@ msgstr ""
 #: apps/credits/views.py:82
 msgid "User not found: "
 msgstr "المستخدم غير موجود: "
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:13
+msgid ""
+"Upload your CV and get an AI-powered analysis with strengths, weaknesses, "
+"and actionable tips."
+msgstr ""
+"ارفع سيرتك الذاتية واحصل على تحليل مفصّل بالذكاء الاصطناعي — نقاط القوة، "
+"نقاط الضعف، واقتراحات عملية للتحسين."
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:32
+msgid "Upload CV"
+msgstr "رفع السيرة الذاتية"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:32
+msgid "or"
+msgstr "أو"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:38
+msgid "Drop file here or"
+msgstr "أفلت الملف هنا أو"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:38
+msgid "click to browse"
+msgstr "اضغط للتصفح"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:47
+msgid "OR"
+msgstr "أو"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:53
+msgid "Paste CV Text"
+msgstr "لصق نص السيرة الذاتية"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:55
+msgid "Paste your CV content here..."
+msgstr "الصق محتوى سيرتك الذاتية هنا..."
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:62
+#: apps/cv_builder/templates/cv_builder/create_resume.html:52
+msgid "Target Job Title"
+msgstr "المسمى الوظيفي المستهدف"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:65
+msgid "e.g. Software Engineer, Marketing Manager"
+msgstr "مثال: مهندس برمجيات، مدير تسويق"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:77
+msgid "Analyze CV"
+msgstr "تحليل السيرة الذاتية"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:90
+msgid "Recent Analyses"
+msgstr "التحليلات الأخيرة"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:99
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:26
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:39
+msgid "Pasted CV"
+msgstr "سيرة ذاتية ملصوقة"
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:186
+#: apps/cv_analyzer/views.py:32
+msgid "Please upload a file or paste your CV text."
+msgstr "يرجى رفع ملف أو لصق نص السيرة الذاتية."
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:193
+#: apps/summarizer/templates/summarizer/summarize.html:111
+#: apps/summarizer/templates/summarizer/summarize.html:250
+#: apps/translator/templates/translator/translate.html:97
+#: apps/translator/templates/translator/translate.html:254
+msgid "Uploading..."
+msgstr "جارٍ الرفع..."
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:215
+msgid "AI is analyzing your CV..."
+msgstr "يحلّل الذكاء الاصطناعي سيرتك الذاتية..."
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:226
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:17
+msgid "Analysis failed. Please try again."
+msgstr "فشل التحليل. يرجى المحاولة مرة أخرى."
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:4
+msgid "CV Analysis History"
+msgstr "سجل تحليلات السيرة الذاتية"
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:11
+msgid "Analysis History"
+msgstr "سجل التحليلات"
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:15
+msgid "New Analysis"
+msgstr "تحليل جديد"
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:51
+msgid "No analyses yet. Upload your first CV!"
+msgstr "لا توجد تحليلات بعد. ارفع سيرتك الذاتية الأولى!"
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:54
+msgid "Get Started"
+msgstr "ابدأ الآن"
+
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:4
+msgid "CV Analysis Result"
+msgstr "نتيجة تحليل السيرة الذاتية"
+
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:13
+msgid "Analyze Another"
+msgstr "تحليل سيرة أخرى"
+
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:19
+msgid "Analysis is still processing..."
+msgstr "لا يزال التحليل قيد المعالجة..."
+
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:67
+#, python-format
+msgid ""
+"This analysis is AI-generated and may not be 100%% accurate. Use it as a "
+"guide, not a final verdict."
+msgstr ""
+"هذا التحليل مولَّد بالذكاء الاصطناعي وقد لا يكون دقيقاً بنسبة 100%%. استخدمه "
+"كمرجع وليس حكماً نهائياً."
+
+#: apps/cv_analyzer/views.py:44
+msgid "Unsupported file type. Please upload PDF or DOCX."
+msgstr "نوع الملف غير مدعوم. يرجى رفع ملف PDF أو DOCX."
+
+#: apps/cv_analyzer/views.py:46
+msgid "Could not read the file. Please try again."
+msgstr "تعذّر قراءة الملف. يرجى المحاولة مرة أخرى."
+
+#: apps/cv_analyzer/views.py:52
+msgid "CV text is too short. Please provide more content."
+msgstr "نص السيرة الذاتية قصير جداً. يرجى تقديم محتوى أكثر."
 
 #: apps/cv_builder/forms.py:14
 msgid "e.g. Software Engineer - Google 2025"
@@ -2571,10 +2947,6 @@ msgstr "عنوان السيرة الذاتية"
 msgid "e.g. Senior Dev Resume 2025"
 msgstr "مثال: سيرة مطور أول 2025"
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:52
-msgid "Target Job Title"
-msgstr "المسمى الوظيفي المستهدف"
-
 #: apps/cv_builder/templates/cv_builder/create_resume.html:53
 msgid "helps AI tailor content"
 msgstr "يساعدنا على تخصيص المحتوى لك"
@@ -2886,19 +3258,6 @@ msgstr "هذا العنصر"
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:8
 msgid "Professional certifications, licenses, and credentials."
 msgstr "الشهادات المهنية والتراخيص وبيانات الاعتماد."
-
-#: apps/cv_builder/templates/cv_builder/editor/certifications.html:24
-#: apps/cv_builder/templates/cv_builder/editor/education.html:26
-#: apps/cv_builder/templates/cv_builder/editor/experience.html:26
-#: apps/cv_builder/templates/cv_builder/editor/languages.html:23
-#: apps/cv_builder/templates/cv_builder/editor/projects.html:24
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:35
-#: apps/cv_builder/templates/cv_builder/editor/social.html:31
-#: apps/cv_builder/templates/cv_builder/public_resume.html:141
-#: apps/translator/templates/translator/history.html:60
-#: apps/translator/templates/translator/translate.html:95
-msgid "View"
-msgstr "عرض"
 
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:36
 msgid "Certification"
@@ -3303,6 +3662,7 @@ msgid "Open CV"
 msgstr "فتح السيرة الذاتية"
 
 #: apps/cv_builder/templates/cv_builder/preview.html:597
+#: apps/translator/templates/translator/translate.html:96
 msgid "Translate"
 msgstr "ترجمة"
 
@@ -3547,19 +3907,184 @@ msgid ""
 "LinkedIn profile imported successfully! Review and complete your resume."
 msgstr "تم استيراد ملف LinkedIn الشخصي بنجاح! راجع سيرتك الذاتية وأكملها."
 
-#: apps/translator/models.py:18
-#: apps/translator/templates/translator/history.html:53
-#: apps/translator/templates/translator/translate.html:99
-msgid "Pending"
-msgstr "قيد الانتظار"
+#: apps/summarizer/models.py:11
+#: apps/summarizer/templates/summarizer/history.html:40
+msgid "Short"
+msgstr "قصير"
 
-#: apps/translator/models.py:20
-#: apps/translator/templates/translator/history.html:51
-#: apps/translator/templates/translator/translate.html:97
+#: apps/summarizer/models.py:12
+#: apps/summarizer/templates/summarizer/history.html:40
+msgid "Medium"
+msgstr "متوسط"
+
+#: apps/summarizer/models.py:13
+#: apps/summarizer/templates/summarizer/history.html:40
+msgid "Detailed"
+msgstr "تفصيلي"
+
+#: apps/summarizer/templates/summarizer/history.html:3
+#: apps/summarizer/templates/summarizer/history.html:10
+msgid "Summary History"
+msgstr "سجل الملخصات"
+
+#: apps/summarizer/templates/summarizer/history.html:13
+msgid "Summarize New"
+msgstr "تلخيص جديد"
+
+#: apps/summarizer/templates/summarizer/history.html:22
+#: apps/translator/templates/translator/history.html:22
+msgid "File"
+msgstr "الملف"
+
+#: apps/summarizer/templates/summarizer/history.html:23
+msgid "Length"
+msgstr "الطول"
+
+#: apps/summarizer/templates/summarizer/history.html:25
+#: apps/translator/templates/translator/history.html:24
+msgid "Words"
+msgstr "الكلمات"
+
+#: apps/summarizer/templates/summarizer/history.html:35
+#: apps/summarizer/templates/summarizer/result.html:32
+#: apps/summarizer/templates/summarizer/summarize.html:129
+#: apps/translator/templates/translator/history.html:36
+msgid "Pasted Text"
+msgstr "نص ملصوق"
+
+#: apps/summarizer/templates/summarizer/history.html:69
+msgid "No summaries yet."
+msgstr "لا توجد ملخصات بعد."
+
+#: apps/summarizer/templates/summarizer/history.html:70
+msgid "Summarize a Document"
+msgstr "تلخيص مستند"
+
+#: apps/summarizer/templates/summarizer/result.html:4
+msgid "Summary Result"
+msgstr "نتيجة الملخص"
+
+#: apps/summarizer/templates/summarizer/result.html:13
+msgid "Summarize Another"
+msgstr "تلخيص مستند آخر"
+
+#: apps/summarizer/templates/summarizer/result.html:17
+#: apps/summarizer/templates/summarizer/summarize.html:287
+msgid "Summarization failed. Please try again."
+msgstr "فشل التلخيص. يرجى المحاولة مرة أخرى."
+
+#: apps/summarizer/templates/summarizer/result.html:19
+msgid "Summary is still processing..."
+msgstr "لا يزال الملخص قيد المعالجة..."
+
+#: apps/summarizer/templates/summarizer/result.html:36
+#: apps/translator/templates/translator/result.html:21
+msgid "words in"
+msgstr "كلمة في المصدر"
+
+#: apps/summarizer/templates/summarizer/result.html:37
+#: apps/translator/templates/translator/result.html:22
+msgid "words out"
+msgstr "كلمة في الترجمة"
+
+#: apps/summarizer/templates/summarizer/result.html:77
+msgid "AI Summary"
+msgstr "الملخص بالذكاء الاصطناعي"
+
+#: apps/summarizer/templates/summarizer/summarize.html:14
+msgid "Summarize .docx and .pdf files or any text using AI."
+msgstr "لخّص ملفات .docx و .pdf أو أي نص باستخدام الذكاء الاصطناعي."
+
+#: apps/summarizer/templates/summarizer/summarize.html:35
+msgid "Summary Length"
+msgstr "طول الملخص"
+
+#: apps/summarizer/templates/summarizer/summarize.html:48
+msgid "Output Language"
+msgstr "لغة الملخص"
+
+#: apps/summarizer/templates/summarizer/summarize.html:66
+#: apps/translator/templates/translator/translate.html:51
+msgid "Upload File"
+msgstr "رفع ملف"
+
+#: apps/summarizer/templates/summarizer/summarize.html:70
+#: apps/translator/templates/translator/translate.html:55
+msgid "Paste Text"
+msgstr "لصق نص"
+
+#: apps/summarizer/templates/summarizer/summarize.html:81
+#: apps/translator/templates/translator/translate.html:66
+msgid "Click to upload or drag & drop"
+msgstr "انقر للرفع أو اسحب وأفلت"
+
+#: apps/summarizer/templates/summarizer/summarize.html:82
+#: apps/translator/templates/translator/translate.html:67
+msgid ".docx or .pdf — max 5 MB"
+msgstr ".docx أو .pdf — بحد أقصى 5 ميجابايت"
+
+#: apps/summarizer/templates/summarizer/summarize.html:95
+#: apps/translator/templates/translator/translate.html:81
+msgid "Paste your text here..."
+msgstr "الصق نصك هنا..."
+
+#: apps/summarizer/templates/summarizer/summarize.html:98
+#: apps/translator/templates/translator/translate.html:84
+msgid "Max 20,000 characters"
+msgstr "الحد الأقصى 20,000 حرف"
+
+#: apps/summarizer/templates/summarizer/summarize.html:110
+msgid "Summarize"
+msgstr "تلخيص"
+
+#: apps/summarizer/templates/summarizer/summarize.html:120
+msgid "Recent Summaries"
+msgstr "الملخصات الأخيرة"
+
+#: apps/summarizer/templates/summarizer/summarize.html:247
+#: apps/summarizer/views.py:43
+msgid "Please enter text to summarize."
+msgstr "يرجى إدخال النص المراد تلخيصه."
+
+#: apps/summarizer/templates/summarizer/summarize.html:252
+#: apps/summarizer/views.py:52
+#: apps/translator/templates/translator/translate.html:256
+#: apps/translator/views.py:48
+msgid "Please select a file."
+msgstr "يرجى اختيار ملف."
+
+#: apps/summarizer/templates/summarizer/summarize.html:255
+#: apps/translator/templates/translator/translate.html:259
+msgid "Uploading file..."
+msgstr "جارٍ رفع الملف..."
+
+#: apps/summarizer/templates/summarizer/summarize.html:276
+msgid "Summarizing with AI..."
+msgstr "جارٍ التلخيص بالذكاء الاصطناعي..."
+
+#: apps/summarizer/views.py:45 apps/translator/views.py:41
+msgid "Text is too long. Maximum is 20,000 characters."
+msgstr "النص طويل جداً. الحد الأقصى 20,000 حرف."
+
+#: apps/summarizer/views.py:56 apps/translator/views.py:52
+msgid "Only .docx and .pdf files are allowed."
+msgstr "يُسمح فقط بملفات .docx و .pdf."
+
+#: apps/summarizer/views.py:59 apps/translator/views.py:55
+#, python-format
+msgid "File too large. Maximum size is %(mb)s MB."
+msgstr "الملف كبير جداً. الحد الأقصى %(mb)s ميجابايت."
+
+#: apps/summarizer/views.py:65 apps/translator/views.py:64
 #, fuzzy
-#| msgid "Failed Login"
-msgid "Failed"
-msgstr "فشل تسجيل الدخول"
+#| msgid ""
+#| "Could not read the file. Make sure it is a valid PDF or Word document."
+msgid "Could not read the file. Please make sure it is not corrupted."
+msgstr "تعذر قراءة الملف. تأكد أنه ملف PDF أو Word صالح."
+
+#: apps/summarizer/views.py:68 apps/translator/views.py:67
+msgid "The file appears to be empty or contains only images."
+msgstr "يبدو أن الملف فارغ أو يحتوي فقط على صور."
 
 #: apps/translator/models.py:35
 #, fuzzy
@@ -3584,26 +4109,9 @@ msgstr "سجل الترجمات"
 msgid "Translate New"
 msgstr "ترجمة جديدة"
 
-#: apps/translator/templates/translator/history.html:22
-msgid "File"
-msgstr "الملف"
-
 #: apps/translator/templates/translator/history.html:23
 msgid "Direction"
 msgstr "الاتجاه"
-
-#: apps/translator/templates/translator/history.html:24
-msgid "Words"
-msgstr "الكلمات"
-
-#: apps/translator/templates/translator/history.html:26
-msgid "Date"
-msgstr "التاريخ"
-
-#: apps/translator/templates/translator/history.html:49
-#: apps/translator/templates/translator/translate.html:94
-msgid "Done"
-msgstr "مكتمل"
 
 #: apps/translator/templates/translator/history.html:75
 msgid "No translations yet."
@@ -3621,14 +4129,6 @@ msgstr "نتيجة الترجمة"
 msgid "Translate Another"
 msgstr "ترجمة مستند آخر"
 
-#: apps/translator/templates/translator/result.html:21
-msgid "words in"
-msgstr "كلمة في المصدر"
-
-#: apps/translator/templates/translator/result.html:22
-msgid "words out"
-msgstr "كلمة في الترجمة"
-
 #: apps/translator/templates/translator/result.html:23
 msgid "pts used"
 msgstr "نقطة مستخدمة"
@@ -3642,7 +4142,7 @@ msgid "Download .txt"
 msgstr "تحميل .txt"
 
 #: apps/translator/templates/translator/result.html:47
-#: apps/translator/templates/translator/translate.html:226
+#: apps/translator/templates/translator/translate.html:293
 msgid "Translation failed. Please try again."
 msgstr "فشلت الترجمة. يرجى المحاولة مرة أخرى."
 
@@ -3660,15 +4160,8 @@ msgstr "تم النسخ!"
 
 #: apps/translator/templates/translator/translate.html:14
 msgid "Translate .docx and .pdf files between Arabic and English using AI."
-msgstr "ترجمة ملفات .docx و .pdf بين العربية والإنجليزية باستخدام الذكاء الاصطناعي."
-
-#: apps/translator/templates/translator/translate.html:22
-msgid "This service costs"
-msgstr "تكلفة الخدمة"
-
-#: apps/translator/templates/translator/translate.html:23
-msgid "Your balance:"
-msgstr "رصيدك:"
+msgstr ""
+"ترجمة ملفات .docx و .pdf بين العربية والإنجليزية باستخدام الذكاء الاصطناعي."
 
 #: apps/translator/templates/translator/translate.html:32
 msgid "Translation Direction"
@@ -3682,354 +4175,19 @@ msgstr "من العربية إلى الإنجليزية"
 msgid "English to Arabic"
 msgstr "من الإنجليزية إلى العربية"
 
-#: apps/translator/templates/translator/translate.html:53
-msgid "Click to upload or drag & drop"
-msgstr "انقر للرفع أو اسحب وأفلت"
-
-#: apps/translator/templates/translator/translate.html:54
-msgid ".docx or .pdf — max 5 MB"
-msgstr ".docx أو .pdf — بحد أقصى 5 ميجابايت"
-
-#: apps/translator/templates/translator/translate.html:71
-msgid "Translate Document"
-msgstr "ترجمة المستند"
-
-#: apps/translator/templates/translator/translate.html:72
-msgid "Uploading..."
-msgstr "جارٍ الرفع..."
-
-#: apps/translator/templates/translator/translate.html:81
+#: apps/translator/templates/translator/translate.html:106
 msgid "Recent Translations"
 msgstr "الترجمات الأخيرة"
 
-#: apps/translator/templates/translator/translate.html:82
-msgid "View All"
-msgstr "عرض الكل"
-
-#: apps/translator/templates/translator/translate.html:175
-#: apps/translator/views.py:33
-msgid "Please select a file."
-msgstr "يرجى اختيار ملف."
-
-#: apps/translator/templates/translator/translate.html:182
-msgid "Uploading file..."
-msgstr "جارٍ رفع الملف..."
-
-#: apps/translator/templates/translator/translate.html:214
-msgid "Translating with AI..."
-msgstr "جارٍ الترجمة بالذكاء الاصطناعي..."
-
-#: apps/translator/views.py:37
-msgid "Only .docx and .pdf files are allowed."
-msgstr "يُسمح فقط بملفات .docx و .pdf."
-
-#: apps/translator/views.py:40
-#, python-format
-msgid "File too large. Maximum size is %(mb)s MB."
-msgstr "الملف كبير جداً. الحد الأقصى %(mb)s ميجابايت."
-
-#: apps/translator/views.py:43
-msgid "Source and target languages must be different."
-msgstr "يجب أن تكون لغة المصدر والهدف مختلفتين."
-
-#: apps/translator/views.py:64
-#, fuzzy
-#| msgid ""
-#| "Could not read the file. Make sure it is a valid PDF or Word document."
-msgid "Could not read the file. Please make sure it is not corrupted."
-msgstr "تعذر قراءة الملف. تأكد أنه ملف PDF أو Word صالح."
-
-#: apps/translator/views.py:67
-msgid "The file appears to be empty or contains only images."
-msgstr "يبدو أن الملف فارغ أو يحتوي فقط على صور."
-
-#: apps/translator/views.py
+#: apps/translator/templates/translator/translate.html:251
+#: apps/translator/views.py:39
 msgid "Please enter text to translate."
 msgstr "يرجى إدخال النص المراد ترجمته."
 
-#: apps/translator/views.py
-msgid "Text is too long. Maximum is 20,000 characters."
-msgstr "النص طويل جداً. الحد الأقصى 20,000 حرف."
-
-#: apps/translator/templates/translator/translate.html
-msgid "Upload File"
-msgstr "رفع ملف"
-
-#: apps/translator/templates/translator/translate.html
-msgid "Paste Text"
-msgstr "لصق نص"
-
-#: apps/translator/templates/translator/translate.html
-msgid "Paste your text here..."
-msgstr "الصق نصك هنا..."
-
-#: apps/translator/templates/translator/translate.html
-msgid "Max 20,000 characters"
-msgstr "الحد الأقصى 20,000 حرف"
-
-#: apps/translator/templates/translator/translate.html
-msgid "Pasted Text"
-msgstr "نص ملصوق"
-
-#: apps/summarizer/templates/summarizer/summarize.html
-#: apps/core/templates/core/home.html
-msgid "Document Summarizer"
-msgstr "ملخص المستندات"
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Summarize .docx and .pdf files or any text using AI."
-msgstr "لخّص ملفات .docx و .pdf أو أي نص باستخدام الذكاء الاصطناعي."
-
-#: apps/core/templates/core/home.html
-msgid "Summarize long .docx and .pdf documents or any text into concise points using AI."
-msgstr "لخّص المستندات الطويلة أو أي نص إلى نقاط موجزة باستخدام الذكاء الاصطناعي."
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Summary Length"
-msgstr "طول الملخص"
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Short"
-msgstr "قصير"
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Medium"
-msgstr "متوسط"
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Detailed"
-msgstr "تفصيلي"
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Output Language"
-msgstr "لغة الملخص"
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Summarize"
-msgstr "تلخيص"
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Summarizing with AI..."
-msgstr "جارٍ التلخيص بالذكاء الاصطناعي..."
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Recent Summaries"
-msgstr "الملخصات الأخيرة"
-
-#: apps/summarizer/templates/summarizer/summarize.html
-msgid "Summarization failed. Please try again."
-msgstr "فشل التلخيص. يرجى المحاولة مرة أخرى."
-
-#: apps/summarizer/templates/summarizer/result.html
-msgid "Summary Result"
-msgstr "نتيجة الملخص"
-
-#: apps/summarizer/templates/summarizer/result.html
-msgid "Summarize Another"
-msgstr "تلخيص مستند آخر"
-
-#: apps/summarizer/templates/summarizer/result.html
-msgid "Output"
-msgstr "اللغة"
-
-#: apps/summarizer/templates/summarizer/result.html
-msgid "Summary"
-msgstr "الملخص"
-
-#: apps/summarizer/templates/summarizer/result.html
-msgid "Summary is still processing..."
-msgstr "لا يزال الملخص قيد المعالجة..."
-
-#: apps/summarizer/templates/summarizer/history.html
-msgid "Summary History"
-msgstr "سجل الملخصات"
-
-#: apps/summarizer/templates/summarizer/history.html
-msgid "Summarize New"
-msgstr "تلخيص جديد"
-
-#: apps/summarizer/templates/summarizer/history.html
-msgid "Length"
-msgstr "الطول"
-
-#: apps/summarizer/templates/summarizer/history.html
-msgid "No summaries yet."
-msgstr "لا توجد ملخصات بعد."
-
-#: apps/summarizer/templates/summarizer/history.html
-msgid "Summarize a Document"
-msgstr "تلخيص مستند"
-
-#: apps/summarizer/views.py
-msgid "Please enter text to summarize."
-msgstr "يرجى إدخال النص المراد تلخيصه."
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Device Comparator"
-msgstr "مقارن الأجهزة"
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Compare any two phones or devices and get a detailed AI analysis."
-msgstr "قارن بين أي جهازين تقنياً واحصل على تحليل مفصّل بالذكاء الاصطناعي."
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "First Device"
-msgstr "الجهاز الأول"
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Second Device"
-msgstr "الجهاز الثاني"
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "e.g. iPhone 16 Pro"
-msgstr "مثال: iPhone 16 Pro"
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "e.g. Samsung Galaxy S25"
-msgstr "مثال: Samsung Galaxy S25"
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Compare Now"
-msgstr "قارن الآن"
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Analyzing..."
-msgstr "جارٍ التحليل..."
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Comparing with AI..."
-msgstr "جارٍ المقارنة بالذكاء الاصطناعي..."
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Recent Comparisons"
-msgstr "المقارنات الأخيرة"
-
-#: apps/comparator/templates/comparator/compare.html apps/comparator/templates/comparator/history.html
-msgid "New Comparison"
-msgstr "مقارنة جديدة"
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Please enter both device names."
-msgstr "يرجى إدخال اسم كلا الجهازين."
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Please enter two different devices."
-msgstr "يرجى إدخال جهازين مختلفين."
-
-#: apps/comparator/templates/comparator/compare.html
-msgid "Comparison failed. Please try again."
-msgstr "فشلت المقارنة. يرجى المحاولة مرة أخرى."
-
-#: apps/comparator/templates/comparator/result.html
-msgid "Comparison is still processing..."
-msgstr "المقارنة لا تزال قيد المعالجة..."
-
-#: apps/comparator/templates/comparator/history.html
-msgid "Comparison History"
-msgstr "سجل المقارنات"
-
-#: apps/comparator/templates/comparator/history.html
-msgid "Devices"
-msgstr "الأجهزة"
-
-#: apps/comparator/templates/comparator/history.html
-msgid "No comparisons yet."
-msgstr "لا توجد مقارنات بعد."
-
-#: apps/core/templates/core/home.html
-msgid "Compare any two phones or devices and get a detailed AI analysis with a clear winner."
-msgstr "قارن بين أي جهازين تقنياً واحصل على تحليل مفصّل وتوصية واضحة بالأفضل."
-
-#: apps/comparator/templates/comparator/result.html
-msgid "AI Comparison"
-msgstr "المقارنة بالذكاء الاصطناعي"
-
-#: apps/summarizer/templates/summarizer/result.html
-msgid "AI Summary"
-msgstr "الملخص بالذكاء الاصطناعي"
-
-#: apps/translator/templates/translator/result.html
-msgid "AI Translation"
-msgstr "الترجمة بالذكاء الاصطناعي"
-
-#~ msgid "Contract deleted."
-#~ msgstr "تم حذف العقد."
-
-#~ msgid "View balance"
-#~ msgstr "عرض الرصيد"
-
-#~ msgid "Are you sure you want to delete"
-#~ msgstr "هل أنت متأكد من حذف"
-
-#~ msgid "This action cannot be undone."
-#~ msgstr "لا يمكن التراجع عن هذا الإجراء."
-
-#~ msgid "Are you sure? This action cannot be undone."
-#~ msgstr "هل أنت متأكد؟ لا يمكن التراجع عن هذا الإجراء."
-
-#, fuzzy
-#~| msgid "Delete"
-#~ msgid "Delete \\"
-#~ msgstr "حذف"
-
-#~ msgid "French"
-#~ msgstr "الفرنسية"
-
-#~ msgid "Spanish"
-#~ msgstr "الإسبانية"
-
-#~ msgid "German"
-#~ msgstr "الألمانية"
-
-#~ msgid "Turkish"
-#~ msgstr "التركية"
-
-#~ msgid "Portuguese"
-#~ msgstr "البرتغالية"
-
-#~ msgid "Italian"
-#~ msgstr "الإيطالية"
-
-#~ msgid "Dutch"
-#~ msgstr "الهولندية"
-
-#~ msgid "Russian"
-#~ msgstr "الروسية"
-
-#~ msgid "Chinese – Simplified"
-#~ msgstr "الصينية المبسطة"
-
-#~ msgid "Japanese"
-#~ msgstr "اليابانية"
-
-#~ msgid "Delete this contract?"
-#~ msgstr "هل تريد حذف هذا العقد؟"
-
-#~ msgid "No additional details required for this contract type."
-#~ msgstr "لا توجد تفاصيل إضافية مطلوبة لهذا النوع."
-
-#~ msgid ""
-#~ "Review your contract details below, then generate the contract with AI."
-#~ msgstr "راجع تفاصيل عقدك أدناه، ثم قم بتوليد العقد بالذكاء الاصطناعي."
-
-#, python-brace-format
-#~ msgid "Delete \\\"{title}\\\"? This action cannot be undone."
-#~ msgstr "حذف \"{title}\"؟ لا يمكن التراجع عن هذا الإجراء."
-
-#~ msgid "Users Management"
-#~ msgstr "إدارة المستخدمين"
-
-#~ msgid "Exempt from points deduction"
-#~ msgstr "معفى من خصم النقاط"
-
-#~ msgid "Description (optional)"
-#~ msgstr "الوصف (اختياري)"
-
-#~ msgid "Username (blank = all)"
-#~ msgstr "اسم المستخدم (فارغ = الكل)"
-
-#~ msgid "Registered Users"
-#~ msgstr "المستخدمون المسجلون"
-
-#~ msgid "Enter an amount."
-#~ msgstr "أدخل قيمة."
+#: apps/translator/templates/translator/translate.html:281
+msgid "Translating with AI..."
+msgstr "جارٍ الترجمة بالذكاء الاصطناعي..."
+
+#: apps/translator/views.py:33
+msgid "Source and target languages must be different."
+msgstr "يجب أن تكون لغة المصدر والهدف مختلفتين."

@@ -145,13 +145,16 @@
   border-top: 1px solid var(--border);
   margin: 1.4rem 0;
 }
+.comparison-body .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1rem 0 1.4rem;
+}
 .comparison-body table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1rem 0 1.4rem;
   font-size: .875rem;
-  overflow-x: auto;
-  display: block;
+  direction: inherit;
 }
 .comparison-body thead tr {
   background: rgba(108,63,197,.08);
@@ -162,12 +165,14 @@
   color: var(--primary);
   white-space: nowrap;
   border: 1px solid var(--border);
+  text-align: start;
 }
 .comparison-body td {
   padding: .6rem 1rem;
   border: 1px solid var(--border);
   vertical-align: top;
   color: var(--text);
+  text-align: start;
 }
 .comparison-body tbody tr:nth-child(even) {
   background: rgba(108,63,197,.03);
@@ -177,56 +182,72 @@
 }
 
 @media print {
+  @page { size: A4 portrait; margin: 1.8cm 2cm; }
   body * { visibility: hidden !important; }
   #pdfPage, #pdfPage * { visibility: visible !important; }
   #pdfPage {
     display: block !important;
-    position: fixed;
-    inset: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
     background: #fff;
-    padding: 1.8cm 2cm;
     font-family: 'Segoe UI', 'Cairo', Arial, sans-serif;
     font-size: 10.5pt;
     color: #1a1a1a;
-    line-height: 1.8;
+    line-height: 1.75;
   }
   .pdf-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #6c3fc5;
-    padding-bottom: .5cm;
-    margin-bottom: .7cm;
+    border-bottom: 2.5px solid #6c3fc5;
+    padding-bottom: .4cm;
+    margin-bottom: .6cm;
   }
-  .pdf-logo { font-size: 15pt; font-weight: 700; color: #6c3fc5; }
-  .pdf-meta { font-size: 9pt; color: #777; }
+  .pdf-logo { font-size: 14pt; font-weight: 700; color: #6c3fc5; }
+  .pdf-meta { font-size: 8.5pt; color: #888; }
+  .pdf-content {
+    page-break-inside: auto;
+  }
   .pdf-content h1, .pdf-content h2 {
-    font-size: 11.5pt; font-weight: 700; color: #6c3fc5;
-    margin-top: .7cm; margin-bottom: .2cm;
-    padding-bottom: .1cm; border-bottom: 1px solid #e0d5f5;
+    font-size: 11pt; font-weight: 700; color: #6c3fc5;
+    margin-top: .6cm; margin-bottom: .15cm;
+    padding-bottom: .08cm; border-bottom: 1px solid #e0d5f5;
+    page-break-after: avoid;
   }
-  .pdf-content h3 { font-size: 10.5pt; font-weight: 700; margin-top: .4cm; }
-  .pdf-content ul, .pdf-content ol { padding-inline-start: 1.2em; }
-  .pdf-content li { margin-bottom: .12cm; }
-  .pdf-content p { margin-bottom: .25cm; }
-  .pdf-content strong { font-weight: 600; }
+  .pdf-content h2:first-child { margin-top: 0; }
+  .pdf-content h3 { font-size: 10pt; font-weight: 700; margin-top: .35cm; page-break-after: avoid; }
+  .pdf-content ul, .pdf-content ol { padding-inline-start: 1.2em; margin-bottom: .2cm; }
+  .pdf-content li { margin-bottom: .1cm; }
+  .pdf-content p { margin-bottom: .2cm; }
+  .pdf-content strong { font-weight: 700; }
   .pdf-content table {
     width: 100%; border-collapse: collapse;
-    margin: .4cm 0 .6cm; font-size: 9pt;
+    margin: .3cm 0 .5cm; font-size: 8.5pt;
+    direction: inherit;
+    page-break-inside: auto;
   }
   .pdf-content th {
     background: #f0ebfc; color: #6c3fc5; font-weight: 700;
-    padding: .2cm .35cm; border: 1px solid #d5c8f0; white-space: nowrap;
+    padding: .18cm .3cm; border: 1px solid #d5c8f0;
+    white-space: nowrap; text-align: start;
   }
   .pdf-content td {
-    padding: .18cm .35cm; border: 1px solid #e0d5f5; vertical-align: top;
+    padding: .15cm .3cm; border: 1px solid #e0d5f5;
+    vertical-align: top; text-align: start;
   }
+  .pdf-content tr { page-break-inside: avoid; }
   .pdf-content tbody tr:nth-child(even) { background: #faf8ff; }
   .pdf-footer {
-    position: fixed; bottom: .9cm; left: 2cm; right: 2cm;
-    display: flex; justify-content: space-between; align-items: center;
-    border-top: 1px solid #e0d5f5; padding-top: .2cm;
-    font-size: 8.5pt; color: #888;
+    margin-top: .8cm;
+    border-top: 1px solid #e0d5f5;
+    padding-top: .25cm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 8pt;
+    color: #999;
   }
   .pdf-footer strong { color: #6c3fc5; }
 }
@@ -241,6 +262,8 @@
   marked.setOptions({ breaks: true, gfm: true });
   var text = JSON.parse(raw.textContent);
   var html = marked.parse(text);
+  // wrap tables for horizontal scroll
+  html = html.replace(/<table/g, '<div class="table-wrap"><table').replace(/<\/table>/g, '</table></div>');
   out.innerHTML = html;
   if (pdf) pdf.innerHTML = html;
 })();

@@ -1,0 +1,237 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "Document Translator" %}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:700px">
+
+  <!-- Header -->
+  <div class="mb-4">
+    <h4 class="fw-bold mb-1" style="color:var(--text)">
+      <i class="fas fa-language me-2" style="color:var(--primary)"></i>{% trans "Document Translator" %}
+    </h4>
+    <p style="color:var(--text-muted);font-size:.9rem">{% trans "Translate .docx and .pdf files between Arabic and English using AI." %}</p>
+  </div>
+
+  <!-- Credits notice -->
+  <div class="p-3 mb-4 rounded-3 d-flex align-items-center gap-2"
+       style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
+    <i class="fas fa-coins" style="color:var(--primary)"></i>
+    <span style="color:var(--text)">
+      {% trans "This service costs" %} <strong>30 {% trans "pts" %}</strong>.
+      {% trans "Your balance:" %} <strong>{{ user_credits.balance }} {% trans "pts" %}</strong>
+    </span>
+  </div>
+
+  <!-- Upload card -->
+  <div class="p-4 mb-4" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
+
+    <!-- Direction selector -->
+    <div class="mb-4">
+      <label class="fw-semibold mb-2 d-block" style="color:var(--text);font-size:.875rem">{% trans "Translation Direction" %}</label>
+      <div class="d-flex gap-2">
+        <label class="dir-card flex-fill text-center p-3 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s">
+          <input type="radio" name="direction" value="ar-en" class="d-none dir-radio" checked>
+          <div class="fw-bold" style="font-size:1rem;color:var(--text)">🇸🇦 AR → 🇬🇧 EN</div>
+          <div style="color:var(--text-muted);font-size:.8rem">{% trans "Arabic to English" %}</div>
+        </label>
+        <label class="dir-card flex-fill text-center p-3 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s">
+          <input type="radio" name="direction" value="en-ar" class="d-none dir-radio">
+          <div class="fw-bold" style="font-size:1rem;color:var(--text)">🇬🇧 EN → 🇸🇦 AR</div>
+          <div style="color:var(--text-muted);font-size:.8rem">{% trans "English to Arabic" %}</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Drop zone -->
+    <div id="dropZone"
+         class="rounded-3 d-flex flex-column align-items-center justify-content-center text-center p-5 mb-3"
+         style="border:2px dashed var(--border);cursor:pointer;transition:border-color .2s;min-height:160px"
+         onclick="document.getElementById('fileInput').click()">
+      <i class="fas fa-file-arrow-up fa-2x mb-2" style="color:var(--primary);opacity:.7"></i>
+      <div class="fw-semibold mb-1" style="color:var(--text)">{% trans "Click to upload or drag & drop" %}</div>
+      <div style="color:var(--text-muted);font-size:.8rem">{% trans ".docx or .pdf — max 5 MB" %}</div>
+      <div id="fileNameDisplay" class="mt-2 d-none">
+        <span class="badge rounded-pill px-3 py-2" style="background:rgba(108,63,197,.15);color:var(--primary);font-size:.8rem">
+          <i class="fas fa-paperclip me-1"></i><span id="fileNameText"></span>
+        </span>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" accept=".docx,.pdf" class="d-none">
+
+    <!-- Error message -->
+    <div id="errorMsg" class="alert alert-danger d-none py-2 mb-3" role="alert" style="font-size:.875rem">
+      <i class="fas fa-circle-xmark me-1"></i><span id="errorText"></span>
+    </div>
+
+    <!-- Translate button -->
+    <button id="translateBtn" class="btn btn-primary w-100 py-2 fw-semibold">
+      <span id="btnLabel"><i class="fas fa-language me-2"></i>{% trans "Translate Document" %}</span>
+      <span id="btnSpinner" class="d-none"><span class="spinner-border spinner-border-sm me-2"></span><span id="btnStatusText">{% trans "Uploading..." %}</span></span>
+    </button>
+
+  </div>
+
+  <!-- Recent translations -->
+  {% if recent %}
+  <div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0" style="color:var(--text)">{% trans "Recent Translations" %}</h6>
+      <a href="{% url 'translator:history' %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View All" %} →</a>
+    </div>
+    {% for t in recent %}
+    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between"
+         style="background:var(--surface);border:1px solid var(--border)">
+      <div>
+        <i class="fas fa-file-{% if t.original_filename|lower|slice:'-3:' == 'pdf' %}pdf text-danger{% else %}word text-primary{% endif %} me-2"></i>
+        <span style="color:var(--text);font-size:.875rem">{{ t.original_filename }}</span>
+        <span class="ms-2" style="color:var(--text-muted);font-size:.8rem">{{ t.source_lang|upper }} → {{ t.target_lang|upper }}</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% if t.status == 'complete' %}
+          <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
+          <a href="{% url 'translator:result' t.pk %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>
+        {% elif t.status == 'failed' %}
+          <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.75rem">{% trans "Failed" %}</span>
+        {% else %}
+          <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.75rem">{% trans "Pending" %}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+.dir-card:has(.dir-radio:checked) {
+  border-color: var(--primary) !important;
+  background: rgba(108,63,197,.08);
+}
+#dropZone:hover, #dropZone.dragover {
+  border-color: var(--primary) !important;
+}
+</style>
+
+<script>
+var _csrf     = '{{ csrf_token }}';
+
+/* ── Direction cards ── */
+document.querySelectorAll('.dir-radio').forEach(function(r){
+  r.addEventListener('change', function(){});
+});
+
+/* ── File input ── */
+var fileInput   = document.getElementById('fileInput');
+var dropZone    = document.getElementById('dropZone');
+var fileDisplay = document.getElementById('fileNameDisplay');
+var fileText    = document.getElementById('fileNameText');
+
+fileInput.addEventListener('change', function(){
+  if (this.files[0]) showFile(this.files[0]);
+});
+
+dropZone.addEventListener('dragover', function(e){
+  e.preventDefault(); this.classList.add('dragover');
+});
+dropZone.addEventListener('dragleave', function(){ this.classList.remove('dragover'); });
+dropZone.addEventListener('drop', function(e){
+  e.preventDefault(); this.classList.remove('dragover');
+  var f = e.dataTransfer.files[0];
+  if (f) { fileInput.files = e.dataTransfer.files; showFile(f); }
+});
+
+function showFile(f) {
+  fileText.textContent = f.name;
+  fileDisplay.classList.remove('d-none');
+}
+
+/* ── Translate ── */
+var translateBtn   = document.getElementById('translateBtn');
+var btnLabel       = document.getElementById('btnLabel');
+var btnSpinner     = document.getElementById('btnSpinner');
+var btnStatusText  = document.getElementById('btnStatusText');
+var errorMsg       = document.getElementById('errorMsg');
+var errorText      = document.getElementById('errorText');
+
+function showError(msg) {
+  errorText.textContent = msg;
+  errorMsg.classList.remove('d-none');
+  btnLabel.classList.remove('d-none');
+  btnSpinner.classList.add('d-none');
+  translateBtn.disabled = false;
+}
+
+function setStatus(msg) {
+  btnStatusText.textContent = msg;
+}
+
+translateBtn.addEventListener('click', async function(){
+  errorMsg.classList.add('d-none');
+  if (!fileInput.files[0]) {
+    showError('{% trans "Please select a file." %}');
+    return;
+  }
+
+  btnLabel.classList.add('d-none');
+  btnSpinner.classList.remove('d-none');
+  translateBtn.disabled = true;
+  setStatus('{% trans "Uploading file..." %}');
+
+  var direction   = document.querySelector('.dir-radio:checked').value;
+  var parts       = direction.split('-');
+  var sourceLang  = parts[0];
+  var targetLang  = parts[1];
+
+  var formData = new FormData();
+  formData.append('document',    fileInput.files[0]);
+  formData.append('source_lang', sourceLang);
+  formData.append('target_lang', targetLang);
+  formData.append('csrfmiddlewaretoken', _csrf);
+
+  try {
+    /* Step 1: upload & extract */
+    var r1 = await fetch('{% url "translator:translate" %}', {
+      method: 'POST',
+      body: formData,
+    });
+    var d1 = await r1.json();
+
+    if (!d1.ok) {
+      if (d1.error_code === 'insufficient_credits') {
+        showError('{% trans "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)." %}'
+          .replace('%(cost)s', d1.cost).replace('%(bal)s', d1.balance));
+      } else {
+        showError(d1.error || '{% trans "An error occurred. Please try again." %}');
+      }
+      return;
+    }
+
+    if (d1.ok) {
+      setStatus('{% trans "Translating with AI..." %}');
+
+      /* Step 2: translate */
+      var r2 = await fetch(d1.do_url, {
+        method: 'POST',
+        headers: {'X-CSRFToken': _csrf, 'X-Requested-With': 'XMLHttpRequest'},
+      });
+      var d2 = await r2.json();
+
+      if (d2.ok) {
+        window.location.href = d1.result_url;
+      } else {
+        showError(d2.error || '{% trans "Translation failed. Please try again." %}');
+      }
+    }  // closes if (d1.ok)
+  } catch(err) {
+    showError('{% trans "An error occurred. Please try again." %}');
+    btnLabel.classList.remove('d-none');
+    btnSpinner.classList.add('d-none');
+    translateBtn.disabled = false;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{{ job.device_a }} vs {{ job.device_b }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:860px">
+
+  <!-- Back + header -->
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <a href="{% url 'comparator:compare' %}" class="btn btn-sm mb-2"
+         style="color:var(--text-muted);background:var(--surface);border:1px solid var(--border)">
+        <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %} me-1"></i>{% trans "New Comparison" %}
+      </a>
+      <h5 class="fw-bold mb-0 mt-1" style="color:var(--text)">
+        <i class="fas fa-mobile-screen me-2" style="color:var(--primary)"></i>
+        {{ job.device_a }} <span style="color:var(--primary)">VS</span> {{ job.device_b }}
+      </h5>
+      <div style="color:var(--text-muted);font-size:.82rem" class="mt-1">
+        {{ job.output_lang|upper }} &nbsp;·&nbsp; {{ job.credits_used }} {% trans "pts used" %} &nbsp;·&nbsp; {{ job.created_at|date:"Y-m-d H:i" }}
+      </div>
+    </div>
+    {% if job.status == 'complete' %}
+    <button class="btn btn-sm px-3"
+            style="background:var(--surface);border:1px solid var(--border);color:var(--text)"
+            onclick="copyResult()" id="copyBtn">
+      <i class="fas fa-copy me-1"></i>{% trans "Copy" %}
+    </button>
+    {% endif %}
+  </div>
+
+  <!-- Status -->
+  {% if job.status == 'failed' %}
+  <div class="alert alert-danger mb-4">
+    <i class="fas fa-circle-xmark me-2"></i>{% trans "Comparison failed. Please try again." %}
+  </div>
+  {% elif job.status == 'pending' %}
+  <div class="alert alert-warning mb-4">
+    <i class="fas fa-clock me-2"></i>{% trans "Comparison is still processing..." %}
+  </div>
+  {% endif %}
+
+  <!-- Result -->
+  {% if job.status == 'complete' and job.result_text %}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+    <div id="resultContent"
+         class="px-4 py-4 comparison-body"
+         style="color:var(--text);font-size:.9rem;line-height:1.9;
+                direction:{% if job.output_lang == 'ar' %}rtl{% else %}ltr{% endif %};
+                text-align:{% if job.output_lang == 'ar' %}right{% else %}left{% endif %}">
+      {{ job.result_text|linebreaks }}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+.comparison-body h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-top: 1.5rem;
+  margin-bottom: .5rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border);
+}
+.comparison-body p { margin-bottom: .6rem; }
+</style>
+
+<script>
+function copyResult() {
+  var text = document.getElementById('resultContent').innerText;
+  navigator.clipboard.writeText(text).then(function () {
+    var btn = document.getElementById('copyBtn');
+    btn.innerHTML = '<i class="fas fa-check me-1"></i>{% trans "Copied!" %}';
+    setTimeout(function () {
+      btn.innerHTML = '<i class="fas fa-copy me-1"></i>{% trans "Copy" %}';
+    }, 2000);
+  });
+}
+</script>
+{% endblock %}

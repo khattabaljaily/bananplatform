@@ -1,0 +1,109 @@
+import logging
+
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from . import services
+from .models import Comparison
+
+logger = logging.getLogger(__name__)
+
+
+# ─────────────────────────────────────────────────────
+#  Step 1 — submit devices
+# ─────────────────────────────────────────────────────
+
+@login_required
+def compare_view(request):
+    """GET: form.  POST (AJAX): validate, deduct credits, create job."""
+    if request.method == 'POST':
+        device_a    = request.POST.get('device_a', '').strip()
+        device_b    = request.POST.get('device_b', '').strip()
+        output_lang = request.POST.get('output_lang', 'ar')
+
+        if not device_a or not device_b:
+            return JsonResponse({'ok': False, 'error': _('Please enter both device names.')})
+
+        if device_a.lower() == device_b.lower():
+            return JsonResponse({'ok': False, 'error': _('Please enter two different devices.')})
+
+        if len(device_a) > 100 or len(device_b) > 100:
+            return JsonResponse({'ok': False, 'error': _('Device name is too long.')})
+
+        if output_lang not in ('ar', 'en'):
+            output_lang = 'ar'
+
+        # Credits
+        from apps.credits.utils import check_and_deduct
+        cr = check_and_deduct(request.user, 'compare')
+        if not cr['ok']:
+            return JsonResponse({
+                'ok':         False,
+                'error_code': 'insufficient_credits',
+                'cost':       cr['cost'],
+                'balance':    cr['balance'],
+            }, status=402)
+
+        job = Comparison.objects.create(
+            user        = request.user,
+            device_a    = device_a,
+            device_b    = device_b,
+            output_lang = output_lang,
+            status      = Comparison.STATUS_PENDING,
+            credits_used = cr['cost'],
+        )
+        return JsonResponse({
+            'ok':         True,
+            'pk':         job.pk,
+            'do_url':     reverse('comparator:do_compare', args=[job.pk]),
+            'result_url': reverse('comparator:result',    args=[job.pk]),
+        })
+
+    recent = Comparison.objects.filter(user=request.user)[:5]
+    return render(request, 'comparator/compare.html', {'recent': recent})
+
+
+# ─────────────────────────────────────────────────────
+#  Step 2 — run AI comparison
+# ─────────────────────────────────────────────────────
+
+@login_required
+@require_POST
+def do_compare(request, pk):
+    job = get_object_or_404(Comparison, pk=pk, user=request.user, status=Comparison.STATUS_PENDING)
+
+    result = services.compare_devices(job.device_a, job.device_b, job.output_lang)
+
+    if result['ok']:
+        job.result_text = result['content']
+        job.status      = Comparison.STATUS_COMPLETE
+        job.save(update_fields=['result_text', 'status'])
+        return JsonResponse({'ok': True})
+    else:
+        job.status = Comparison.STATUS_FAILED
+        job.save(update_fields=['status'])
+        return JsonResponse({'ok': False, 'error': result['error']})
+
+
+# ─────────────────────────────────────────────────────
+#  Result page
+# ─────────────────────────────────────────────────────
+
+@login_required
+def result_view(request, pk):
+    job = get_object_or_404(Comparison, pk=pk, user=request.user)
+    return render(request, 'comparator/result.html', {'job': job})
+
+
+# ─────────────────────────────────────────────────────
+#  History
+# ─────────────────────────────────────────────────────
+
+@login_required
+def history_view(request):
+    comparisons = Comparison.objects.filter(user=request.user)
+    return render(request, 'comparator/history.html', {'comparisons': comparisons})

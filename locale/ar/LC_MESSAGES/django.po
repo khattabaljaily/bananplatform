@@ -3864,6 +3864,82 @@ msgstr "تلخيص مستند"
 msgid "Please enter text to summarize."
 msgstr "يرجى إدخال النص المراد تلخيصه."
 
+#: apps/comparator/templates/comparator/compare.html
+msgid "Device Comparator"
+msgstr "مقارن الأجهزة"
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "Compare any two phones or devices and get a detailed AI analysis."
+msgstr "قارن بين أي جهازين تقنياً واحصل على تحليل مفصّل بالذكاء الاصطناعي."
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "First Device"
+msgstr "الجهاز الأول"
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "Second Device"
+msgstr "الجهاز الثاني"
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "e.g. iPhone 16 Pro"
+msgstr "مثال: iPhone 16 Pro"
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "e.g. Samsung Galaxy S25"
+msgstr "مثال: Samsung Galaxy S25"
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "Compare Now"
+msgstr "قارن الآن"
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "Analyzing..."
+msgstr "جارٍ التحليل..."
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "Comparing with AI..."
+msgstr "جارٍ المقارنة بالذكاء الاصطناعي..."
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "Recent Comparisons"
+msgstr "المقارنات الأخيرة"
+
+#: apps/comparator/templates/comparator/compare.html apps/comparator/templates/comparator/history.html
+msgid "New Comparison"
+msgstr "مقارنة جديدة"
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "Please enter both device names."
+msgstr "يرجى إدخال اسم كلا الجهازين."
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "Please enter two different devices."
+msgstr "يرجى إدخال جهازين مختلفين."
+
+#: apps/comparator/templates/comparator/compare.html
+msgid "Comparison failed. Please try again."
+msgstr "فشلت المقارنة. يرجى المحاولة مرة أخرى."
+
+#: apps/comparator/templates/comparator/result.html
+msgid "Comparison is still processing..."
+msgstr "المقارنة لا تزال قيد المعالجة..."
+
+#: apps/comparator/templates/comparator/history.html
+msgid "Comparison History"
+msgstr "سجل المقارنات"
+
+#: apps/comparator/templates/comparator/history.html
+msgid "Devices"
+msgstr "الأجهزة"
+
+#: apps/comparator/templates/comparator/history.html
+msgid "No comparisons yet."
+msgstr "لا توجد مقارنات بعد."
+
+#: apps/core/templates/core/home.html
+msgid "Compare any two phones or devices and get a detailed AI analysis with a clear winner."
+msgstr "قارن بين أي جهازين تقنياً واحصل على تحليل مفصّل وتوصية واضحة بالأفضل."
+
 #~ msgid "Contract deleted."
 #~ msgstr "تم حذف العقد."
 

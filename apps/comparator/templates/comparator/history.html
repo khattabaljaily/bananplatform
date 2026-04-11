@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Comparison History" %}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:900px">
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold mb-0" style="color:var(--text)">
+      <i class="fas fa-clock-rotate-left me-2" style="color:var(--primary)"></i>{% trans "Comparison History" %}
+    </h4>
+    <a href="{% url 'comparator:compare' %}" class="btn btn-primary btn-sm px-3">
+      <i class="fas fa-plus me-1"></i>{% trans "New Comparison" %}
+    </a>
+  </div>
+
+  {% if comparisons %}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+    <table class="table mb-0" style="color:var(--text)">
+      <thead style="background:rgba(108,63,197,.06);font-size:.8rem;color:var(--text-muted)">
+        <tr>
+          <th class="px-4 py-3">{% trans "Devices" %}</th>
+          <th class="py-3">{% trans "Language" %}</th>
+          <th class="py-3">{% trans "Date" %}</th>
+          <th class="py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in comparisons %}
+        <tr style="border-top:1px solid var(--border)">
+          <td class="px-4 py-3">
+            <i class="fas fa-mobile-screen me-2" style="color:var(--primary);opacity:.7"></i>
+            <span class="fw-semibold" style="font-size:.875rem">{{ c.device_a }}</span>
+            <span class="mx-1 fw-bold" style="color:var(--primary);font-size:.8rem">VS</span>
+            <span class="fw-semibold" style="font-size:.875rem">{{ c.device_b }}</span>
+          </td>
+          <td class="py-3" style="font-size:.875rem">{{ c.output_lang|upper }}</td>
+          <td class="py-3" style="font-size:.8rem;color:var(--text-muted)">{{ c.created_at|date:"Y-m-d" }}</td>
+          <td class="py-3">
+            {% if c.status == 'complete' %}
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
+                <a href="{% url 'comparator:result' c.pk %}" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>
+              </div>
+            {% elif c.status == 'failed' %}
+              <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.75rem">{% trans "Failed" %}</span>
+            {% else %}
+              <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.75rem">{% trans "Pending" %}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5" style="color:var(--text-muted)">
+    <i class="fas fa-scale-balanced fa-3x mb-3 opacity-25"></i>
+    <p>{% trans "No comparisons yet." %}</p>
+    <a href="{% url 'comparator:compare' %}" class="btn btn-primary px-4">{% trans "Compare Now" %}</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

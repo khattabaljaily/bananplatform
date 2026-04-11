@@ -37,6 +37,7 @@ class LoginRequiredMiddleware:
                 '/contracts/',
                 '/translate/',
                 '/summarize/',
+                '/compare/',
                 f'/{settings.SECRET_URL_PREFIX}/',
             )
             if not any(path.startswith(prefix) for prefix in allowed_for_superuser):

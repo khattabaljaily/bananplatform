@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     'apps.credits',
     'apps.translator',
     'apps.summarizer',
+    'apps.comparator',
 ]
 
 MIDDLEWARE = [

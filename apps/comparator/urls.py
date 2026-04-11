@@ -1,0 +1,11 @@
+from django.urls import path
+from . import views
+
+app_name = 'comparator'
+
+urlpatterns = [
+    path('',              views.compare_view, name='compare'),
+    path('<int:pk>/do/',  views.do_compare,   name='do_compare'),
+    path('<int:pk>/',     views.result_view,  name='result'),
+    path('history/',      views.history_view, name='history'),
+]

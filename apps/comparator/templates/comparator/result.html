@@ -4,7 +4,7 @@
 {% block title %}{{ job.device_a }} vs {{ job.device_b }}{% endblock %}
 
 {% block content %}
-<div class="container py-5" style="max-width:900px">
+<div class="container py-4" style="max-width:900px">
 
   <!-- Back nav -->
   <a href="{% url 'comparator:compare' %}" class="btn btn-sm mb-4 d-inline-flex align-items-center gap-2"
@@ -22,27 +22,46 @@
   {% if job.status == 'complete' and job.result_text %}
 
   <!-- Hero card -->
-  <div class="mb-4 p-4 rounded-4 d-flex align-items-center gap-4 compare-hero"
-       style="background:linear-gradient(135deg,rgba(108,63,197,.1) 0%,rgba(245,158,11,.07) 100%);border:1px solid rgba(108,63,197,.25)">
-    <div style="width:52px;height:52px;min-width:52px;background:rgba(108,63,197,.15);border-radius:14px;display:flex;align-items:center;justify-content:center">
-      <i class="fas fa-scale-balanced fa-lg" style="color:var(--primary)"></i>
-    </div>
-    <div class="flex-fill" style="min-width:0">
-      <div class="fw-bold mb-1" style="color:var(--text);font-size:1rem;line-height:1.45">
-        <div class="text-truncate">{{ job.device_a }}</div>
-        <div style="color:var(--primary);font-size:.72rem;font-weight:800;letter-spacing:.06em;margin:.1rem 0">VS</div>
-        <div class="text-truncate">{{ job.device_b }}</div>
+  <div class="mb-4 rounded-4 compare-hero"
+       style="background:linear-gradient(135deg,rgba(108,63,197,.08) 0%,rgba(245,158,11,.05) 100%);border:1px solid rgba(108,63,197,.22);overflow:hidden">
+
+    <!-- Matchup row -->
+    <div class="px-4 pt-4 pb-3 d-flex align-items-center gap-2">
+      <!-- Device A -->
+      <div class="compare-device compare-device-a">
+        <div class="compare-device-icon" style="background:rgba(108,63,197,.12)">
+          <i class="fas fa-mobile-screen-button" style="color:var(--primary)"></i>
+        </div>
+        <div class="compare-device-name">{{ job.device_a }}</div>
       </div>
-      <div class="d-flex flex-wrap gap-3" style="font-size:.8rem;color:var(--text-muted)">
+
+      <!-- VS badge -->
+      <div class="compare-vs flex-shrink-0">
+        <span>VS</span>
+      </div>
+
+      <!-- Device B -->
+      <div class="compare-device compare-device-b">
+        <div class="compare-device-icon" style="background:rgba(245,158,11,.12)">
+          <i class="fas fa-mobile-screen-button" style="color:#d97706"></i>
+        </div>
+        <div class="compare-device-name">{{ job.device_b }}</div>
+      </div>
+    </div>
+
+    <!-- Meta strip -->
+    <div class="px-4 pb-3 d-flex align-items-center justify-content-between flex-wrap gap-2"
+         style="border-top:1px solid rgba(108,63,197,.1)">
+      <div class="d-flex flex-wrap gap-3" style="font-size:.78rem;color:var(--text-muted)">
         <span><i class="fas fa-globe me-1"></i>{{ job.output_lang|upper }}</span>
         <span><i class="fas fa-coins me-1"></i>{{ job.credits_used }} {% trans "pts" %}</span>
         <span><i class="fas fa-calendar me-1"></i>{{ job.created_at|date:"Y-m-d H:i" }}</span>
       </div>
+      <a href="{% url 'comparator:pdf' job.pk %}" class="btn btn-sm px-3 compare-hero-btn"
+         style="background:rgba(108,63,197,.12);border:1px solid rgba(108,63,197,.28);color:var(--primary);font-size:.78rem">
+        <i class="fas fa-file-pdf me-1"></i>PDF
+      </a>
     </div>
-    <a href="{% url 'comparator:pdf' job.pk %}" class="btn btn-sm px-3 flex-shrink-0 compare-hero-btn"
-       style="background:rgba(108,63,197,.12);border:1px solid rgba(108,63,197,.3);color:var(--primary);white-space:nowrap;font-size:.8rem">
-      <i class="fas fa-file-pdf me-1"></i>PDF
-    </a>
   </div>
 
   <!-- AI disclaimer -->
@@ -156,9 +175,46 @@
   background: rgba(108,63,197,.06);
 }
 
-/* Mobile: hero card layout */
+/* Matchup card */
+.compare-device {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  text-align: center;
+}
+.compare-device-a { align-items: flex-start; text-align: start; }
+.compare-device-b { align-items: flex-end; text-align: end; }
+.compare-device-icon {
+  width: 40px; height: 40px;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+.compare-device-name {
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--text);
+  line-height: 1.3;
+  word-break: break-word;
+}
+.compare-vs {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(108,63,197,.12);
+  border: 2px solid rgba(108,63,197,.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .65rem;
+  font-weight: 900;
+  letter-spacing: .05em;
+  color: var(--primary);
+}
+/* Mobile */
 @media (max-width: 576px) {
-  .compare-hero { flex-wrap: wrap; row-gap: .5rem !important; }
+  .compare-device-name { font-size: .85rem; }
   .compare-hero-btn { width: 100%; text-align: center; justify-content: center; }
 }
 

@@ -1,0 +1,12 @@
+from django.urls import path
+from . import views
+
+app_name = 'translator'
+
+urlpatterns = [
+    path('',                            views.translate_view, name='translate'),
+    path('<int:pk>/do/',                views.do_translate,   name='do_translate'),
+    path('<int:pk>/',                   views.result_view,    name='result'),
+    path('<int:pk>/download/<str:fmt>/', views.download_view,  name='download'),
+    path('history/',                    views.history_view,   name='history'),
+]

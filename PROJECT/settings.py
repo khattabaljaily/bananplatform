@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     'apps.cv_builder',
     'apps.contracts',
     'apps.credits',
+    'apps.translator',
 ]
 
 MIDDLEWARE = [

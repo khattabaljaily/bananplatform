@@ -15,6 +15,7 @@ urlpatterns = [
     path('cv/', include('apps.cv_builder.urls', namespace='cv_builder')),
     path('contracts/', include('apps.contracts.urls', namespace='contracts')),
     path('credits/', include('apps.credits.urls', namespace='credits')),
+    path('translate/', include('apps.translator.urls', namespace='translator')),
     path(f"{settings.SECRET_URL_PREFIX}/", admin.site.urls),
 ]
 

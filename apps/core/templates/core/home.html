@@ -37,7 +37,18 @@
           </div>
         </a>
       </div>
-    </div>
+
+      <div class="col-md-6 col-lg-4">
+        <a href="{% url 'translator:translate' %}" class="text-decoration-none">
+          <div class="p-4 h-100" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;transition:border-color .2s,transform .2s" onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
+            <div style="width:48px;height:48px;background:rgba(59,130,246,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
+              <i class="fas fa-language fa-lg" style="color:#3b82f6"></i>
+            </div>
+            <h6 class="fw-bold mb-1" style="color:var(--text)">{% trans "Document Translator" %}</h6>
+            <p style="color:var(--text-muted);font-size:.875rem;margin:0">{% trans "Translate .docx and .pdf documents between Arabic and English with AI. Download as Word file." %}</p>
+          </div>
+        </a>
+      </div>
   </div>
 </section>
 {% endblock %}

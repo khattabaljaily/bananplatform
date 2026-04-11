@@ -1,0 +1,80 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Translation History" %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold mb-0" style="color:var(--text)">
+      <i class="fas fa-clock-rotate-left me-2" style="color:var(--primary)"></i>{% trans "Translation History" %}
+    </h4>
+    <a href="{% url 'translator:translate' %}" class="btn btn-primary btn-sm px-3">
+      <i class="fas fa-plus me-1"></i>{% trans "Translate New" %}
+    </a>
+  </div>
+
+  {% if translations %}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+    <table class="table table-hover mb-0" style="color:var(--text)">
+      <thead style="border-bottom:1px solid var(--border)">
+        <tr>
+          <th class="px-4 py-3 fw-semibold" style="font-size:.85rem;color:var(--text-muted)">{% trans "File" %}</th>
+          <th class="py-3 fw-semibold" style="font-size:.85rem;color:var(--text-muted)">{% trans "Direction" %}</th>
+          <th class="py-3 fw-semibold" style="font-size:.85rem;color:var(--text-muted)">{% trans "Words" %}</th>
+          <th class="py-3 fw-semibold" style="font-size:.85rem;color:var(--text-muted)">{% trans "Credits" %}</th>
+          <th class="py-3 fw-semibold" style="font-size:.85rem;color:var(--text-muted)">{% trans "Date" %}</th>
+          <th class="py-3 fw-semibold" style="font-size:.85rem;color:var(--text-muted)">{% trans "Status" %}</th>
+          <th class="py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in translations %}
+        <tr style="border-top:1px solid var(--border)">
+          <td class="px-4 py-3">
+            <i class="fas fa-file-{% if t.original_filename|lower|slice:'-3:' == 'pdf' %}pdf" style="color:#ef4444{% else %}word" style="color:#3b82f6{% endif %} me-2"></i>
+            <span style="font-size:.875rem">{{ t.original_filename }}</span>
+          </td>
+          <td class="py-3">
+            <span class="badge rounded-pill px-3"
+                  style="background:rgba(108,63,197,.12);color:var(--primary);font-size:.78rem">
+              {{ t.source_lang|upper }} → {{ t.target_lang|upper }}
+            </span>
+          </td>
+          <td class="py-3" style="font-size:.875rem;color:var(--text-muted)">{{ t.word_count_original }}</td>
+          <td class="py-3" style="font-size:.875rem;color:var(--text-muted)">{{ t.credits_used }} {% trans "pts" %}</td>
+          <td class="py-3" style="font-size:.875rem;color:var(--text-muted)">{{ t.created_at|date:"Y-m-d" }}</td>
+          <td class="py-3">
+            {% if t.status == 'complete' %}
+              <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.78rem">{% trans "Done" %}</span>
+            {% elif t.status == 'failed' %}
+              <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.78rem">{% trans "Failed" %}</span>
+            {% else %}
+              <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.78rem">{% trans "Pending" %}</span>
+            {% endif %}
+          </td>
+          <td class="py-3 pe-4">
+            {% if t.status == 'complete' %}
+            <div class="d-flex gap-2">
+              <a href="{% url 'translator:result' t.pk %}" class="btn btn-sm"
+                 style="color:var(--primary);background:rgba(108,63,197,.08);border:none;font-size:.8rem">{% trans "View" %}</a>
+              <a href="{% url 'translator:download' t.pk 'docx' %}" class="btn btn-sm"
+                 style="color:var(--text-muted);background:var(--surface2);border:none;font-size:.8rem">
+                <i class="fas fa-download me-1"></i>.docx</a>
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5" style="color:var(--text-muted)">
+    <i class="fas fa-language fa-3x mb-3 d-block" style="opacity:.3"></i>
+    <p>{% trans "No translations yet." %}</p>
+    <a href="{% url 'translator:translate' %}" class="btn btn-primary px-4">{% trans "Translate a Document" %}</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

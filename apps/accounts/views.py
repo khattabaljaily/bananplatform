@@ -6,6 +6,7 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import LoginForm, RegisterForm
 from .models import AuditLog
+from apps.credits.utils import get_or_create_credits
 
 
 User = get_user_model()
@@ -81,6 +82,8 @@ def register_view(request):
 		)
 		login(request, user, backend='django.contrib.auth.backends.ModelBackend')
 		log_action(request, user, AuditLog.REGISTER, f'New registration: {email}')
+		credits = get_or_create_credits(user)
+		credits.add(1000, description='عملية شحن', action='recharge')
 		return redirect('core:home')
 
 	return render(request, 'accounts/register.html', {'form': form})

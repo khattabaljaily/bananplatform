@@ -69,7 +69,7 @@
 
   <!-- Result body -->
   <div class="analysis-body p-4 rounded-4" style="background:var(--surface);border:1px solid var(--border)">
-    {{ job.result_text | linebreaks }}
+    {{ result_html|safe }}
   </div>
 
   {% endif %}
@@ -80,8 +80,8 @@
 .analysis-body h1, .analysis-body h2 {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--secondary);
-  border-bottom: 1px solid color-mix(in srgb, var(--secondary) 25%, transparent);
+  color: var(--primary);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
   padding-bottom: .3rem;
   margin-top: 1.4rem;
   margin-bottom: .6rem;
@@ -123,44 +123,4 @@
 .analysis-body tbody tr:nth-child(even) { background: var(--bg); }
 </style>
 
-<!-- Post-process markdown rendered server-side -->
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  var body = document.querySelector('.analysis-body');
-  if (!body) return;
-
-  // Convert **text** bold
-  body.innerHTML = body.innerHTML.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-
-  // Convert ## headings (wrapped in <p> by linebreaks)
-  body.querySelectorAll('p').forEach(function(p) {
-    var t = p.textContent.trim();
-    var m2 = t.match(/^##\s+(.+)$/);
-    var m3 = t.match(/^###\s+(.+)$/);
-    if (m3) { var h = document.createElement('h3'); h.textContent = m3[1]; p.replaceWith(h); }
-    else if (m2) { var h = document.createElement('h2'); h.textContent = m2[1]; p.replaceWith(h); }
-  });
-
-  // Convert - bullet points inside paragraphs
-  body.querySelectorAll('p').forEach(function(p) {
-    var lines = p.innerHTML.split(/<br\s*\/?>/i);
-    var hasItem = lines.some(function(l){ return l.trim().startsWith('- ') || l.trim().startsWith('• '); });
-    if (!hasItem) return;
-    var ul = document.createElement('ul');
-    lines.forEach(function(line) {
-      var t2 = line.trim();
-      if (t2.startsWith('- ') || t2.startsWith('• ')) {
-        var li = document.createElement('li');
-        li.innerHTML = t2.slice(2);
-        ul.appendChild(li);
-      } else if (t2) {
-        var li2 = document.createElement('li');
-        li2.innerHTML = t2;
-        ul.appendChild(li2);
-      }
-    });
-    p.replaceWith(ul);
-  });
-});
-</script>
 {% endblock %}

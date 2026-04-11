@@ -3414,3 +3414,9 @@ msgstr ""
 msgid ""
 "LinkedIn profile imported successfully! Review and complete your resume."
 msgstr ""
+
+msgid "Failed to save. Please try again."
+msgstr ""
+
+msgid "An error occurred. Please try again."
+msgstr ""

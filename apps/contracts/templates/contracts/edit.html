@@ -296,12 +296,73 @@ function fillReview() {
   document.getElementById('rev-date').textContent   = fv('contract_date');
 }
 
-document.getElementById('generateBtn').addEventListener('click', function () {
-  document.getElementById('generateFlag').value = '1';
-  document.getElementById('generateLabel').classList.add('d-none');
-  document.getElementById('generateSpinner').classList.remove('d-none');
-  this.disabled = true;
-  document.getElementById('editForm').submit();
+document.getElementById('generateBtn').addEventListener('click', async function () {
+  var btn    = this;
+  var label   = document.getElementById('generateLabel');
+  var spinner = document.getElementById('generateSpinner');
+  label.classList.add('d-none');
+  spinner.classList.remove('d-none');
+  btn.disabled = true;
+
+  function resetBtn() {
+    label.classList.remove('d-none');
+    spinner.classList.add('d-none');
+    btn.disabled = false;
+  }
+
+  var form     = document.getElementById('editForm');
+  var formData = new FormData(form);
+  formData.set('generate', '0');                     /* save only – no generate flag */
+  var csrf     = formData.get('csrfmiddlewaretoken');
+
+  try {
+    /* ── Step 1: Save form data ── */
+    var saveResp = await fetch(window.location.pathname + window.location.search, {
+      method: 'POST',
+      body: formData,
+    });
+
+    if (!saveResp.ok) {
+      resetBtn();
+      alert('{% trans "Failed to save. Please try again." %}');
+      return;
+    }
+
+    if (!saveResp.redirected) {
+      /* Form validation errors – fall back to normal submit so errors show */
+      resetBtn();
+      document.getElementById('generateFlag').value = '0';
+      form.submit();
+      return;
+    }
+
+    /* ── Step 2: Generate via AJAX ── */
+    var genResp = await fetch('{% url "contracts:generate" contract.pk %}', {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': csrf,
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+    });
+
+    var data = await genResp.json();
+
+    if (data.ok) {
+      window.location.href = '{% url "contracts:preview" contract.pk %}';
+    } else if (data.error_code === 'insufficient_credits') {
+      resetBtn();
+      var credMsg = '{% trans "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)." %}';
+      credMsg = credMsg.replace('%(cost)s', data.cost).replace('%(bal)s', data.balance);
+      alert(credMsg);
+    } else {
+      resetBtn();
+      alert(data.error || '{% trans "Generation failed. Please try again." %}');
+    }
+
+  } catch (err) {
+    resetBtn();
+    alert('{% trans "An error occurred. Please try again." %}');
+  }
 });
 
 goStep(currentStep);

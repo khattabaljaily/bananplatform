@@ -1224,6 +1224,12 @@ msgstr "تم حفظ تفاصيل العقد."
 msgid "Please fill in all required fields first."
 msgstr "يرجى ملء جميع الحقول المطلوبة أولاً."
 
+msgid "Failed to save. Please try again."
+msgstr "فشل الحفظ. يرجى المحاولة مرة أخرى."
+
+msgid "An error occurred. Please try again."
+msgstr "حدث خطأ. يرجى المحاولة مرة أخرى."
+
 #: apps/contracts/views.py:173 apps/contracts/views.py:296
 msgid "Generate the contract first."
 msgstr "ولّد العقد أولاً."

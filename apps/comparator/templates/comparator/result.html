@@ -58,6 +58,7 @@
         <span><i class="fas fa-calendar me-1"></i>{{ job.created_at|date:"Y-m-d H:i" }}</span>
       </div>
       <a href="{% url 'comparator:pdf' job.pk %}" class="btn btn-sm px-3 compare-hero-btn"
+         target="_blank"
          style="background:rgba(108,63,197,.12);border:1px solid rgba(108,63,197,.28);color:var(--primary);font-size:.78rem">
         <i class="fas fa-file-pdf me-1"></i>PDF
       </a>

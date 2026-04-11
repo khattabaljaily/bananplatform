@@ -46,21 +46,6 @@
       </div>
     </div>
 
-    <!-- Output language -->
-    <div class="mb-4">
-      <label class="fw-semibold mb-2 d-block" style="color:var(--text);font-size:.875rem">{% trans "Output Language" %}</label>
-      <div class="d-flex gap-2" style="max-width:220px">
-        <label class="lang-card flex-fill text-center py-2 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s;font-size:.85rem">
-          <input type="radio" name="output_lang" value="ar" class="d-none lang-radio" checked>
-          <div class="fw-semibold" style="color:var(--text)">🇸🇦 AR</div>
-        </label>
-        <label class="lang-card flex-fill text-center py-2 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s;font-size:.85rem">
-          <input type="radio" name="output_lang" value="en" class="d-none lang-radio">
-          <div class="fw-semibold" style="color:var(--text)">🇬🇧 EN</div>
-        </label>
-      </div>
-    </div>
-
     <!-- Error -->
     <div id="errorMsg" class="alert alert-danger d-none py-2 mb-3" role="alert" style="font-size:.875rem">
       <i class="fas fa-circle-xmark me-1"></i><span id="errorText"></span>
@@ -111,10 +96,6 @@
 </div>
 
 <style>
-.lang-card:has(.lang-radio:checked) {
-  border-color: var(--primary) !important;
-  background: rgba(108,63,197,.08);
-}
 #deviceA:focus, #deviceB:focus {
   border-color: var(--primary) !important;
   box-shadow: 0 0 0 3px rgba(108,63,197,.15);
@@ -145,8 +126,6 @@ compareBtn.addEventListener('click', async function () {
 
   var deviceA    = document.getElementById('deviceA').value.trim();
   var deviceB    = document.getElementById('deviceB').value.trim();
-  var outputLang = document.querySelector('.lang-radio:checked').value;
-
   if (!deviceA || !deviceB) {
     showError('{% trans "Please enter both device names." %}');
     return;
@@ -164,7 +143,6 @@ compareBtn.addEventListener('click', async function () {
   var formData = new FormData();
   formData.append('device_a',    deviceA);
   formData.append('device_b',    deviceB);
-  formData.append('output_lang', outputLang);
   formData.append('csrfmiddlewaretoken', _csrf);
 
   try {

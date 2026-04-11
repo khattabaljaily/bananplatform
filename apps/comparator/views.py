@@ -27,7 +27,8 @@ def compare_view(request):
     if request.method == 'POST':
         device_a    = request.POST.get('device_a', '').strip()
         device_b    = request.POST.get('device_b', '').strip()
-        output_lang = request.POST.get('output_lang', 'ar')
+        lang        = request.LANGUAGE_CODE
+        output_lang = lang if lang in ('ar', 'en') else 'ar'
 
         if not device_a or not device_b:
             return JsonResponse({'ok': False, 'error': _('Please enter both device names.')})
@@ -37,9 +38,6 @@ def compare_view(request):
 
         if len(device_a) > 100 or len(device_b) > 100:
             return JsonResponse({'ok': False, 'error': _('Device name is too long.')})
-
-        if output_lang not in ('ar', 'en'):
-            output_lang = 'ar'
 
         # Credits
         from apps.credits.utils import check_and_deduct
@@ -144,5 +142,5 @@ def pdf_view(request, pk):
 
     fname    = f"{job.device_a}_vs_{job.device_b}.pdf".replace(' ', '_')
     response = HttpResponse(pdf, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="{fname}"'
+    response['Content-Disposition'] = f'inline; filename="{fname}"'
     return response

@@ -3,10 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <style>
+@font-face {
+  font-family: 'Cairo';
+  src: url('file://{{ font_dir }}/Cairo-Regular.ttf');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Cairo';
+  src: url('file://{{ font_dir }}/Cairo-Bold.ttf');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Cairo';
+  src: url('file://{{ font_dir }}/Cairo-SemiBold.ttf');
+  font-weight: 600;
+  font-style: normal;
+}
 @page { size: A4 portrait; margin: 1.4cm 1.8cm; }
 * { box-sizing: border-box; }
 body {
-  font-family: Arial, Tahoma, sans-serif;
+  font-family: 'Cairo', Arial, sans-serif;
   font-size: 10pt;
   color: #1a1a1a;
   line-height: 1.65;
@@ -90,7 +108,7 @@ body {
   <div class="pdf-logo">{% if dir == 'rtl' %}منصة إنجاز{% else %}Enjaz Platform{% endif %}</div>
   <div class="pdf-meta">{{ title }} &nbsp;·&nbsp; {{ date }}</div>
 </div>
-<div class="pdf-body">{{ content }}</div>
+<div class="pdf-body">{{ content|safe }}</div>
 <div class="pdf-footer">
   <div>
     {% if dir == 'rtl' %}

@@ -315,7 +315,9 @@ def export_docx(request, pk):
 def delete_contract(request, pk):
     contract = get_object_or_404(Contract, pk=pk, user=request.user)
     contract.delete()
-    messages.success(request, _('Contract deleted.'))
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'ok': True, 'message': _('Deleted successfully.')})
+    messages.success(request, _('Deleted successfully.'))
     return redirect('contracts:dashboard')
 
 

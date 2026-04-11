@@ -19,7 +19,7 @@
     {% if contracts %}
     <div class="row g-3">
       {% for c in contracts %}
-      <div class="col-md-6 col-lg-4">
+      <div class="col-md-6 col-lg-4" id="contract-card-{{ c.pk }}">
         <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
           <div class="card-body d-flex flex-column">
 
@@ -64,6 +64,7 @@
               {% endif %}
               <button type="button" class="btn btn-sm btn-outline-danger py-1 ms-auto"
                 data-delete-url="{% url 'contracts:delete' c.pk %}"
+                data-contract-id="{{ c.pk }}"
                 data-contract-title="{{ c.title|escapejs }}"
                 data-bs-toggle="modal" data-bs-target="#deleteContractModal">
                 <i class="fas fa-trash"></i>
@@ -91,6 +92,10 @@
   </div>
 </section>
 
+{% trans "Deleted successfully." as i18n_deleted %}
+{% trans "Delete failed." as i18n_delete_failed %}
+{% trans "Network error while deleting." as i18n_delete_network_error %}
+
 <!-- Delete confirmation modal -->
 <div class="modal fade" id="deleteContractModal" tabindex="-1" aria-labelledby="deleteContractModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -104,31 +109,64 @@
       </div>
       <div class="modal-footer" style="border-color:var(--border)">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
-        <form id="deleteContractForm" method="post" action="">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-danger">{% trans "Delete" %}</button>
-        </form>
+        <button type="button" id="confirmDeleteContractBtn" class="btn btn-danger">{% trans "Delete" %}</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+(function () {
+  var I18N = {
+    deleted: '{{ i18n_deleted|escapejs }}',
+    deleteFailed: '{{ i18n_delete_failed|escapejs }}',
+    networkError: '{{ i18n_delete_network_error|escapejs }}',
+  };
+  var pendingDelete = null;
   var _deleteModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteContractModal'));
 
   document.getElementById('deleteContractModal').addEventListener('show.bs.modal', function (e) {
-    const btn = e.relatedTarget;
-    document.getElementById('deleteContractForm').action = btn.dataset.deleteUrl;
+    var btn = e.relatedTarget;
+    pendingDelete = {
+      url: btn.dataset.deleteUrl,
+      id: btn.dataset.contractId,
+      csrf: document.querySelector('[name=csrfmiddlewaretoken]').value,
+    };
   });
 
-  document.getElementById('deleteContractForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var form = this;
-    // Hide modal first — Bootstrap removes the backdrop on 'hidden.bs.modal'
-    document.getElementById('deleteContractModal').addEventListener('hidden.bs.modal', function () {
-      form.submit();
-    }, { once: true });
-    _deleteModal.hide();
+  document.getElementById('confirmDeleteContractBtn').addEventListener('click', async function () {
+    if (!pendingDelete) return;
+    var btn = this;
+    var orig = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btn.disabled = true;
+    try {
+      var fd = new FormData();
+      fd.append('csrfmiddlewaretoken', pendingDelete.csrf);
+      var response = await fetch(pendingDelete.url, {
+        method: 'POST',
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+        body: fd,
+        credentials: 'same-origin',
+      });
+      var data = await response.json();
+      _deleteModal.hide();
+      if (!response.ok || !data.ok) {
+        showStatus((data && data.error) || I18N.deleteFailed, true);
+        return;
+      }
+      var card = document.getElementById('contract-card-' + pendingDelete.id);
+      if (card) card.remove();
+      showStatus(data.message || I18N.deleted);
+    } catch (e) {
+      _deleteModal.hide();
+      showStatus(I18N.networkError, true);
+    } finally {
+      btn.innerHTML = orig;
+      btn.disabled = false;
+      pendingDelete = null;
+    }
   });
+}());
 </script>
 {% endblock %}

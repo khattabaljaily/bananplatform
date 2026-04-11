@@ -1,0 +1,54 @@
+from django.conf import settings
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+
+class Summary(models.Model):
+    LENGTH_SHORT    = 'short'
+    LENGTH_MEDIUM   = 'medium'
+    LENGTH_DETAILED = 'detailed'
+    LENGTH_CHOICES  = [
+        (LENGTH_SHORT,    _('Short')),
+        (LENGTH_MEDIUM,   _('Medium')),
+        (LENGTH_DETAILED, _('Detailed')),
+    ]
+
+    LANG_EN = 'en'
+    LANG_AR = 'ar'
+    LANG_CHOICES = [
+        (LANG_EN, _('English')),
+        (LANG_AR, _('Arabic')),
+    ]
+
+    STATUS_PENDING  = 'pending'
+    STATUS_COMPLETE = 'complete'
+    STATUS_FAILED   = 'failed'
+    STATUS_CHOICES  = [
+        (STATUS_PENDING,  _('Pending')),
+        (STATUS_COMPLETE, _('Complete')),
+        (STATUS_FAILED,   _('Failed')),
+    ]
+
+    user              = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='summaries')
+    original_filename = models.CharField(max_length=255)
+    original_text     = models.TextField()
+    summary_text      = models.TextField(blank=True)
+    length            = models.CharField(max_length=10, choices=LENGTH_CHOICES, default=LENGTH_MEDIUM)
+    output_lang       = models.CharField(max_length=2, choices=LANG_CHOICES, default=LANG_AR)
+    status            = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    credits_used      = models.PositiveIntegerField(default=0)
+    created_at        = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.original_filename} ({self.user})'
+
+    @property
+    def word_count_in(self):
+        return len(self.original_text.split())
+
+    @property
+    def word_count_out(self):
+        return len(self.summary_text.split()) if self.summary_text else 0

@@ -3771,6 +3771,99 @@ msgstr "الحد الأقصى 20,000 حرف"
 msgid "Pasted Text"
 msgstr "نص ملصوق"
 
+#: apps/summarizer/templates/summarizer/summarize.html
+#: apps/core/templates/core/home.html
+msgid "Document Summarizer"
+msgstr "ملخص المستندات"
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Summarize .docx and .pdf files or any text using AI."
+msgstr "لخّص ملفات .docx و .pdf أو أي نص باستخدام الذكاء الاصطناعي."
+
+#: apps/core/templates/core/home.html
+msgid "Summarize long .docx and .pdf documents or any text into concise points using AI."
+msgstr "لخّص المستندات الطويلة أو أي نص إلى نقاط موجزة باستخدام الذكاء الاصطناعي."
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Summary Length"
+msgstr "طول الملخص"
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Short"
+msgstr "قصير"
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Medium"
+msgstr "متوسط"
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Detailed"
+msgstr "تفصيلي"
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Output Language"
+msgstr "لغة الملخص"
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Summarize"
+msgstr "تلخيص"
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Summarizing with AI..."
+msgstr "جارٍ التلخيص بالذكاء الاصطناعي..."
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Recent Summaries"
+msgstr "الملخصات الأخيرة"
+
+#: apps/summarizer/templates/summarizer/summarize.html
+msgid "Summarization failed. Please try again."
+msgstr "فشل التلخيص. يرجى المحاولة مرة أخرى."
+
+#: apps/summarizer/templates/summarizer/result.html
+msgid "Summary Result"
+msgstr "نتيجة الملخص"
+
+#: apps/summarizer/templates/summarizer/result.html
+msgid "Summarize Another"
+msgstr "تلخيص مستند آخر"
+
+#: apps/summarizer/templates/summarizer/result.html
+msgid "Output"
+msgstr "اللغة"
+
+#: apps/summarizer/templates/summarizer/result.html
+msgid "Summary"
+msgstr "الملخص"
+
+#: apps/summarizer/templates/summarizer/result.html
+msgid "Summary is still processing..."
+msgstr "لا يزال الملخص قيد المعالجة..."
+
+#: apps/summarizer/templates/summarizer/history.html
+msgid "Summary History"
+msgstr "سجل الملخصات"
+
+#: apps/summarizer/templates/summarizer/history.html
+msgid "Summarize New"
+msgstr "تلخيص جديد"
+
+#: apps/summarizer/templates/summarizer/history.html
+msgid "Length"
+msgstr "الطول"
+
+#: apps/summarizer/templates/summarizer/history.html
+msgid "No summaries yet."
+msgstr "لا توجد ملخصات بعد."
+
+#: apps/summarizer/templates/summarizer/history.html
+msgid "Summarize a Document"
+msgstr "تلخيص مستند"
+
+#: apps/summarizer/views.py
+msgid "Please enter text to summarize."
+msgstr "يرجى إدخال النص المراد تلخيصه."
+
 #~ msgid "Contract deleted."
 #~ msgstr "تم حذف العقد."
 

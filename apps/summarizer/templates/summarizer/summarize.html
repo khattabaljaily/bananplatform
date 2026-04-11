@@ -1,0 +1,298 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "Document Summarizer" %}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:700px">
+
+  <!-- Header -->
+  <div class="mb-4">
+    <h4 class="fw-bold mb-1" style="color:var(--text)">
+      <i class="fas fa-file-lines me-2" style="color:var(--primary)"></i>{% trans "Document Summarizer" %}
+    </h4>
+    <p style="color:var(--text-muted);font-size:.9rem">{% trans "Summarize .docx and .pdf files or any text using AI." %}</p>
+  </div>
+
+  <!-- Credits notice -->
+  <div class="p-3 mb-4 rounded-3 d-flex align-items-center gap-2"
+       style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
+    <i class="fas fa-coins" style="color:var(--primary)"></i>
+    <span style="color:var(--text)">
+      {% trans "This service costs" %} <strong>20 {% trans "pts" %}</strong>.
+      {% trans "Your balance:" %} <strong>{{ user_credits.balance }} {% trans "pts" %}</strong>
+    </span>
+  </div>
+
+  <!-- Main card -->
+  <div class="p-4 mb-4" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
+
+    <!-- Summary options -->
+    <div class="row g-3 mb-4">
+
+      <!-- Length -->
+      <div class="col-sm-7">
+        <label class="fw-semibold mb-2 d-block" style="color:var(--text);font-size:.875rem">{% trans "Summary Length" %}</label>
+        <div class="d-flex gap-2">
+          {% for val, lbl in length_choices %}
+          <label class="len-card flex-fill text-center py-2 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s;font-size:.8rem">
+            <input type="radio" name="length" value="{{ val }}" class="d-none len-radio" {% if val == 'medium' %}checked{% endif %}>
+            <div class="fw-semibold" style="color:var(--text)">{{ lbl }}</div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Output language -->
+      <div class="col-sm-5">
+        <label class="fw-semibold mb-2 d-block" style="color:var(--text);font-size:.875rem">{% trans "Output Language" %}</label>
+        <div class="d-flex gap-2">
+          <label class="lang-card flex-fill text-center py-2 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s;font-size:.85rem">
+            <input type="radio" name="output_lang" value="ar" class="d-none lang-radio" checked>
+            <div class="fw-semibold" style="color:var(--text)">🇸🇦 AR</div>
+          </label>
+          <label class="lang-card flex-fill text-center py-2 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s;font-size:.85rem">
+            <input type="radio" name="output_lang" value="en" class="d-none lang-radio">
+            <div class="fw-semibold" style="color:var(--text)">🇬🇧 EN</div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input type tabs -->
+    <div class="d-flex gap-2 mb-3">
+      <button type="button" id="tabFile" class="tab-btn flex-fill py-2 rounded-3 fw-semibold"
+              style="border:2px solid var(--primary);background:rgba(108,63,197,.1);color:var(--primary);font-size:.875rem;transition:.2s">
+        <i class="fas fa-file-arrow-up me-1"></i>{% trans "Upload File" %}
+      </button>
+      <button type="button" id="tabPaste" class="tab-btn flex-fill py-2 rounded-3 fw-semibold"
+              style="border:2px solid var(--border);background:transparent;color:var(--text-muted);font-size:.875rem;transition:.2s">
+        <i class="fas fa-paste me-1"></i>{% trans "Paste Text" %}
+      </button>
+    </div>
+
+    <!-- File upload panel -->
+    <div id="panelFile">
+      <div id="dropZone"
+           class="rounded-3 d-flex flex-column align-items-center justify-content-center text-center p-5 mb-3"
+           style="border:2px dashed var(--border);cursor:pointer;transition:border-color .2s;min-height:150px"
+           onclick="document.getElementById('fileInput').click()">
+        <i class="fas fa-file-arrow-up fa-2x mb-2" style="color:var(--primary);opacity:.7"></i>
+        <div class="fw-semibold mb-1" style="color:var(--text)">{% trans "Click to upload or drag & drop" %}</div>
+        <div style="color:var(--text-muted);font-size:.8rem">{% trans ".docx or .pdf — max 5 MB" %}</div>
+        <div id="fileNameDisplay" class="mt-2 d-none">
+          <span class="badge rounded-pill px-3 py-2" style="background:rgba(108,63,197,.15);color:var(--primary);font-size:.8rem">
+            <i class="fas fa-paperclip me-1"></i><span id="fileNameText"></span>
+          </span>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept=".docx,.pdf" class="d-none">
+    </div><!-- /panelFile -->
+
+    <!-- Paste text panel -->
+    <div id="panelPaste" class="d-none mb-3">
+      <textarea id="pasteText" rows="8" class="form-control"
+                placeholder="{% trans "Paste your text here..." %}"
+                style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:12px;resize:vertical;font-size:.9rem;line-height:1.7"></textarea>
+      <div class="d-flex justify-content-between mt-1" style="font-size:.775rem;color:var(--text-muted)">
+        <span>{% trans "Max 20,000 characters" %}</span>
+        <span id="charCount">0 / 20000</span>
+      </div>
+    </div>
+
+    <!-- Error message -->
+    <div id="errorMsg" class="alert alert-danger d-none py-2 mb-3" role="alert" style="font-size:.875rem">
+      <i class="fas fa-circle-xmark me-1"></i><span id="errorText"></span>
+    </div>
+
+    <!-- Summarize button -->
+    <button id="summarizeBtn" class="btn btn-primary w-100 py-2 fw-semibold">
+      <span id="btnLabel"><i class="fas fa-file-lines me-2"></i>{% trans "Summarize" %}</span>
+      <span id="btnSpinner" class="d-none"><span class="spinner-border spinner-border-sm me-2"></span><span id="btnStatusText">{% trans "Uploading..." %}</span></span>
+    </button>
+
+  </div>
+
+  <!-- Recent summaries -->
+  {% if recent %}
+  <div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0" style="color:var(--text)">{% trans "Recent Summaries" %}</h6>
+      <a href="{% url 'summarizer:history' %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View All" %} →</a>
+    </div>
+    {% for s in recent %}
+    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between"
+         style="background:var(--surface);border:1px solid var(--border)">
+      <div>
+        <i class="fas fa-file-{% if s.original_filename == 'pasted_text.txt' %}lines text-info{% elif s.original_filename|lower|slice:'-3:' == 'pdf' %}pdf text-danger{% else %}word text-primary{% endif %} me-2"></i>
+        <span style="color:var(--text);font-size:.875rem">
+          {% if s.original_filename == 'pasted_text.txt' %}{% trans "Pasted Text" %}{% else %}{{ s.original_filename }}{% endif %}
+        </span>
+        <span class="ms-2" style="color:var(--text-muted);font-size:.8rem">{{ s.output_lang|upper }}</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% if s.status == 'complete' %}
+          <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
+          <a href="{% url 'summarizer:result' s.pk %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>
+        {% elif s.status == 'failed' %}
+          <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.75rem">{% trans "Failed" %}</span>
+        {% else %}
+          <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.75rem">{% trans "Pending" %}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+.len-card:has(.len-radio:checked),
+.lang-card:has(.lang-radio:checked) {
+  border-color: var(--primary) !important;
+  background: rgba(108,63,197,.08);
+}
+#dropZone:hover, #dropZone.dragover { border-color: var(--primary) !important; }
+#pasteText:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(108,63,197,.15);
+  outline: none;
+}
+.tab-btn:hover { opacity: .85; }
+</style>
+
+<script>
+var _csrf      = '{{ csrf_token }}';
+var activeTab  = 'file';
+
+/* ── Tabs ── */
+var tabFile    = document.getElementById('tabFile');
+var tabPaste   = document.getElementById('tabPaste');
+var panelFile  = document.getElementById('panelFile');
+var panelPaste = document.getElementById('panelPaste');
+
+function switchTab(tab) {
+  activeTab = tab;
+  if (tab === 'file') {
+    tabFile.style.cssText  = 'border:2px solid var(--primary);background:rgba(108,63,197,.1);color:var(--primary);font-size:.875rem;transition:.2s';
+    tabPaste.style.cssText = 'border:2px solid var(--border);background:transparent;color:var(--text-muted);font-size:.875rem;transition:.2s';
+    panelFile.classList.remove('d-none');
+    panelPaste.classList.add('d-none');
+  } else {
+    tabPaste.style.cssText = 'border:2px solid var(--primary);background:rgba(108,63,197,.1);color:var(--primary);font-size:.875rem;transition:.2s';
+    tabFile.style.cssText  = 'border:2px solid var(--border);background:transparent;color:var(--text-muted);font-size:.875rem;transition:.2s';
+    panelPaste.classList.remove('d-none');
+    panelFile.classList.add('d-none');
+  }
+}
+tabFile.addEventListener('click', function(){ switchTab('file'); });
+tabPaste.addEventListener('click', function(){ switchTab('paste'); });
+
+/* ── File input ── */
+var fileInput   = document.getElementById('fileInput');
+var dropZone    = document.getElementById('dropZone');
+var fileDisplay = document.getElementById('fileNameDisplay');
+var fileText    = document.getElementById('fileNameText');
+
+fileInput.addEventListener('change', function(){ if (this.files[0]) showFile(this.files[0]); });
+dropZone.addEventListener('dragover',  function(e){ e.preventDefault(); this.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', function(){ this.classList.remove('dragover'); });
+dropZone.addEventListener('drop', function(e){
+  e.preventDefault(); this.classList.remove('dragover');
+  var f = e.dataTransfer.files[0];
+  if (f) { fileInput.files = e.dataTransfer.files; showFile(f); }
+});
+function showFile(f) { fileText.textContent = f.name; fileDisplay.classList.remove('d-none'); }
+
+/* ── Char counter ── */
+var pasteTextArea = document.getElementById('pasteText');
+var charCount     = document.getElementById('charCount');
+pasteTextArea.addEventListener('input', function(){
+  var len = this.value.length;
+  charCount.textContent = len + ' / 20000';
+  charCount.style.color = len > 18000 ? '#ef4444' : 'var(--text-muted)';
+});
+
+/* ── Summarize ── */
+var summarizeBtn  = document.getElementById('summarizeBtn');
+var btnLabel      = document.getElementById('btnLabel');
+var btnSpinner    = document.getElementById('btnSpinner');
+var btnStatusText = document.getElementById('btnStatusText');
+var errorMsg      = document.getElementById('errorMsg');
+var errorText     = document.getElementById('errorText');
+
+function showError(msg) {
+  errorText.textContent = msg;
+  errorMsg.classList.remove('d-none');
+  btnLabel.classList.remove('d-none');
+  btnSpinner.classList.add('d-none');
+  summarizeBtn.disabled = false;
+}
+function setStatus(msg) { btnStatusText.textContent = msg; }
+
+summarizeBtn.addEventListener('click', async function(){
+  errorMsg.classList.add('d-none');
+
+  var length     = document.querySelector('.len-radio:checked').value;
+  var outputLang = document.querySelector('.lang-radio:checked').value;
+
+  var formData = new FormData();
+  formData.append('length',      length);
+  formData.append('output_lang', outputLang);
+  formData.append('csrfmiddlewaretoken', _csrf);
+
+  if (activeTab === 'paste') {
+    var txt = pasteTextArea.value.trim();
+    if (!txt) { showError('{% trans "Please enter text to summarize." %}'); return; }
+    formData.append('input_type', 'paste');
+    formData.append('paste_text', txt);
+    setStatus('{% trans "Uploading..." %}');
+  } else {
+    if (!fileInput.files[0]) { showError('{% trans "Please select a file." %}'); return; }
+    formData.append('input_type', 'file');
+    formData.append('document', fileInput.files[0]);
+    setStatus('{% trans "Uploading file..." %}');
+  }
+
+  btnLabel.classList.add('d-none');
+  btnSpinner.classList.remove('d-none');
+  summarizeBtn.disabled = true;
+
+  try {
+    var r1 = await fetch('{% url "summarizer:summarize" %}', { method: 'POST', body: formData });
+    var d1 = await r1.json();
+
+    if (!d1.ok) {
+      if (d1.error_code === 'insufficient_credits') {
+        showError('{% trans "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)." %}'
+          .replace('%(cost)s', d1.cost).replace('%(bal)s', d1.balance));
+      } else {
+        showError(d1.error || '{% trans "An error occurred. Please try again." %}');
+      }
+      return;
+    }
+
+    setStatus('{% trans "Summarizing with AI..." %}');
+
+    var r2 = await fetch(d1.do_url, {
+      method: 'POST',
+      headers: {'X-CSRFToken': _csrf, 'X-Requested-With': 'XMLHttpRequest'},
+    });
+    var d2 = await r2.json();
+
+    if (d2.ok) {
+      window.location.href = d1.result_url;
+    } else {
+      showError(d2.error || '{% trans "Summarization failed. Please try again." %}');
+    }
+
+  } catch(err) {
+    showError('{% trans "An error occurred. Please try again." %}');
+    btnLabel.classList.remove('d-none');
+    btnSpinner.classList.add('d-none');
+    summarizeBtn.disabled = false;
+  }
+});
+</script>
+{% endblock %}

@@ -49,6 +49,18 @@
           </div>
         </a>
       </div>
+
+      <div class="col-md-6 col-lg-4">
+        <a href="{% url 'summarizer:summarize' %}" class="text-decoration-none">
+          <div class="p-4 h-100" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;transition:border-color .2s,transform .2s" onmouseover="this.style.borderColor='var(--primary)';this.style.transform='translateY(-3px)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
+            <div style="width:48px;height:48px;background:rgba(34,197,94,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem">
+              <i class="fas fa-file-lines fa-lg" style="color:#22c55e"></i>
+            </div>
+            <h6 class="fw-bold mb-1" style="color:var(--text)">{% trans "Document Summarizer" %}</h6>
+            <p style="color:var(--text-muted);font-size:.875rem;margin:0">{% trans "Summarize long .docx and .pdf documents or any text into concise points using AI." %}</p>
+          </div>
+        </a>
+      </div>
   </div>
 </section>
 {% endblock %}

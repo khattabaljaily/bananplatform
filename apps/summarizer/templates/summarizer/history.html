@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Summary History" %}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:900px">
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold mb-0" style="color:var(--text)">
+      <i class="fas fa-clock-rotate-left me-2" style="color:var(--primary)"></i>{% trans "Summary History" %}
+    </h4>
+    <a href="{% url 'summarizer:summarize' %}" class="btn btn-primary btn-sm px-3">
+      <i class="fas fa-plus me-1"></i>{% trans "Summarize New" %}
+    </a>
+  </div>
+
+  {% if summaries %}
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+    <table class="table mb-0" style="color:var(--text)">
+      <thead style="background:rgba(108,63,197,.06);font-size:.8rem;color:var(--text-muted)">
+        <tr>
+          <th class="px-4 py-3">{% trans "File" %}</th>
+          <th class="py-3">{% trans "Length" %}</th>
+          <th class="py-3">{% trans "Language" %}</th>
+          <th class="py-3">{% trans "Words" %}</th>
+          <th class="py-3">{% trans "Date" %}</th>
+          <th class="py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in summaries %}
+        <tr style="border-top:1px solid var(--border)">
+          <td class="px-4 py-3">
+            <i class="fas fa-file-{% if s.original_filename == 'pasted_text.txt' %}lines" style="color:#06b6d4{% elif s.original_filename|lower|slice:'-3:' == 'pdf' %}pdf" style="color:#ef4444{% else %}word" style="color:#3b82f6{% endif %} me-2"></i>
+            <span style="font-size:.875rem">{% if s.original_filename == 'pasted_text.txt' %}{% trans "Pasted Text" %}{% else %}{{ s.original_filename }}{% endif %}</span>
+          </td>
+          <td class="py-3">
+            <span class="badge rounded-pill px-3"
+                  style="background:rgba(108,63,197,.12);color:var(--primary);font-size:.78rem">
+              {% if s.length == 'short' %}{% trans "Short" %}{% elif s.length == 'medium' %}{% trans "Medium" %}{% else %}{% trans "Detailed" %}{% endif %}
+            </span>
+          </td>
+          <td class="py-3" style="font-size:.875rem">{{ s.output_lang|upper }}</td>
+          <td class="py-3" style="font-size:.875rem;color:var(--text-muted)">
+            {{ s.word_count_in }} → {{ s.word_count_out }}
+          </td>
+          <td class="py-3" style="font-size:.8rem;color:var(--text-muted)">{{ s.created_at|date:"Y-m-d" }}</td>
+          <td class="py-3">
+            {% if s.status == 'complete' %}
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
+                <a href="{% url 'summarizer:result' s.pk %}" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>
+                <a href="{% url 'summarizer:download' s.pk 'docx' %}" style="color:var(--text-muted);font-size:.8rem"><i class="fas fa-download"></i></a>
+              </div>
+            {% elif s.status == 'failed' %}
+              <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.75rem">{% trans "Failed" %}</span>
+            {% else %}
+              <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.75rem">{% trans "Pending" %}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5" style="color:var(--text-muted)">
+    <i class="fas fa-file-lines fa-3x mb-3 opacity-25"></i>
+    <p>{% trans "No summaries yet." %}</p>
+    <a href="{% url 'summarizer:summarize' %}" class="btn btn-primary px-4">{% trans "Summarize a Document" %}</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

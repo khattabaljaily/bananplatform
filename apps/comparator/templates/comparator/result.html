@@ -72,7 +72,7 @@
                 text-align:{% if job.output_lang == 'ar' %}right{% else %}left{% endif %}">
     </div>
 
-    <script id="rawResult" type="text/plain">{{ job.result_text|escapejs }}</script>
+    {{ job.result_text|json_script:"rawResult" }}
   </div>
   {% endif %}
 
@@ -239,7 +239,8 @@
   var pdf = document.getElementById('pdfBody');
   if (!raw || !out) return;
   marked.setOptions({ breaks: true, gfm: true });
-  var html = marked.parse(raw.textContent);
+  var text = JSON.parse(raw.textContent);
+  var html = marked.parse(text);
   out.innerHTML = html;
   if (pdf) pdf.innerHTML = html;
 })();

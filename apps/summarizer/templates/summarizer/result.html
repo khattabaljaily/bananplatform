@@ -87,7 +87,7 @@
     </div>
 
     <!-- Hidden raw text for marked.js -->
-    <script id="rawSummary" type="text/plain">{{ job.summary_text|escapejs }}</script>
+    {{ job.summary_text|json_script:"rawSummary" }}
 
   </div>
   {% endif %}
@@ -243,7 +243,8 @@
   var out = document.getElementById('summaryRendered');
   if (!raw || !out) return;
   marked.setOptions({ breaks: true, gfm: true });
-  var html = marked.parse(raw.textContent);
+  var text = JSON.parse(raw.textContent);
+  var html = marked.parse(text);
   out.innerHTML = html;
   // also populate the hidden PDF body
   var pdfBody = document.getElementById('pdfBody');

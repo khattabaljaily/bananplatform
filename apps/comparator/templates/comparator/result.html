@@ -22,7 +22,7 @@
   {% if job.status == 'complete' and job.result_text %}
 
   <!-- Hero card -->
-  <div class="mb-4 p-4 rounded-4 d-flex align-items-center gap-4"
+  <div class="mb-4 p-4 rounded-4 d-flex align-items-center gap-4 compare-hero"
        style="background:linear-gradient(135deg,rgba(108,63,197,.1) 0%,rgba(245,158,11,.07) 100%);border:1px solid rgba(108,63,197,.25)">
     <div style="width:52px;height:52px;min-width:52px;background:rgba(108,63,197,.15);border-radius:14px;display:flex;align-items:center;justify-content:center">
       <i class="fas fa-scale-balanced fa-lg" style="color:var(--primary)"></i>
@@ -39,7 +39,7 @@
         <span><i class="fas fa-calendar me-1"></i>{{ job.created_at|date:"Y-m-d H:i" }}</span>
       </div>
     </div>
-    <a href="{% url 'comparator:pdf' job.pk %}" class="btn btn-sm px-3 flex-shrink-0"
+    <a href="{% url 'comparator:pdf' job.pk %}" class="btn btn-sm px-3 flex-shrink-0 compare-hero-btn"
        style="background:rgba(108,63,197,.12);border:1px solid rgba(108,63,197,.3);color:var(--primary);white-space:nowrap;font-size:.8rem">
       <i class="fas fa-file-pdf me-1"></i>PDF
     </a>
@@ -154,6 +154,12 @@
 }
 .comparison-body tbody tr:hover {
   background: rgba(108,63,197,.06);
+}
+
+/* Mobile: hero card layout */
+@media (max-width: 576px) {
+  .compare-hero { flex-wrap: wrap; row-gap: .5rem !important; }
+  .compare-hero-btn { width: 100%; text-align: center; justify-content: center; }
 }
 
 /* Mobile: card layout for tables */

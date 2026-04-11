@@ -22,6 +22,7 @@ SERVICE_COST_DEFAULTS = {
     'translate':           (_('Translate Resume'),           30),
     'upload_cv':           (_('Upload & Parse CV'),          10),
     'generate_contract':   (_('Generate Contract'),          20),
+    'cv_analyze':          (_('CV Analysis'),                15),
 }
 
 

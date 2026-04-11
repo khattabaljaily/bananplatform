@@ -1,0 +1,166 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "CV Analysis Result" %}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:820px">
+
+  <!-- Back nav -->
+  <a href="{% url 'cv_analyzer:analyze' %}" class="btn btn-sm mb-4 d-inline-flex align-items-center gap-2"
+     style="color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:.825rem">
+    <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %}"></i>
+    {% trans "Analyze Another" %}
+  </a>
+
+  {% if job.status == 'failed' %}
+  <div class="alert alert-danger"><i class="fas fa-circle-xmark me-2"></i>{% trans "Analysis failed. Please try again." %}</div>
+  {% elif job.status == 'pending' %}
+  <div class="alert alert-warning"><i class="fas fa-clock me-2"></i>{% trans "Analysis is still processing..." %}</div>
+  {% endif %}
+
+  {% if job.status == 'complete' and job.result_text %}
+
+  <!-- Hero card -->
+  <div class="mb-4 p-4 rounded-4" style="background:linear-gradient(135deg,rgba(239,68,68,.1) 0%,rgba(108,63,197,.07) 100%);border:1px solid rgba(239,68,68,.22)">
+    <div class="d-flex align-items-center gap-4 flex-wrap">
+
+      <!-- Score circle -->
+      <div class="text-center" style="min-width:80px">
+        <div style="width:80px;height:80px;border-radius:50%;background:rgba(239,68,68,.15);border:3px solid #ef4444;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-size:1.5rem;font-weight:800;color:#ef4444;line-height:1">{{ score }}</div>
+          <div style="font-size:.65rem;color:var(--text-muted);line-height:1">/10</div>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="flex-fill" style="min-width:0">
+        <div class="fw-bold mb-1 text-truncate" style="color:var(--text);font-size:1.05rem">
+          {% if job.original_filename == 'pasted_cv.txt' %}{% trans "Pasted CV" %}{% else %}{{ job.original_filename }}{% endif %}
+        </div>
+        {% if job.job_title %}
+        <div class="mb-2" style="color:#ef4444;font-size:.875rem;font-weight:600">
+          <i class="fas fa-briefcase me-1"></i>{{ job.job_title }}
+        </div>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-3" style="font-size:.8rem;color:var(--text-muted)">
+          <span><i class="fas fa-globe me-1"></i>{{ job.output_lang|upper }}</span>
+          <span><i class="fas fa-coins me-1"></i>{{ job.credits_used }} {% trans "pts" %}</span>
+          <span><i class="fas fa-calendar me-1"></i>{{ job.created_at|date:"Y-m-d H:i" }}</span>
+        </div>
+      </div>
+
+      <!-- PDF button -->
+      <a href="{% url 'cv_analyzer:pdf' job.pk %}" class="btn btn-sm px-3"
+         target="_blank"
+         style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.28);color:#ef4444;font-size:.78rem;white-space:nowrap">
+        <i class="fas fa-file-pdf me-1"></i>PDF
+      </a>
+
+    </div>
+  </div>
+
+  <!-- AI disclaimer -->
+  <div class="mb-4 px-4 py-3 rounded-3 d-flex align-items-start gap-3"
+       style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);font-size:.82rem;color:var(--text-muted)">
+    <i class="fas fa-triangle-exclamation mt-1" style="color:#f59e0b;flex-shrink:0"></i>
+    <span>{% trans "This analysis is AI-generated and may not be 100% accurate. Use it as a guide, not a final verdict." %}</span>
+  </div>
+
+  <!-- Result body -->
+  <div class="analysis-body p-4 rounded-4" style="background:var(--surface);border:1px solid var(--border)">
+    {{ job.result_text | linebreaks }}
+  </div>
+
+  {% endif %}
+</div>
+
+<style>
+.analysis-body { line-height: 1.8; }
+.analysis-body h1, .analysis-body h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--secondary);
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary) 25%, transparent);
+  padding-bottom: .3rem;
+  margin-top: 1.4rem;
+  margin-bottom: .6rem;
+}
+.analysis-body h2:first-child { margin-top: 0; }
+.analysis-body h3 {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 1rem;
+  margin-bottom: .3rem;
+}
+.analysis-body p { margin-bottom: .5rem; color: var(--text); }
+.analysis-body ul, .analysis-body ol {
+  padding-inline-start: 1.3em;
+  margin-bottom: .6rem;
+}
+.analysis-body li { margin-bottom: .2rem; color: var(--text); }
+.analysis-body strong { color: var(--text); font-weight: 700; }
+.analysis-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: .8rem 0;
+  font-size: .875rem;
+}
+.analysis-body th {
+  background: rgba(239,68,68,.08);
+  color: #ef4444;
+  font-weight: 700;
+  padding: .4rem .7rem;
+  border: 1px solid rgba(239,68,68,.2);
+  text-align: start;
+}
+.analysis-body td {
+  padding: .35rem .7rem;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+.analysis-body tbody tr:nth-child(even) { background: var(--bg); }
+</style>
+
+<!-- Post-process markdown rendered server-side -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var body = document.querySelector('.analysis-body');
+  if (!body) return;
+
+  // Convert **text** bold
+  body.innerHTML = body.innerHTML.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+  // Convert ## headings (wrapped in <p> by linebreaks)
+  body.querySelectorAll('p').forEach(function(p) {
+    var t = p.textContent.trim();
+    var m2 = t.match(/^##\s+(.+)$/);
+    var m3 = t.match(/^###\s+(.+)$/);
+    if (m3) { var h = document.createElement('h3'); h.textContent = m3[1]; p.replaceWith(h); }
+    else if (m2) { var h = document.createElement('h2'); h.textContent = m2[1]; p.replaceWith(h); }
+  });
+
+  // Convert - bullet points inside paragraphs
+  body.querySelectorAll('p').forEach(function(p) {
+    var lines = p.innerHTML.split(/<br\s*\/?>/i);
+    var hasItem = lines.some(function(l){ return l.trim().startsWith('- ') || l.trim().startsWith('• '); });
+    if (!hasItem) return;
+    var ul = document.createElement('ul');
+    lines.forEach(function(line) {
+      var t2 = line.trim();
+      if (t2.startsWith('- ') || t2.startsWith('• ')) {
+        var li = document.createElement('li');
+        li.innerHTML = t2.slice(2);
+        ul.appendChild(li);
+      } else if (t2) {
+        var li2 = document.createElement('li');
+        li2.innerHTML = t2;
+        ul.appendChild(li2);
+      }
+    });
+    p.replaceWith(ul);
+  });
+});
+</script>
+{% endblock %}

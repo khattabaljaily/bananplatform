@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     'apps.translator',
     'apps.summarizer',
     'apps.comparator',
+    'apps.cv_analyzer',
 ]
 
 MIDDLEWARE = [

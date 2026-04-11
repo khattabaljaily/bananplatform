@@ -1,0 +1,237 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "CV Analyzer" %}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:660px">
+
+  <!-- Header -->
+  <div class="mb-4">
+    <h4 class="fw-bold mb-1" style="color:var(--text)">
+      <i class="fas fa-magnifying-glass-chart me-2" style="color:#ef4444"></i>{% trans "CV Analyzer" %}
+    </h4>
+    <p style="color:var(--text-muted);font-size:.9rem">{% trans "Upload your CV and get an AI-powered analysis with strengths, weaknesses, and actionable tips." %}</p>
+  </div>
+
+  <!-- Credits notice -->
+  <div class="p-3 mb-4 rounded-3 d-flex align-items-center gap-2"
+       style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);font-size:.875rem">
+    <i class="fas fa-coins" style="color:#ef4444"></i>
+    <span style="color:var(--text)">
+      {% trans "This service costs" %} <strong>15 {% trans "pts" %}</strong>.
+      {% trans "Your balance:" %} <strong>{{ user_credits.balance }} {% trans "pts" %}</strong>
+    </span>
+  </div>
+
+  <!-- Main card -->
+  <div class="p-4 mb-4" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
+
+    <!-- File upload area -->
+    <div class="mb-3">
+      <label class="fw-semibold d-block mb-2" style="color:var(--text);font-size:.875rem">
+        {% trans "Upload CV" %} <span style="color:var(--text-muted);font-weight:400">(PDF {% trans "or" %} DOCX)</span>
+      </label>
+      <div id="dropZone" class="text-center py-4 rounded-3"
+           style="border:2px dashed var(--border);cursor:pointer;transition:.2s;background:var(--bg)">
+        <i class="fas fa-cloud-arrow-up fa-2x mb-2" style="color:var(--text-muted)"></i>
+        <div style="color:var(--text-muted);font-size:.875rem" id="dropLabel">
+          {% trans "Drop file here or" %} <span style="color:#ef4444;font-weight:600">{% trans "click to browse" %}</span>
+        </div>
+        <input type="file" id="cvFile" accept=".pdf,.docx,.doc" class="d-none">
+      </div>
+    </div>
+
+    <!-- OR divider -->
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+      <span style="color:var(--text-muted);font-size:.8rem">{% trans "OR" %}</span>
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+    </div>
+
+    <!-- Paste area -->
+    <div class="mb-4">
+      <label class="fw-semibold d-block mb-2" style="color:var(--text);font-size:.875rem">{% trans "Paste CV Text" %}</label>
+      <textarea id="pastedText" class="form-control" rows="5" maxlength="20000"
+                placeholder="{% trans "Paste your CV content here..." %}"
+                style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px;resize:vertical;font-size:.875rem"></textarea>
+    </div>
+
+    <!-- Job title -->
+    <div class="mb-4">
+      <label class="fw-semibold d-block mb-2" style="color:var(--text);font-size:.875rem">
+        {% trans "Target Job Title" %} <span style="color:var(--text-muted);font-weight:400">({% trans "optional" %})</span>
+      </label>
+      <input id="jobTitle" type="text" class="form-control" maxlength="200"
+             placeholder="{% trans "e.g. Software Engineer, Marketing Manager" %}"
+             style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px">
+    </div>
+
+    <!-- Error -->
+    <div id="errorMsg" class="alert alert-danger d-none py-2 mb-3" role="alert" style="font-size:.875rem">
+      <i class="fas fa-circle-xmark me-1"></i><span id="errorText"></span>
+    </div>
+
+    <!-- Analyze button -->
+    <button id="analyzeBtn" class="btn w-100 py-2 fw-semibold"
+            style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border:none;border-radius:10px">
+      <span id="btnLabel"><i class="fas fa-magnifying-glass-chart me-2"></i>{% trans "Analyze CV" %}</span>
+      <span id="btnSpinner" class="d-none">
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        <span id="btnStatusText">{% trans "Analyzing..." %}</span>
+      </span>
+    </button>
+
+  </div>
+
+  <!-- Recent analyses -->
+  {% if recent %}
+  <div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0" style="color:var(--text)">{% trans "Recent Analyses" %}</h6>
+      <a href="{% url 'cv_analyzer:history' %}" class="btn btn-sm" style="color:#ef4444;font-size:.8rem">{% trans "View All" %} →</a>
+    </div>
+    {% for a in recent %}
+    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between"
+         style="background:var(--surface);border:1px solid var(--border)">
+      <div>
+        <i class="fas fa-file-user me-2" style="color:#ef4444;opacity:.7"></i>
+        <span style="color:var(--text);font-size:.875rem">
+          {% if a.original_filename == 'pasted_cv.txt' %}{% trans "Pasted CV" %}{% else %}{{ a.original_filename }}{% endif %}
+        </span>
+        {% if a.job_title %}
+          <span class="mx-1" style="color:var(--text-muted)">·</span>
+          <span style="color:var(--text-muted);font-size:.8rem">{{ a.job_title }}</span>
+        {% endif %}
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% if a.status == 'complete' %}
+          <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
+          <a href="{% url 'cv_analyzer:result' a.pk %}" class="btn btn-sm" style="color:#ef4444;font-size:.8rem">{% trans "View" %}</a>
+        {% elif a.status == 'failed' %}
+          <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.75rem">{% trans "Failed" %}</span>
+        {% else %}
+          <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.75rem">{% trans "Pending" %}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+#dropZone:hover, #dropZone.drag-over {
+  border-color: #ef4444 !important;
+  background: rgba(239,68,68,.04) !important;
+}
+#jobTitle:focus, #pastedText:focus {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239,68,68,.15);
+  outline: none;
+}
+</style>
+
+<script>
+var _csrf     = '{{ csrf_token }}';
+var dropZone  = document.getElementById('dropZone');
+var dropLabel = document.getElementById('dropLabel');
+var cvFile    = document.getElementById('cvFile');
+var analyzeBtn    = document.getElementById('analyzeBtn');
+var btnLabel      = document.getElementById('btnLabel');
+var btnSpinner    = document.getElementById('btnSpinner');
+var btnStatusText = document.getElementById('btnStatusText');
+var errorMsg  = document.getElementById('errorMsg');
+var errorText = document.getElementById('errorText');
+
+// Drop zone click
+dropZone.addEventListener('click', function () { cvFile.click(); });
+
+cvFile.addEventListener('change', function () {
+  if (cvFile.files[0]) {
+    dropLabel.innerHTML = '<i class="fas fa-file-check me-1" style="color:#ef4444"></i><strong style="color:#ef4444">' + cvFile.files[0].name + '</strong>';
+  }
+});
+
+// Drag & drop
+dropZone.addEventListener('dragover',  function(e){ e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', function()  { dropZone.classList.remove('drag-over'); });
+dropZone.addEventListener('drop', function(e) {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  var f = e.dataTransfer.files[0];
+  if (f) {
+    var dt = new DataTransfer();
+    dt.items.add(f);
+    cvFile.files = dt.files;
+    dropLabel.innerHTML = '<i class="fas fa-file-check me-1" style="color:#ef4444"></i><strong style="color:#ef4444">' + f.name + '</strong>';
+  }
+});
+
+function showError(msg) {
+  errorText.textContent = msg;
+  errorMsg.classList.remove('d-none');
+  btnLabel.classList.remove('d-none');
+  btnSpinner.classList.add('d-none');
+  analyzeBtn.disabled = false;
+}
+
+analyzeBtn.addEventListener('click', async function () {
+  errorMsg.classList.add('d-none');
+
+  var file   = cvFile.files[0];
+  var pasted = document.getElementById('pastedText').value.trim();
+
+  if (!file && !pasted) {
+    showError('{% trans "Please upload a file or paste your CV text." %}');
+    return;
+  }
+
+  btnLabel.classList.add('d-none');
+  btnSpinner.classList.remove('d-none');
+  analyzeBtn.disabled = true;
+  btnStatusText.textContent = '{% trans "Uploading..." %}';
+
+  var formData = new FormData();
+  if (file)   formData.append('cv_file',    file);
+  if (pasted) formData.append('pasted_text', pasted);
+  formData.append('job_title',           document.getElementById('jobTitle').value.trim());
+  formData.append('csrfmiddlewaretoken', _csrf);
+
+  try {
+    var r1 = await fetch('{% url "cv_analyzer:analyze" %}', { method: 'POST', body: formData });
+    var d1 = await r1.json();
+
+    if (!d1.ok) {
+      if (d1.error_code === 'insufficient_credits') {
+        showError('{% trans "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)." %}'
+          .replace('%(cost)s', d1.cost).replace('%(bal)s', d1.balance));
+      } else {
+        showError(d1.error || '{% trans "An error occurred. Please try again." %}');
+      }
+      return;
+    }
+
+    btnStatusText.textContent = '{% trans "AI is analyzing your CV..." %}';
+
+    var r2 = await fetch(d1.do_url, {
+      method: 'POST',
+      headers: {'X-CSRFToken': _csrf, 'X-Requested-With': 'XMLHttpRequest'},
+    });
+    var d2 = await r2.json();
+
+    if (d2.ok) {
+      window.location.href = d1.result_url;
+    } else {
+      showError(d2.error || '{% trans "Analysis failed. Please try again." %}');
+    }
+
+  } catch (err) {
+    showError('{% trans "An error occurred. Please try again." %}');
+    btnLabel.classList.remove('d-none');
+    btnSpinner.classList.add('d-none');
+    analyzeBtn.disabled = false;
+  }
+});
+</script>
+{% endblock %}

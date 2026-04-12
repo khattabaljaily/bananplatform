@@ -169,6 +169,26 @@ def _resume_render_context(resume, selected_template=None):
     }
 
 
+def _resume_photo_src_for_pdf(resume):
+    personal = PersonalInfo.objects.filter(resume=resume).only('photo').first()
+    if not personal or not personal.photo:
+        return ''
+
+    try:
+        photo_path = personal.photo.path
+        with open(photo_path, 'rb') as f:
+            content = f.read()
+        mime, _ = mimetypes.guess_type(photo_path)
+        mime = mime or 'image/jpeg'
+        encoded = base64.b64encode(content).decode('ascii')
+        return f'data:{mime};base64,{encoded}'
+    except Exception:
+        try:
+            return personal.photo.url
+        except Exception:
+            return ''
+
+
 def _resume_text(resume):
     parts = []
     try:
@@ -812,6 +832,7 @@ def export_pdf(request, pk, template_id=None):
     context = _resume_render_context(resume, selected_template)
     context['for_pdf'] = True
     context['site_qr'] = _SITE_QR_B64
+    context['personal_photo_src'] = _resume_photo_src_for_pdf(resume)
     pdf_lang = resume.language if resume.language else 'en'
     with translation_override(pdf_lang):
         html_string = render_to_string(tpl, context, request=request)

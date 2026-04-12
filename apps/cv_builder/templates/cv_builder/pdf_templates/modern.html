@@ -403,7 +403,7 @@
   <div class="header-modern clearfix">
     {% if personal and personal.photo %}
       <div class="photo-wrapper">
-        <img class="profile-photo" src="{{ personal.photo.url }}" alt="photo">
+        <img class="profile-photo" src="{{ personal_photo_src|default:personal.photo.url }}" alt="photo">
       </div>
     {% endif %}
     <div class="name-modern">

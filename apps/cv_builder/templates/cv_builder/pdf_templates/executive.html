@@ -397,7 +397,7 @@
         <!-- Photo section (preserved logic) -->
         <div class="avatar-placeholder">
           {% if personal and personal.photo %}
-            <img src="{{ personal.photo.url }}" alt="Profile">
+            <img src="{{ personal_photo_src|default:personal.photo.url }}" alt="Profile">
           {% else %}
             <div class="no-photo"></div>
           {% endif %}

@@ -378,7 +378,7 @@
       <div class="modern-header">
         <div class="header-photo-area">
           {% if personal and personal.photo %}
-            <img src="{{ personal.photo.url }}" alt="Profile photo">
+            <img src="{{ personal_photo_src|default:personal.photo.url }}" alt="Profile photo">
           {% else %}
             <div class="no-photo"></div>
           {% endif %}

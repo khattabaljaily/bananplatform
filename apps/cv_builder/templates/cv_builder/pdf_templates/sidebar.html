@@ -350,7 +350,7 @@
   <div class="header-elegant">
     {% if personal and personal.photo %}
       <div class="photo-circle">
-        <img class="profile-circle" src="{{ personal.photo.url }}" alt="Profile">
+        <img class="profile-circle" src="{{ personal_photo_src|default:personal.photo.url }}" alt="Profile">
       </div>
     {% elif not personal.photo %}
       <div class="photo-circle">

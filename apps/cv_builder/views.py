@@ -2,6 +2,9 @@ import json
 import io
 import base64
 import logging
+import mimetypes
+import os
+from urllib.parse import urlparse
 
 from django.conf import settings
 from django.contrib import messages
@@ -819,17 +822,15 @@ def export_pdf(request, pk, template_id=None):
     from django.contrib.staticfiles import finders
 
     def _url_fetcher(url):
-        # Strip the base URL prefix to get the path component
-        base = request.build_absolute_uri('/')
-        if url.startswith(base):
-            path = url[len(base):]
-        elif url.startswith('/'):
-            path = url.lstrip('/')
-        else:
+        parsed = urlparse(url)
+        path = (parsed.path or '').lstrip('/')
+
+        if not path:
             return default_url_fetcher(url)
 
-        if path.startswith('static/'):
-            rel = path[len('static/'):]
+        static_url = (settings.STATIC_URL or '/static/').lstrip('/')
+        if path.startswith(static_url):
+            rel = path[len(static_url):]
             found = finders.find(rel)
             if found:
                 with open(found, 'rb') as f:
@@ -844,6 +845,28 @@ def export_pdf(request, pk, template_id=None):
                 elif found.endswith('.jpg') or found.endswith('.jpeg'):
                     mime = 'image/jpeg'
                 return {'content': data, 'mime_type': mime}
+
+        media_url = (settings.MEDIA_URL or '/media/').lstrip('/')
+        if path.startswith(media_url):
+            rel = path[len(media_url):].lstrip('/')
+            media_root = os.path.normpath(str(settings.MEDIA_ROOT))
+            media_file = os.path.normpath(os.path.join(media_root, rel))
+            if media_file.startswith(media_root) and os.path.exists(media_file):
+                with open(media_file, 'rb') as f:
+                    data = f.read()
+                mime, _ = mimetypes.guess_type(media_file)
+                return {'content': data, 'mime_type': mime or 'application/octet-stream'}
+
+        marker = f"/{media_url}"
+        if marker in f"/{path}":
+            rel = f"/{path}".split(marker, 1)[1].lstrip('/')
+            media_root = os.path.normpath(str(settings.MEDIA_ROOT))
+            media_file = os.path.normpath(os.path.join(media_root, rel))
+            if media_file.startswith(media_root) and os.path.exists(media_file):
+                with open(media_file, 'rb') as f:
+                    data = f.read()
+                mime, _ = mimetypes.guess_type(media_file)
+                return {'content': data, 'mime_type': mime or 'application/octet-stream'}
 
         return default_url_fetcher(url)
 

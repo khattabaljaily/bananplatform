@@ -1,14 +1,38 @@
 {% load static i18n %}
 <!DOCTYPE html>
-<html lang="{{ resume.language|default:LANGUAGE_CODE }}">
+<html lang="{{ resume.language|default:LANGUAGE_CODE }}" dir="{% if resume.language == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ personal.full_name|default:resume.title }} – {% trans "Resume" %}</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <style>
+  @font-face {
+    font-family: 'Cairo';
+    src: url('{% static "fonts/cairo/Cairo-Regular.ttf" %}') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Cairo';
+    src: url('{% static "fonts/cairo/Cairo-SemiBold.ttf" %}') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'Cairo';
+    src: url('{% static "fonts/cairo/Cairo-Bold.ttf" %}') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+  }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #f0eafa; min-height: 100vh; font-family: 'Segoe UI', Arial, sans-serif; }
+  body {
+    background: #f0eafa;
+    min-height: 100vh;
+    font-family: {% if resume.language == 'ar' %}'Cairo', 'Segoe UI', Arial, sans-serif{% else %}'Segoe UI', Arial, sans-serif{% endif %};
+    direction: {% if resume.language == 'ar' %}rtl{% else %}ltr{% endif %};
+    text-align: {% if resume.language == 'ar' %}right{% else %}left{% endif %};
+  }
   .top-bar { background: #6c3fc5; color: #fff; text-align: center; padding: 10px 20px; font-size: .875rem; }
   .top-bar a { color: #e0d4ff; text-decoration: none; font-weight: 600; }
   .container { max-width: 820px; margin: 32px auto; padding: 0 16px 48px; }
@@ -25,6 +49,8 @@
   .skill-chip { display: inline-block; background: #f0eafa; color: #6c3fc5; border-radius: 4px; padding: 2px 10px; font-size: .8rem; margin: 2px 4px 2px 0; }
   .lang-chip { display: inline-block; background: #f4f4f4; color: #444; border-radius: 4px; padding: 2px 10px; font-size: .8rem; margin: 2px 4px 2px 0; }
   .divider { border: none; border-top: 1px solid #f0f0f0; margin: 10px 0; }
+  html[dir="rtl"] .item-header { flex-direction: row-reverse; }
+  html[dir="rtl"] .rp-contact { justify-content: flex-start; }
   @media(max-width:600px) { .resume-card { padding: 28px 20px; } .rp-name { font-size: 1.4rem; } }
 </style>
 </head>

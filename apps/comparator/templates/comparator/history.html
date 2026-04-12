@@ -9,13 +9,20 @@
     <h4 class="fw-bold mb-0" style="color:var(--text)">
       <i class="fas fa-clock-rotate-left me-2" style="color:var(--primary)"></i>{% trans "Comparison History" %}
     </h4>
-    <a href="{% url 'comparator:compare' %}" class="btn btn-primary btn-sm px-3">
-      <i class="fas fa-plus me-1"></i>{% trans "New Comparison" %}
-    </a>
+    <div class="d-flex align-items-center gap-2">
+      {% if comparisons %}
+      <button id="clearHistoryBtn" type="button" class="btn btn-outline-danger btn-sm px-3">
+        <i class="fas fa-trash me-1"></i>{% trans "Clear History" %}
+      </button>
+      {% endif %}
+      <a href="{% url 'comparator:compare' %}" class="btn btn-primary btn-sm px-3">
+        <i class="fas fa-plus me-1"></i>{% trans "New Comparison" %}
+      </a>
+    </div>
   </div>
 
   {% if comparisons %}
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+  <div id="historyTableWrap" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
     <table class="table mb-0" style="color:var(--text)">
       <thead style="background:rgba(108,63,197,.06);font-size:.8rem;color:var(--text-muted)">
         <tr>
@@ -53,13 +60,63 @@
       </tbody>
     </table>
   </div>
+  <div id="historyEmptyState" class="text-center py-5 d-none" style="color:var(--text-muted)">
+    <i class="fas fa-mobile-screen fa-3x mb-3 opacity-25"></i>
+    <p>{% trans "No comparisons yet." %}</p>
+    <a href="{% url 'comparator:compare' %}" class="btn btn-primary px-4">{% trans "Compare Now" %}</a>
+  </div>
   {% else %}
-  <div class="text-center py-5" style="color:var(--text-muted)">
-    <i class="fas fa-scale-balanced fa-3x mb-3 opacity-25"></i>
+  <div id="historyEmptyState" class="text-center py-5" style="color:var(--text-muted)">
+    <i class="fas fa-mobile-screen fa-3x mb-3 opacity-25"></i>
     <p>{% trans "No comparisons yet." %}</p>
     <a href="{% url 'comparator:compare' %}" class="btn btn-primary px-4">{% trans "Compare Now" %}</a>
   </div>
   {% endif %}
 
 </div>
+
+<script>
+  (function () {
+    var clearBtn = document.getElementById('clearHistoryBtn');
+    if (!clearBtn) return;
+
+    var tableWrap = document.getElementById('historyTableWrap');
+    var emptyState = document.getElementById('historyEmptyState');
+    var csrfToken = '{{ csrf_token }}';
+    var clearUrl = '{% url "comparator:clear_history" %}';
+    var defaultHtml = clearBtn.innerHTML;
+
+    clearBtn.addEventListener('click', async function () {
+      clearBtn.disabled = true;
+      clearBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>{% trans "Processing..." %}';
+
+      try {
+        var response = await fetch(clearUrl, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        });
+        var data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          showStatus(data.error || '{% trans "An error occurred. Please try again." %}', true);
+          clearBtn.disabled = false;
+          clearBtn.innerHTML = defaultHtml;
+          return;
+        }
+
+        if (tableWrap) tableWrap.remove();
+        if (emptyState) emptyState.classList.remove('d-none');
+        clearBtn.remove();
+        showStatus('{% trans "Comparison history cleared successfully." %}');
+      } catch (error) {
+        showStatus('{% trans "An error occurred. Please try again." %}', true);
+        clearBtn.disabled = false;
+        clearBtn.innerHTML = defaultHtml;
+      }
+    });
+  })();
+</script>
 {% endblock %}

@@ -74,6 +74,7 @@ body {
   margin: 0.25cm 0 0.45cm;
   font-size: 8.5pt;
   page-break-inside: auto;
+  direction: {{ dir }};
 }
 .pdf-body thead tr { background: #f0ebfc; }
 .pdf-body th {
@@ -81,13 +82,20 @@ body {
   font-weight: bold;
   padding: 0.12cm 0.25cm;
   border: 1px solid #d5c8f0;
-  text-align: start;
+  text-align: {% if dir == 'rtl' %}right{% else %}left{% endif %} !important;
 }
 .pdf-body td {
   padding: 0.1cm 0.25cm;
   border: 1px solid #e0d5f5;
   vertical-align: top;
-  text-align: start;
+  text-align: {% if dir == 'rtl' %}right{% else %}left{% endif %} !important;
+}
+.pdf-body th[style],
+.pdf-body td[style],
+.pdf-body th *,
+.pdf-body td * {
+  text-align: {% if dir == 'rtl' %}right{% else %}left{% endif %} !important;
+  direction: {{ dir }};
 }
 .pdf-body tbody tr:nth-child(even) { background: #faf8ff; }
 .pdf-body tr { page-break-inside: avoid; }

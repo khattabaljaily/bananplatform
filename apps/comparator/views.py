@@ -111,6 +111,15 @@ def history_view(request):
     return render(request, 'comparator/history.html', {'comparisons': comparisons})
 
 
+@login_required
+def clear_history_view(request):
+    if request.method != 'POST':
+        return JsonResponse({'ok': False, 'error': _('Method not allowed.')}, status=405)
+
+    deleted_count, _ = Comparison.objects.filter(user=request.user).delete()
+    return JsonResponse({'ok': True, 'deleted': deleted_count})
+
+
 # ─────────────────────────────────────────────────────
 #  PDF download (server-side via WeasyPrint)
 # ─────────────────────────────────────────────────────

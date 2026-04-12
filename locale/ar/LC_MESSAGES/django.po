@@ -4191,3 +4191,106 @@ msgstr "جارٍ الترجمة بالذكاء الاصطناعي..."
 #: apps/translator/views.py:33
 msgid "Source and target languages must be different."
 msgstr "يجب أن تكون لغة المصدر والهدف مختلفتين."
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Manage your points balance and view AI service pricing."
+msgstr "أدِر رصيدك وتصفّح أسعار خدمات الذكاء الاصطناعي."
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Transactions"
+msgstr "المعاملات"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "pts per $1"
+msgstr "نقطة لكل $1"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "total"
+msgstr "إجمالي"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Free"
+msgstr "مجاني"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "until"
+msgstr "حتى"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Applications"
+msgstr "التطبيقات"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Application"
+msgstr "التطبيق"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "services"
+msgstr "خدمة"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Contracts"
+msgstr "العقود"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Summarizer"
+msgstr "ملخّص المستندات"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Comparator"
+msgstr "مقارن الأجهزة"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "CV Comparator"
+msgstr "مقارن السيرة الذاتية"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Full CV Analysis"
+msgstr "تحليل السيرة الذاتية الكامل"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Summarize Document"
+msgstr "تلخيص المستند"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Compare CVs"
+msgstr "مقارنة السير الذاتية"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "No transactions yet"
+msgstr "لا توجد معاملات بعد"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Compare Devices"
+msgstr "مقارنة الأجهزة"
+
+#: apps/core/templates/core/home.html
+msgid "Achieve More, Effort Less"
+msgstr "أنجز أكثر، بجهد أقل"
+
+#: apps/core/templates/core/home.html
+msgid "Smart tools built to save your time and simplify your day — discover a growing collection of AI-powered tools, all in one place."
+msgstr "أدوات ذكية صُمِّمت لتوفير وقتك وتبسيط يومك — اكتشف مجموعة متنامية من الأدوات، كل ما تحتاجه في مكان واحد."
+
+#: apps/core/templates/core/base.html
+msgid "My Points"
+msgstr "نقاطي"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid ""
+"\n"
+"        <strong>Points</strong> are the virtual currency of the platform — "
+"you use them to access AI-powered services.\n"
+"        Each service has a fixed point cost, which you can find in the "
+"<strong>Pricing</strong> section below.\n"
+"        You can top up your balance at any time by purchasing a points "
+"package.\n"
+"      "
+msgstr ""
+"\n"
+"        <strong>النقاط</strong> هي العملة الافتراضية للمنصة — تستخدمها "
+"للوصول إلى خدمات الذكاء الاصطناعي.\n"
+"        لكل خدمة تكلفة ثابتة بالنقاط، يمكنك الاطلاع عليها في قسم "
+"<strong>التسعير</strong> أدناه.\n"
+"        يمكنك شراء نقاط إضافية في أي وقت عبر اختيار باقة مناسبة.\n"
+"      "

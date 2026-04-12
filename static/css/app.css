@@ -140,6 +140,7 @@ html[dir="rtl"] .dropdown-menu[data-bs-popper] {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
+  overflow: hidden;
 }
 
 .card-body {
@@ -1134,3 +1135,99 @@ footer {
 [data-theme="light"] input[type="week"] {
   color-scheme: light;
 }
+
+/* ── Credits page ────────────────────────────────────────────────────────── */
+.p-nav-item {
+  display: flex; align-items: center; gap: .55rem;
+  padding: .5rem .85rem;
+  font-size: .85rem; font-weight: 600; color: var(--text-muted);
+  cursor: pointer; user-select: none;
+  border-radius: 8px;
+  transition: color .13s, background .13s;
+  border-inline-start: 2.5px solid transparent;
+}
+.p-nav-item:hover { color: var(--primary); background: rgba(108,63,197,.06); }
+.p-nav-item.active {
+  color: var(--primary);
+  background: rgba(108,63,197,.08);
+  border-inline-start-color: var(--primary);
+}
+.p-nav-item i { width: 16px; text-align: center; flex-shrink: 0; font-size: .75rem; }
+.p-nav-item .cnt {
+  margin-inline-start: auto; font-size: .65rem; font-weight: 700;
+  padding: .05rem .35rem; border-radius: 8px; line-height: 1.6;
+  background: var(--surface2); color: var(--text-muted);
+}
+.p-nav-item.active .cnt { background: rgba(108,63,197,.15); color: var(--primary); }
+
+.p-select-wrap { display: none; padding: .75rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+.p-select-wrap label { display: block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin-bottom: .35rem; }
+.p-select-inner { position: relative; }
+.p-app-select {
+  width: 100%;
+  padding: .55rem 2.2rem .55rem .85rem;
+  font-size: .88rem; font-weight: 600;
+  color: var(--text);
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.p-app-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,63,197,.12); }
+.p-select-caret {
+  position: absolute;
+  inset-inline-end: .75rem;
+  top: 50%; transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--primary);
+  font-size: .75rem;
+}
+@media (max-width: 767px) {
+  .p-select-wrap { display: block; }
+  .p-sidebar { display: none !important; }
+  .txn-date { display: none; }
+  .txn-pts { min-width: 52px; }
+}
+
+.p-panel { display: none; }
+.p-panel.active { display: block; }
+
+.svc-row {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .6rem .75rem;
+  border-bottom: 1px solid var(--border);
+}
+.svc-row:last-child { border-bottom: none; }
+.svc-row:hover { background: var(--surface2); }
+.svc-ico {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  background: rgba(108,63,197,.1); color: var(--primary);
+  display: flex; align-items: center; justify-content: center; font-size: .7rem;
+}
+.svc-name { flex: 1; font-size: .85rem; color: var(--text); }
+.svc-cost { font-size: .85rem; font-weight: 700; color: var(--primary); white-space: nowrap; }
+
+.txn-row {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .6rem .75rem;
+  border-bottom: 1px solid var(--border);
+  transition: background .12s;
+}
+.txn-row:last-child { border-bottom: none; }
+.txn-row:hover { background: var(--surface2); }
+.txn-icon {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: .68rem;
+}
+.txn-icon.pos { background: rgba(16,185,129,.12); color: #10b981; }
+.txn-icon.neg { background: rgba(239,68,68,.1);  color: #ef4444; }
+.txn-main { flex: 1; min-width: 0; }
+.txn-label { font-size: .85rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.txn-sub   { font-size: .72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.txn-date  { font-size: .72rem; color: var(--text-muted); flex-shrink: 0; text-align: end; line-height: 1.5; }
+.txn-pts   { font-size: .85rem; font-weight: 700; min-width: 62px; text-align: end; flex-shrink: 0; }
+.txn-pts.pos { color: #10b981; }
+.txn-pts.neg { color: #ef4444; }

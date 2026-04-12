@@ -23,6 +23,8 @@ SERVICE_COST_DEFAULTS = {
     'upload_cv':           (_('Upload & Parse CV'),          10),
     'generate_contract':   (_('Generate Contract'),          20),
     'cv_analyze':          (_('CV Analysis'),                15),
+    'summarize':           (_('Summarize Document'),          5),
+    'compare':             (_('Compare CVs'),                10),
 }
 
 

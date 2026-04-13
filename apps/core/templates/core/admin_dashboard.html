@@ -14,17 +14,110 @@
         <div id="overview-section" class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
           <div>
             <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Superuser Dashboard" %}</div>
-            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "CV Analytics & Management" %}</h2>
-            <p class="mb-0" style="color:var(--text-muted)">{% trans "Preview any CV across all users and monitor usage stats." %}</p>
+            <h2 class="h5 fw-bold mb-1" style="color:var(--text)">{% trans "Unified Platform Command Center" %}</h2>
+            <p class="small mb-0" style="color:var(--text-muted)">{% trans "Monitor platform activity, manage users, and jump into every AI tool from one place." %}</p>
+          </div>
+          <div class="text-{% if LANGUAGE_BIDI %}start{% else %}end{% endif %}">
+            <div class="small" style="color:var(--text-muted)">{% trans "Today" %}</div>
+            <div class="fw-semibold" style="color:var(--text)">{% now "l, d M Y" %}</div>
+            <div class="small" style="color:var(--text-muted)">{% trans "Last 30 days" %}</div>
           </div>
         </div>
 
+        <div class="row g-3 mb-4">
+          <div class="col-lg-8">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Last 7 Days Activity" %}</h3>
+                <div style="height:260px;position:relative"><canvas id="dailyChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Operations by App" %}</h3>
+                <div style="height:260px;position:relative"><canvas id="appOpsChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-2 small text-uppercase fw-bold" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Platform KPIs" %}</div>
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Registered Users" %}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ total_registered_users }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Active in 30 Days" %}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ active_users_30d }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "New Users (30d)" %}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ new_users_30d }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Team Admins" %}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ staff_users_count }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "All AI Operations" %}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ total_operations }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Pending Processing Jobs" %}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ processing_pending_jobs }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Processing Failures" %}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ processing_failed_jobs }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Draft CVs" %}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ draft_resumes_count }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-2 small text-uppercase fw-bold" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Operational Metrics" %}</div>
         <div class="row g-3 mb-3">
           <div class="col-md-4">
             <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
               <div class="card-body">
                 <div class="small" style="color:var(--text-muted)">{% trans "Total CVs" %}</div>
-                <div class="display-6 fw-bold" style="color:var(--text)">{{ total_resumes }}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ total_resumes }}</div>
               </div>
             </div>
           </div>
@@ -32,27 +125,63 @@
             <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
               <div class="card-body">
                 <div class="small" style="color:var(--text-muted)">{% trans "Users With CVs" %}</div>
-                <div class="display-6 fw-bold" style="color:var(--text)">{{ total_users }}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ total_users }}</div>
               </div>
             </div>
           </div>
           <div class="col-md-4">
             <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
               <div class="card-body">
-                <div class="small" style="color:var(--text-muted)">{% trans "Public CVs" %}</div>
-                <div class="display-6 fw-bold" style="color:var(--text)">{{ public_count }}</div>
+                <div class="small" style="color:var(--text-muted)">{% trans "Resumes Published" %}</div>
+                <div class="h3 fw-bold mb-0" style="color:var(--text)">{{ public_count }}</div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="row g-3 mb-4">
+        <div class="mb-2 small text-uppercase fw-bold" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Credits Overview" %}</div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-3 col-sm-6">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Total Points Balance" %}</div>
+                <div class="h4 fw-bold mb-0" style="color:var(--text)">{{ total_points_balance }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Spent in 30 Days" %}</div>
+                <div class="h4 fw-bold mb-0" style="color:var(--text)">{{ total_points_spent_30d }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Transactions (7d)" %}</div>
+                <div class="h4 fw-bold mb-0" style="color:var(--text)">{{ transactions_7d }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <div class="small" style="color:var(--text-muted)">{% trans "Exempt Accounts" %}</div>
+                <div class="h4 fw-bold mb-0" style="color:var(--text)">{{ exempt_accounts_count }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
           <div class="col-lg-6">
             <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
               <div class="card-body">
-                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "CV Status" %}</h3>
-                <div style="width:220px;height:220px;margin:0 auto;position:relative">
-                  <canvas id="statusChart" width="220" height="220"></canvas>
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Top Paid Services" %}</h3>
+                <div style="height:240px;position:relative">
+                  <canvas id="topServicesChart"></canvas>
                 </div>
               </div>
             </div>
@@ -60,10 +189,8 @@
           <div class="col-lg-6">
             <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
               <div class="card-body">
-                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "CV Language" %}</h3>
-                <div style="width:220px;height:220px;margin:0 auto;position:relative">
-                  <canvas id="languageChart" width="220" height="220"></canvas>
-                </div>
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Top Active Users" %}</h3>
+                <div style="height:240px;position:relative"><canvas id="topUsersChart"></canvas></div>
               </div>
             </div>
           </div>
@@ -79,53 +206,114 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 (function(){
-  const statusEl = document.getElementById('statusChart');
-  const languageEl = document.getElementById('languageChart');
-  const statusLabels = JSON.parse('{{ status_chart_labels_json|escapejs }}');
-  const statusData = JSON.parse('{{ status_chart_data_json|escapejs }}');
-  const langLabels = JSON.parse('{{ language_chart_labels_json|escapejs }}');
-  const langData = JSON.parse('{{ language_chart_data_json|escapejs }}');
+  const appOpsEl = document.getElementById('appOpsChart');
+  const dailyEl = document.getElementById('dailyChart');
+  const topServicesEl = document.getElementById('topServicesChart');
+  const topUsersEl = document.getElementById('topUsersChart');
+  const appLabels = JSON.parse('{{ app_chart_labels_json|escapejs }}');
+  const appData = JSON.parse('{{ app_chart_data_json|escapejs }}');
+  const dailyLabels = JSON.parse('{{ daily_chart_labels_json|escapejs }}');
+  const dailyData = JSON.parse('{{ daily_chart_data_json|escapejs }}');
+  const usersDailyData = JSON.parse('{{ new_users_daily_chart_data_json|escapejs }}');
+  const topServiceLabels = JSON.parse('{{ top_services_labels_json|escapejs }}');
+  const topServiceData = JSON.parse('{{ top_services_data_json|escapejs }}');
+  const topUsersLabels = JSON.parse('{{ top_active_users_labels_json|escapejs }}');
+  const topUsersData = JSON.parse('{{ top_active_users_data_json|escapejs }}');
 
-  if (statusEl) {
-    new Chart(statusEl, {
-      type: 'bar',
+  if (dailyEl) {
+    new Chart(dailyEl, {
+      type: 'line',
       data: {
-        labels: statusLabels,
+        labels: dailyLabels,
+        datasets: [
+          {
+            label: '{% trans "Daily operations" %}',
+            data: dailyData,
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59,130,246,.12)',
+            fill: true,
+            tension: .35
+          },
+          {
+            label: '{% trans "New users" %}',
+            data: usersDailyData,
+            borderColor: '#16a34a',
+            backgroundColor: 'rgba(22,163,74,.12)',
+            fill: true,
+            tension: .35
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      }
+    });
+  }
+
+  if (appOpsEl) {
+    new Chart(appOpsEl, {
+      type: 'polarArea',
+      data: {
+        labels: appLabels,
         datasets: [{
-          label: '{% trans "CVs" %}',
-          data: statusData,
-          backgroundColor: ['#3b82f6', '#16a34a', '#f59e0b'],
-          borderRadius: 8,
+          data: appData,
+          backgroundColor: [
+            'rgba(59,130,246,.75)','rgba(14,165,233,.75)','rgba(16,185,129,.75)','rgba(245,158,11,.75)','rgba(236,72,153,.75)','rgba(139,92,246,.75)','rgba(251,113,133,.75)','rgba(34,197,94,.75)','rgba(249,115,22,.75)'
+          ]
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+  }
+
+  if (topServicesEl) {
+    new Chart(topServicesEl, {
+      type: 'bar',
+      data: {
+        labels: topServiceLabels,
+        datasets: [{
+          label: '{% trans "Usage count" %}',
+          data: topServiceData,
+          backgroundColor: 'rgba(14,165,233,.75)',
+          borderRadius: 8,
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          y: { beginAtZero: true, ticks: { precision: 0 } }
+          x: { beginAtZero: true, ticks: { precision: 0 } }
         }
       }
     });
   }
 
-  if (languageEl) {
-    new Chart(languageEl, {
-      type: 'doughnut',
+  if (topUsersEl) {
+    new Chart(topUsersEl, {
+      type: 'bar',
       data: {
-        labels: langLabels,
+        labels: topUsersLabels,
         datasets: [{
-          data: langData,
-          backgroundColor: ['#0ea5e9', '#f59e0b'],
-          borderWidth: 0,
+          label: '{% trans "Usage count" %}',
+          data: topUsersData,
+          backgroundColor: 'rgba(99,102,241,.75)',
+          borderRadius: 8,
         }]
       },
       options: {
+        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'bottom' }
-        }
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
       }
     });
   }

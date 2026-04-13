@@ -80,7 +80,10 @@ def do_compare(request, pk):
 
 @login_required
 def result_view(request, pk):
-    job = get_object_or_404(CarComparison, pk=pk, user=request.user)
+    if request.user.is_superuser:
+        job = get_object_or_404(CarComparison, pk=pk)
+    else:
+        job = get_object_or_404(CarComparison, pk=pk, user=request.user)
     return render(request, 'car_comparator/result.html', {'job': job})
 
 

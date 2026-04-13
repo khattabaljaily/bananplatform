@@ -111,7 +111,10 @@ def do_analyze(request, pk):
 @login_required
 def result_view(request, pk):
     import markdown as md
-    job = get_object_or_404(CvAnalysis, pk=pk, user=request.user)
+    if request.user.is_superuser:
+        job = get_object_or_404(CvAnalysis, pk=pk)
+    else:
+        job = get_object_or_404(CvAnalysis, pk=pk, user=request.user)
     score = '—'
     result_html = ''
     if job.result_text:

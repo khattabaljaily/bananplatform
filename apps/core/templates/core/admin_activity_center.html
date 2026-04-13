@@ -1,0 +1,105 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Activity Center" %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="py-3 py-lg-4">
+  <div class="container-fluid">
+    <div class="row g-3 g-lg-4">
+      {% include 'core/_admin_sidebar.html' %}
+      <div class="col-lg-9 col-xl-10">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+          <div>
+            <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Monitoring" %}</div>
+            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "Activity Center" %}</h2>
+            <p class="mb-0" style="color:var(--text-muted)">{% trans "Track user behavior, operational events, and recent failures from one stream." %}</p>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-lg-8">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Recent Platform Activity" %}</h3>
+                <div class="table-responsive">
+                  <table class="table align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>{% trans "Time" %}</th>
+                        <th>{% trans "User" %}</th>
+                        <th>{% trans "Item" %}</th>
+                        <th>{% trans "App" %}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for row in recent_activity %}
+                      <tr>
+                        <td class="small" style="color:var(--text-muted)">{{ row.time|date:"Y-m-d H:i" }}</td>
+                        <td>{{ row.user }}</td>
+                        <td class="small"><a href="{{ row.url }}" class="text-decoration-none">{{ row.item }}</a></td>
+                        <td><span class="badge text-bg-light">{{ row.app }}</span></td>
+                      </tr>
+                      {% empty %}
+                      <tr><td colspan="4" class="small" style="color:var(--text-muted)">{% trans "No recent activity yet." %}</td></tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Top Active Users" %}</h3>
+                <div class="list-group list-group-flush">
+                  {% for row in top_active_users %}
+                  <div class="list-group-item px-0 d-flex justify-content-between" style="background:transparent;border-color:var(--border)">
+                    <span class="small" style="color:var(--text)">{{ row.username }}</span>
+                    <span class="badge text-bg-light">{{ row.total }}</span>
+                  </div>
+                  {% empty %}
+                  <div class="small" style="color:var(--text-muted)">{% trans "No activity yet." %}</div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="border:1px solid var(--border);background:var(--card)">
+          <div class="card-body">
+            <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Recent Errors" %}</h3>
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>{% trans "Time" %}</th>
+                    <th>{% trans "App" %}</th>
+                    <th>{% trans "User" %}</th>
+                    <th>{% trans "Details" %}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in recent_errors %}
+                  <tr>
+                    <td class="small" style="color:var(--text-muted)">{{ row.time|date:"Y-m-d H:i" }}</td>
+                    <td>{{ row.app }}</td>
+                    <td>{{ row.user }}</td>
+                    <td class="small">{{ row.item }}</td>
+                  </tr>
+                  {% empty %}
+                  <tr><td colspan="4" class="small" style="color:var(--text-muted)">{% trans "No failures recorded recently." %}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

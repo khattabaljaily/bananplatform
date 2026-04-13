@@ -4763,3 +4763,261 @@ msgstr "يجب أن تكون لغة المصدر والهدف مختلفتين."
 
 #~ msgid "No transactions yet."
 #~ msgstr "لا توجد معاملات بعد."
+
+msgid "Unified Platform Command Center"
+msgstr "مركز قيادة المنصة الموحد"
+
+msgid "Monitor platform activity, manage users, and jump into every AI tool from one place."
+msgstr "راقب نشاط المنصة، وأدر المستخدمين، وانتقل لكل أدوات الذكاء الاصطناعي من مكان واحد."
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "Last 30 days"
+msgstr "آخر 30 يومًا"
+
+msgid "Platform KPIs"
+msgstr "مؤشرات المنصة الرئيسية"
+
+msgid "Registered Users"
+msgstr "المستخدمون المسجلون"
+
+msgid "Active in 30 Days"
+msgstr "نشطون خلال 30 يومًا"
+
+msgid "New Users (30d)"
+msgstr "مستخدمون جدد (30 يومًا)"
+
+msgid "Team Admins"
+msgstr "مشرفو الفريق"
+
+msgid "Operational Metrics"
+msgstr "مؤشرات التشغيل"
+
+msgid "All AI Operations"
+msgstr "إجمالي عمليات الذكاء الاصطناعي"
+
+msgid "Pending Jobs"
+msgstr "المهام المعلقة"
+
+msgid "Failed Jobs"
+msgstr "المهام الفاشلة"
+
+msgid "Resumes Published"
+msgstr "السير الذاتية المنشورة"
+
+msgid "Credits Overview"
+msgstr "نظرة عامة على النقاط"
+
+msgid "Total Points Balance"
+msgstr "إجمالي رصيد النقاط"
+
+msgid "Spent in 30 Days"
+msgstr "المصروف خلال 30 يومًا"
+
+msgid "Transactions (7d)"
+msgstr "المعاملات (7 أيام)"
+
+msgid "Exempt Accounts"
+msgstr "الحسابات المعفاة"
+
+msgid "Quick Controls"
+msgstr "أدوات تحكم سريعة"
+
+msgid "Manage CV Records"
+msgstr "إدارة سجلات السير الذاتية"
+
+msgid "Manage Users & Points"
+msgstr "إدارة المستخدمين والنقاط"
+
+msgid "Credits Admin"
+msgstr "إدارة النقاط"
+
+msgid "Open Django Admin"
+msgstr "فتح لوحة Django"
+
+msgid "Go"
+msgstr "فتح"
+
+msgid "Apps Control Grid"
+msgstr "شبكة التحكم بالتطبيقات"
+
+msgid "Operations"
+msgstr "العمليات"
+
+msgid "Open Tool"
+msgstr "فتح الأداة"
+
+msgid "Recent Platform Activity"
+msgstr "آخر نشاط على المنصة"
+
+msgid "No recent activity yet."
+msgstr "لا يوجد نشاط حديث بعد."
+
+msgid "Item"
+msgstr "العنصر"
+
+msgid "App"
+msgstr "التطبيق"
+
+msgid "Last 7 Days Activity"
+msgstr "نشاط آخر 7 أيام"
+
+msgid "Daily operations"
+msgstr "العمليات اليومية"
+
+msgid "New users"
+msgstr "المستخدمون الجدد"
+
+msgid "Top Paid Services"
+msgstr "أكثر الخدمات المدفوعة استخدامًا"
+
+msgid "Usage count"
+msgstr "عدد مرات الاستخدام"
+
+msgid "Operations by App"
+msgstr "العمليات حسب التطبيق"
+
+msgid "Translator"
+msgstr "المترجم"
+
+msgid "OCR Tools"
+msgstr "أدوات OCR"
+
+msgid "PDF Cleaner"
+msgstr "منظف PDF"
+
+msgid "Accounts"
+msgstr "الحسابات"
+
+msgid "Admin System"
+msgstr "نظام الإدارة"
+
+msgid "Navigation for the complete control dashboard."
+msgstr "التنقل الخاص بلوحة التحكم الكاملة."
+
+msgid "Core"
+msgstr "الأساس"
+
+msgid "Apps Center"
+msgstr "مركز التطبيقات"
+
+msgid "Activity Center"
+msgstr "مركز النشاط"
+
+msgid "System Health"
+msgstr "صحة النظام"
+
+msgid "Insights"
+msgstr "الإحصاءات"
+
+msgid "Django Admin"
+msgstr "إدارة Django"
+
+msgid "Resume creation, templates, and AI writing assistance."
+msgstr "إنشاء السير الذاتية والقوالب ومساعدات الكتابة بالذكاء الاصطناعي."
+
+msgid "Contract drafting, generation, and export workflows."
+msgstr "سير عمل صياغة العقود وتوليدها وتصديرها."
+
+msgid "AI document translation between Arabic and English."
+msgstr "ترجمة المستندات بالذكاء الاصطناعي بين العربية والإنجليزية."
+
+msgid "Text/document summarization with configurable output length."
+msgstr "تلخيص النصوص/المستندات مع طول مخرجات قابل للتخصيص."
+
+msgid "Compare phones and devices with AI-generated analysis."
+msgstr "مقارنة الهواتف والأجهزة بتحليل مولد بالذكاء الاصطناعي."
+
+msgid "Compare cars and generate structured recommendation outputs."
+msgstr "مقارنة السيارات وتوليد توصيات منظمة."
+
+msgid "Analyze CV quality and receive optimization suggestions."
+msgstr "تحليل جودة السيرة الذاتية والحصول على مقترحات تحسين."
+
+msgid "Extract editable text from files with OCR pipeline."
+msgstr "استخراج نص قابل للتحرير من الملفات عبر مسار OCR."
+
+msgid "Clean PDF output and convert to editable documents."
+msgstr "تنظيف مخرجات PDF وتحويلها إلى مستندات قابلة للتحرير."
+
+msgid "Manage each product module, monitor workload, and jump directly to execution pages."
+msgstr "أدر كل وحدة منتج، وراقب ضغط العمل، وانتقل مباشرة إلى صفحات التنفيذ."
+
+msgid "Back to Overview"
+msgstr "عودة إلى النظرة العامة"
+
+msgid "Open app tool"
+msgstr "فتح أداة التطبيق"
+
+msgid "Open history"
+msgstr "فتح السجل"
+
+msgid "Monitoring"
+msgstr "المراقبة"
+
+msgid "Track user behavior, operational events, and recent failures from one stream."
+msgstr "تتبّع سلوك المستخدمين والأحداث التشغيلية والإخفاقات الأخيرة من تدفق واحد."
+
+msgid "Top Active Users"
+msgstr "أكثر المستخدمين نشاطًا"
+
+msgid "No activity yet."
+msgstr "لا يوجد نشاط بعد."
+
+msgid "Recent Errors"
+msgstr "آخر الأخطاء"
+
+msgid "No failures recorded recently."
+msgstr "لا توجد إخفاقات مسجلة مؤخرًا."
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Operational checks for users, queues, failures, and platform management shortcuts."
+msgstr "فحوصات تشغيلية للمستخدمين والطوابير والإخفاقات واختصارات إدارة المنصة."
+
+msgid "Stable"
+msgstr "مستقر"
+
+msgid "Needs attention"
+msgstr "يحتاج متابعة"
+
+msgid "Critical"
+msgstr "حرج"
+
+msgid "Admin Shortcuts"
+msgstr "اختصارات الإدارة"
+
+msgid "Queue Snapshot"
+msgstr "لقطة الطابور"
+
+msgid "Top loaded modules"
+msgstr "أكثر الوحدات تحميلاً"
+
+msgid "Growth & Usage Insights"
+msgstr "إحصاءات النمو والاستخدام"
+
+msgid "Understand adoption trends, workload distribution, and service demand."
+msgstr "فهم اتجاهات التبنّي وتوزيع عبء العمل والطلب على الخدمات."
+
+msgid "Failed OCR job"
+msgstr "فشلت مهمة OCR"
+
+msgid "Failed PDF cleaning job"
+msgstr "فشلت مهمة تنظيف PDF"
+
+msgid "Tool Links"
+msgstr "روابط الأدوات"
+
+msgid "Jobs Health"
+msgstr "صحة المهام"
+
+msgid "Completed"
+msgstr "مكتمل"
+
+msgid "Open app tool"
+msgstr "فتح أداة التطبيق"
+
+msgid "Open history"
+msgstr "فتح السجل"

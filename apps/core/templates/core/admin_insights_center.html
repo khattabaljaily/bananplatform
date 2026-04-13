@@ -1,0 +1,126 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Insights" %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="py-3 py-lg-4">
+  <div class="container-fluid">
+    <div class="row g-3 g-lg-4">
+      {% include 'core/_admin_sidebar.html' %}
+      <div class="col-lg-9 col-xl-10">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+          <div>
+            <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Insights" %}</div>
+            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "Growth & Usage Insights" %}</h2>
+            <p class="mb-0" style="color:var(--text-muted)">{% trans "Understand adoption trends, workload distribution, and service demand." %}</p>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-lg-8">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Last 7 Days Activity" %}</h3>
+                <div style="height:280px;position:relative"><canvas id="dailyChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Operations by App" %}</h3>
+                <div style="height:280px;position:relative"><canvas id="appOpsChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "Top Paid Services" %}</h3>
+                <div style="height:260px;position:relative"><canvas id="topServicesChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body">
+                <h3 class="h6 fw-bold mb-3" style="color:var(--text)">{% trans "CV Distribution" %}</h3>
+                <div class="row">
+                  <div class="col-6">
+                    <div style="height:220px;position:relative"><canvas id="statusChart"></canvas></div>
+                  </div>
+                  <div class="col-6">
+                    <div style="height:220px;position:relative"><canvas id="languageChart"></canvas></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function(){
+  const statusLabels = JSON.parse('{{ status_chart_labels_json|escapejs }}');
+  const statusData = JSON.parse('{{ status_chart_data_json|escapejs }}');
+  const langLabels = JSON.parse('{{ language_chart_labels_json|escapejs }}');
+  const langData = JSON.parse('{{ language_chart_data_json|escapejs }}');
+  const appLabels = JSON.parse('{{ app_chart_labels_json|escapejs }}');
+  const appData = JSON.parse('{{ app_chart_data_json|escapejs }}');
+  const dailyLabels = JSON.parse('{{ daily_chart_labels_json|escapejs }}');
+  const dailyData = JSON.parse('{{ daily_chart_data_json|escapejs }}');
+  const usersDailyData = JSON.parse('{{ new_users_daily_chart_data_json|escapejs }}');
+  const topServiceLabels = JSON.parse('{{ top_services_labels_json|escapejs }}');
+  const topServiceData = JSON.parse('{{ top_services_data_json|escapejs }}');
+
+  new Chart(document.getElementById('statusChart'), {
+    type: 'bar',
+    data: { labels: statusLabels, datasets: [{ data: statusData, backgroundColor: ['#3b82f6','#16a34a','#f59e0b'], borderRadius: 8 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  new Chart(document.getElementById('languageChart'), {
+    type: 'doughnut',
+    data: { labels: langLabels, datasets: [{ data: langData, backgroundColor: ['#0ea5e9','#f59e0b'], borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  new Chart(document.getElementById('dailyChart'), {
+    type: 'line',
+    data: {
+      labels: dailyLabels,
+      datasets: [
+        { label: '{% trans "Daily operations" %}', data: dailyData, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.12)', fill: true, tension: .35 },
+        { label: '{% trans "New users" %}', data: usersDailyData, borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,.12)', fill: true, tension: .35 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+
+  new Chart(document.getElementById('appOpsChart'), {
+    type: 'polarArea',
+    data: {
+      labels: appLabels,
+      datasets: [{ data: appData, backgroundColor: ['rgba(59,130,246,.75)','rgba(14,165,233,.75)','rgba(16,185,129,.75)','rgba(245,158,11,.75)','rgba(236,72,153,.75)','rgba(139,92,246,.75)','rgba(251,113,133,.75)','rgba(34,197,94,.75)','rgba(249,115,22,.75)'] }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+  });
+
+  new Chart(document.getElementById('topServicesChart'), {
+    type: 'bar',
+    data: { labels: topServiceLabels, datasets: [{ label: '{% trans "Usage count" %}', data: topServiceData, backgroundColor: 'rgba(14,165,233,.75)', borderRadius: 8 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+})();
+</script>
+{% endblock %}

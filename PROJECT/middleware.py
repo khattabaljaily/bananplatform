@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils import translation
 
 
 class LoginRequiredMiddleware:
@@ -26,6 +27,9 @@ class LoginRequiredMiddleware:
             return redirect(f"{reverse('accounts:login')}?next={path}")
 
         if request.user.is_superuser:
+            translation.activate('en')
+            request.LANGUAGE_CODE = 'en'
+
             superuser_dashboard = reverse('core:admin_dashboard')
             allowed_for_superuser = (
                 superuser_dashboard,
@@ -38,6 +42,10 @@ class LoginRequiredMiddleware:
                 '/translate/',
                 '/summarize/',
                 '/compare/',
+                '/car-compare/',
+                '/ocr/',
+                '/pdf-cleaner/',
+                '/cv-analyze/',
                 f'/{settings.SECRET_URL_PREFIX}/',
             )
             if not any(path.startswith(prefix) for prefix in allowed_for_superuser):

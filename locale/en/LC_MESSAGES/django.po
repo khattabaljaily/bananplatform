@@ -4153,6 +4153,132 @@ msgstr ""
 msgid "File"
 msgstr ""
 
+msgid "Admin System"
+msgstr ""
+
+msgid "Navigation for the complete control dashboard."
+msgstr ""
+
+msgid "Core"
+msgstr ""
+
+msgid "Apps Center"
+msgstr ""
+
+msgid "Activity Center"
+msgstr ""
+
+msgid "System Health"
+msgstr ""
+
+msgid "Insights"
+msgstr ""
+
+msgid "Django Admin"
+msgstr ""
+
+msgid "Resume creation, templates, and AI writing assistance."
+msgstr ""
+
+msgid "Contract drafting, generation, and export workflows."
+msgstr ""
+
+msgid "AI document translation between Arabic and English."
+msgstr ""
+
+msgid "Text/document summarization with configurable output length."
+msgstr ""
+
+msgid "Compare phones and devices with AI-generated analysis."
+msgstr ""
+
+msgid "Compare cars and generate structured recommendation outputs."
+msgstr ""
+
+msgid "Analyze CV quality and receive optimization suggestions."
+msgstr ""
+
+msgid "Extract editable text from files with OCR pipeline."
+msgstr ""
+
+msgid "Clean PDF output and convert to editable documents."
+msgstr ""
+
+msgid "Manage each product module, monitor workload, and jump directly to execution pages."
+msgstr ""
+
+msgid "Back to Overview"
+msgstr ""
+
+msgid "Open app tool"
+msgstr ""
+
+msgid "Open history"
+msgstr ""
+
+msgid "Monitoring"
+msgstr ""
+
+msgid "Track user behavior, operational events, and recent failures from one stream."
+msgstr ""
+
+msgid "Top Active Users"
+msgstr ""
+
+msgid "No activity yet."
+msgstr ""
+
+msgid "Recent Errors"
+msgstr ""
+
+msgid "No failures recorded recently."
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Operational checks for users, queues, failures, and platform management shortcuts."
+msgstr ""
+
+msgid "Stable"
+msgstr ""
+
+msgid "Needs attention"
+msgstr ""
+
+msgid "Critical"
+msgstr ""
+
+msgid "Admin Shortcuts"
+msgstr ""
+
+msgid "Queue Snapshot"
+msgstr ""
+
+msgid "Top loaded modules"
+msgstr ""
+
+msgid "Growth & Usage Insights"
+msgstr ""
+
+msgid "Understand adoption trends, workload distribution, and service demand."
+msgstr ""
+
+msgid "Failed OCR job"
+msgstr ""
+
+msgid "Failed PDF cleaning job"
+msgstr ""
+
+msgid "Tool Links"
+msgstr ""
+
+msgid "Jobs Health"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
 #: apps/ocr_tools/templates/ocr_tools/history.html:60
 #: apps/ocr_tools/templates/ocr_tools/history.html:65
 msgid "No OCR jobs yet."
@@ -4509,4 +4635,118 @@ msgstr ""
 
 #: apps/translator/views.py:33
 msgid "Source and target languages must be different."
+msgstr ""
+
+msgid "Unified Platform Command Center"
+msgstr ""
+
+msgid "Monitor platform activity, manage users, and jump into every AI tool from one place."
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Platform KPIs"
+msgstr ""
+
+msgid "Registered Users"
+msgstr ""
+
+msgid "Active in 30 Days"
+msgstr ""
+
+msgid "New Users (30d)"
+msgstr ""
+
+msgid "Team Admins"
+msgstr ""
+
+msgid "Operational Metrics"
+msgstr ""
+
+msgid "All AI Operations"
+msgstr ""
+
+msgid "Pending Jobs"
+msgstr ""
+
+msgid "Failed Jobs"
+msgstr ""
+
+msgid "Resumes Published"
+msgstr ""
+
+msgid "Credits Overview"
+msgstr ""
+
+msgid "Total Points Balance"
+msgstr ""
+
+msgid "Spent in 30 Days"
+msgstr ""
+
+msgid "Transactions (7d)"
+msgstr ""
+
+msgid "Exempt Accounts"
+msgstr ""
+
+msgid "Quick Controls"
+msgstr ""
+
+msgid "Manage CV Records"
+msgstr ""
+
+msgid "Manage Users & Points"
+msgstr ""
+
+msgid "Credits Admin"
+msgstr ""
+
+msgid "Open Django Admin"
+msgstr ""
+
+msgid "Go"
+msgstr ""
+
+msgid "Apps Control Grid"
+msgstr ""
+
+msgid "Operations"
+msgstr ""
+
+msgid "Open Tool"
+msgstr ""
+
+msgid "Recent Platform Activity"
+msgstr ""
+
+msgid "No recent activity yet."
+msgstr ""
+
+msgid "Item"
+msgstr ""
+
+msgid "App"
+msgstr ""
+
+msgid "Last 7 Days Activity"
+msgstr ""
+
+msgid "Daily operations"
+msgstr ""
+
+msgid "New users"
+msgstr ""
+
+msgid "Top Paid Services"
+msgstr ""
+
+msgid "Usage count"
+msgstr ""
+
+msgid "Operations by App"
 msgstr ""

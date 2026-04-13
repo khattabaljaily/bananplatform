@@ -159,7 +159,10 @@ def generate_contract(request, pk):
 # ─────────────────────────────────────────────────────
 @login_required
 def preview_contract(request, pk):
-    contract = get_object_or_404(Contract, pk=pk, user=request.user)
+    if request.user.is_superuser:
+        contract = get_object_or_404(Contract, pk=pk)
+    else:
+        contract = get_object_or_404(Contract, pk=pk, user=request.user)
     return render(request, 'contracts/preview.html', {'contract': contract})
 
 

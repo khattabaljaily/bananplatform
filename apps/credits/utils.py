@@ -25,6 +25,9 @@ def check_and_deduct(user, service_key: str) -> dict:
     cost    = get_service_cost(service_key)
     credits = get_or_create_credits(user)
 
+    if user.is_superuser:
+        return {'ok': True, 'cost': 0, 'balance': credits.balance}
+
     if credits.is_free_now:
         return {'ok': True, 'cost': cost, 'balance': credits.balance}
 

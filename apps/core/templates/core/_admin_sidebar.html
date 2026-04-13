@@ -1,11 +1,17 @@
 {% load i18n %}
 <div class="col-12 col-lg-3 col-xl-2">
   <div class="d-lg-none mb-2">
-    <button class="btn btn-primary w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#adminSidebarMenu" aria-expanded="false">
+    <button class="btn btn-primary btn-sm w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#adminSidebarMenu" aria-expanded="false">
       {% if request.resolver_match.url_name == 'admin_dashboard' %}
         <span class="icon-label"><i class="fas fa-chart-line"></i>{% trans "Overview" %}</span>
-      {% elif request.resolver_match.url_name == 'admin_cv_builder' %}
-        <span class="icon-label"><i class="fas fa-file-lines"></i>{% trans "CV Builder" %}</span>
+      {% elif request.resolver_match.url_name == 'admin_apps_center' %}
+        <span class="icon-label"><i class="fas fa-layer-group"></i>{% trans "Apps Center" %}</span>
+      {% elif request.resolver_match.url_name == 'admin_activity_center' %}
+        <span class="icon-label"><i class="fas fa-timeline"></i>{% trans "Activity Center" %}</span>
+      {% elif request.resolver_match.url_name == 'admin_system_center' %}
+        <span class="icon-label"><i class="fas fa-heart-pulse"></i>{% trans "System Health" %}</span>
+      {% elif request.resolver_match.url_name == 'admin_insights_center' %}
+        <span class="icon-label"><i class="fas fa-chart-pie"></i>{% trans "Insights" %}</span>
       {% elif request.resolver_match.url_name == 'admin_users_points' %}
         <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Points" %}</span>
       {% else %}
@@ -19,20 +25,50 @@
       <div class="card-body">
         <div class="mb-4 d-none d-lg-block">
           <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Control" %}</div>
-          <h1 class="h5 fw-bold mb-1" style="color:var(--text)">{% trans "Admin Home" %}</h1>
-          <p class="mb-0 small" style="color:var(--text-muted)">{% trans "All apps in one place." %}</p>
+          <h1 class="h6 fw-bold mb-1" style="color:var(--text)">{% trans "Admin System" %}</h1>
+          <p class="mb-0 small" style="color:var(--text-muted)">{% trans "Navigation for the complete control dashboard." %}</p>
         </div>
-        <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Apps" %}</div>
+
+        <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Core" %}</div>
         <div class="d-grid gap-2">
-          <a href="{% url 'core:admin_dashboard' %}" class="btn text-start {% if request.resolver_match.url_name == 'admin_dashboard' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+          <a href="{% url 'core:admin_dashboard' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_dashboard' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
             <span class="icon-label"><i class="fas fa-chart-line"></i>{% trans "Overview" %}</span>
           </a>
-          <a href="{% url 'core:admin_cv_builder' %}" class="btn text-start {% if request.resolver_match.url_name == 'admin_cv_builder' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-            <span class="icon-label"><i class="fas fa-file-lines"></i>{% trans "CV Builder" %}</span>
+          <a href="{% url 'core:admin_apps_center' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_apps_center' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <span class="icon-label"><i class="fas fa-layer-group"></i>{% trans "Apps Center" %}</span>
           </a>
-          <a href="{% url 'core:admin_users_points' %}" class="btn text-start {% if request.resolver_match.url_name == 'admin_users_points' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+          <a href="{% url 'core:admin_activity_center' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_activity_center' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <span class="icon-label"><i class="fas fa-timeline"></i>{% trans "Activity Center" %}</span>
+          </a>
+          <a href="{% url 'core:admin_system_center' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_system_center' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <span class="icon-label"><i class="fas fa-heart-pulse"></i>{% trans "System Health" %}</span>
+          </a>
+          <a href="{% url 'core:admin_insights_center' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_insights_center' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <span class="icon-label"><i class="fas fa-chart-pie"></i>{% trans "Insights" %}</span>
+          </a>
+        </div>
+
+        <div class="small text-uppercase fw-bold mt-4 mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Operations" %}</div>
+        <div class="d-grid gap-2">
+          <a href="{% url 'core:admin_users_points' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_users_points' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
             <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Points" %}</span>
           </a>
+          <a href="{% url 'admin:index' %}" class="btn btn-sm text-start btn-outline-secondary">
+            <span class="icon-label"><i class="fas fa-screwdriver-wrench"></i>{% trans "Django Admin" %}</span>
+          </a>
+        </div>
+
+        <div class="small text-uppercase fw-bold mt-4 mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Tool Links" %}</div>
+        <div class="d-grid gap-2">
+          <a href="{% url 'cv_builder:dashboard' %}" class="btn btn-sm text-start btn-outline-secondary"><span class="icon-label"><i class="fas fa-file-pen"></i>{% trans "CV Builder" %}</span></a>
+          <a href="{% url 'contracts:dashboard' %}" class="btn btn-sm text-start btn-outline-secondary"><span class="icon-label"><i class="fas fa-file-signature"></i>{% trans "Contracts" %}</span></a>
+          <a href="{% url 'translator:translate' %}" class="btn btn-sm text-start btn-outline-secondary"><span class="icon-label"><i class="fas fa-language"></i>{% trans "Translator" %}</span></a>
+          <a href="{% url 'summarizer:summarize' %}" class="btn btn-sm text-start btn-outline-secondary"><span class="icon-label"><i class="fas fa-align-left"></i>{% trans "Summarizer" %}</span></a>
+          <a href="{% url 'comparator:compare' %}" class="btn btn-sm text-start btn-outline-secondary"><span class="icon-label"><i class="fas fa-mobile-screen-button"></i>{% trans "Device Comparator" %}</span></a>
+          <a href="{% url 'cv_analyzer:analyze' %}" class="btn btn-sm text-start btn-outline-secondary"><span class="icon-label"><i class="fas fa-magnifying-glass-chart"></i>{% trans "CV Analyzer" %}</span></a>
+          <a href="{% url 'car_comparator:compare' %}" class="btn btn-sm text-start btn-outline-secondary"><span class="icon-label"><i class="fas fa-car-side"></i>{% trans "Car Comparator" %}</span></a>
+          <a href="{% url 'ocr_tools:extract' %}" class="btn btn-sm text-start btn-outline-secondary"><span class="icon-label"><i class="fas fa-file-waveform"></i>{% trans "OCR Tools" %}</span></a>
+          <a href="{% url 'pdf_cleaner:clean' %}" class="btn btn-sm text-start btn-outline-secondary"><span class="icon-label"><i class="fas fa-file-word"></i>{% trans "PDF Cleaner" %}</span></a>
         </div>
       </div>
     </div>

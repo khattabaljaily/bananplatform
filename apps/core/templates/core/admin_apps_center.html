@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Apps Center" %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="py-3 py-lg-4">
+  <div class="container-fluid">
+    <div class="row g-3 g-lg-4">
+      {% include 'core/_admin_sidebar.html' %}
+      <div class="col-lg-9 col-xl-10">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+          <div>
+            <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Control" %}</div>
+            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "Apps Center" %}</h2>
+            <p class="mb-0" style="color:var(--text-muted)">{% trans "Manage each product module, monitor workload, and jump directly to execution pages." %}</p>
+          </div>
+          <a href="{% url 'core:admin_dashboard' %}" class="btn btn-outline-secondary">{% trans "Back to Overview" %}</a>
+        </div>
+
+        <div class="row g-3">
+          {% for app in app_operations %}
+          <div class="col-12 col-md-6 col-xxl-4">
+            <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <h3 class="h6 mb-0 fw-bold" style="color:var(--text)"><span class="icon-label"><i class="fas {{ app.icon }}"></i>{{ app.name }}</span></h3>
+                  <span class="badge text-bg-light">{{ app.total }}</span>
+                </div>
+                <p class="small mb-3" style="color:var(--text-muted)">{{ app.description }}</p>
+
+                <div class="row g-2 small mb-3">
+                  <div class="col-4">
+                    <div class="p-2 rounded" style="background:var(--bg-soft)">
+                      <div style="color:var(--text-muted)">{% trans "Total" %}</div>
+                      <div class="fw-semibold" style="color:var(--text)">{{ app.total }}</div>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="p-2 rounded" style="background:var(--bg-soft)">
+                      <div style="color:var(--text-muted)">{% trans "Pending" %}</div>
+                      <div class="fw-semibold" style="color:var(--text)">{{ app.pending }}</div>
+                    </div>
+                  </div>
+                  <div class="col-4">
+                    <div class="p-2 rounded" style="background:var(--bg-soft)">
+                      <div style="color:var(--text-muted)">{% trans "Failed" %}</div>
+                      <div class="fw-semibold" style="color:var(--text)">{{ app.failed }}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-auto d-grid gap-2">
+                  <a href="{% url 'core:admin_apps_center_records' app.key %}" class="btn btn-primary btn-sm text-start">
+                    <span class="icon-label"><i class="fas fa-list"></i>{% trans "Show created records" %}</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

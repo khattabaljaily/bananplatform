@@ -83,7 +83,10 @@ def do_extract_view(request, pk):
 
 @login_required
 def result_view(request, pk):
-    job = get_object_or_404(OCRJob, pk=pk, user=request.user)
+    if request.user.is_superuser:
+        job = get_object_or_404(OCRJob, pk=pk)
+    else:
+        job = get_object_or_404(OCRJob, pk=pk, user=request.user)
     return render(request, 'ocr_tools/result.html', {'job': job})
 
 

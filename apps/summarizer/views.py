@@ -131,7 +131,10 @@ def do_summarize(request, pk):
 
 @login_required
 def result_view(request, pk):
-    job = get_object_or_404(Summary, pk=pk, user=request.user)
+    if request.user.is_superuser:
+        job = get_object_or_404(Summary, pk=pk)
+    else:
+        job = get_object_or_404(Summary, pk=pk, user=request.user)
     return render(request, 'summarizer/result.html', {'job': job})
 
 

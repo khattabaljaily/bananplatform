@@ -91,6 +91,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'PROJECT.middleware.LoginRequiredMiddleware',
+    'PROJECT.middleware.UserActivityMiddleware',
 ]
 
 ROOT_URLCONF = 'PROJECT.urls'

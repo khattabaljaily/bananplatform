@@ -8,6 +8,7 @@ class AuditLog(models.Model):
 	LOGIN_FAILURE = 'login_failure'
 	LOGIN_LOCKED = 'login_locked'
 	LOGOUT = 'logout'
+	USER_ACTIVITY = 'user_activity'
 	REGISTER = 'register'
 	USER_CREATED = 'user_created'
 	USER_UPDATED = 'user_updated'
@@ -21,6 +22,7 @@ class AuditLog(models.Model):
 		(LOGIN_FAILURE, _('Failed Login')),
 		(LOGIN_LOCKED, _('Account Locked')),
 		(LOGOUT, _('Logout')),
+		(USER_ACTIVITY, _('User Activity')),
 		(REGISTER, _('Registration')),
 		(USER_CREATED, _('User Created')),
 		(USER_UPDATED, _('User Updated')),
@@ -35,6 +37,9 @@ class AuditLog(models.Model):
 	ip_address = models.GenericIPAddressField(null=True, blank=True)
 	user_agent = models.TextField(blank=True)
 	details = models.TextField(blank=True)
+	path = models.CharField(max_length=255, blank=True)
+	method = models.CharField(max_length=10, blank=True)
+	status_code = models.PositiveSmallIntegerField(null=True, blank=True)
 	timestamp = models.DateTimeField(auto_now_add=True)
 
 	class Meta:

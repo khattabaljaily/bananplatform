@@ -6,27 +6,11 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import LoginForm, RegisterForm
 from .models import AuditLog
+from .utils import log_action
 from apps.credits.utils import get_or_create_credits
 
 
 User = get_user_model()
-
-
-def get_client_ip(request):
-	x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-	if x_forwarded_for:
-		return x_forwarded_for.split(',')[0]
-	return request.META.get('REMOTE_ADDR')
-
-
-def log_action(request, user, action, details=''):
-	AuditLog.objects.create(
-		user=user,
-		action=action,
-		ip_address=get_client_ip(request),
-		user_agent=request.META.get('HTTP_USER_AGENT', '')[:500],
-		details=details,
-	)
 
 
 @require_http_methods(['GET', 'POST'])
@@ -119,14 +103,23 @@ def admin_audit_logs(request):
 		return redirect('core:home')
 
 	action_filter = request.GET.get('action', '')
+	user_filter = request.GET.get('user', '')
 	logs = AuditLog.objects.all()
 	if action_filter:
 		logs = logs.filter(action=action_filter)
+	if user_filter == 'unknown':
+		logs = logs.filter(user__isnull=True)
+	elif user_filter:
+		logs = logs.filter(user_id=user_filter)
+
+	user_filter_options = User.objects.filter(auditlog__isnull=False).distinct().order_by('username')
 
 	return render(request, 'accounts/audit_logs.html', {
 		'logs': logs.order_by('-timestamp')[:1000],
 		'action_choices': AuditLog.ACTION_CHOICES,
 		'current_filter': action_filter,
+		'current_user_filter': user_filter,
+		'user_filter_options': user_filter_options,
 	})
 
 

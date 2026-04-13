@@ -1,0 +1,72 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "User Timeline" %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<section class="py-3 py-lg-4">
+  <div class="container-fluid">
+    <div class="row g-3 g-lg-4">
+      {% include 'core/_admin_sidebar.html' %}
+      <div class="col-lg-9 col-xl-10">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+          <div>
+            <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Monitoring" %}</div>
+            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{{ timeline_user.username }} — {% trans "Timeline" %}</h2>
+            <p class="mb-0" style="color:var(--text-muted)">{{ timeline_total_events }} {% trans "events ordered by date and time." %}</p>
+          </div>
+          <a href="{% url 'core:admin_activity_center' %}" class="btn btn-outline-secondary">{% trans "Back to Activity Center" %}</a>
+        </div>
+
+        <div class="card" style="border:1px solid var(--border);background:var(--card)">
+          <div class="card-body">
+            {% if timeline_user_logs %}
+            <div class="activity-timeline">
+              {% for log in timeline_user_logs %}
+              <div class="d-flex gap-2 mb-2 pb-2" style="border-bottom:1px solid var(--border)">
+                <div>
+                  <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:32px;height:32px;min-width:32px;background:var(--surface);border:1.5px solid var(--border)">
+                    {% if log.action == 'login_success' %}
+                      <i class="fas fa-sign-in-alt" style="color:#198754;font-size:0.9rem"></i>
+                    {% elif log.action == 'login_failure' %}
+                      <i class="fas fa-exclamation-circle" style="color:#dc3545;font-size:0.9rem"></i>
+                    {% elif log.action == 'logout' %}
+                      <i class="fas fa-sign-out-alt" style="color:#6c757d;font-size:0.9rem"></i>
+                    {% elif log.action == 'user_activity' %}
+                      <i class="fas fa-mouse" style="color:#0d6efd;font-size:0.9rem"></i>
+                    {% else %}
+                      <i class="fas fa-circle" style="color:#f8f9fa;font-size:0.5rem"></i>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="flex-grow-1" style="min-width:0">
+                  <div class="d-flex flex-wrap align-items-center gap-1 mb-1" style="font-size:0.8rem">
+                    <span class="badge" style="background:{% if log.action == 'login_success' %}#198754{% elif log.action == 'login_failure' %}#dc3545{% elif log.action == 'logout' %}#6c757d{% elif log.action == 'user_activity' %}#0d6efd{% else %}#e9ecef{% endif %};color:white;padding:0.25rem 0.5rem;font-size:0.65rem">{{ log.get_action_display }}</span>
+                    <span style="color:var(--text);font-weight:600">{{ log.method }}</span>
+                    <span style="color:var(--text-muted)">{{ log.timestamp|date:"H:i:s" }}</span>
+                  </div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);word-break:break-all;margin-bottom:0.5rem">
+                    <i class="fas fa-link me-1"></i>{{ log.path|default:'—' }}
+                  </div>
+                  {% if log.details %}
+                  <div style="font-size:0.75rem;color:var(--text);background:var(--surface);padding:0.4rem 0.5rem;border-radius:0.2rem;border-left:2px solid var(--primary);line-height:1.4">
+                    {{ log.details }}
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+              <div class="text-center py-5" style="color:var(--text-muted)">
+                <i class="fas fa-inbox" style="font-size:2rem"></i>
+                <p class="mb-0 mt-2">{% trans "No activities recorded for this user yet." %}</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

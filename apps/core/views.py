@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.messages import get_messages
 from django.core.paginator import Paginator
-from django.db.models import Count, Sum
+from django.db.models import Count, Max, Q, Sum
 from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import NoReverseMatch, reverse
@@ -486,7 +486,51 @@ def admin_activity_center(request):
 	if not request.user.is_superuser:
 		return _admin_forbidden(request)
 
-	return _render_admin_dashboard_page(request, 'core/admin_activity_center.html')
+	with override('en'):
+		user_query = request.GET.get('q', '').strip()
+
+		activity_users_qs = User.objects.all()
+		if user_query:
+			activity_users_qs = activity_users_qs.filter(
+				Q(username__icontains=user_query) | Q(email__icontains=user_query)
+			)
+
+		activity_users = list(
+			activity_users_qs.annotate(
+				total=Count('auditlog'),
+				last_activity=Max('auditlog__timestamp'),
+			)
+			.values('id', 'username', 'email', 'total', 'last_activity')
+			.order_by('-total', '-last_activity', 'username')
+		)
+
+		context = _build_admin_dashboard_context()
+		context.update({
+			'activity_users': activity_users,
+			'activity_search_query': user_query,
+			'total_activity_events': AuditLog.objects.count(),
+			'total_activity_users': len(activity_users),
+			'users_with_activity_count': User.objects.filter(auditlog__isnull=False).distinct().count(),
+			'today_activity_events': AuditLog.objects.filter(timestamp__date=timezone.localdate()).count(),
+		})
+		return render(request, 'core/admin_activity_center.html', context)
+
+
+@login_required
+def admin_activity_user_timeline(request, user_id):
+	if not request.user.is_superuser:
+		return _admin_forbidden(request)
+
+	with override('en'):
+		selected_user = get_object_or_404(User, pk=user_id)
+		selected_user_logs = AuditLog.objects.select_related('user').filter(user_id=user_id).order_by('-timestamp')[:150]
+		context = _build_admin_dashboard_context()
+		context.update({
+			'timeline_user': selected_user,
+			'timeline_user_logs': selected_user_logs,
+			'timeline_total_events': AuditLog.objects.filter(user_id=user_id).count(),
+		})
+		return render(request, 'core/admin_activity_timeline.html', context)
 
 
 @login_required

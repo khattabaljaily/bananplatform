@@ -3,6 +3,9 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import translation
 
+from apps.accounts.models import AuditLog
+from apps.accounts.utils import build_activity_details, log_action
+
 
 class LoginRequiredMiddleware:
     def __init__(self, get_response):
@@ -52,3 +55,41 @@ class LoginRequiredMiddleware:
                 return redirect(superuser_dashboard)
 
         return self.get_response(request)
+
+
+class UserActivityMiddleware:
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.exempt_prefixes = (
+            '/auth/login/',
+            '/auth/register/',
+            '/auth/logout/',
+            '/i18n/',
+            '/static/',
+            '/media/',
+        )
+
+    def __call__(self, request):
+        response = self.get_response(request)
+
+        user = getattr(request, 'user', None)
+        if not getattr(user, 'is_authenticated', False):
+            return response
+
+        if request.method == 'HEAD':
+            return response
+
+        path = request.path
+        if any(path.startswith(prefix) for prefix in self.exempt_prefixes):
+            return response
+
+        log_action(
+            request,
+            user,
+            AuditLog.USER_ACTIVITY,
+            details=build_activity_details(request),
+            path=path,
+            method=request.method,
+            status_code=getattr(response, 'status_code', None),
+        )
+        return response

@@ -10,6 +10,7 @@ urlpatterns = [
     path('dashboard/apps/', views.admin_apps_center, name='admin_apps_center'),
     path('dashboard/apps/<str:app_key>/', views.admin_apps_center_records, name='admin_apps_center_records'),
     path('dashboard/activity/', views.admin_activity_center, name='admin_activity_center'),
+    path('dashboard/activity/<int:user_id>/', views.admin_activity_user_timeline, name='admin_activity_user_timeline'),
     path('dashboard/system/', views.admin_system_center, name='admin_system_center'),
     path('dashboard/insights/', views.admin_insights_center, name='admin_insights_center'),
     path('dashboard/users/', views.admin_users_points, name='admin_users_points'),

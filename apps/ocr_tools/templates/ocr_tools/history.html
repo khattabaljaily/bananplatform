@@ -1,0 +1,105 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "OCR History" %}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:900px">
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold mb-0" style="color:var(--text)">
+      <i class="fas fa-clock-rotate-left me-2" style="color:var(--primary)"></i>{% trans "OCR History" %}
+    </h4>
+    <div class="d-flex align-items-center gap-2">
+      {% if jobs %}
+      <button id="clearHistoryBtn" type="button" class="btn btn-outline-danger btn-sm px-3">
+        <i class="fas fa-trash me-1"></i>{% trans "Clear History" %}
+      </button>
+      {% endif %}
+      <a href="{% url 'ocr_tools:extract' %}" class="btn btn-primary btn-sm px-3">
+        <i class="fas fa-plus me-1"></i>{% trans "New OCR" %}
+      </a>
+    </div>
+  </div>
+
+  {% if jobs %}
+  <div id="historyTableWrap" style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+    <table class="table mb-0" style="color:var(--text)">
+      <thead style="background:rgba(108,63,197,.06);font-size:.8rem;color:var(--text-muted)">
+        <tr>
+          <th class="px-4 py-3">{% trans "File" %}</th>
+          <th class="py-3">{% trans "Status" %}</th>
+          <th class="py-3">{% trans "Date" %}</th>
+          <th class="py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for j in jobs %}
+        <tr style="border-top:1px solid var(--border)">
+          <td class="px-4 py-3">
+            <i class="fas fa-file-lines me-2" style="color:var(--primary);opacity:.7"></i>
+            <span class="fw-semibold" style="font-size:.875rem">{{ j.input_file.name|truncatechars:50 }}</span>
+          </td>
+          <td class="py-3">
+            {% if j.status == 'complete' %}
+              <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
+            {% elif j.status == 'failed' %}
+              <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.75rem">{% trans "Failed" %}</span>
+            {% else %}
+              <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.75rem">{% trans "Pending" %}</span>
+            {% endif %}
+          </td>
+          <td class="py-3" style="font-size:.8rem;color:var(--text-muted)">{{ j.created_at|date:"Y-m-d" }}</td>
+          <td class="py-3"><a href="{% url 'ocr_tools:result' j.pk %}" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div id="historyEmptyState" class="text-center py-5 d-none" style="color:var(--text-muted)">
+    <i class="fas fa-file-lines fa-3x mb-3 opacity-25"></i>
+    <p>{% trans "No OCR jobs yet." %}</p>
+  </div>
+  {% else %}
+  <div id="historyEmptyState" class="text-center py-5" style="color:var(--text-muted)">
+    <i class="fas fa-file-lines fa-3x mb-3 opacity-25"></i>
+    <p>{% trans "No OCR jobs yet." %}</p>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+(function () {
+  var clearBtn = document.getElementById('clearHistoryBtn');
+  if (!clearBtn) return;
+  var tableWrap = document.getElementById('historyTableWrap');
+  var emptyState = document.getElementById('historyEmptyState');
+  var csrfToken = '{{ csrf_token }}';
+  var clearUrl = '{% url "ocr_tools:clear_history" %}';
+  var defaultHtml = clearBtn.innerHTML;
+
+  clearBtn.addEventListener('click', async function () {
+    clearBtn.disabled = true;
+    clearBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>{% trans "Processing..." %}';
+    try {
+      var response = await fetch(clearUrl, { method: 'POST', headers: { 'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest' } });
+      var data = await response.json();
+      if (!response.ok || !data.ok) {
+        showStatus(data.error || '{% trans "An error occurred. Please try again." %}', true);
+        clearBtn.disabled = false;
+        clearBtn.innerHTML = defaultHtml;
+        return;
+      }
+      if (tableWrap) tableWrap.remove();
+      if (emptyState) emptyState.classList.remove('d-none');
+      clearBtn.remove();
+      showStatus('{% trans "History cleared successfully." %}');
+    } catch (error) {
+      showStatus('{% trans "An error occurred. Please try again." %}', true);
+      clearBtn.disabled = false;
+      clearBtn.innerHTML = defaultHtml;
+    }
+  });
+})();
+</script>
+{% endblock %}

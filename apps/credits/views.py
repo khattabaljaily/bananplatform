@@ -246,7 +246,8 @@ CV_BUILDER_KEYS = {
 CONTRACT_KEYS    = {'generate_contract'}
 CV_ANALYZER_KEYS = {'cv_analyze'}
 SUMMARIZER_KEYS  = {'summarize'}
-COMPARATOR_KEYS  = {'compare'}
+COMPARATOR_KEYS  = {'compare', 'car_compare'}
+DOCUMENT_TOOLS_KEYS = {'ocr_extract', 'pdf_to_word_cleaner'}
 
 
 @login_required
@@ -264,6 +265,7 @@ def user_credits_history(request):
         'contract_costs':     [s for s in all_costs if s.service_key in CONTRACT_KEYS],
         'cv_analyzer_costs':  [s for s in all_costs if s.service_key in CV_ANALYZER_KEYS],
         'summarizer_costs':   [s for s in all_costs if s.service_key in SUMMARIZER_KEYS],
+        'document_tools_costs': [s for s in all_costs if s.service_key in DOCUMENT_TOOLS_KEYS],
         'comparator_costs':   [s for s in all_costs if s.service_key in COMPARATOR_KEYS],
         'config':             config,
     })

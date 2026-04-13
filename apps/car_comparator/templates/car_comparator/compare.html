@@ -1,0 +1,174 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "Car Comparator" %}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:860px">
+
+  <div class="mb-4">
+    <h4 class="fw-bold mb-1" style="color:var(--text)">
+      <i class="fas fa-car-side me-2" style="color:var(--primary)"></i>{% trans "Car Comparator" %}
+    </h4>
+    <p style="color:var(--text-muted);font-size:.9rem">{% trans "Compare any two cars and get a detailed AI analysis." %}</p>
+  </div>
+
+  <div class="p-3 mb-4 rounded-3 d-flex align-items-center gap-2"
+       style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
+    <i class="fas fa-coins" style="color:var(--primary)"></i>
+    <span style="color:var(--text)">
+      {% trans "This service costs" %} <strong>15 {% trans "pts" %}</strong>.
+      {% trans "Your balance:" %} <strong>{{ user_credits.balance }} {% trans "pts" %}</strong>
+    </span>
+  </div>
+
+  <div class="p-4 mb-4" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
+
+    <div class="row g-3 mb-4 align-items-center">
+      <div class="col-12 col-lg-5">
+        <label class="fw-semibold d-block mb-1" style="color:var(--text);font-size:.875rem">{% trans "First car" %}</label>
+        <input id="carA" type="text" class="form-control" maxlength="100" placeholder="Toyota Camry 2024"
+               style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px">
+      </div>
+      <div class="col-12 col-lg-2 d-flex align-items-end justify-content-center pb-2">
+        <span class="fw-bold" style="color:var(--primary);font-size:1.1rem">VS</span>
+      </div>
+      <div class="col-12 col-lg-5">
+        <label class="fw-semibold d-block mb-1" style="color:var(--text);font-size:.875rem">{% trans "Second car" %}</label>
+        <input id="carB" type="text" class="form-control" maxlength="100" placeholder="Honda Accord 2024"
+               style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px">
+      </div>
+    </div>
+
+    <div id="errorMsg" class="alert alert-danger d-none py-2 mb-3" role="alert" style="font-size:.875rem">
+      <i class="fas fa-circle-xmark me-1"></i><span id="errorText"></span>
+    </div>
+
+    <button id="compareBtn" class="btn btn-primary w-100 py-2 fw-semibold">
+      <span id="btnLabel"><i class="fas fa-right-left me-2"></i>{% trans "Compare Now" %}</span>
+      <span id="btnSpinner" class="d-none">
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        <span id="btnStatusText">{% trans "Analyzing..." %}</span>
+      </span>
+    </button>
+  </div>
+
+  {% if recent %}
+  <div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0" style="color:var(--text)">{% trans "Recent Comparisons" %}</h6>
+      <a href="{% url 'car_comparator:history' %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View All" %} →</a>
+    </div>
+
+    {% for c in recent %}
+    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between"
+         style="background:var(--surface);border:1px solid var(--border)">
+      <div>
+        <i class="fas fa-car-side me-2" style="color:var(--primary);opacity:.7"></i>
+        <span style="color:var(--text);font-size:.875rem">{{ c.car_a }}</span>
+        <span class="mx-1 fw-bold" style="color:var(--primary)">VS</span>
+        <span style="color:var(--text);font-size:.875rem">{{ c.car_b }}</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% if c.status == 'complete' %}
+          <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
+          <a href="{% url 'car_comparator:result' c.pk %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>
+        {% elif c.status == 'failed' %}
+          <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.75rem">{% trans "Failed" %}</span>
+        {% else %}
+          <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.75rem">{% trans "Pending" %}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+#carA:focus, #carB:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(108,63,197,.15);
+  outline: none;
+}
+</style>
+
+<script>
+var _csrf = '{{ csrf_token }}';
+
+var compareBtn = document.getElementById('compareBtn');
+var btnLabel = document.getElementById('btnLabel');
+var btnSpinner = document.getElementById('btnSpinner');
+var btnStatusText = document.getElementById('btnStatusText');
+var errorMsg = document.getElementById('errorMsg');
+var errorText = document.getElementById('errorText');
+
+function showError(msg) {
+  errorText.textContent = msg;
+  errorMsg.classList.remove('d-none');
+  btnLabel.classList.remove('d-none');
+  btnSpinner.classList.add('d-none');
+  compareBtn.disabled = false;
+}
+
+compareBtn.addEventListener('click', async function () {
+  errorMsg.classList.add('d-none');
+
+  var carA = document.getElementById('carA').value.trim();
+  var carB = document.getElementById('carB').value.trim();
+  if (!carA || !carB) {
+    showError('{% trans "Please enter both car names." %}');
+    return;
+  }
+  if (carA.toLowerCase() === carB.toLowerCase()) {
+    showError('{% trans "Please enter two different cars." %}');
+    return;
+  }
+
+  btnLabel.classList.add('d-none');
+  btnSpinner.classList.remove('d-none');
+  compareBtn.disabled = true;
+  btnStatusText.textContent = '{% trans "Analyzing..." %}';
+
+  var formData = new FormData();
+  formData.append('car_a', carA);
+  formData.append('car_b', carB);
+  formData.append('csrfmiddlewaretoken', _csrf);
+
+  try {
+    var r1 = await fetch('{% url "car_comparator:compare" %}', { method: 'POST', body: formData });
+    var d1 = await r1.json();
+
+    if (!d1.ok) {
+      if (d1.error_code === 'insufficient_credits') {
+        showError('{% trans "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)." %}'
+          .replace('%(cost)s', d1.cost).replace('%(bal)s', d1.balance));
+      } else {
+        showError(d1.error || '{% trans "An error occurred. Please try again." %}');
+      }
+      return;
+    }
+
+    btnStatusText.textContent = '{% trans "Comparing with AI..." %}';
+
+    var r2 = await fetch(d1.do_url, {
+      method: 'POST',
+      headers: {'X-CSRFToken': _csrf, 'X-Requested-With': 'XMLHttpRequest'},
+    });
+    var d2 = await r2.json();
+
+    if (d2.ok) {
+      window.location.href = d1.result_url;
+    } else {
+      showError(d2.error || '{% trans "Comparison failed. Please try again." %}');
+    }
+  } catch (err) {
+    showError('{% trans "An error occurred. Please try again." %}');
+    btnLabel.classList.remove('d-none');
+    btnSpinner.classList.add('d-none');
+    compareBtn.disabled = false;
+  }
+});
+</script>
+{% endblock %}

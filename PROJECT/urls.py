@@ -18,6 +18,9 @@ urlpatterns = [
     path('translate/', include('apps.translator.urls', namespace='translator')),
     path('summarize/', include('apps.summarizer.urls', namespace='summarizer')),
     path('compare/',    include('apps.comparator.urls',  namespace='comparator')),
+    path('car-compare/', include('apps.car_comparator.urls', namespace='car_comparator')),
+    path('ocr/', include('apps.ocr_tools.urls', namespace='ocr_tools')),
+    path('pdf-cleaner/', include('apps.pdf_cleaner.urls', namespace='pdf_cleaner')),
     path('cv-analyze/', include('apps.cv_analyzer.urls',  namespace='cv_analyzer')),
     path(f"{settings.SECRET_URL_PREFIX}/", admin.site.urls),
 ]

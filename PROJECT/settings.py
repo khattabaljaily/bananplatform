@@ -75,6 +75,9 @@ INSTALLED_APPS = [
     'apps.summarizer',
     'apps.comparator',
     'apps.cv_analyzer',
+    'apps.car_comparator',
+    'apps.ocr_tools',
+    'apps.pdf_cleaner',
 ]
 
 MIDDLEWARE = [

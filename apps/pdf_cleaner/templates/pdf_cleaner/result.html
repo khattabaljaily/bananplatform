@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "PDF to Word Result" %}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:900px">
+
+  <a href="{% url 'pdf_cleaner:clean' %}" class="btn btn-sm mb-4 d-inline-flex align-items-center gap-2"
+     style="color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:.825rem">
+    <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %}"></i>
+    {% trans "New Conversion" %}
+  </a>
+
+  {% if job.status == 'failed' %}
+  <div class="alert alert-danger"><i class="fas fa-circle-xmark me-2"></i>{{ job.error_message|default:_('Conversion failed. Please try again.') }}</div>
+  {% elif job.status == 'pending' %}
+  <div class="alert alert-warning"><i class="fas fa-clock me-2"></i>{% trans "Conversion is still processing..." %}</div>
+  {% endif %}
+
+  {% if job.status == 'complete' %}
+  <div class="p-4 rounded-4" style="background:var(--surface);border:1px solid var(--border)">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+      <h5 class="fw-bold mb-0" style="color:var(--text)">{% trans "Word file is ready" %}</h5>
+      {% if job.output_docx %}
+      <a href="{{ job.output_docx.url }}" class="btn btn-primary" target="_blank">
+        <i class="fas fa-file-word me-1"></i>{% trans "Download DOCX" %}
+      </a>
+      {% endif %}
+    </div>
+
+    <div style="color:var(--text-muted);font-size:.85rem;line-height:1.8">
+      <div><i class="fas fa-coins me-1"></i>{{ job.credits_used }} {% trans "pts" %}</div>
+      <div><i class="fas fa-font me-1"></i>{{ job.extracted_chars }} {% trans "characters extracted" %}</div>
+      <div><i class="fas fa-calendar me-1"></i>{{ job.created_at|date:"Y-m-d H:i" }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

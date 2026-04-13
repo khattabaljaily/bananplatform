@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "OCR Result" %}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:900px">
+
+  <a href="{% url 'ocr_tools:extract' %}" class="btn btn-sm mb-4 d-inline-flex align-items-center gap-2"
+     style="color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:.825rem">
+    <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %}"></i>
+    {% trans "New OCR" %}
+  </a>
+
+  {% if job.status == 'failed' %}
+  <div class="alert alert-danger"><i class="fas fa-circle-xmark me-2"></i>{{ job.error_message|default:_('Extraction failed. Please try again.') }}</div>
+  {% elif job.status == 'pending' %}
+  <div class="alert alert-warning"><i class="fas fa-clock me-2"></i>{% trans "Extraction is still processing..." %}</div>
+  {% endif %}
+
+  {% if job.status == 'complete' %}
+  <div class="mb-3 p-3 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-2"
+       style="background:var(--surface);border:1px solid var(--border)">
+    <div style="color:var(--text-muted);font-size:.82rem">
+      <span><i class="fas fa-coins me-1"></i>{{ job.credits_used }} {% trans "pts" %}</span>
+      <span class="mx-2">•</span>
+      <span>{{ job.created_at|date:"Y-m-d H:i" }}</span>
+    </div>
+    {% if job.output_txt %}
+      <a href="{% url 'ocr_tools:download' job.pk %}" class="btn btn-sm btn-primary">
+        <i class="fas fa-download me-1"></i>{% trans "Download TXT" %}
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="rounded-4" style="background:var(--surface);border:1px solid var(--border);overflow:hidden">
+    <div class="px-4 py-3 d-flex align-items-center gap-2"
+         style="border-bottom:1px solid var(--border);background:rgba(108,63,197,.04)">
+      <i class="fas fa-file-lines" style="color:var(--primary);font-size:.9rem"></i>
+      <span class="fw-semibold" style="color:var(--text);font-size:.875rem">{% trans "Extracted Text" %}</span>
+    </div>
+    <pre class="mb-0 px-4 py-4" style="color:var(--text);background:transparent;white-space:pre-wrap;word-break:break-word;font-family:inherit;line-height:1.75">{{ job.extracted_text }}</pre>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

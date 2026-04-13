@@ -1,0 +1,150 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "OCR to Editable Text" %}{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:700px">
+
+  <div class="mb-4">
+    <h4 class="fw-bold mb-1" style="color:var(--text)">
+      <i class="fas fa-file-lines me-2" style="color:var(--primary)"></i>{% trans "OCR to Editable Text" %}
+    </h4>
+    <p style="color:var(--text-muted);font-size:.9rem">{% trans "Upload a scanned image or PDF and extract editable text using OCR." %}</p>
+  </div>
+
+  <div class="p-3 mb-4 rounded-3 d-flex align-items-center gap-2"
+       style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
+    <i class="fas fa-coins" style="color:var(--primary)"></i>
+    <span style="color:var(--text)">
+      {% trans "This service costs" %} <strong>8 {% trans "pts" %}</strong>.
+      {% trans "Your balance:" %} <strong>{{ user_credits.balance }} {% trans "pts" %}</strong>
+    </span>
+  </div>
+
+  <div class="p-4 mb-4" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="fw-semibold d-block mb-1" style="color:var(--text);font-size:.875rem">{% trans "Document" %}</label>
+        <input id="ocrFile" type="file" class="form-control" accept=".pdf,image/*"
+               style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px">
+      </div>
+      <div class="col-md-4">
+        <label class="fw-semibold d-block mb-1" style="color:var(--text);font-size:.875rem">{% trans "Language hint" %}</label>
+        <select id="languageHint" class="form-select" style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px">
+          <option value="auto">{% trans "Auto detect" %}</option>
+          <option value="ar">{% trans "Arabic" %}</option>
+          <option value="en">{% trans "English" %}</option>
+        </select>
+      </div>
+
+      <div id="errorMsg" class="col-12 alert alert-danger d-none py-2 mb-0" role="alert" style="font-size:.875rem">
+        <i class="fas fa-circle-xmark me-1"></i><span id="errorText"></span>
+      </div>
+
+      <div class="col-12">
+        <button id="extractBtn" class="btn btn-primary w-100 py-2 fw-semibold" type="button">
+          <span id="btnLabel"><i class="fas fa-file-lines me-2"></i>{% trans "Extract Text" %}</span>
+          <span id="btnSpinner" class="d-none"><span class="spinner-border spinner-border-sm me-2"></span>{% trans "Processing..." %}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {% if recent %}
+  <div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0" style="color:var(--text)">{% trans "Recent OCR Jobs" %}</h6>
+      <a href="{% url 'ocr_tools:history' %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View All" %} →</a>
+    </div>
+
+    {% for j in recent %}
+    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between"
+         style="background:var(--surface);border:1px solid var(--border)">
+      <div>
+        <i class="fas fa-file-lines me-2" style="color:var(--primary);opacity:.7"></i>
+        <span style="color:var(--text);font-size:.875rem">{{ j.input_file.name|cut:'ocr_inputs/'|truncatechars:60 }}</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% if j.status == 'complete' %}
+          <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
+          <a href="{% url 'ocr_tools:result' j.pk %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>
+        {% elif j.status == 'failed' %}
+          <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.75rem">{% trans "Failed" %}</span>
+        {% else %}
+          <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.75rem">{% trans "Pending" %}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+var _csrf = '{{ csrf_token }}';
+var extractBtn = document.getElementById('extractBtn');
+var btnLabel = document.getElementById('btnLabel');
+var btnSpinner = document.getElementById('btnSpinner');
+var errorMsg = document.getElementById('errorMsg');
+var errorText = document.getElementById('errorText');
+
+function showError(msg) {
+  errorText.textContent = msg;
+  errorMsg.classList.remove('d-none');
+  btnLabel.classList.remove('d-none');
+  btnSpinner.classList.add('d-none');
+  extractBtn.disabled = false;
+}
+
+extractBtn.addEventListener('click', async function () {
+  errorMsg.classList.add('d-none');
+
+  var fileInput = document.getElementById('ocrFile');
+  var hint = document.getElementById('languageHint').value;
+  if (!fileInput.files.length) {
+    showError('{% trans "Please select a file." %}');
+    return;
+  }
+
+  btnLabel.classList.add('d-none');
+  btnSpinner.classList.remove('d-none');
+  extractBtn.disabled = true;
+
+  var fd = new FormData();
+  fd.append('document', fileInput.files[0]);
+  fd.append('language_hint', hint);
+  fd.append('csrfmiddlewaretoken', _csrf);
+
+  try {
+    var r1 = await fetch('{% url "ocr_tools:extract" %}', { method: 'POST', body: fd });
+    var d1 = await r1.json();
+
+    if (!d1.ok) {
+      if (d1.error_code === 'insufficient_credits') {
+        showError('{% trans "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)." %}'
+          .replace('%(cost)s', d1.cost).replace('%(bal)s', d1.balance));
+      } else {
+        showError(d1.error || '{% trans "An error occurred. Please try again." %}');
+      }
+      return;
+    }
+
+    var r2 = await fetch(d1.do_url, {
+      method: 'POST',
+      headers: {'X-CSRFToken': _csrf, 'X-Requested-With': 'XMLHttpRequest'},
+    });
+    var d2 = await r2.json();
+
+    if (d2.ok) {
+      window.location.href = d1.result_url;
+    } else {
+      showError(d2.error || '{% trans "Extraction failed. Please try again." %}');
+    }
+  } catch (err) {
+    showError('{% trans "An error occurred. Please try again." %}');
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+from django.urls import path
+
+from . import views
+
+app_name = 'pdf_cleaner'
+
+urlpatterns = [
+    path('', views.clean_view, name='clean'),
+    path('<int:pk>/do/', views.do_clean_view, name='do_clean'),
+    path('<int:pk>/', views.result_view, name='result'),
+    path('history/', views.history_view, name='history'),
+    path('history/clear/', views.clear_history_view, name='clear_history'),
+]

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-11 09:45+0000\n"
+"POT-Creation-Date: 2026-04-13 07:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,17 +18,25 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: PROJECT/settings.py:136 apps/contracts/models.py:53
-#: apps/core/templates/core/base.html:136 apps/cv_builder/models.py:68
+#: PROJECT/settings.py:142 apps/car_comparator/models.py:20
+#: apps/comparator/models.py:20 apps/contracts/models.py:53
+#: apps/core/templates/core/base.html:135 apps/cv_analyzer/models.py:10
+#: apps/cv_builder/models.py:68
 #: apps/cv_builder/templates/cv_builder/preview.html:828
-#: apps/translator/models.py:10
+#: apps/ocr_tools/models.py:22
+#: apps/ocr_tools/templates/ocr_tools/extract.html:37
+#: apps/summarizer/models.py:19 apps/translator/models.py:10
 msgid "English"
 msgstr ""
 
-#: PROJECT/settings.py:137 apps/contracts/models.py:54
-#: apps/core/templates/core/base.html:137 apps/cv_builder/models.py:69
+#: PROJECT/settings.py:143 apps/car_comparator/models.py:19
+#: apps/comparator/models.py:19 apps/contracts/models.py:54
+#: apps/core/templates/core/base.html:136 apps/cv_analyzer/models.py:11
+#: apps/cv_builder/models.py:69
 #: apps/cv_builder/templates/cv_builder/preview.html:827
-#: apps/translator/models.py:11
+#: apps/ocr_tools/models.py:21
+#: apps/ocr_tools/templates/ocr_tools/extract.html:36
+#: apps/summarizer/models.py:20 apps/translator/models.py:11
 msgid "Arabic"
 msgstr ""
 
@@ -44,7 +52,7 @@ msgstr ""
 msgid "Account Locked"
 msgstr ""
 
-#: apps/accounts/models.py:23 apps/core/templates/core/base.html:126
+#: apps/accounts/models.py:23 apps/core/templates/core/base.html:125
 msgid "Logout"
 msgstr ""
 
@@ -121,6 +129,9 @@ msgid "User"
 msgstr ""
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:49
+#: apps/credits/templates/credits/user_credits.html:64
+#: apps/ocr_tools/templates/ocr_tools/history.html:30
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:30
 #: apps/translator/templates/translator/history.html:27
 msgid "Status"
 msgstr ""
@@ -153,6 +164,7 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:72
 #: apps/accounts/templates/accounts/admin_dashboard.html:204
+#: apps/credits/templates/credits/user_credits.html:73
 msgid "Active"
 msgstr ""
 
@@ -198,7 +210,7 @@ msgstr ""
 #: apps/cv_builder/templates/cv_builder/dashboard.html:123
 #: apps/cv_builder/templates/cv_builder/dashboard.html:160
 #: apps/cv_builder/templates/cv_builder/dashboard.html:195
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:495
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:514
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:28
 #: apps/cv_builder/templates/cv_builder/editor/education.html:34
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:34
@@ -220,7 +232,7 @@ msgid "Generated Credentials"
 msgstr ""
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:124
-#: apps/cv_builder/templates/cv_builder/public_resume.html:39
+#: apps/cv_builder/templates/cv_builder/public_resume.html:65
 msgid "QR Code"
 msgstr ""
 
@@ -280,7 +292,7 @@ msgstr ""
 #: apps/cv_builder/templates/cv_builder/dashboard.html:178
 #: apps/cv_builder/templates/cv_builder/dashboard.html:604
 #: apps/cv_builder/templates/cv_builder/dashboard.html:639
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:494
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:513
 #: apps/cv_builder/templates/cv_builder/preview.html:835
 msgid "Cancel"
 msgstr ""
@@ -333,7 +345,7 @@ msgstr ""
 #: apps/accounts/templates/accounts/admin_dashboard.html:221
 #: apps/contracts/templates/contracts/dashboard.html:96
 #: apps/cv_builder/templates/cv_builder/dashboard.html:201
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:503
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:522
 msgid "Delete failed."
 msgstr ""
 
@@ -352,8 +364,8 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/audit_logs.html:37
 #: apps/contracts/templates/contracts/create.html:68
-#: apps/contracts/templates/contracts/edit.html:174
-#: apps/contracts/templates/contracts/edit.html:246
+#: apps/contracts/templates/contracts/edit.html:184
+#: apps/contracts/templates/contracts/edit.html:256
 #: apps/core/templates/core/admin_preview.html:28
 msgid "Back"
 msgstr ""
@@ -402,7 +414,7 @@ msgid "IP Address"
 msgstr ""
 
 #: apps/accounts/templates/accounts/audit_logs.html:77
-#: apps/contracts/templates/contracts/edit.html:68
+#: apps/contracts/templates/contracts/edit.html:78
 msgid "Details"
 msgstr ""
 
@@ -427,7 +439,7 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/login.html:40
 #: apps/accounts/templates/accounts/password_reset_complete.html:16
-#: apps/core/templates/core/base.html:128
+#: apps/core/templates/core/base.html:127
 msgid "Sign In"
 msgstr ""
 
@@ -558,6 +570,410 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/register.html:49
 msgid "Sign in"
+msgstr ""
+
+#: apps/car_comparator/models.py:11
+#: apps/car_comparator/templates/car_comparator/compare.html:79
+#: apps/car_comparator/templates/car_comparator/history.html:55
+#: apps/comparator/models.py:11
+#: apps/comparator/templates/comparator/compare.html:88
+#: apps/comparator/templates/comparator/history.html:55
+#: apps/cv_analyzer/models.py:18
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:113
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:43
+#: apps/ocr_tools/models.py:11
+#: apps/ocr_tools/templates/ocr_tools/extract.html:75
+#: apps/ocr_tools/templates/ocr_tools/history.html:48
+#: apps/pdf_cleaner/models.py:11
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:67
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:48
+#: apps/summarizer/models.py:27
+#: apps/summarizer/templates/summarizer/history.html:58
+#: apps/summarizer/templates/summarizer/summarize.html:140
+#: apps/translator/models.py:18
+#: apps/translator/templates/translator/history.html:53
+#: apps/translator/templates/translator/translate.html:124
+msgid "Pending"
+msgstr ""
+
+#: apps/car_comparator/models.py:12 apps/comparator/models.py:12
+#: apps/contracts/models.py:62 apps/cv_analyzer/models.py:19
+#: apps/ocr_tools/models.py:12 apps/pdf_cleaner/models.py:12
+#: apps/summarizer/models.py:28 apps/translator/models.py:19
+msgid "Complete"
+msgstr ""
+
+#: apps/car_comparator/models.py:13
+#: apps/car_comparator/templates/car_comparator/compare.html:77
+#: apps/car_comparator/templates/car_comparator/history.html:53
+#: apps/comparator/models.py:13
+#: apps/comparator/templates/comparator/compare.html:86
+#: apps/comparator/templates/comparator/history.html:53
+#: apps/cv_analyzer/models.py:20
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:111
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:41
+#: apps/ocr_tools/models.py:13
+#: apps/ocr_tools/templates/ocr_tools/extract.html:73
+#: apps/ocr_tools/templates/ocr_tools/history.html:46
+#: apps/pdf_cleaner/models.py:13
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:65
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:46
+#: apps/summarizer/models.py:29
+#: apps/summarizer/templates/summarizer/history.html:56
+#: apps/summarizer/templates/summarizer/summarize.html:138
+#: apps/translator/models.py:20
+#: apps/translator/templates/translator/history.html:51
+#: apps/translator/templates/translator/translate.html:122
+msgid "Failed"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:4
+#: apps/car_comparator/templates/car_comparator/compare.html:11
+#: apps/core/templates/core/home.html:104
+msgid "Car Comparator"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:13
+msgid "Compare any two cars and get a detailed AI analysis."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:20
+#: apps/comparator/templates/comparator/compare.html:22
+#: apps/contracts/templates/contracts/edit.html:65
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:21
+#: apps/ocr_tools/templates/ocr_tools/extract.html:20
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:20
+#: apps/summarizer/templates/summarizer/summarize.html:22
+#: apps/translator/templates/translator/translate.html:22
+msgid "This service costs"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:20
+#: apps/car_comparator/templates/car_comparator/compare.html:21
+#: apps/car_comparator/templates/car_comparator/result.html:47
+#: apps/comparator/templates/comparator/compare.html:22
+#: apps/comparator/templates/comparator/compare.html:23
+#: apps/comparator/templates/comparator/result.html:57
+#: apps/contracts/templates/contracts/edit.html:65
+#: apps/contracts/templates/contracts/edit.html:66
+#: apps/core/templates/core/admin_users_points.html:124
+#: apps/core/templates/core/admin_users_points.html:328
+#: apps/core/templates/core/admin_users_points.html:391
+#: apps/core/templates/core/base.html:595
+#: apps/core/templates/core/base.html:596
+#: apps/core/templates/core/base.html:619
+#: apps/credits/templates/credits/admin_credits.html:65
+#: apps/credits/templates/credits/admin_credits.html:460
+#: apps/credits/templates/credits/user_credits.html:35
+#: apps/credits/templates/credits/user_credits.html:172
+#: apps/credits/templates/credits/user_credits.html:188
+#: apps/credits/templates/credits/user_credits.html:204
+#: apps/credits/templates/credits/user_credits.html:220
+#: apps/credits/templates/credits/user_credits.html:244
+#: apps/credits/templates/credits/user_credits.html:260
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:21
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:22
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:33
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:48
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:47
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:48
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:145
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:146
+#: apps/ocr_tools/templates/ocr_tools/extract.html:20
+#: apps/ocr_tools/templates/ocr_tools/extract.html:21
+#: apps/ocr_tools/templates/ocr_tools/result.html:25
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:20
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:21
+#: apps/pdf_cleaner/templates/pdf_cleaner/result.html:33
+#: apps/summarizer/templates/summarizer/result.html:38
+#: apps/summarizer/templates/summarizer/summarize.html:22
+#: apps/summarizer/templates/summarizer/summarize.html:23
+#: apps/translator/templates/translator/history.html:45
+#: apps/translator/templates/translator/translate.html:22
+#: apps/translator/templates/translator/translate.html:23
+msgid "pts"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:21
+#: apps/comparator/templates/comparator/compare.html:23
+#: apps/contracts/templates/contracts/edit.html:66
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:22
+#: apps/ocr_tools/templates/ocr_tools/extract.html:21
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:21
+#: apps/summarizer/templates/summarizer/summarize.html:23
+#: apps/translator/templates/translator/translate.html:23
+msgid "Your balance:"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:29
+msgid "First car"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:37
+msgid "Second car"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:48
+#: apps/car_comparator/templates/car_comparator/history.html:66
+#: apps/car_comparator/templates/car_comparator/history.html:72
+#: apps/comparator/templates/comparator/compare.html:56
+#: apps/comparator/templates/comparator/history.html:66
+#: apps/comparator/templates/comparator/history.html:72
+msgid "Compare Now"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:51
+#: apps/car_comparator/templates/car_comparator/compare.html:132
+#: apps/comparator/templates/comparator/compare.html:59
+#: apps/comparator/templates/comparator/compare.html:141
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:80
+msgid "Analyzing..."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:59
+#: apps/comparator/templates/comparator/compare.html:69
+msgid "Recent Comparisons"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:60
+#: apps/comparator/templates/comparator/compare.html:70
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:91
+#: apps/ocr_tools/templates/ocr_tools/extract.html:58
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:50
+#: apps/summarizer/templates/summarizer/summarize.html:121
+#: apps/translator/templates/translator/translate.html:107
+msgid "View All"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:74
+#: apps/car_comparator/templates/car_comparator/history.html:49
+#: apps/comparator/templates/comparator/compare.html:83
+#: apps/comparator/templates/comparator/history.html:49
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:108
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:38
+#: apps/ocr_tools/templates/ocr_tools/extract.html:70
+#: apps/ocr_tools/templates/ocr_tools/history.html:44
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:62
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:44
+#: apps/summarizer/templates/summarizer/history.html:51
+#: apps/summarizer/templates/summarizer/summarize.html:135
+#: apps/translator/templates/translator/history.html:49
+#: apps/translator/templates/translator/translate.html:119
+msgid "Done"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:75
+#: apps/car_comparator/templates/car_comparator/history.html:50
+#: apps/comparator/templates/comparator/compare.html:84
+#: apps/comparator/templates/comparator/history.html:50
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:109
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:39
+#: apps/cv_builder/templates/cv_builder/editor/certifications.html:24
+#: apps/cv_builder/templates/cv_builder/editor/education.html:26
+#: apps/cv_builder/templates/cv_builder/editor/experience.html:26
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:23
+#: apps/cv_builder/templates/cv_builder/editor/projects.html:24
+#: apps/cv_builder/templates/cv_builder/editor/skills.html:35
+#: apps/cv_builder/templates/cv_builder/editor/social.html:31
+#: apps/cv_builder/templates/cv_builder/public_resume.html:167
+#: apps/ocr_tools/templates/ocr_tools/extract.html:71
+#: apps/ocr_tools/templates/ocr_tools/history.html:52
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:63
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:52
+#: apps/summarizer/templates/summarizer/history.html:52
+#: apps/summarizer/templates/summarizer/summarize.html:136
+#: apps/translator/templates/translator/history.html:60
+#: apps/translator/templates/translator/translate.html:120
+msgid "View"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:121
+#: apps/car_comparator/views.py:26
+msgid "Please enter both car names."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:125
+#: apps/car_comparator/views.py:29
+msgid "Please enter two different cars."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:145
+#: apps/comparator/templates/comparator/compare.html:154
+#: apps/contracts/templates/contracts/edit.html:364
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:207
+#: apps/ocr_tools/templates/ocr_tools/extract.html:126
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:115
+#: apps/summarizer/templates/summarizer/summarize.html:268
+#: apps/translator/templates/translator/translate.html:273
+#, python-format
+msgid ""
+"Insufficient credits. This service costs %%(cost)s pts (you have %%(bal)s "
+"pts)."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:148
+#: apps/car_comparator/templates/car_comparator/compare.html:167
+#: apps/car_comparator/templates/car_comparator/history.html:104
+#: apps/car_comparator/templates/car_comparator/history.html:115
+#: apps/comparator/templates/comparator/compare.html:157
+#: apps/comparator/templates/comparator/compare.html:177
+#: apps/comparator/templates/comparator/history.html:104
+#: apps/comparator/templates/comparator/history.html:115
+#: apps/contracts/templates/contracts/edit.html:374
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:210
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:230
+#: apps/ocr_tools/templates/ocr_tools/extract.html:129
+#: apps/ocr_tools/templates/ocr_tools/extract.html:146
+#: apps/ocr_tools/templates/ocr_tools/history.html:88
+#: apps/ocr_tools/templates/ocr_tools/history.html:98
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:118
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:135
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:88
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:98
+#: apps/summarizer/templates/summarizer/summarize.html:271
+#: apps/summarizer/templates/summarizer/summarize.html:291
+#: apps/translator/templates/translator/translate.html:276
+#: apps/translator/templates/translator/translate.html:297
+msgid "An error occurred. Please try again."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:153
+#: apps/comparator/templates/comparator/compare.html:162
+msgid "Comparing with AI..."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/compare.html:164
+#: apps/car_comparator/templates/car_comparator/result.html:16
+#: apps/comparator/templates/comparator/compare.html:173
+#: apps/comparator/templates/comparator/result.html:17
+msgid "Comparison failed. Please try again."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/history.html:3
+#: apps/car_comparator/templates/car_comparator/history.html:10
+#: apps/comparator/templates/comparator/history.html:3
+#: apps/comparator/templates/comparator/history.html:10
+msgid "Comparison History"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/history.html:15
+#: apps/comparator/templates/comparator/history.html:15
+#: apps/ocr_tools/templates/ocr_tools/history.html:15
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:15
+msgid "Clear History"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/history.html:19
+#: apps/car_comparator/templates/car_comparator/result.html:12
+#: apps/comparator/templates/comparator/history.html:19
+#: apps/comparator/templates/comparator/result.html:13
+msgid "New Comparison"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/history.html:29
+msgid "Cars"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/history.html:30
+#: apps/comparator/templates/comparator/history.html:30
+#: apps/core/templates/core/admin_preview.html:23 apps/cv_builder/forms.py:147
+#: apps/cv_builder/templates/cv_builder/editor/languages.html:35
+#: apps/summarizer/templates/summarizer/history.html:24
+msgid "Language"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/history.html:31
+#: apps/comparator/templates/comparator/history.html:31
+#: apps/ocr_tools/templates/ocr_tools/history.html:31
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:31
+#: apps/summarizer/templates/summarizer/history.html:26
+#: apps/translator/templates/translator/history.html:26
+msgid "Date"
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/history.html:65
+#: apps/car_comparator/templates/car_comparator/history.html:71
+#: apps/comparator/templates/comparator/history.html:65
+#: apps/comparator/templates/comparator/history.html:71
+msgid "No comparisons yet."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/history.html:91
+#: apps/comparator/templates/comparator/history.html:91
+#: apps/core/templates/core/base.html:181
+#: apps/ocr_tools/templates/ocr_tools/extract.html:48
+#: apps/ocr_tools/templates/ocr_tools/history.html:83
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:40
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:83
+msgid "Processing..."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/history.html:113
+#: apps/comparator/templates/comparator/history.html:113
+msgid "Comparison history cleared successfully."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/result.html:18
+#: apps/comparator/templates/comparator/result.html:19
+msgid "Comparison is still processing..."
+msgstr ""
+
+#: apps/car_comparator/templates/car_comparator/result.html:73
+#: apps/comparator/templates/comparator/result.html:86
+msgid "AI Comparison"
+msgstr ""
+
+#: apps/car_comparator/views.py:32
+msgid "Car name is too long."
+msgstr ""
+
+#: apps/car_comparator/views.py:96 apps/comparator/views.py:117
+#: apps/ocr_tools/views.py:99 apps/pdf_cleaner/views.py:90
+msgid "Method not allowed."
+msgstr ""
+
+#: apps/comparator/templates/comparator/compare.html:4
+#: apps/comparator/templates/comparator/compare.html:12
+#: apps/core/templates/core/home.html:76
+msgid "Device Comparator"
+msgstr ""
+
+#: apps/comparator/templates/comparator/compare.html:14
+msgid "Compare any two phones or devices and get a detailed AI analysis."
+msgstr ""
+
+#: apps/comparator/templates/comparator/compare.html:33
+msgid "First Device"
+msgstr ""
+
+#: apps/comparator/templates/comparator/compare.html:35
+msgid "e.g. iPhone 16 Pro"
+msgstr ""
+
+#: apps/comparator/templates/comparator/compare.html:42
+msgid "Second Device"
+msgstr ""
+
+#: apps/comparator/templates/comparator/compare.html:44
+msgid "e.g. Samsung Galaxy S25"
+msgstr ""
+
+#: apps/comparator/templates/comparator/compare.html:130
+#: apps/comparator/views.py:34
+msgid "Please enter both device names."
+msgstr ""
+
+#: apps/comparator/templates/comparator/compare.html:134
+#: apps/comparator/views.py:37
+msgid "Please enter two different devices."
+msgstr ""
+
+#: apps/comparator/templates/comparator/history.html:29
+msgid "Devices"
+msgstr ""
+
+#: apps/comparator/views.py:40
+msgid "Device name is too long."
 msgstr ""
 
 #: apps/contracts/forms.py:15
@@ -958,10 +1374,6 @@ msgstr ""
 msgid "Draft"
 msgstr ""
 
-#: apps/contracts/models.py:62 apps/translator/models.py:19
-msgid "Complete"
-msgstr ""
-
 #: apps/contracts/models.py:75
 msgid "Party A – Name"
 msgstr ""
@@ -986,7 +1398,7 @@ msgstr ""
 msgid "Party B – Address"
 msgstr ""
 
-#: apps/contracts/models.py:85 apps/contracts/templates/contracts/edit.html:227
+#: apps/contracts/models.py:85 apps/contracts/templates/contracts/edit.html:237
 msgid "Contract Date"
 msgstr ""
 
@@ -1069,7 +1481,7 @@ msgstr ""
 #: apps/contracts/templates/contracts/preview.html:4
 #: apps/core/templates/core/admin_cv_builder.html:53
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:36
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:124
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:133
 #: apps/cv_builder/templates/cv_builder/editor/social.html:67
 msgid "Preview"
 msgstr ""
@@ -1089,13 +1501,13 @@ msgstr ""
 
 #: apps/contracts/templates/contracts/dashboard.html:95
 #: apps/contracts/views.py:319 apps/contracts/views.py:320
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:504
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:523
 msgid "Deleted successfully."
 msgstr ""
 
 #: apps/contracts/templates/contracts/dashboard.html:97
 #: apps/cv_builder/templates/cv_builder/dashboard.html:203
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:505
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:524
 msgid "Network error while deleting."
 msgstr ""
 
@@ -1105,8 +1517,8 @@ msgstr ""
 
 #: apps/contracts/templates/contracts/dashboard.html:108
 #: apps/cv_builder/templates/cv_builder/dashboard.html:200
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:491
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:502
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:510
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:521
 msgid "Delete item? This action cannot be undone."
 msgstr ""
 
@@ -1114,105 +1526,91 @@ msgstr ""
 msgid "Edit Contract"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:64
+#: apps/contracts/templates/contracts/edit.html:74
 msgid "Parties"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:72
+#: apps/contracts/templates/contracts/edit.html:82
 #: apps/cv_builder/templates/cv_builder/preview.html:790
 msgid "Generate"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:86
+#: apps/contracts/templates/contracts/edit.html:96
 msgid "Contract Parties"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:94
+#: apps/contracts/templates/contracts/edit.html:104
 msgid "Party A (First Party)"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:108
+#: apps/contracts/templates/contracts/edit.html:118
 msgid "Party B (Second Party)"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:124
-#: apps/contracts/templates/contracts/edit.html:177
+#: apps/contracts/templates/contracts/edit.html:134
+#: apps/contracts/templates/contracts/edit.html:187
 msgid "Next"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:134
+#: apps/contracts/templates/contracts/edit.html:144
 msgid "Contract Details"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:186
+#: apps/contracts/templates/contracts/edit.html:196
 msgid "Review & Generate"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:188
+#: apps/contracts/templates/contracts/edit.html:198
 msgid "Review your contract details below, then save or generate with AI."
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:193
+#: apps/contracts/templates/contracts/edit.html:203
 msgid "Party A"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:195
-#: apps/contracts/templates/contracts/edit.html:212
+#: apps/contracts/templates/contracts/edit.html:205
+#: apps/contracts/templates/contracts/edit.html:222
 msgid "Name"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:199
-#: apps/contracts/templates/contracts/edit.html:216
+#: apps/contracts/templates/contracts/edit.html:209
+#: apps/contracts/templates/contracts/edit.html:226
 msgid "ID / CR"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:203
-#: apps/contracts/templates/contracts/edit.html:220
+#: apps/contracts/templates/contracts/edit.html:213
+#: apps/contracts/templates/contracts/edit.html:230
 msgid "Address"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:210
+#: apps/contracts/templates/contracts/edit.html:220
 msgid "Party B"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:238
+#: apps/contracts/templates/contracts/edit.html:248
 msgid ""
 "This contract has already been generated. Regenerating will replace the "
 "existing content."
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:251
+#: apps/contracts/templates/contracts/edit.html:261
 msgid "Save Only"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:254
+#: apps/contracts/templates/contracts/edit.html:264
 msgid "Save & Generate Contract"
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:255
+#: apps/contracts/templates/contracts/edit.html:265
 msgid "Generating..."
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:327
+#: apps/contracts/templates/contracts/edit.html:337
 msgid "Failed to save. Please try again."
 msgstr ""
 
-#: apps/contracts/templates/contracts/edit.html:354
-#: apps/translator/templates/translator/translate.html:205
-#, python-format
-msgid ""
-"Insufficient credits. This service costs %%(cost)s pts (you have %%(bal)s "
-"pts)."
-msgstr ""
-
-#: apps/contracts/templates/contracts/edit.html:359 apps/contracts/views.py:115
+#: apps/contracts/templates/contracts/edit.html:369 apps/contracts/views.py:115
 msgid "Generation failed. Please try again."
-msgstr ""
-
-#: apps/contracts/templates/contracts/edit.html:364
-#: apps/translator/templates/translator/translate.html:208
-#: apps/translator/templates/translator/translate.html:230
-msgid "An error occurred. Please try again."
 msgstr ""
 
 #: apps/contracts/templates/contracts/preview.html:30
@@ -1243,8 +1641,8 @@ msgstr ""
 msgid "Download PDF"
 msgstr ""
 
-#: apps/contracts/views.py:105 apps/cv_builder/views.py:249
-#: apps/cv_builder/views.py:1268
+#: apps/contracts/views.py:105 apps/cv_builder/views.py:272
+#: apps/cv_builder/views.py:1312
 #, python-format
 msgid ""
 "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)."
@@ -1270,9 +1668,11 @@ msgstr ""
 
 #: apps/core/templates/core/_admin_sidebar.html:8
 #: apps/core/templates/core/_admin_sidebar.html:31
-#: apps/core/templates/core/home.html:23
+#: apps/core/templates/core/home.html:20
 #: apps/credits/templates/credits/admin_credits.html:26
-#: apps/credits/templates/credits/user_credits.html:72
+#: apps/credits/templates/credits/user_credits.html:91
+#: apps/credits/templates/credits/user_credits.html:107
+#: apps/credits/templates/credits/user_credits.html:133
 msgid "CV Builder"
 msgstr ""
 
@@ -1325,7 +1725,7 @@ msgstr ""
 #: apps/core/templates/core/admin_cv_builder.html:61
 #: apps/cv_builder/templates/cv_builder/dashboard.html:89
 #: apps/cv_builder/templates/cv_builder/dashboard.html:185
-#: apps/cv_builder/views.py:945
+#: apps/cv_builder/views.py:989
 msgid "Default template"
 msgstr ""
 
@@ -1378,11 +1778,6 @@ msgstr ""
 msgid "Owner"
 msgstr ""
 
-#: apps/core/templates/core/admin_preview.html:23 apps/cv_builder/forms.py:147
-#: apps/cv_builder/templates/cv_builder/editor/languages.html:35
-msgid "Language"
-msgstr ""
-
 #: apps/core/templates/core/admin_preview.html:31
 msgid "Open Full"
 msgstr ""
@@ -1425,27 +1820,8 @@ msgstr ""
 msgid "Joined"
 msgstr ""
 
-#: apps/core/templates/core/admin_users_points.html:124
-#: apps/core/templates/core/admin_users_points.html:328
-#: apps/core/templates/core/admin_users_points.html:391
-#: apps/core/templates/core/base.html:581
-#: apps/core/templates/core/base.html:582
-#: apps/core/templates/core/base.html:605
-#: apps/credits/templates/credits/admin_credits.html:65
-#: apps/credits/templates/credits/admin_credits.html:460
-#: apps/credits/templates/credits/user_credits.html:28
-#: apps/credits/templates/credits/user_credits.html:44
-#: apps/credits/templates/credits/user_credits.html:121
-#: apps/credits/templates/credits/user_credits.html:165
-#: apps/credits/templates/credits/user_credits.html:213
-#: apps/translator/templates/translator/history.html:45
-#: apps/translator/templates/translator/translate.html:22
-#: apps/translator/templates/translator/translate.html:23
-msgid "pts"
-msgstr ""
-
 #: apps/core/templates/core/admin_users_points.html:134
-#: apps/credits/models.py:133
+#: apps/credits/models.py:139
 msgid "Top Up"
 msgstr ""
 
@@ -1464,7 +1840,6 @@ msgid "Top Up Points"
 msgstr ""
 
 #: apps/core/templates/core/admin_users_points.html:209
-#: apps/credits/templates/credits/user_credits.html:25
 msgid "Current Balance"
 msgstr ""
 
@@ -1495,6 +1870,7 @@ msgstr ""
 
 #: apps/core/templates/core/admin_users_points.html:223
 #: apps/core/templates/core/admin_users_points.html:266
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:62
 msgid "optional"
 msgstr ""
 
@@ -1544,97 +1920,163 @@ msgstr ""
 msgid "users."
 msgstr ""
 
-#: apps/core/templates/core/base.html:112
+#: apps/core/templates/core/base.html:113
 msgid "Control Panel"
 msgstr ""
 
-#: apps/core/templates/core/base.html:115
+#: apps/core/templates/core/base.html:116
 #: apps/cv_builder/templates/cv_builder/editor/personal.html:93
 msgid "Dashboard"
 msgstr ""
 
-#: apps/core/templates/core/base.html:118
+#: apps/core/templates/core/base.html:119
 #: apps/credits/templates/credits/user_credits.html:3
-#: apps/credits/templates/credits/user_credits.html:16
+#: apps/credits/templates/credits/user_credits.html:12
 msgid "My Credits"
 msgstr ""
 
-#: apps/core/templates/core/base.html:129
+#: apps/core/templates/core/base.html:121
+msgid "My Points"
+msgstr ""
+
+#: apps/core/templates/core/base.html:128
 msgid "Sign Up"
 msgstr ""
 
-#: apps/core/templates/core/base.html:141
+#: apps/core/templates/core/base.html:140
 msgid "Toggle theme"
 msgstr ""
 
+#: apps/core/templates/core/base.html:172
 #: apps/core/templates/core/base.html:173
-#: apps/core/templates/core/base.html:174
-#: apps/core/templates/core/base.html:181
+#: apps/core/templates/core/base.html:180
 msgid "Loading..."
 msgstr ""
 
-#: apps/core/templates/core/base.html:182
-msgid "Processing..."
-msgstr ""
-
-#: apps/core/templates/core/base.html:580
+#: apps/core/templates/core/base.html:594
 msgid "Insufficient credits"
 msgstr ""
 
-#: apps/core/templates/core/base.html:581
+#: apps/core/templates/core/base.html:595
 msgid "need"
 msgstr ""
 
-#: apps/core/templates/core/base.html:582
+#: apps/core/templates/core/base.html:596
 msgid "have"
 msgstr ""
 
-#: apps/core/templates/core/base.html:583
+#: apps/core/templates/core/base.html:597
 msgid "Top up your balance"
 msgstr ""
 
-#: apps/core/templates/core/base.html:605
+#: apps/core/templates/core/base.html:619
 msgid "AI service"
 msgstr ""
 
-#: apps/core/templates/core/base.html:605
+#: apps/core/templates/core/base.html:619
 msgid "balance"
 msgstr ""
 
+#: apps/core/templates/core/home.html:8
+msgid "Achieve More, Effort Less"
+msgstr ""
+
 #: apps/core/templates/core/home.html:9
-msgid "Your hub for online services and tools."
+msgid ""
+"Smart tools built to save your time and simplify your day — discover a "
+"growing collection of AI-powered tools, all in one place."
 msgstr ""
 
-#: apps/core/templates/core/home.html:15
-msgid "Services"
-msgstr ""
-
-#: apps/core/templates/core/home.html:24
+#: apps/core/templates/core/home.html:25
 msgid ""
 "Create professional resumes with AI-powered content. ATS scoring, PDF "
 "export, and public sharing."
 msgstr ""
 
-#: apps/core/templates/core/home.html:35
+#: apps/core/templates/core/home.html:34
+#: apps/credits/templates/credits/user_credits.html:181
 msgid "Contract Generator"
 msgstr ""
 
-#: apps/core/templates/core/home.html:36
+#: apps/core/templates/core/home.html:39
 msgid ""
 "Generate professional contracts with AI. Rental, freelance, partnership, NDA "
 "and more. PDF export and public sharing."
 msgstr ""
 
-#: apps/core/templates/core/home.html:47
+#: apps/core/templates/core/home.html:48
 #: apps/translator/templates/translator/translate.html:4
 #: apps/translator/templates/translator/translate.html:12
 msgid "Document Translator"
 msgstr ""
 
-#: apps/core/templates/core/home.html:48
+#: apps/core/templates/core/home.html:53
 msgid ""
 "Translate .docx and .pdf documents between Arabic and English with AI. "
 "Download as Word file."
+msgstr ""
+
+#: apps/core/templates/core/home.html:62
+#: apps/credits/templates/credits/user_credits.html:213
+#: apps/summarizer/templates/summarizer/summarize.html:4
+#: apps/summarizer/templates/summarizer/summarize.html:12
+msgid "Document Summarizer"
+msgstr ""
+
+#: apps/core/templates/core/home.html:67
+msgid ""
+"Summarize long .docx and .pdf documents or any text into concise points "
+"using AI."
+msgstr ""
+
+#: apps/core/templates/core/home.html:81
+msgid ""
+"Compare any two phones or devices and get a detailed AI analysis with a "
+"clear winner."
+msgstr ""
+
+#: apps/core/templates/core/home.html:90
+#: apps/credits/templates/credits/user_credits.html:93
+#: apps/credits/templates/credits/user_credits.html:113
+#: apps/credits/templates/credits/user_credits.html:197
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:3
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:11
+msgid "CV Analyzer"
+msgstr ""
+
+#: apps/core/templates/core/home.html:95
+msgid ""
+"Upload your CV and get an AI-powered detailed analysis with strengths, "
+"weaknesses, and improvement tips."
+msgstr ""
+
+#: apps/core/templates/core/home.html:109
+msgid ""
+"Compare two cars and prepare for future AI-based comparison across value, "
+"comfort, and performance."
+msgstr ""
+
+#: apps/core/templates/core/home.html:118 apps/credits/models.py:29
+#: apps/credits/templates/credits/user_credits.html:240
+#: apps/ocr_tools/templates/ocr_tools/extract.html:4
+#: apps/ocr_tools/templates/ocr_tools/extract.html:11
+msgid "OCR to Editable Text"
+msgstr ""
+
+#: apps/core/templates/core/home.html:123
+msgid "Upload scans or PDFs and prepare them for editable text extraction."
+msgstr ""
+
+#: apps/core/templates/core/home.html:132 apps/credits/models.py:30
+#: apps/credits/templates/credits/user_credits.html:241
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:4
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:11
+msgid "PDF to Word Cleaner"
+msgstr ""
+
+#: apps/core/templates/core/home.html:137
+msgid ""
+"Prepare PDF files for clean editable Word export with better formatting."
 msgstr ""
 
 #: apps/core/templates/emails/base_email.html:40
@@ -1650,186 +2092,207 @@ msgid "Developed by"
 msgstr ""
 
 #: apps/credits/models.py:10
-#: apps/credits/templates/credits/user_credits.html:104
+#: apps/credits/templates/credits/user_credits.html:156
 msgid "Generate Summary"
 msgstr ""
 
 #: apps/credits/models.py:11
-#: apps/credits/templates/credits/user_credits.html:105
+#: apps/credits/templates/credits/user_credits.html:157
 msgid "Generate Headline"
 msgstr ""
 
 #: apps/credits/models.py:12
-#: apps/credits/templates/credits/user_credits.html:106
+#: apps/credits/templates/credits/user_credits.html:158
 msgid "Experience Description"
 msgstr ""
 
 #: apps/credits/models.py:13
-#: apps/credits/templates/credits/user_credits.html:107
+#: apps/credits/templates/credits/user_credits.html:159
 msgid "Project Description"
 msgstr ""
 
 #: apps/credits/models.py:14
-#: apps/credits/templates/credits/user_credits.html:108
+#: apps/credits/templates/credits/user_credits.html:160
 #: apps/cv_builder/templates/cv_builder/editor/skills.html:62
 msgid "Suggest Skills"
 msgstr ""
 
 #: apps/credits/models.py:15
-#: apps/credits/templates/credits/user_credits.html:109
+#: apps/credits/templates/credits/user_credits.html:161
 #: apps/cv_builder/templates/cv_builder/dashboard.html:66
 #: apps/cv_builder/templates/cv_builder/dashboard.html:187
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:133
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:152
 msgid "ATS Score"
 msgstr ""
 
 #: apps/credits/models.py:16
-#: apps/credits/templates/credits/user_credits.html:110
+#: apps/credits/templates/credits/user_credits.html:162
 msgid "ATS Improvement"
 msgstr ""
 
 #: apps/credits/models.py:17
-#: apps/credits/templates/credits/user_credits.html:111
+#: apps/credits/templates/credits/user_credits.html:163
 #: apps/cv_builder/templates/cv_builder/choose_template.html:322
 msgid "JD Match"
 msgstr ""
 
 #: apps/credits/models.py:18
-#: apps/credits/templates/credits/user_credits.html:112
+#: apps/credits/templates/credits/user_credits.html:164
 msgid "Rewrite Text"
 msgstr ""
 
 #: apps/credits/models.py:19
-#: apps/credits/templates/credits/user_credits.html:113
+#: apps/credits/templates/credits/user_credits.html:165
 #: apps/cv_builder/templates/cv_builder/preview.html:594
 msgid "Cover Letter"
 msgstr ""
 
 #: apps/credits/models.py:20
-#: apps/credits/templates/credits/user_credits.html:114
+#: apps/credits/templates/credits/user_credits.html:166
 #: apps/cv_builder/templates/cv_builder/choose_template.html:346
 msgid "Skills Gap Analysis"
 msgstr ""
 
 #: apps/credits/models.py:21
-#: apps/credits/templates/credits/user_credits.html:115
+#: apps/credits/templates/credits/user_credits.html:167
 #: apps/cv_builder/templates/cv_builder/choose_template.html:368
 msgid "Interview Questions"
 msgstr ""
 
 #: apps/credits/models.py:22
-#: apps/credits/templates/credits/user_credits.html:116
+#: apps/credits/templates/credits/user_credits.html:168
 #: apps/cv_builder/templates/cv_builder/preview.html:814
 msgid "Translate Resume"
 msgstr ""
 
 #: apps/credits/models.py:23
-#: apps/credits/templates/credits/user_credits.html:117
+#: apps/credits/templates/credits/user_credits.html:169
 msgid "Upload & Parse CV"
 msgstr ""
 
 #: apps/credits/models.py:24
-#: apps/credits/templates/credits/user_credits.html:161
+#: apps/credits/templates/credits/user_credits.html:187
 msgid "Generate Contract"
 msgstr ""
 
-#: apps/credits/models.py:32
+#: apps/credits/models.py:25 apps/cv_analyzer/views.py:154
+msgid "CV Analysis"
+msgstr ""
+
+#: apps/credits/models.py:26
+#: apps/credits/templates/credits/user_credits.html:219
+msgid "Summarize Document"
+msgstr ""
+
+#: apps/credits/models.py:27
+#: apps/credits/templates/credits/user_credits.html:259
+msgid "Compare Devices"
+msgstr ""
+
+#: apps/credits/models.py:28
+#: apps/credits/templates/credits/user_credits.html:259
+msgid "Compare Cars"
+msgstr ""
+
+#: apps/credits/models.py:38
 msgid "Points per Dollar"
 msgstr ""
 
-#: apps/credits/models.py:33
+#: apps/credits/models.py:39
 msgid "How many points equal 1 USD.  e.g. 1000 → $1 = 1000 pts"
 msgstr ""
 
-#: apps/credits/models.py:37
+#: apps/credits/models.py:43
 #: apps/credits/templates/credits/admin_credits.html:63
 msgid "New User Gift"
 msgstr ""
 
-#: apps/credits/models.py:38
+#: apps/credits/models.py:44
 msgid "Points given automatically to every newly registered user."
 msgstr ""
 
-#: apps/credits/models.py:42
+#: apps/credits/models.py:48
 msgid "Points Configuration"
 msgstr ""
 
-#: apps/credits/models.py:64
+#: apps/credits/models.py:70
 #: apps/credits/templates/credits/admin_credits.html:116
+#: apps/credits/templates/credits/user_credits.html:33
 msgid "Balance"
 msgstr ""
 
-#: apps/credits/models.py:67
+#: apps/credits/models.py:73
 #: apps/credits/templates/credits/admin_credits.html:117
+#: apps/credits/templates/credits/user_credits.html:68
 msgid "Exempt"
 msgstr ""
 
-#: apps/credits/models.py:68
+#: apps/credits/models.py:74
 msgid "User is never charged points for any AI service."
 msgstr ""
 
-#: apps/credits/models.py:72
+#: apps/credits/models.py:78
 #: apps/credits/templates/credits/admin_credits.html:118
 #: apps/credits/templates/credits/admin_credits.html:335
 msgid "Free Until"
 msgstr ""
 
-#: apps/credits/models.py:73
+#: apps/credits/models.py:79
 msgid "User has unlimited free access until this datetime."
 msgstr ""
 
-#: apps/credits/models.py:77 apps/credits/models.py:78
+#: apps/credits/models.py:83 apps/credits/models.py:84
 msgid "User Credits"
 msgstr ""
 
-#: apps/credits/models.py:131
+#: apps/credits/models.py:137
 msgid "Recharge"
 msgstr ""
 
-#: apps/credits/models.py:132
+#: apps/credits/models.py:138
 msgid "AI Service"
 msgstr ""
 
-#: apps/credits/models.py:134
+#: apps/credits/models.py:140
 msgid "Refund"
 msgstr ""
 
-#: apps/credits/models.py:135
+#: apps/credits/models.py:141
 msgid "Welcome Gift"
 msgstr ""
 
-#: apps/credits/models.py:143
+#: apps/credits/models.py:149
 #: apps/credits/templates/credits/admin_credits.html:150
 #: apps/credits/templates/credits/admin_credits.html:260
 #: apps/credits/templates/credits/admin_credits.html:307
 msgid "Points"
 msgstr ""
 
-#: apps/credits/models.py:151
+#: apps/credits/models.py:157
 msgid "Points Transaction"
 msgstr ""
 
-#: apps/credits/models.py:152
+#: apps/credits/models.py:158
 msgid "Points Transactions"
 msgstr ""
 
-#: apps/credits/models.py:161
+#: apps/credits/models.py:167
 msgid "Service Key"
 msgstr ""
 
-#: apps/credits/models.py:162
+#: apps/credits/models.py:168
 msgid "Service Name"
 msgstr ""
 
-#: apps/credits/models.py:163
+#: apps/credits/models.py:169
 msgid "Cost (Points)"
 msgstr ""
 
-#: apps/credits/models.py:167
+#: apps/credits/models.py:173
 msgid "Service Cost"
 msgstr ""
 
-#: apps/credits/models.py:168
+#: apps/credits/models.py:174
 #: apps/credits/templates/credits/admin_credits.html:83
 msgid "Service Costs"
 msgstr ""
@@ -1856,6 +2319,7 @@ msgid "Manage user points, service costs, and pricing configuration."
 msgstr ""
 
 #: apps/credits/templates/credits/admin_credits.html:53
+#: apps/credits/templates/credits/user_credits.html:53
 msgid "Exchange Rate"
 msgstr ""
 
@@ -1964,7 +2428,7 @@ msgstr ""
 
 #: apps/credits/templates/credits/admin_credits.html:312
 #: apps/credits/templates/credits/admin_credits.html:413
-#: apps/credits/views.py:73
+#: apps/credits/views.py:74
 msgid "Admin top-up"
 msgstr ""
 
@@ -2020,48 +2484,237 @@ msgstr ""
 msgid "Configuration saved."
 msgstr ""
 
-#: apps/credits/templates/credits/user_credits.html:17
-msgid "View your point balance and usage history."
+#: apps/credits/templates/credits/user_credits.html:13
+msgid "Manage your points balance and view AI service pricing."
 msgstr ""
 
-#: apps/credits/templates/credits/user_credits.html:33
-msgid "Exempt — unlimited access"
-msgstr ""
-
-#: apps/credits/templates/credits/user_credits.html:37
-msgid "Free period active until"
+#: apps/credits/templates/credits/user_credits.html:21
+msgid ""
+"\n"
+"        <strong>Points</strong> are the virtual currency of the platform — "
+"you use them to access AI-powered services.\n"
+"        Each service has a fixed point cost, which you can find in the "
+"<strong>Pricing</strong> section below.\n"
+"        You can top up your balance at any time by purchasing a points "
+"package.\n"
+"      "
 msgstr ""
 
 #: apps/credits/templates/credits/user_credits.html:43
-msgid "Exchange rate"
+msgid "Transactions"
 msgstr ""
 
-#: apps/credits/templates/credits/user_credits.html:56
+#: apps/credits/templates/credits/user_credits.html:45
+msgid "total"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:55
+msgid "pts per $1"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:70
+msgid "Free"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:71
+msgid "until"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:83
 msgid "AI Services Pricing"
 msgstr ""
 
-#: apps/credits/templates/credits/user_credits.html:142
-msgid "Contract"
+#: apps/credits/templates/credits/user_credits.html:88
+msgid "Application"
 msgstr ""
 
-#: apps/credits/templates/credits/user_credits.html:187
+#: apps/credits/templates/credits/user_credits.html:92
+#: apps/credits/templates/credits/user_credits.html:110
+msgid "Contracts"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:94
+#: apps/credits/templates/credits/user_credits.html:116
+msgid "Summarizer"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:95
+#: apps/credits/templates/credits/user_credits.html:119
+#: apps/credits/templates/credits/user_credits.html:229
+msgid "Document Tools"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:96
+#: apps/credits/templates/credits/user_credits.html:122
+#: apps/credits/templates/credits/user_credits.html:253
+msgid "Comparators"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:105
+msgid "Applications"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:134
+#: apps/credits/templates/credits/user_credits.html:182
+#: apps/credits/templates/credits/user_credits.html:198
+#: apps/credits/templates/credits/user_credits.html:214
+#: apps/credits/templates/credits/user_credits.html:230
+#: apps/credits/templates/credits/user_credits.html:254
+msgid "services"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:203
+msgid "Full CV Analysis"
+msgstr ""
+
+#: apps/credits/templates/credits/user_credits.html:271
 msgid "Transaction History"
 msgstr ""
 
-#: apps/credits/templates/credits/user_credits.html:222
-msgid "No transactions yet."
+#: apps/credits/templates/credits/user_credits.html:303
+msgid "No transactions yet"
 msgstr ""
 
-#: apps/credits/templates/credits/user_credits.html:223
+#: apps/credits/templates/credits/user_credits.html:304
 msgid "Your activity will appear here after using an AI service."
 msgstr ""
 
-#: apps/credits/views.py:77
+#: apps/credits/views.py:78
 msgid "Amount cannot be zero."
 msgstr ""
 
-#: apps/credits/views.py:82
+#: apps/credits/views.py:83
 msgid "User not found: "
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:13
+msgid ""
+"Upload your CV and get an AI-powered analysis with strengths, weaknesses, "
+"and actionable tips."
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:32
+msgid "Upload CV"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:32
+msgid "or"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:38
+msgid "Drop file here or"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:38
+msgid "click to browse"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:47
+msgid "OR"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:53
+msgid "Paste CV Text"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:55
+msgid "Paste your CV content here..."
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:62
+#: apps/cv_builder/templates/cv_builder/create_resume.html:52
+msgid "Target Job Title"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:65
+msgid "e.g. Software Engineer, Marketing Manager"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:77
+msgid "Analyze CV"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:90
+msgid "Recent Analyses"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:99
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:26
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:39
+msgid "Pasted CV"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:186
+#: apps/cv_analyzer/views.py:32
+msgid "Please upload a file or paste your CV text."
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:193
+#: apps/summarizer/templates/summarizer/summarize.html:111
+#: apps/summarizer/templates/summarizer/summarize.html:250
+#: apps/translator/templates/translator/translate.html:97
+#: apps/translator/templates/translator/translate.html:254
+msgid "Uploading..."
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:215
+msgid "AI is analyzing your CV..."
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:226
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:17
+msgid "Analysis failed. Please try again."
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:4
+msgid "CV Analysis History"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:11
+msgid "Analysis History"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:15
+msgid "New Analysis"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:51
+msgid "No analyses yet. Upload your first CV!"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/history.html:54
+msgid "Get Started"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:4
+msgid "CV Analysis Result"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:13
+msgid "Analyze Another"
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:19
+msgid "Analysis is still processing..."
+msgstr ""
+
+#: apps/cv_analyzer/templates/cv_analyzer/result.html:67
+#, python-format
+msgid ""
+"This analysis is AI-generated and may not be 100%% accurate. Use it as a "
+"guide, not a final verdict."
+msgstr ""
+
+#: apps/cv_analyzer/views.py:44
+msgid "Unsupported file type. Please upload PDF or DOCX."
+msgstr ""
+
+#: apps/cv_analyzer/views.py:46
+msgid "Could not read the file. Please try again."
+msgstr ""
+
+#: apps/cv_analyzer/views.py:52
+msgid "CV text is too short. Please provide more content."
 msgstr ""
 
 #: apps/cv_builder/forms.py:14
@@ -2085,7 +2738,7 @@ msgstr ""
 
 #: apps/cv_builder/forms.py:41
 #: apps/cv_builder/templates/cv_builder/editor/personal.html:60
-#: apps/cv_builder/templates/cv_builder/public_resume.html:72
+#: apps/cv_builder/templates/cv_builder/public_resume.html:98
 msgid "Professional Summary"
 msgstr ""
 
@@ -2495,10 +3148,6 @@ msgstr ""
 msgid "e.g. Senior Dev Resume 2025"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/create_resume.html:52
-msgid "Target Job Title"
-msgstr ""
-
 #: apps/cv_builder/templates/cv_builder/create_resume.html:53
 msgid "helps AI tailor content"
 msgstr ""
@@ -2695,7 +3344,7 @@ msgid "Parsing..."
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:12
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:52
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:61
 #: apps/cv_builder/templates/cv_builder/public_resume.html:7
 msgid "Resume"
 msgstr ""
@@ -2709,65 +3358,65 @@ msgid "Jump to section"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:24
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:64
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:73
 #: apps/cv_builder/templates/cv_builder/editor/personal.html:9
 msgid "Personal Info"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:25
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:70
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:79
 #: apps/cv_builder/templates/cv_builder/editor/education.html:101
 #: apps/cv_builder/templates/cv_builder/editor/personal.html:97
 msgid "Experience"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:26
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:77
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:86
 #: apps/cv_builder/templates/cv_builder/editor/education.html:9
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:120
 #: apps/cv_builder/templates/cv_builder/editor/skills.html:96
-#: apps/cv_builder/templates/cv_builder/public_resume.html:96
+#: apps/cv_builder/templates/cv_builder/public_resume.html:122
 msgid "Education"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:27
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:84
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:93
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:61
 #: apps/cv_builder/templates/cv_builder/editor/education.html:110
 #: apps/cv_builder/templates/cv_builder/editor/skills.html:10
-#: apps/cv_builder/templates/cv_builder/public_resume.html:112
+#: apps/cv_builder/templates/cv_builder/public_resume.html:138
 msgid "Skills"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:28
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:91
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:100
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:7
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:54
 #: apps/cv_builder/templates/cv_builder/editor/skills.html:105
-#: apps/cv_builder/templates/cv_builder/public_resume.html:123
+#: apps/cv_builder/templates/cv_builder/public_resume.html:149
 msgid "Certifications"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:29
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:98
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:107
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:66
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:7
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:68
-#: apps/cv_builder/templates/cv_builder/public_resume.html:150
+#: apps/cv_builder/templates/cv_builder/public_resume.html:176
 msgid "Languages"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:30
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:105
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:114
 #: apps/cv_builder/templates/cv_builder/editor/languages.html:59
 #: apps/cv_builder/templates/cv_builder/editor/projects.html:7
 #: apps/cv_builder/templates/cv_builder/editor/social.html:62
-#: apps/cv_builder/templates/cv_builder/public_resume.html:134
+#: apps/cv_builder/templates/cv_builder/public_resume.html:160
 msgid "Projects"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:31
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:112
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:121
 #: apps/cv_builder/templates/cv_builder/editor/social.html:7
 msgid "Social Links"
 msgstr ""
@@ -2776,44 +3425,41 @@ msgstr ""
 msgid "Export"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:63
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:69
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:76
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:83
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:90
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:97
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:104
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:111
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:47
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:145
+msgid "AI features cost"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:48
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:146
+msgid "Balance:"
+msgstr ""
+
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:72
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:78
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:85
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:92
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:99
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:106
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:113
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:120
 msgid "Drag to reorder"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:127
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:136
 msgid "Choose Template & Export"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:490
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:509
 msgid "Delete Entry"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:501
+#: apps/cv_builder/templates/cv_builder/editor/base_editor.html:520
 msgid "this entry"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:8
 msgid "Professional certifications, licenses, and credentials."
-msgstr ""
-
-#: apps/cv_builder/templates/cv_builder/editor/certifications.html:24
-#: apps/cv_builder/templates/cv_builder/editor/education.html:26
-#: apps/cv_builder/templates/cv_builder/editor/experience.html:26
-#: apps/cv_builder/templates/cv_builder/editor/languages.html:23
-#: apps/cv_builder/templates/cv_builder/editor/projects.html:24
-#: apps/cv_builder/templates/cv_builder/editor/skills.html:35
-#: apps/cv_builder/templates/cv_builder/editor/social.html:31
-#: apps/cv_builder/templates/cv_builder/public_resume.html:141
-#: apps/translator/templates/translator/history.html:60
-#: apps/translator/templates/translator/translate.html:95
-msgid "View"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/certifications.html:36
@@ -2943,7 +3589,7 @@ msgid "Add Entry"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:9
-#: apps/cv_builder/templates/cv_builder/public_resume.html:78
+#: apps/cv_builder/templates/cv_builder/public_resume.html:104
 msgid "Work Experience"
 msgstr ""
 
@@ -2953,7 +3599,7 @@ msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:23
 #: apps/cv_builder/templates/cv_builder/editor/experience.html:48
-#: apps/cv_builder/templates/cv_builder/public_resume.html:87
+#: apps/cv_builder/templates/cv_builder/public_resume.html:113
 msgid "Present"
 msgstr ""
 
@@ -3211,6 +3857,7 @@ msgid "Open CV"
 msgstr ""
 
 #: apps/cv_builder/templates/cv_builder/preview.html:597
+#: apps/translator/templates/translator/translate.html:96
 msgid "Translate"
 msgstr ""
 
@@ -3296,170 +3943,473 @@ msgstr ""
 msgid "Translating…"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/public_resume.html:34
+#: apps/cv_builder/templates/cv_builder/public_resume.html:60
 msgid "This resume was created with"
 msgstr ""
 
-#: apps/cv_builder/templates/cv_builder/public_resume.html:40
+#: apps/cv_builder/templates/cv_builder/public_resume.html:66
 msgid "Scan to view this resume online"
 msgstr ""
 
-#: apps/cv_builder/views.py:253
+#: apps/cv_builder/views.py:276
 msgid "No file uploaded."
 msgstr ""
 
-#: apps/cv_builder/views.py:258
+#: apps/cv_builder/views.py:281
 msgid "Only PDF and Word (.doc/.docx) files are accepted."
 msgstr ""
 
-#: apps/cv_builder/views.py:276
+#: apps/cv_builder/views.py:299
 msgid "Could not read the file. Make sure it is a valid PDF or Word document."
 msgstr ""
 
-#: apps/cv_builder/views.py:280
+#: apps/cv_builder/views.py:303
 msgid ""
 "The uploaded file appears to be empty or image-only (scanned PDF). Please "
 "use a text-based PDF or Word file."
 msgstr ""
 
-#: apps/cv_builder/views.py:286
+#: apps/cv_builder/views.py:309
 #, python-format
 msgid "AI parsing failed: %(error)s"
 msgstr ""
 
-#: apps/cv_builder/views.py:286
+#: apps/cv_builder/views.py:309
 msgid "Unknown error"
 msgstr ""
 
-#: apps/cv_builder/views.py:427
+#: apps/cv_builder/views.py:450
 #, python-format
 msgid "\"%(title)s\" imported successfully! Review and choose a template."
 msgstr ""
 
-#: apps/cv_builder/views.py:445
+#: apps/cv_builder/views.py:468
 msgid "Personal info saved."
 msgstr ""
 
-#: apps/cv_builder/views.py:469
+#: apps/cv_builder/views.py:492
 msgid "Experience updated."
 msgstr ""
 
-#: apps/cv_builder/views.py:469
+#: apps/cv_builder/views.py:492
 msgid "Experience added."
 msgstr ""
 
-#: apps/cv_builder/views.py:511
+#: apps/cv_builder/views.py:534
 msgid "Education updated."
 msgstr ""
 
-#: apps/cv_builder/views.py:511
+#: apps/cv_builder/views.py:534
 msgid "Education added."
 msgstr ""
 
-#: apps/cv_builder/views.py:553
+#: apps/cv_builder/views.py:576
 msgid "Skill updated."
 msgstr ""
 
-#: apps/cv_builder/views.py:553
+#: apps/cv_builder/views.py:576
 msgid "Skill added."
 msgstr ""
 
-#: apps/cv_builder/views.py:595
+#: apps/cv_builder/views.py:618
 msgid "Certification updated."
 msgstr ""
 
-#: apps/cv_builder/views.py:595
+#: apps/cv_builder/views.py:618
 msgid "Certification added."
 msgstr ""
 
-#: apps/cv_builder/views.py:637
+#: apps/cv_builder/views.py:660
 msgid "Language updated."
 msgstr ""
 
-#: apps/cv_builder/views.py:637
+#: apps/cv_builder/views.py:660
 msgid "Language added."
 msgstr ""
 
-#: apps/cv_builder/views.py:679
+#: apps/cv_builder/views.py:702
 msgid "Project updated."
 msgstr ""
 
-#: apps/cv_builder/views.py:679
+#: apps/cv_builder/views.py:702
 msgid "Project added."
 msgstr ""
 
-#: apps/cv_builder/views.py:721
+#: apps/cv_builder/views.py:744
 msgid "Social link updated."
 msgstr ""
 
-#: apps/cv_builder/views.py:721
+#: apps/cv_builder/views.py:744
 msgid "Social link added."
 msgstr ""
 
-#: apps/cv_builder/views.py:752
+#: apps/cv_builder/views.py:775
 msgid "Choose a template to preview your resume."
 msgstr ""
 
-#: apps/cv_builder/views.py:801
+#: apps/cv_builder/views.py:824
 msgid "Please choose a template before download."
 msgstr ""
 
-#: apps/cv_builder/views.py:937
+#: apps/cv_builder/views.py:981
 #, python-format
 msgid "\"%(title)s\" duplicated."
 msgstr ""
 
-#: apps/cv_builder/views.py:967
+#: apps/cv_builder/views.py:1011
 #, python-format
 msgid "\"%(title)s\" deleted."
 msgstr ""
 
-#: apps/cv_builder/views.py:978 apps/cv_builder/views.py:979
+#: apps/cv_builder/views.py:1022 apps/cv_builder/views.py:1023
 msgid "Title is required."
 msgstr ""
 
-#: apps/cv_builder/views.py:986 apps/cv_builder/views.py:987
+#: apps/cv_builder/views.py:1030 apps/cv_builder/views.py:1031
 msgid "CV renamed successfully."
 msgstr ""
 
-#: apps/cv_builder/views.py:1262
+#: apps/cv_builder/views.py:1306
 msgid "Please select a target language."
 msgstr ""
 
-#: apps/cv_builder/views.py:1316
+#: apps/cv_builder/views.py:1360
 #, python-format
 msgid "Translation failed: %(error)s"
 msgstr ""
 
-#: apps/cv_builder/views.py:1325
+#: apps/cv_builder/views.py:1369
 #, python-format
 msgid "Translated resume (%(lang)s) created successfully."
 msgstr ""
 
-#: apps/cv_builder/views.py:1429
+#: apps/cv_builder/views.py:1473
 msgid "Please provide a LinkedIn profile URL."
 msgstr ""
 
-#: apps/cv_builder/views.py:1441
+#: apps/cv_builder/views.py:1485
 #, python-format
 msgid "Could not parse LinkedIn profile: %(error)s"
 msgstr ""
 
-#: apps/cv_builder/views.py:1445
+#: apps/cv_builder/views.py:1489
 msgid ""
 "LinkedIn profile imported successfully! Review and complete your resume."
 msgstr ""
 
-#: apps/translator/models.py:18
-#: apps/translator/templates/translator/history.html:53
-#: apps/translator/templates/translator/translate.html:99
-msgid "Pending"
+#: apps/ocr_tools/models.py:20
+#: apps/ocr_tools/templates/ocr_tools/extract.html:35
+msgid "Auto detect"
 msgstr ""
 
-#: apps/translator/models.py:20
-#: apps/translator/templates/translator/history.html:51
-#: apps/translator/templates/translator/translate.html:97
-msgid "Failed"
+#: apps/ocr_tools/templates/ocr_tools/extract.html:13
+msgid "Upload a scanned image or PDF and extract editable text using OCR."
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/extract.html:28
+msgid "Document"
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/extract.html:33
+msgid "Language hint"
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/extract.html:47
+msgid "Extract Text"
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/extract.html:57
+msgid "Recent OCR Jobs"
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/extract.html:107
+#: apps/ocr_tools/views.py:22
+#: apps/summarizer/templates/summarizer/summarize.html:252
+#: apps/summarizer/views.py:52
+#: apps/translator/templates/translator/translate.html:256
+#: apps/translator/views.py:48
+msgid "Please select a file."
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/extract.html:143
+#: apps/ocr_tools/templates/ocr_tools/result.html:16
+msgid "Extraction failed. Please try again."
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/history.html:3
+#: apps/ocr_tools/templates/ocr_tools/history.html:10
+msgid "OCR History"
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/history.html:19
+#: apps/ocr_tools/templates/ocr_tools/result.html:12
+msgid "New OCR"
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/history.html:29
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:29
+#: apps/summarizer/templates/summarizer/history.html:22
+#: apps/translator/templates/translator/history.html:22
+msgid "File"
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/history.html:60
+#: apps/ocr_tools/templates/ocr_tools/history.html:65
+msgid "No OCR jobs yet."
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/history.html:96
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:96
+msgid "History cleared successfully."
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/result.html:4
+msgid "OCR Result"
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/result.html:18
+msgid "Extraction is still processing..."
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/result.html:31
+msgid "Download TXT"
+msgstr ""
+
+#: apps/ocr_tools/templates/ocr_tools/result.html:40
+msgid "Extracted Text"
+msgstr ""
+
+#: apps/ocr_tools/views.py:26
+msgid "Only PDF and image files are allowed."
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:13
+msgid "Upload a PDF and convert it to a clean editable Word document."
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:28
+msgid "PDF file"
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:39
+msgid "Convert to Word"
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:49
+msgid "Recent Cleanups"
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:97
+#: apps/pdf_cleaner/views.py:20
+msgid "Please select a PDF file."
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:132
+#: apps/pdf_cleaner/templates/pdf_cleaner/result.html:16
+msgid "Conversion failed. Please try again."
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:3
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:10
+msgid "PDF Cleaner History"
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:19
+#: apps/pdf_cleaner/templates/pdf_cleaner/result.html:12
+msgid "New Conversion"
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:60
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:65
+msgid "No conversions yet."
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/result.html:4
+msgid "PDF to Word Result"
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/result.html:18
+msgid "Conversion is still processing..."
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/result.html:24
+msgid "Word file is ready"
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/result.html:27
+msgid "Download DOCX"
+msgstr ""
+
+#: apps/pdf_cleaner/templates/pdf_cleaner/result.html:34
+msgid "characters extracted"
+msgstr ""
+
+#: apps/pdf_cleaner/views.py:23
+msgid "Only PDF files are allowed."
+msgstr ""
+
+#: apps/summarizer/models.py:11
+#: apps/summarizer/templates/summarizer/history.html:40
+msgid "Short"
+msgstr ""
+
+#: apps/summarizer/models.py:12
+#: apps/summarizer/templates/summarizer/history.html:40
+msgid "Medium"
+msgstr ""
+
+#: apps/summarizer/models.py:13
+#: apps/summarizer/templates/summarizer/history.html:40
+msgid "Detailed"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/history.html:3
+#: apps/summarizer/templates/summarizer/history.html:10
+msgid "Summary History"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/history.html:13
+msgid "Summarize New"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/history.html:23
+msgid "Length"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/history.html:25
+#: apps/translator/templates/translator/history.html:24
+msgid "Words"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/history.html:35
+#: apps/summarizer/templates/summarizer/result.html:32
+#: apps/summarizer/templates/summarizer/summarize.html:129
+#: apps/translator/templates/translator/history.html:36
+msgid "Pasted Text"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/history.html:69
+msgid "No summaries yet."
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/history.html:70
+msgid "Summarize a Document"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/result.html:4
+msgid "Summary Result"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/result.html:13
+msgid "Summarize Another"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/result.html:17
+#: apps/summarizer/templates/summarizer/summarize.html:287
+msgid "Summarization failed. Please try again."
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/result.html:19
+msgid "Summary is still processing..."
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/result.html:36
+#: apps/translator/templates/translator/result.html:21
+msgid "words in"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/result.html:37
+#: apps/translator/templates/translator/result.html:22
+msgid "words out"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/result.html:77
+msgid "AI Summary"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:14
+msgid "Summarize .docx and .pdf files or any text using AI."
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:35
+msgid "Summary Length"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:48
+msgid "Output Language"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:66
+#: apps/translator/templates/translator/translate.html:51
+msgid "Upload File"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:70
+#: apps/translator/templates/translator/translate.html:55
+msgid "Paste Text"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:81
+#: apps/translator/templates/translator/translate.html:66
+msgid "Click to upload or drag & drop"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:82
+#: apps/translator/templates/translator/translate.html:67
+msgid ".docx or .pdf — max 5 MB"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:95
+#: apps/translator/templates/translator/translate.html:81
+msgid "Paste your text here..."
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:98
+#: apps/translator/templates/translator/translate.html:84
+msgid "Max 20,000 characters"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:110
+msgid "Summarize"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:120
+msgid "Recent Summaries"
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:247
+#: apps/summarizer/views.py:43
+msgid "Please enter text to summarize."
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:255
+#: apps/translator/templates/translator/translate.html:259
+msgid "Uploading file..."
+msgstr ""
+
+#: apps/summarizer/templates/summarizer/summarize.html:276
+msgid "Summarizing with AI..."
+msgstr ""
+
+#: apps/summarizer/views.py:45 apps/translator/views.py:41
+msgid "Text is too long. Maximum is 20,000 characters."
+msgstr ""
+
+#: apps/summarizer/views.py:56 apps/translator/views.py:52
+msgid "Only .docx and .pdf files are allowed."
+msgstr ""
+
+#: apps/summarizer/views.py:59 apps/translator/views.py:55
+#, python-format
+msgid "File too large. Maximum size is %(mb)s MB."
+msgstr ""
+
+#: apps/summarizer/views.py:65 apps/translator/views.py:64
+msgid "Could not read the file. Please make sure it is not corrupted."
+msgstr ""
+
+#: apps/summarizer/views.py:68 apps/translator/views.py:67
+msgid "The file appears to be empty or contains only images."
 msgstr ""
 
 #: apps/translator/models.py:35
@@ -3479,25 +4429,8 @@ msgstr ""
 msgid "Translate New"
 msgstr ""
 
-#: apps/translator/templates/translator/history.html:22
-msgid "File"
-msgstr ""
-
 #: apps/translator/templates/translator/history.html:23
 msgid "Direction"
-msgstr ""
-
-#: apps/translator/templates/translator/history.html:24
-msgid "Words"
-msgstr ""
-
-#: apps/translator/templates/translator/history.html:26
-msgid "Date"
-msgstr ""
-
-#: apps/translator/templates/translator/history.html:49
-#: apps/translator/templates/translator/translate.html:94
-msgid "Done"
 msgstr ""
 
 #: apps/translator/templates/translator/history.html:75
@@ -3516,14 +4449,6 @@ msgstr ""
 msgid "Translate Another"
 msgstr ""
 
-#: apps/translator/templates/translator/result.html:21
-msgid "words in"
-msgstr ""
-
-#: apps/translator/templates/translator/result.html:22
-msgid "words out"
-msgstr ""
-
 #: apps/translator/templates/translator/result.html:23
 msgid "pts used"
 msgstr ""
@@ -3537,7 +4462,7 @@ msgid "Download .txt"
 msgstr ""
 
 #: apps/translator/templates/translator/result.html:47
-#: apps/translator/templates/translator/translate.html:226
+#: apps/translator/templates/translator/translate.html:293
 msgid "Translation failed. Please try again."
 msgstr ""
 
@@ -3557,14 +4482,6 @@ msgstr ""
 msgid "Translate .docx and .pdf files between Arabic and English using AI."
 msgstr ""
 
-#: apps/translator/templates/translator/translate.html:22
-msgid "This service costs"
-msgstr ""
-
-#: apps/translator/templates/translator/translate.html:23
-msgid "Your balance:"
-msgstr ""
-
 #: apps/translator/templates/translator/translate.html:32
 msgid "Translation Direction"
 msgstr ""
@@ -3577,60 +4494,19 @@ msgstr ""
 msgid "English to Arabic"
 msgstr ""
 
-#: apps/translator/templates/translator/translate.html:53
-msgid "Click to upload or drag & drop"
-msgstr ""
-
-#: apps/translator/templates/translator/translate.html:54
-msgid ".docx or .pdf — max 5 MB"
-msgstr ""
-
-#: apps/translator/templates/translator/translate.html:71
-msgid "Translate Document"
-msgstr ""
-
-#: apps/translator/templates/translator/translate.html:72
-msgid "Uploading..."
-msgstr ""
-
-#: apps/translator/templates/translator/translate.html:81
+#: apps/translator/templates/translator/translate.html:106
 msgid "Recent Translations"
 msgstr ""
 
-#: apps/translator/templates/translator/translate.html:82
-msgid "View All"
+#: apps/translator/templates/translator/translate.html:251
+#: apps/translator/views.py:39
+msgid "Please enter text to translate."
 msgstr ""
 
-#: apps/translator/templates/translator/translate.html:175
-#: apps/translator/views.py:33
-msgid "Please select a file."
-msgstr ""
-
-#: apps/translator/templates/translator/translate.html:182
-msgid "Uploading file..."
-msgstr ""
-
-#: apps/translator/templates/translator/translate.html:214
+#: apps/translator/templates/translator/translate.html:281
 msgid "Translating with AI..."
 msgstr ""
 
-#: apps/translator/views.py:37
-msgid "Only .docx and .pdf files are allowed."
-msgstr ""
-
-#: apps/translator/views.py:40
-#, python-format
-msgid "File too large. Maximum size is %(mb)s MB."
-msgstr ""
-
-#: apps/translator/views.py:43
+#: apps/translator/views.py:33
 msgid "Source and target languages must be different."
-msgstr ""
-
-#: apps/translator/views.py:64
-msgid "Could not read the file. Please make sure it is not corrupted."
-msgstr ""
-
-#: apps/translator/views.py:67
-msgid "The file appears to be empty or contains only images."
 msgstr ""

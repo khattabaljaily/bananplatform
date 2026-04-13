@@ -24,7 +24,10 @@ SERVICE_COST_DEFAULTS = {
     'generate_contract':   (_('Generate Contract'),          20),
     'cv_analyze':          (_('CV Analysis'),                15),
     'summarize':           (_('Summarize Document'),          5),
-    'compare':             (_('Compare CVs'),                10),
+    'compare':             (_('Compare Devices'),            10),
+    'car_compare':         (_('Compare Cars'),               15),
+    'ocr_extract':         (_('OCR to Editable Text'),        8),
+    'pdf_to_word_cleaner': (_('PDF to Word Cleaner'),        12),
 }
 
 

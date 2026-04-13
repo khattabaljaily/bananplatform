@@ -47,6 +47,7 @@ def admin_credits(request):
             creds = get_or_create_credits(u)
         user_credits.append({'user': u, 'credits': creds})
 
+    ServiceCost.ensure_defaults()
     service_costs = ServiceCost.objects.order_by('service_key')
     config        = PointsConfig.get()
     recent_txn    = PointsTransaction.objects.select_related('user').order_by('-created_at')[:50]
@@ -253,6 +254,7 @@ def user_credits_history(request):
     """User's own credits / transaction history page."""
     creds = get_or_create_credits(request.user)
     txns  = PointsTransaction.objects.filter(user=request.user).order_by('-created_at')[:100]
+    ServiceCost.ensure_defaults()
     all_costs = ServiceCost.objects.order_by('service_key')
     config = PointsConfig.get()
     return render(request, 'credits/user_credits.html', {

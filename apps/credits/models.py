@@ -174,10 +174,24 @@ class ServiceCost(models.Model):
         return f'{self.service_name}: {self.base_cost} pts'
 
     @classmethod
+    def ensure_defaults(cls):
+        """Ensure all default service-cost rows exist without overwriting custom admin values."""
+        for key, (name, cost) in SERVICE_COST_DEFAULTS.items():
+            cls.objects.get_or_create(
+                service_key=key,
+                defaults={'service_name': name, 'base_cost': cost},
+            )
+
+    @classmethod
     def get_cost(cls, service_key: str) -> int:
         """Return the configured cost, falling back to defaults."""
         defaults = SERVICE_COST_DEFAULTS.get(service_key)
         default_cost = defaults[1] if defaults else 5
+        if defaults:
+            cls.objects.get_or_create(
+                service_key=service_key,
+                defaults={'service_name': defaults[0], 'base_cost': default_cost},
+            )
         try:
             return cls.objects.get(service_key=service_key).base_cost
         except cls.DoesNotExist:

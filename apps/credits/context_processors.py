@@ -11,6 +11,7 @@ def credits_context(request):
         from .utils import get_or_create_credits
         from .models import ServiceCost
         creds = get_or_create_credits(request.user)
+        ServiceCost.ensure_defaults()
         costs = {sc.service_key: sc.base_cost for sc in ServiceCost.objects.all()}
         return {
             'user_credits': creds,

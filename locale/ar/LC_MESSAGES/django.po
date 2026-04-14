@@ -5016,8 +5016,3 @@ msgstr "صحة المهام"
 msgid "Completed"
 msgstr "مكتمل"
 
-msgid "Open app tool"
-msgstr "فتح أداة التطبيق"
-
-msgid "Open history"
-msgstr "فتح السجل"

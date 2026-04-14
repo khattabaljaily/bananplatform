@@ -128,6 +128,7 @@
           <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm rounded">{% trans "Sign Up" %}</a>
         {% endif %}
 
+        {% if not request.user.is_superuser %}
         <form action="{% url 'set_language' %}" method="post" class="d-flex align-items-center" data-no-ajax data-no-loader>
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -136,6 +137,7 @@
             <option value="ar" {% if LANGUAGE_CODE == 'ar' %}selected{% endif %}>{% trans "Arabic" %}</option>
           </select>
         </form>
+        {% endif %}
 
         <button id="themeToggle" class="btn btn-outline-secondary btn-sm rounded" type="button" title="{% trans "Toggle theme" %}">
           <i class="fas fa-circle-half-stroke"></i>

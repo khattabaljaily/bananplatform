@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}ENJAZPLATFORM{% endblock %} | ENJAZPLATFORM</title>
+  <title>{% block title %}{% trans "Enjaz Platform" %}{% endblock %} | {% trans "Enjaz Platform" %}</title>
   {% if LANGUAGE_BIDI %}
   <link id="bootstrapCss" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.rtl.min.css" />
   {% else %}
@@ -16,15 +16,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=10" />
+  <link rel="icon" type="image/png" href="{% static 'img/logo/%236547bd.png' %}" />
+  <link rel="apple-touch-icon" href="{% static 'img/logo/%23cba03e.png' %}" />
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=11" />
   <style>
     /* Ensure direction propagates correctly even if Bootstrap CSS is stale */
     html[dir="rtl"] body { direction: rtl; }
-
-    #appNavbar .navbar-brand {
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
 
     #appNavbar .navbar-actions {
       margin-inline-start: auto;
@@ -100,14 +97,17 @@
 {% block navbar %}
 <nav id="appNavbar" class="navbar navbar-expand-lg">
   <div class="container-fluid px-3 px-lg-4">
-    <a class="navbar-brand" href="{% url 'core:home' %}">
-      ENJAZ<span class="brand-accent">PLATFORM</span>
+    <a class="navbar-brand brand-logo-link" href="{% url 'core:home' %}" aria-label="{% trans 'Enjaz Platform' %}">
+      <img class="brand-logo mark-dark" src="{% static 'img/logo/%23ffffff.png' %}" alt="{% trans 'Enjaz Platform' %}" />
+      <img class="brand-logo mark-light" src="{% static 'img/logo/%23161616.png' %}" alt="{% trans 'Enjaz Platform' %}" />
+      <span class="brand-name">{% trans "Enjaz Platform" %}</span>
     </a>
     <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
       <i class="fas fa-bars" style="color:var(--text)"></i>
     </button>
     <div class="collapse navbar-collapse" id="navmenu">
       <div class="navbar-actions d-flex align-items-center gap-2">
+        <a href="{% url 'core:about' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "About Platform" %}</a>
         {% if request.user.is_authenticated %}
           {% if request.user.is_superuser %}
             <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Control Panel" %}</a>
@@ -164,8 +164,8 @@
 </main>
 
 {% block footer %}
-<footer class="text-center pt-3 pb-2 mt-auto" style="border-top: 1px solid var(--border); color: var(--text-muted)">
-  <p style="font-size:1.05rem;font-weight:600">Developed by <a href="https://khattabaljaily.com" target="_blank" rel="noopener" style="color:var(--secondary);text-decoration:underline">Khattab Aljaily</a></p>
+<footer class="text-center py-2 mt-auto" style="border-top: 1px solid var(--border); color: var(--text-muted)">
+  <p class="mb-0" style="font-size:.88rem;font-weight:500">Developed by <a href="https://khattabaljaily.com" target="_blank" rel="noopener" style="color:var(--secondary);text-decoration:underline">Khattab Aljaily</a></p>
 </footer>
 {% endblock %}
 

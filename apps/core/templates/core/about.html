@@ -1,0 +1,220 @@
+{% extends 'core/base.html' %}
+{% load static i18n %}
+{% block title %}{% trans "About Platform" %}{% endblock %}
+
+{% block extra_head %}
+<style>
+  .about-hero {
+    position: relative;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(1200px 500px at 5% -10%, rgba(203,160,62,.14), transparent 40%),
+      radial-gradient(1200px 500px at 95% 110%, rgba(101,71,189,.16), transparent 45%),
+      var(--surface);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .about-hero-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+
+  [dir="rtl"] .about-hero-layout {
+    grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  }
+
+  [dir="rtl"] .about-logo-side {
+    grid-column: 1;
+  }
+
+  [dir="rtl"] .about-copy-side {
+    grid-column: 2;
+  }
+
+  .about-logo-side {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100%;
+    border-radius: 16px;
+    background: transparent;
+    padding: 1rem;
+  }
+
+  .about-copy-side {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .about-logo {
+    height: 230px;
+    width: auto;
+    filter: drop-shadow(0 6px 20px rgba(101,71,189,.24));
+  }
+
+  .about-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    padding: .42rem .82rem;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    color: var(--text);
+    background: rgba(101,71,189,.12);
+    border: 1px solid rgba(101,71,189,.28);
+  }
+
+  .about-headline {
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+    font-weight: 900;
+    color: var(--text);
+    margin: .75rem 0;
+  }
+
+  .about-lead {
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.75;
+    max-width: 850px;
+  }
+
+  .about-card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 16px;
+    height: 100%;
+  }
+
+  .about-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: .75rem;
+  }
+
+  .about-section-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .about-list li {
+    color: var(--text-muted);
+    margin-bottom: .45rem;
+  }
+
+  @media (max-width: 991.98px) {
+    .about-hero-layout,
+    [dir="rtl"] .about-hero-layout {
+      grid-template-columns: 1fr;
+    }
+
+    [dir="rtl"] .about-logo-side,
+    [dir="rtl"] .about-copy-side {
+      grid-column: auto;
+    }
+
+    .about-logo-side {
+      min-height: 150px;
+      padding: .5rem;
+    }
+  }
+
+  [data-theme="light"] .about-logo.mark-dark { display: none; }
+  [data-theme="light"] .about-logo.mark-light { display: inline-block; }
+  html:not([data-theme="light"]) .about-logo.mark-dark { display: inline-block; }
+  html:not([data-theme="light"]) .about-logo.mark-light { display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-4">
+  <div class="container">
+    <div class="about-hero p-3 p-md-4 mb-4 mb-lg-4">
+      <div class="about-hero-layout">
+        <div class="about-logo-side">
+          <img class="about-logo mark-dark" src="{% static 'img/logo/%23ffffff.png' %}" alt="{% trans 'Enjaz Platform' %}" />
+          <img class="about-logo mark-light" src="{% static 'img/logo/%23161616.png' %}" alt="{% trans 'Enjaz Platform' %}" />
+        </div>
+        <div class="about-copy-side">
+          <h1 class="about-headline">{% trans "One Platform. Many Smart Workflows." %}</h1>
+          <div class="mb-3">
+            <span class="about-brand-mark">{% trans "Enjaz Platform" %}</span>
+          </div>
+          <p class="about-lead mb-0">
+            {% trans "Enjaz Platform brings together practical digital services powered by automation and AI. Today, the platform supports document processing, writing and editing workflows, analysis, and comparison tools. The core idea is simple: provide fast, reliable experiences in one place, while staying flexible to continuously launch new services as needs evolve." %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 g-lg-4 mb-4 mb-lg-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="about-card p-4">
+          <div class="about-card-icon" style="background:rgba(101,71,189,.13);color:#6547bd;">
+            <i class="fas fa-layer-group"></i>
+          </div>
+          <h3 class="h6 fw-bold mb-2" style="color:var(--text)">{% trans "Unified Experience" %}</h3>
+          <p class="mb-0" style="color:var(--text-muted)">{% trans "A single environment for multiple services, with consistent design, navigation, and account experience." %}</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="about-card p-4">
+          <div class="about-card-icon" style="background:rgba(203,160,62,.16);color:#cba03e;">
+            <i class="fas fa-bolt"></i>
+          </div>
+          <h3 class="h6 fw-bold mb-2" style="color:var(--text)">{% trans "Automation First" %}</h3>
+          <p class="mb-0" style="color:var(--text-muted)">{% trans "Services are built to reduce manual effort and speed up tasks using smart defaults and AI-assisted flows." %}</p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="about-card p-4">
+          <div class="about-card-icon" style="background:rgba(42,200,100,.14);color:#2ac864;">
+            <i class="fas fa-seedling"></i>
+          </div>
+          <h3 class="h6 fw-bold mb-2" style="color:var(--text)">{% trans "Built to Expand" %}</h3>
+          <p class="mb-0" style="color:var(--text-muted)">{% trans "The platform architecture is modular, making it easy to add new tools and categories over time." %}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="about-card p-4 p-lg-5">
+          <h2 class="about-section-title mb-3">{% trans "Current Direction" %}</h2>
+          <p class="mb-3" style="color:var(--text-muted)">
+            {% trans "Current services focus on high-impact daily tasks such as content creation, document transformation, text extraction, summarization, translation, and structured comparisons." %}
+          </p>
+          <p class="mb-0" style="color:var(--text-muted)">
+            {% trans "As Enjaz grows, upcoming services will follow the same principle: practical value, clear outcomes, and simple user journeys." %}
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="about-card p-4 p-lg-5">
+          <h2 class="about-section-title mb-3">{% trans "Platform Principles" %}</h2>
+          <ul class="about-list ps-3 mb-0">
+            <li>{% trans "Clarity over complexity" %}</li>
+            <li>{% trans "Speed with quality" %}</li>
+            <li>{% trans "Continuous service expansion" %}</li>
+            <li>{% trans "Reliable and secure workflows" %}</li>
+            <li>{% trans "User-centered product decisions" %}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-13 07:34+0000\n"
+"POT-Creation-Date: 2026-04-26 06:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,10 +18,10 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
-#: PROJECT/settings.py:142 apps/car_comparator/models.py:20
+#: PROJECT/settings.py:144 apps/car_comparator/models.py:20
 #: apps/comparator/models.py:20 apps/contracts/models.py:53
-#: apps/core/templates/core/base.html:135 apps/cv_analyzer/models.py:10
-#: apps/cv_builder/models.py:68
+#: apps/core/templates/core/base.html:136 apps/core/views.py:80
+#: apps/cv_analyzer/models.py:10 apps/cv_builder/models.py:68
 #: apps/cv_builder/templates/cv_builder/preview.html:828
 #: apps/ocr_tools/models.py:22
 #: apps/ocr_tools/templates/ocr_tools/extract.html:37
@@ -29,10 +29,10 @@ msgstr ""
 msgid "English"
 msgstr "الإنجليزية"
 
-#: PROJECT/settings.py:143 apps/car_comparator/models.py:19
+#: PROJECT/settings.py:145 apps/car_comparator/models.py:19
 #: apps/comparator/models.py:19 apps/contracts/models.py:54
-#: apps/core/templates/core/base.html:136 apps/cv_analyzer/models.py:11
-#: apps/cv_builder/models.py:69
+#: apps/core/templates/core/base.html:137 apps/core/views.py:81
+#: apps/cv_analyzer/models.py:11 apps/cv_builder/models.py:69
 #: apps/cv_builder/templates/cv_builder/preview.html:827
 #: apps/ocr_tools/models.py:21
 #: apps/ocr_tools/templates/ocr_tools/extract.html:36
@@ -40,58 +40,65 @@ msgstr "الإنجليزية"
 msgid "Arabic"
 msgstr "العربية"
 
-#: apps/accounts/models.py:20
+#: apps/accounts/models.py:21
 msgid "Successful Login"
 msgstr "تسجيل دخول ناجح"
 
-#: apps/accounts/models.py:21
+#: apps/accounts/models.py:22
 msgid "Failed Login"
 msgstr "فشل تسجيل الدخول"
 
-#: apps/accounts/models.py:22
+#: apps/accounts/models.py:23
 msgid "Account Locked"
 msgstr "تم قفل الحساب"
 
-#: apps/accounts/models.py:23 apps/core/templates/core/base.html:125
+#: apps/accounts/models.py:24 apps/core/templates/core/base.html:125
 msgid "Logout"
 msgstr "تسجيل الخروج"
 
-#: apps/accounts/models.py:24
+#: apps/accounts/models.py:25
+#, fuzzy
+#| msgid "User Activated"
+msgid "User Activity"
+msgstr "تم تفعيل المستخدم"
+
+#: apps/accounts/models.py:26
 msgid "Registration"
 msgstr "تسجيل جديد"
 
-#: apps/accounts/models.py:25
+#: apps/accounts/models.py:27
 msgid "User Created"
 msgstr "تم إنشاء مستخدم"
 
-#: apps/accounts/models.py:26
+#: apps/accounts/models.py:28
 msgid "User Updated"
 msgstr "تم تحديث المستخدم"
 
-#: apps/accounts/models.py:27
+#: apps/accounts/models.py:29
 msgid "Credentials Reset"
 msgstr "إعادة تعيين بيانات الدخول"
 
-#: apps/accounts/models.py:28
+#: apps/accounts/models.py:30
 msgid "User Deleted"
 msgstr "تم حذف المستخدم"
 
-#: apps/accounts/models.py:29
+#: apps/accounts/models.py:31
 msgid "User Activated"
 msgstr "تم تفعيل المستخدم"
 
-#: apps/accounts/models.py:30
+#: apps/accounts/models.py:32
 msgid "User Deactivated"
 msgstr "تم تعطيل المستخدم"
+
+#: apps/accounts/templates/accounts/admin_dashboard.html:3
+#: apps/accounts/templates/accounts/admin_dashboard.html:11
+msgid "Access Control"
+msgstr "إدارة الصلاحيات"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:10
 #: apps/accounts/templates/accounts/audit_logs.html:33
 msgid "Administration"
 msgstr "الإدارة"
-
-#: apps/accounts/templates/accounts/admin_dashboard.html:11
-msgid "Access Control"
-msgstr "إدارة الصلاحيات"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:12
 msgid ""
@@ -100,6 +107,7 @@ msgid ""
 msgstr "أضف المستخدمين وعدّل بياناتهم وجدّد بيانات دخولهم، كل شيء في مكان واحد."
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:15
+#: apps/accounts/templates/accounts/audit_logs.html:3
 #: apps/accounts/templates/accounts/audit_logs.html:34
 msgid "Activity Log"
 msgstr "سجل النشاط"
@@ -109,6 +117,7 @@ msgid "Create User"
 msgstr "إنشاء مستخدم"
 
 #: apps/accounts/templates/accounts/admin_dashboard.html:25
+#: apps/core/views.py:369
 msgid "Total users"
 msgstr "إجمالي المستخدمين"
 
@@ -422,6 +431,13 @@ msgstr "التفاصيل"
 msgid "No activity recorded."
 msgstr "لا يوجد نشاط مسجل."
 
+#: apps/accounts/templates/accounts/login.html:3
+#: apps/accounts/templates/accounts/login.html:40
+#: apps/accounts/templates/accounts/password_reset_complete.html:16
+#: apps/core/templates/core/base.html:127
+msgid "Sign In"
+msgstr "تسجيل الدخول"
+
 #: apps/accounts/templates/accounts/login.html:15
 msgid "Welcome back. Sign in to continue."
 msgstr "أهلاً بعودتك! سجّل دخولك للمتابعة."
@@ -436,12 +452,6 @@ msgstr "البريد الإلكتروني"
 #: apps/accounts/templates/accounts/register.html:34
 msgid "Password"
 msgstr "كلمة المرور"
-
-#: apps/accounts/templates/accounts/login.html:40
-#: apps/accounts/templates/accounts/password_reset_complete.html:16
-#: apps/core/templates/core/base.html:127
-msgid "Sign In"
-msgstr "تسجيل الدخول"
 
 #: apps/accounts/templates/accounts/login.html:44
 msgid "Forgot your password?"
@@ -467,6 +477,12 @@ msgstr "كلمة المرور"
 msgid "Your password has been set. You can now sign in with your new password."
 msgstr "تم تعيين كلمة مرورك. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة."
 
+#: apps/accounts/templates/accounts/password_reset_confirm.html:3
+#: apps/accounts/templates/accounts/password_reset_confirm.html:38
+#: apps/accounts/templates/accounts/password_reset_email_html.html:11
+msgid "Set New Password"
+msgstr "تعيين كلمة المرور الجديدة"
+
 #: apps/accounts/templates/accounts/password_reset_confirm.html:15
 msgid "Choose a new password."
 msgstr "اختر كلمة مرور جديدة"
@@ -484,11 +500,6 @@ msgstr "تأكيد كلمة المرور الجديدة"
 #: apps/accounts/templates/accounts/register.html:40
 msgid "Confirm password"
 msgstr "تأكيد كلمة المرور"
-
-#: apps/accounts/templates/accounts/password_reset_confirm.html:38
-#: apps/accounts/templates/accounts/password_reset_email_html.html:11
-msgid "Set New Password"
-msgstr "تعيين كلمة المرور الجديدة"
 
 #: apps/accounts/templates/accounts/password_reset_confirm.html:42
 msgid "This reset link is invalid or has expired."
@@ -544,6 +555,12 @@ msgid ""
 "unchanged."
 msgstr ""
 
+#: apps/accounts/templates/accounts/password_reset_form.html:3
+#, fuzzy
+#| msgid "Reset Your Password"
+msgid "Reset Password"
+msgstr "تعيين كلمة المرور الجديدة"
+
 #: apps/accounts/templates/accounts/password_reset_form.html:15
 msgid "Enter your email and we'll send you a reset link."
 msgstr "أدخل بريدك وسنرسل لك رابط استعادة كلمة المرور."
@@ -556,13 +573,14 @@ msgstr "your@email.com"
 msgid "Send Reset Link"
 msgstr "إرسال رابط إعادة التعيين"
 
-#: apps/accounts/templates/accounts/register.html:15
-msgid "Create your free account."
-msgstr "انضم إلينا مجاناً."
-
+#: apps/accounts/templates/accounts/register.html:3
 #: apps/accounts/templates/accounts/register.html:45
 msgid "Create Account"
 msgstr "إنشاء حساب"
+
+#: apps/accounts/templates/accounts/register.html:15
+msgid "Create your free account."
+msgstr "انضم إلينا مجاناً."
 
 #: apps/accounts/templates/accounts/register.html:49
 msgid "Already have an account?"
@@ -578,6 +596,7 @@ msgstr "سجّل الدخول"
 #: apps/comparator/models.py:11
 #: apps/comparator/templates/comparator/compare.html:88
 #: apps/comparator/templates/comparator/history.html:55
+#: apps/core/templates/core/admin_apps_center.html:41
 #: apps/cv_analyzer/models.py:18
 #: apps/cv_analyzer/templates/cv_analyzer/analyze.html:113
 #: apps/cv_analyzer/templates/cv_analyzer/history.html:43
@@ -597,9 +616,10 @@ msgid "Pending"
 msgstr "قيد الانتظار"
 
 #: apps/car_comparator/models.py:12 apps/comparator/models.py:12
-#: apps/contracts/models.py:62 apps/cv_analyzer/models.py:19
-#: apps/ocr_tools/models.py:12 apps/pdf_cleaner/models.py:12
-#: apps/summarizer/models.py:28 apps/translator/models.py:19
+#: apps/contracts/models.py:62 apps/core/views.py:76
+#: apps/cv_analyzer/models.py:19 apps/ocr_tools/models.py:12
+#: apps/pdf_cleaner/models.py:12 apps/summarizer/models.py:28
+#: apps/translator/models.py:19
 msgid "Complete"
 msgstr "مكتمل"
 
@@ -609,6 +629,7 @@ msgstr "مكتمل"
 #: apps/comparator/models.py:13
 #: apps/comparator/templates/comparator/compare.html:86
 #: apps/comparator/templates/comparator/history.html:53
+#: apps/core/templates/core/admin_apps_center.html:47
 #: apps/cv_analyzer/models.py:20
 #: apps/cv_analyzer/templates/cv_analyzer/analyze.html:111
 #: apps/cv_analyzer/templates/cv_analyzer/history.html:41
@@ -631,7 +652,9 @@ msgstr "فشل تسجيل الدخول"
 
 #: apps/car_comparator/templates/car_comparator/compare.html:4
 #: apps/car_comparator/templates/car_comparator/compare.html:11
-#: apps/core/templates/core/home.html:104
+#: apps/core/templates/core/_admin_sidebar.html:69
+#: apps/core/templates/core/home.html:167 apps/core/views.py:145
+#: apps/core/views.py:253 apps/core/views.py:314
 msgid "Car Comparator"
 msgstr "مقارن السيارات"
 
@@ -661,9 +684,9 @@ msgstr "تكلفة الخدمة"
 #: apps/core/templates/core/admin_users_points.html:124
 #: apps/core/templates/core/admin_users_points.html:328
 #: apps/core/templates/core/admin_users_points.html:391
-#: apps/core/templates/core/base.html:595
-#: apps/core/templates/core/base.html:596
-#: apps/core/templates/core/base.html:619
+#: apps/core/templates/core/base.html:597
+#: apps/core/templates/core/base.html:598
+#: apps/core/templates/core/base.html:621
 #: apps/credits/templates/credits/admin_credits.html:65
 #: apps/credits/templates/credits/admin_credits.html:460
 #: apps/credits/templates/credits/user_credits.html:35
@@ -911,7 +934,7 @@ msgstr "لا توجد مقارنات بعد."
 
 #: apps/car_comparator/templates/car_comparator/history.html:91
 #: apps/comparator/templates/comparator/history.html:91
-#: apps/core/templates/core/base.html:181
+#: apps/core/templates/core/base.html:183
 #: apps/ocr_tools/templates/ocr_tools/extract.html:48
 #: apps/ocr_tools/templates/ocr_tools/history.html:83
 #: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:40
@@ -925,6 +948,11 @@ msgstr "جارٍ المعالجة..."
 #| msgid "User created successfully."
 msgid "Comparison history cleared successfully."
 msgstr "تم إنشاء المستخدم بنجاح."
+
+#: apps/car_comparator/templates/car_comparator/result.html:4
+#, python-format
+msgid "%(car_a)s vs %(car_b)s"
+msgstr "%(car_a)s مقابل %(car_b)s"
 
 #: apps/car_comparator/templates/car_comparator/result.html:18
 #: apps/comparator/templates/comparator/result.html:19
@@ -940,14 +968,16 @@ msgstr "المقارنة بالذكاء الاصطناعي"
 msgid "Car name is too long."
 msgstr ""
 
-#: apps/car_comparator/views.py:96 apps/comparator/views.py:117
-#: apps/ocr_tools/views.py:99 apps/pdf_cleaner/views.py:90
+#: apps/car_comparator/views.py:99 apps/comparator/views.py:120
+#: apps/ocr_tools/views.py:102 apps/pdf_cleaner/views.py:93
 msgid "Method not allowed."
 msgstr ""
 
 #: apps/comparator/templates/comparator/compare.html:4
 #: apps/comparator/templates/comparator/compare.html:12
-#: apps/core/templates/core/home.html:76
+#: apps/core/templates/core/_admin_sidebar.html:67
+#: apps/core/templates/core/home.html:139 apps/core/views.py:134
+#: apps/core/views.py:252 apps/core/views.py:313
 msgid "Device Comparator"
 msgstr "مقارن الأجهزة"
 
@@ -1068,7 +1098,7 @@ msgid "Payment Terms"
 msgstr "شروط الدفع"
 
 #: apps/contracts/forms.py:68
-#, fuzzy, python-format
+#, fuzzy
 #| msgid "e.g. 50% upfront, 50% on delivery"
 msgid "e.g. 50% upfront, 50% on delivery"
 msgstr "مثال: 50% مقدماً، 50% عند التسليم"
@@ -1383,7 +1413,7 @@ msgstr "اتفاقية عدم إفصاح (NDA)"
 msgid "Custom Contract"
 msgstr "عقد مخصص"
 
-#: apps/contracts/models.py:61
+#: apps/contracts/models.py:61 apps/core/views.py:75
 #: apps/cv_builder/templates/cv_builder/dashboard.html:186
 #: apps/cv_builder/templates/cv_builder/preview.html:576
 msgid "Draft"
@@ -1493,8 +1523,8 @@ msgstr "تعديل"
 
 #: apps/contracts/templates/contracts/dashboard.html:58
 #: apps/contracts/templates/contracts/edit.html:54
-#: apps/contracts/templates/contracts/preview.html:4
-#: apps/core/templates/core/admin_cv_builder.html:53
+#: apps/contracts/templates/contracts/preview.html:4 apps/core/views.py:299
+#: apps/core/views.py:310
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:36
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:133
 #: apps/cv_builder/templates/cv_builder/editor/social.html:67
@@ -1515,7 +1545,7 @@ msgid "Create your first AI-powered contract in minutes."
 msgstr "أنشئ أول عقد ذكي في دقائق."
 
 #: apps/contracts/templates/contracts/dashboard.html:95
-#: apps/contracts/views.py:319 apps/contracts/views.py:320
+#: apps/contracts/views.py:322 apps/contracts/views.py:323
 #: apps/cv_builder/templates/cv_builder/editor/base_editor.html:523
 msgid "Deleted successfully."
 msgstr "تم الحذف بنجاح."
@@ -1671,19 +1701,94 @@ msgstr "تم حفظ تفاصيل العقد."
 msgid "Please fill in all required fields first."
 msgstr "يرجى ملء جميع الحقول المطلوبة أولاً."
 
-#: apps/contracts/views.py:173 apps/contracts/views.py:296
+#: apps/contracts/views.py:176 apps/contracts/views.py:299
 msgid "Generate the contract first."
 msgstr "ولّد العقد أولاً."
 
 #: apps/core/templates/core/_admin_sidebar.html:6
-#: apps/core/templates/core/_admin_sidebar.html:28
+#: apps/core/templates/core/_admin_sidebar.html:35 apps/core/views.py:337
 #: apps/credits/templates/credits/admin_credits.html:23
 msgid "Overview"
 msgstr "نظرة عامة"
 
 #: apps/core/templates/core/_admin_sidebar.html:8
-#: apps/core/templates/core/_admin_sidebar.html:31
-#: apps/core/templates/core/home.html:20
+#: apps/core/templates/core/_admin_sidebar.html:38
+#: apps/core/templates/core/admin_app_records.html:16
+#: apps/core/templates/core/admin_apps_center.html:3
+#: apps/core/templates/core/admin_apps_center.html:15 apps/core/views.py:338
+msgid "Apps Center"
+msgstr "مركز التطبيقات"
+
+#: apps/core/templates/core/_admin_sidebar.html:10
+#: apps/core/templates/core/_admin_sidebar.html:41
+#: apps/core/templates/core/admin_activity_center.html:3
+#: apps/core/templates/core/admin_activity_center.html:15
+#: apps/core/views.py:339
+msgid "Activity Center"
+msgstr "مركز النشاط"
+
+#: apps/core/templates/core/_admin_sidebar.html:12
+#: apps/core/templates/core/_admin_sidebar.html:44
+#: apps/core/templates/core/admin_system_center.html:3
+#: apps/core/templates/core/admin_system_center.html:15 apps/core/views.py:340
+msgid "System Health"
+msgstr "صحة النظام"
+
+#: apps/core/templates/core/_admin_sidebar.html:14
+#: apps/core/templates/core/_admin_sidebar.html:47
+#: apps/core/templates/core/admin_insights_center.html:3
+#: apps/core/templates/core/admin_insights_center.html:14
+#: apps/core/views.py:341
+msgid "Insights"
+msgstr "الإحصاءات"
+
+#: apps/core/templates/core/_admin_sidebar.html:16
+#: apps/core/templates/core/_admin_sidebar.html:54
+#: apps/core/templates/core/admin_system_center.html:45
+#: apps/core/templates/core/admin_users_points.html:43
+msgid "Users & Points"
+msgstr "المستخدمون والنقاط"
+
+#: apps/core/templates/core/_admin_sidebar.html:18
+#, fuzzy
+#| msgid "Admin Home"
+msgid "Admin Menu"
+msgstr "الرئيسية الإدارية"
+
+#: apps/core/templates/core/_admin_sidebar.html:27
+#: apps/core/templates/core/admin_apps_center.html:14
+#: apps/credits/templates/credits/admin_credits.html:17
+msgid "Control"
+msgstr "التحكم"
+
+#: apps/core/templates/core/_admin_sidebar.html:28
+msgid "Admin System"
+msgstr "نظام الإدارة"
+
+#: apps/core/templates/core/_admin_sidebar.html:29
+msgid "Navigation for the complete control dashboard."
+msgstr "التنقل الخاص بلوحة التحكم الكاملة."
+
+#: apps/core/templates/core/_admin_sidebar.html:32
+msgid "Core"
+msgstr "الأساس"
+
+#: apps/core/templates/core/_admin_sidebar.html:51
+msgid "Operations"
+msgstr "العمليات"
+
+#: apps/core/templates/core/_admin_sidebar.html:57
+#: apps/core/templates/core/admin_system_center.html:46
+msgid "Django Admin"
+msgstr "إدارة Django"
+
+#: apps/core/templates/core/_admin_sidebar.html:61
+msgid "Tool Links"
+msgstr "روابط الأدوات"
+
+#: apps/core/templates/core/_admin_sidebar.html:63
+#: apps/core/templates/core/home.html:83 apps/core/views.py:90
+#: apps/core/views.py:248 apps/core/views.py:309
 #: apps/credits/templates/credits/admin_credits.html:26
 #: apps/credits/templates/credits/user_credits.html:91
 #: apps/credits/templates/credits/user_credits.html:107
@@ -1691,64 +1796,296 @@ msgstr "نظرة عامة"
 msgid "CV Builder"
 msgstr "منشئ السيرة الذاتية"
 
-#: apps/core/templates/core/_admin_sidebar.html:10
-#: apps/core/templates/core/_admin_sidebar.html:34
-#: apps/core/templates/core/admin_users_points.html:43
-msgid "Users & Points"
-msgstr "المستخدمون والنقاط"
+#: apps/core/templates/core/_admin_sidebar.html:64 apps/core/views.py:101
+#: apps/core/views.py:249 apps/core/views.py:310
+#: apps/credits/templates/credits/user_credits.html:92
+#: apps/credits/templates/credits/user_credits.html:110
+msgid "Contracts"
+msgstr "العقود"
 
-#: apps/core/templates/core/_admin_sidebar.html:12
+#: apps/core/templates/core/_admin_sidebar.html:65 apps/core/views.py:112
+#: apps/core/views.py:250 apps/core/views.py:311 apps/core/views.py:357
+msgid "Translator"
+msgstr "المترجم"
+
+#: apps/core/templates/core/_admin_sidebar.html:66 apps/core/views.py:123
+#: apps/core/views.py:251 apps/core/views.py:312 apps/core/views.py:359
+#: apps/credits/templates/credits/user_credits.html:94
+#: apps/credits/templates/credits/user_credits.html:116
+msgid "Summarizer"
+msgstr "ملخّص المستندات"
+
+#: apps/core/templates/core/_admin_sidebar.html:68
+#: apps/core/templates/core/home.html:153 apps/core/views.py:156
+#: apps/core/views.py:254 apps/core/views.py:315 apps/core/views.py:361
+#: apps/credits/templates/credits/user_credits.html:93
+#: apps/credits/templates/credits/user_credits.html:113
+#: apps/credits/templates/credits/user_credits.html:197
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:3
+#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:11
+msgid "CV Analyzer"
+msgstr "محلل السيرة الذاتية"
+
+#: apps/core/templates/core/_admin_sidebar.html:70 apps/core/views.py:167
+#: apps/core/views.py:255 apps/core/views.py:316 apps/core/views.py:363
+msgid "OCR Tools"
+msgstr "أدوات OCR"
+
+#: apps/core/templates/core/_admin_sidebar.html:71 apps/core/views.py:178
+#: apps/core/views.py:256 apps/core/views.py:317 apps/core/views.py:365
+msgid "PDF Cleaner"
+msgstr "منظف PDF"
+
+#: apps/core/templates/core/about.html:3 apps/core/templates/core/base.html:110
+msgid "About Platform"
+msgstr "عن المنصة"
+
+#: apps/core/templates/core/about.html:89
+#: apps/core/templates/core/about.html:91
+#: apps/core/templates/core/about.html:92 apps/core/templates/core/base.html:9
+#: apps/core/templates/core/base.html:100
+#: apps/core/templates/core/base.html:101
+#: apps/core/templates/core/base.html:102
+#: apps/core/templates/core/base.html:103
+msgid "Enjaz Platform"
+msgstr "منصة إنجاز"
+
+#: apps/core/templates/core/about.html:96
+msgid "One Platform. Many Smart Workflows."
+msgstr "منصة موحدة لحلول عمل ذكية ومتعددة."
+
+#: apps/core/templates/core/about.html:98
+msgid ""
+"Enjaz Platform brings together practical digital services powered by "
+"automation and AI. Today, the platform supports document processing, writing "
+"and editing workflows, analysis, and comparison tools. The core idea is "
+"simple: provide fast, reliable experiences in one place, while staying "
+"flexible to continuously launch new services as needs evolve."
+msgstr ""
+"تجمع منصة إنجاز خدمات رقمية عملية مدعومة بالأتمتة والذكاء الاصطناعي. اليوم "
+"تدعم المنصة معالجة المستندات، ومسارات الكتابة والتحرير، وأدوات التحليل "
+"والمقارنة. الفكرة الأساسية بسيطة: تقديم تجربة سريعة وموثوقة في مكان واحد، مع "
+"المرونة لإطلاق خدمات جديدة باستمرار حسب تطور الاحتياجات."
+
+#: apps/core/templates/core/about.html:108
+msgid "Unified Experience"
+msgstr "تجربة موحدة"
+
+#: apps/core/templates/core/about.html:109
+msgid ""
+"A single environment for multiple services, with consistent design, "
+"navigation, and account experience."
+msgstr "بيئة واحدة لعدة خدمات، مع تصميم متناسق وتنقل واضح وتجربة حساب موحدة."
+
+#: apps/core/templates/core/about.html:118
+msgid "Automation First"
+msgstr "أتمتة تسهّل الإنجاز"
+
+#: apps/core/templates/core/about.html:119
+msgid ""
+"Services are built to reduce manual effort and speed up tasks using smart "
+"defaults and AI-assisted flows."
+msgstr "خدماتنا مصممة لتقليل الوقت والجهد، ومساعدتك على إنجاز المهام بسرعة عبر خطوات واضحة وذكية."
+
+#: apps/core/templates/core/about.html:128
+msgid "Built to Expand"
+msgstr "مصممة للتوسع"
+
+#: apps/core/templates/core/about.html:129
+msgid ""
+"The platform architecture is modular, making it easy to add new tools and "
+"categories over time."
+msgstr "المنصة مرنة، لذلك يمكن إضافة خدمات وأدوات جديدة باستمرار وفق احتياجات المستخدمين."
+
+#: apps/core/templates/core/about.html:137
+msgid "Current Direction"
+msgstr "التوجه الحالي"
+
+#: apps/core/templates/core/about.html:139
+msgid ""
+"Current services focus on high-impact daily tasks such as content creation, "
+"document transformation, text extraction, summarization, translation, and "
+"structured comparisons."
+msgstr "تركز الخدمات الحالية على المهام اليومية عالية الأثر مثل إنشاء المحتوى، وتحويل المستندات، واستخراج النص، والتلخيص، والترجمة، والمقارنات المنظمة."
+
+#: apps/core/templates/core/about.html:142
+msgid ""
+"As Enjaz grows, upcoming services will follow the same principle: practical "
+"value, clear outcomes, and simple user journeys."
+msgstr "ومع نمو إنجاز، ستتبع الخدمات القادمة نفس المبدأ: قيمة عملية، نتائج واضحة، وتجربة استخدام بسيطة."
+
+#: apps/core/templates/core/about.html:149
+msgid "Platform Principles"
+msgstr "كيف تخدمك منصة إنجاز؟"
+
+#: apps/core/templates/core/about.html:151
+msgid "Clarity over complexity"
+msgstr "خدمات عملية لمهامك اليومية"
+
+#: apps/core/templates/core/about.html:152
+msgid "Speed with quality"
+msgstr "خطوات واضحة من البداية حتى النتيجة"
+
+#: apps/core/templates/core/about.html:153
+msgid "Continuous service expansion"
+msgstr "نتائج قابلة للتنزيل والمشاركة"
+
+#: apps/core/templates/core/about.html:154
+msgid "Reliable and secure workflows"
+msgstr "إضافة خدمات وأدوات جديدة باستمرار"
+
+#: apps/core/templates/core/about.html:155
+msgid "User-centered product decisions"
+msgstr "تطوير المنصة بناءً على الاستخدام الفعلي"
+
+#: apps/core/templates/core/admin_activity_center.html:14
+#: apps/core/templates/core/admin_activity_timeline.html:14
+msgid "Monitoring"
+msgstr "المراقبة"
+
+#: apps/core/templates/core/admin_activity_center.html:16
+msgid ""
+"Track every user action, then drill down into each user timeline by date and "
+"time."
+msgstr ""
+
+#: apps/core/templates/core/admin_activity_center.html:26
 #, fuzzy
-#| msgid "Admin Home"
-msgid "Admin Menu"
-msgstr "الرئيسية الإدارية"
+#| msgid "User Activated"
+msgid "Users by Activity"
+msgstr "تم تفعيل المستخدم"
 
-#: apps/core/templates/core/_admin_sidebar.html:21
-#: apps/credits/templates/credits/admin_credits.html:17
-msgid "Control"
-msgstr "التحكم"
+#: apps/core/templates/core/admin_activity_center.html:27
+#, python-format
+msgid "%(total)s users have activity out of %(all)s total users."
+msgstr ""
 
-#: apps/core/templates/core/_admin_sidebar.html:22
-#: apps/credits/templates/credits/admin_credits.html:18
-msgid "Admin Home"
-msgstr "الرئيسية الإدارية"
+#: apps/core/templates/core/admin_activity_center.html:30
+#, fuzzy
+#| msgid "Total users"
+msgid "total events"
+msgstr "إجمالي المستخدمين"
 
-#: apps/core/templates/core/_admin_sidebar.html:23
-msgid "All apps in one place."
-msgstr "كل خدماتك في مكان واحد."
+#: apps/core/templates/core/admin_activity_center.html:31
+#, fuzzy
+#| msgid "Today"
+msgid "today"
+msgstr "اليوم"
 
-#: apps/core/templates/core/_admin_sidebar.html:25
-#: apps/credits/templates/credits/admin_credits.html:20
-msgid "Apps"
-msgstr "التطبيقات"
+#: apps/core/templates/core/admin_activity_center.html:37
+#, fuzzy
+#| msgid "Search by name or email…"
+msgid "Search username or email…"
+msgstr "ابحث باسم المستخدم أو البريد…"
 
-#: apps/core/templates/core/admin_cv_builder.html:24
-msgid "All CVs"
-msgstr "كل السير الذاتية"
+#: apps/core/templates/core/admin_activity_center.html:38
+msgid "Go"
+msgstr "فتح"
 
-#: apps/core/templates/core/admin_cv_builder.html:25
+#: apps/core/templates/core/admin_activity_center.html:53
+msgid "events"
+msgstr ""
+
+#: apps/core/templates/core/admin_activity_center.html:57
+#, fuzzy
+#| msgid "No activity yet."
+msgid "No activity"
+msgstr "لا يوجد نشاط بعد."
+
+#: apps/core/templates/core/admin_activity_center.html:62
+#, python-format
+msgid "%(time)s"
+msgstr ""
+
+#: apps/core/templates/core/admin_activity_center.html:64
+msgid "No logs"
+msgstr ""
+
+#: apps/core/templates/core/admin_activity_center.html:68
+#: apps/core/templates/core/admin_activity_timeline.html:15
+#: apps/cv_builder/models.py:36
+msgid "Timeline"
+msgstr "خط زمني"
+
+#: apps/core/templates/core/admin_activity_center.html:78
+#, fuzzy
+#| msgid "No activity recorded."
+msgid "No user activity recorded yet."
+msgstr "لا يوجد نشاط مسجل."
+
+#: apps/core/templates/core/admin_activity_timeline.html:3
+#, fuzzy
+#| msgid "Timeline"
+msgid "User Timeline"
+msgstr "خط زمني"
+
+#: apps/core/templates/core/admin_activity_timeline.html:16
+msgid "events ordered by date and time."
+msgstr ""
+
+#: apps/core/templates/core/admin_activity_timeline.html:18
+#, fuzzy
+#| msgid "Activity Center"
+msgid "Back to Activity Center"
+msgstr "مركز النشاط"
+
+#: apps/core/templates/core/admin_activity_timeline.html:63
+#, fuzzy
+#| msgid "No activity recorded."
+msgid "No activities recorded for this user yet."
+msgstr "لا يوجد نشاط مسجل."
+
+#: apps/core/templates/core/admin_app_records.html:4
+#: apps/core/templates/core/admin_app_records.html:17
+#, fuzzy
+#| msgid "Create Resume"
+msgid "Created Records"
+msgstr "إنشاء سيرة ذاتية"
+
+#: apps/core/templates/core/admin_app_records.html:18
+msgid "All created records for this app across all users."
+msgstr ""
+
+#: apps/core/templates/core/admin_app_records.html:20
+#, fuzzy
+#| msgid "Apps Center"
+msgid "Back to Apps Center"
+msgstr "مركز التطبيقات"
+
+#: apps/core/templates/core/admin_app_records.html:30
 #, python-format
 msgid "%(count)s items"
 msgstr "%(count)s عنصر"
 
-#: apps/core/templates/core/admin_cv_builder.html:45
-msgid "No template selected"
-msgstr "لم يتم اختيار قالب"
+#: apps/core/templates/core/admin_app_records.html:31
+#, fuzzy
+#| msgid "Search by name or email…"
+msgid "Search by title, username or email…"
+msgstr "ابحث باسم المستخدم أو البريد…"
 
-#: apps/core/templates/core/admin_cv_builder.html:57
-msgid "Current template"
-msgstr "القالب الحالي"
+#: apps/core/templates/core/admin_app_records.html:68
+msgid "No created records for this app."
+msgstr ""
 
-#: apps/core/templates/core/admin_cv_builder.html:61
-#: apps/cv_builder/templates/cv_builder/dashboard.html:89
-#: apps/cv_builder/templates/cv_builder/dashboard.html:185
-#: apps/cv_builder/views.py:989
-msgid "Default template"
-msgstr "القالب الافتراضي"
+#: apps/core/templates/core/admin_apps_center.html:16
+msgid ""
+"Manage each product module, monitor workload, and jump directly to execution "
+"pages."
+msgstr "أدر كل وحدة منتج، وراقب ضغط العمل، وانتقل مباشرة إلى صفحات التنفيذ."
 
-#: apps/core/templates/core/admin_cv_builder.html:73
-msgid "No resumes found."
-msgstr "لا توجد سير ذاتية."
+#: apps/core/templates/core/admin_apps_center.html:18
+msgid "Back to Overview"
+msgstr "عودة إلى النظرة العامة"
+
+#: apps/core/templates/core/admin_apps_center.html:35
+#, fuzzy
+#| msgid "total"
+msgid "Total"
+msgstr "إجمالي"
+
+#: apps/core/templates/core/admin_apps_center.html:55
+msgid "Show created records"
+msgstr ""
 
 #: apps/core/templates/core/admin_dashboard.html:16
 #: apps/core/templates/core/admin_users_points.html:42
@@ -1756,36 +2093,152 @@ msgid "Superuser Dashboard"
 msgstr "لوحة المشرف الأعلى"
 
 #: apps/core/templates/core/admin_dashboard.html:17
-msgid "CV Analytics & Management"
-msgstr "تحليلات وإدارة السير الذاتية"
+msgid "Unified Platform Command Center"
+msgstr "مركز قيادة المنصة الموحد"
 
 #: apps/core/templates/core/admin_dashboard.html:18
-msgid "Preview any CV across all users and monitor usage stats."
-msgstr "عاين أي سيرة ذاتية لجميع المستخدمين وتابع إحصاءات الاستخدام."
+msgid ""
+"Monitor platform activity, manage users, and jump into every AI tool from "
+"one place."
+msgstr ""
+"راقب نشاط المنصة، وأدر المستخدمين، وانتقل لكل أدوات الذكاء الاصطناعي من مكان "
+"واحد."
 
-#: apps/core/templates/core/admin_dashboard.html:26
+#: apps/core/templates/core/admin_dashboard.html:21
+msgid "Today"
+msgstr "اليوم"
+
+#: apps/core/templates/core/admin_dashboard.html:23
+msgid "Last 30 days"
+msgstr "آخر 30 يومًا"
+
+#: apps/core/templates/core/admin_dashboard.html:31
+#: apps/core/templates/core/admin_insights_center.html:24
+msgid "Last 7 Days Activity"
+msgstr "نشاط آخر 7 أيام"
+
+#: apps/core/templates/core/admin_dashboard.html:39
+#: apps/core/templates/core/admin_insights_center.html:32
+msgid "Operations by App"
+msgstr "العمليات حسب التطبيق"
+
+#: apps/core/templates/core/admin_dashboard.html:46
+msgid "Platform KPIs"
+msgstr "مؤشرات المنصة الرئيسية"
+
+#: apps/core/templates/core/admin_dashboard.html:51
+msgid "Registered Users"
+msgstr "المستخدمون المسجلون"
+
+#: apps/core/templates/core/admin_dashboard.html:59
+msgid "Active in 30 Days"
+msgstr "نشطون خلال 30 يومًا"
+
+#: apps/core/templates/core/admin_dashboard.html:67
+msgid "New Users (30d)"
+msgstr "مستخدمون جدد (30 يومًا)"
+
+#: apps/core/templates/core/admin_dashboard.html:75
+msgid "Team Admins"
+msgstr "مشرفو الفريق"
+
+#: apps/core/templates/core/admin_dashboard.html:83
+msgid "All AI Operations"
+msgstr "إجمالي عمليات الذكاء الاصطناعي"
+
+#: apps/core/templates/core/admin_dashboard.html:91
+#, fuzzy
+#| msgid "Pending Jobs"
+msgid "Pending Processing Jobs"
+msgstr "المهام المعلقة"
+
+#: apps/core/templates/core/admin_dashboard.html:99
+#, fuzzy
+#| msgid "Professional"
+msgid "Processing Failures"
+msgstr "احترافي"
+
+#: apps/core/templates/core/admin_dashboard.html:107
+#, fuzzy
+#| msgid "Draft"
+msgid "Draft CVs"
+msgstr "مسودة"
+
+#: apps/core/templates/core/admin_dashboard.html:114
+msgid "Operational Metrics"
+msgstr "مؤشرات التشغيل"
+
+#: apps/core/templates/core/admin_dashboard.html:119
 msgid "Total CVs"
 msgstr "إجمالي السير الذاتية"
 
-#: apps/core/templates/core/admin_dashboard.html:34
+#: apps/core/templates/core/admin_dashboard.html:127
 msgid "Users With CVs"
 msgstr "مستخدمون لديهم سير ذاتية"
 
-#: apps/core/templates/core/admin_dashboard.html:42
-msgid "Public CVs"
-msgstr "السير الذاتية العامة"
+#: apps/core/templates/core/admin_dashboard.html:135
+msgid "Resumes Published"
+msgstr "السير الذاتية المنشورة"
 
-#: apps/core/templates/core/admin_dashboard.html:53
-msgid "CV Status"
-msgstr "حالة السيرة الذاتية"
+#: apps/core/templates/core/admin_dashboard.html:142
+msgid "Credits Overview"
+msgstr "نظرة عامة على النقاط"
 
-#: apps/core/templates/core/admin_dashboard.html:63
-msgid "CV Language"
-msgstr "لغة السيرة الذاتية"
+#: apps/core/templates/core/admin_dashboard.html:147
+msgid "Total Points Balance"
+msgstr "إجمالي رصيد النقاط"
 
-#: apps/core/templates/core/admin_dashboard.html:95
-msgid "CVs"
-msgstr "السير الذاتية"
+#: apps/core/templates/core/admin_dashboard.html:155
+msgid "Spent in 30 Days"
+msgstr "المصروف خلال 30 يومًا"
+
+#: apps/core/templates/core/admin_dashboard.html:163
+#: apps/core/templates/core/admin_system_center.html:58
+msgid "Transactions (7d)"
+msgstr "المعاملات (7 أيام)"
+
+#: apps/core/templates/core/admin_dashboard.html:171
+msgid "Exempt Accounts"
+msgstr "الحسابات المعفاة"
+
+#: apps/core/templates/core/admin_dashboard.html:182
+#: apps/core/templates/core/admin_insights_center.html:43
+msgid "Top Paid Services"
+msgstr "أكثر الخدمات المدفوعة استخدامًا"
+
+#: apps/core/templates/core/admin_dashboard.html:192
+msgid "Top Active Users"
+msgstr "أكثر المستخدمين نشاطًا"
+
+#: apps/core/templates/core/admin_dashboard.html:230
+#: apps/core/templates/core/admin_insights_center.html:103
+msgid "Daily operations"
+msgstr "العمليات اليومية"
+
+#: apps/core/templates/core/admin_dashboard.html:238
+#: apps/core/templates/core/admin_insights_center.html:104
+msgid "New users"
+msgstr "المستخدمون الجدد"
+
+#: apps/core/templates/core/admin_dashboard.html:281
+#: apps/core/templates/core/admin_dashboard.html:305
+#: apps/core/templates/core/admin_insights_center.html:121
+msgid "Usage count"
+msgstr "عدد مرات الاستخدام"
+
+#: apps/core/templates/core/admin_insights_center.html:15
+msgid "Growth & Usage Insights"
+msgstr "إحصاءات النمو والاستخدام"
+
+#: apps/core/templates/core/admin_insights_center.html:16
+msgid "Understand adoption trends, workload distribution, and service demand."
+msgstr "فهم اتجاهات التبنّي وتوزيع عبء العمل والطلب على الخدمات."
+
+#: apps/core/templates/core/admin_insights_center.html:51
+#, fuzzy
+#| msgid "Institution"
+msgid "CV Distribution"
+msgstr "المؤسسة"
 
 #: apps/core/templates/core/admin_preview.html:18
 msgid "Superuser Preview"
@@ -1807,6 +2260,52 @@ msgstr "القالب"
 #: apps/core/templates/core/admin_preview.html:53
 msgid "Resume preview"
 msgstr "معاينة السيرة الذاتية"
+
+#: apps/core/templates/core/admin_system_center.html:14
+msgid "System"
+msgstr "النظام"
+
+#: apps/core/templates/core/admin_system_center.html:16
+msgid ""
+"Operational checks for users, queues, failures, and platform management "
+"shortcuts."
+msgstr "فحوصات تشغيلية للمستخدمين والطوابير والإخفاقات واختصارات إدارة المنصة."
+
+#: apps/core/templates/core/admin_system_center.html:28
+msgid "Stable"
+msgstr "مستقر"
+
+#: apps/core/templates/core/admin_system_center.html:28
+msgid "Needs attention"
+msgstr "يحتاج متابعة"
+
+#: apps/core/templates/core/admin_system_center.html:28
+msgid "Critical"
+msgstr "حرج"
+
+#: apps/core/templates/core/admin_system_center.html:40
+msgid "Admin Shortcuts"
+msgstr "اختصارات الإدارة"
+
+#: apps/core/templates/core/admin_system_center.html:55
+msgid "Queue Snapshot"
+msgstr "لقطة الطابور"
+
+#: apps/core/templates/core/admin_system_center.html:56
+#, fuzzy
+#| msgid "Pending Jobs"
+msgid "Pending jobs"
+msgstr "المهام المعلقة"
+
+#: apps/core/templates/core/admin_system_center.html:57
+#, fuzzy
+#| msgid "Failed Jobs"
+msgid "Failed jobs"
+msgstr "المهام الفاشلة"
+
+#: apps/core/templates/core/admin_system_center.html:60
+msgid "Top loaded modules"
+msgstr "أكثر الوحدات تحميلاً"
 
 #: apps/core/templates/core/admin_users_points.html:44
 msgid "Manage user accounts and top up points."
@@ -1964,47 +2463,51 @@ msgstr "نقاطي"
 msgid "Sign Up"
 msgstr "إنشاء حساب"
 
-#: apps/core/templates/core/base.html:140
+#: apps/core/templates/core/base.html:142
 msgid "Toggle theme"
 msgstr "تبديل المظهر"
 
-#: apps/core/templates/core/base.html:172
-#: apps/core/templates/core/base.html:173
-#: apps/core/templates/core/base.html:180
+#: apps/core/templates/core/base.html:174
+#: apps/core/templates/core/base.html:175
+#: apps/core/templates/core/base.html:182
 msgid "Loading..."
 msgstr "جارٍ التحميل..."
 
-#: apps/core/templates/core/base.html:594
+#: apps/core/templates/core/base.html:596
 msgid "Insufficient credits"
 msgstr "رصيد غير كافٍ"
 
-#: apps/core/templates/core/base.html:595
+#: apps/core/templates/core/base.html:597
 msgid "need"
 msgstr "تحتاج"
 
-#: apps/core/templates/core/base.html:596
+#: apps/core/templates/core/base.html:598
 msgid "have"
 msgstr "لديك"
 
-#: apps/core/templates/core/base.html:597
+#: apps/core/templates/core/base.html:599
 msgid "Top up your balance"
 msgstr "اشحن رصيدك"
 
-#: apps/core/templates/core/base.html:619
+#: apps/core/templates/core/base.html:621
 msgid "AI service"
 msgstr "خدمة الذكاء الاصطناعي"
 
-#: apps/core/templates/core/base.html:619
+#: apps/core/templates/core/base.html:621
 #, fuzzy
 #| msgid "Balance"
 msgid "balance"
 msgstr "الرصيد"
 
-#: apps/core/templates/core/home.html:8
+#: apps/core/templates/core/home.html:3
+msgid "Home"
+msgstr "الرئيسية"
+
+#: apps/core/templates/core/home.html:71
 msgid "Achieve More, Effort Less"
 msgstr "أنجز أكثر، بجهد أقل"
 
-#: apps/core/templates/core/home.html:9
+#: apps/core/templates/core/home.html:72
 msgid ""
 "Smart tools built to save your time and simplify your day — discover a "
 "growing collection of AI-powered tools, all in one place."
@@ -2012,7 +2515,7 @@ msgstr ""
 "أدوات ذكية صُمِّمت لتوفير وقتك وتبسيط يومك — اكتشف مجموعة متنامية من الأدوات، "
 "كل ما تحتاجه في مكان واحد."
 
-#: apps/core/templates/core/home.html:25
+#: apps/core/templates/core/home.html:88
 msgid ""
 "Create professional resumes with AI-powered content. ATS scoring, PDF "
 "export, and public sharing."
@@ -2020,12 +2523,12 @@ msgstr ""
 "صمِّم سيرتك الذاتية باحترافية بمساعدة الذكاء الاصطناعي — تقييم ATS، تنزيل "
 "بصيغة PDF، ومشاركة فورية."
 
-#: apps/core/templates/core/home.html:34
+#: apps/core/templates/core/home.html:97
 #: apps/credits/templates/credits/user_credits.html:181
 msgid "Contract Generator"
 msgstr "مولّد العقود"
 
-#: apps/core/templates/core/home.html:39
+#: apps/core/templates/core/home.html:102
 msgid ""
 "Generate professional contracts with AI. Rental, freelance, partnership, NDA "
 "and more. PDF export and public sharing."
@@ -2033,13 +2536,13 @@ msgstr ""
 "أنشئ عقوداً قانونية احترافية بالذكاء الاصطناعي. إيجار، عمل حر، شراكة، NDA "
 "والمزيد. تصدير PDF ومشاركة عامة."
 
-#: apps/core/templates/core/home.html:48
+#: apps/core/templates/core/home.html:111
 #: apps/translator/templates/translator/translate.html:4
 #: apps/translator/templates/translator/translate.html:12
 msgid "Document Translator"
 msgstr "مترجم المستندات"
 
-#: apps/core/templates/core/home.html:53
+#: apps/core/templates/core/home.html:116
 msgid ""
 "Translate .docx and .pdf documents between Arabic and English with AI. "
 "Download as Word file."
@@ -2047,36 +2550,27 @@ msgstr ""
 "ترجم مستندات .docx و .pdf بين العربية والإنجليزية بالذكاء الاصطناعي. تنزيل "
 "كملف Word."
 
-#: apps/core/templates/core/home.html:62
+#: apps/core/templates/core/home.html:125
 #: apps/credits/templates/credits/user_credits.html:213
 #: apps/summarizer/templates/summarizer/summarize.html:4
 #: apps/summarizer/templates/summarizer/summarize.html:12
 msgid "Document Summarizer"
 msgstr "ملخص المستندات"
 
-#: apps/core/templates/core/home.html:67
+#: apps/core/templates/core/home.html:130
 msgid ""
 "Summarize long .docx and .pdf documents or any text into concise points "
 "using AI."
 msgstr ""
 "لخّص المستندات الطويلة أو أي نص إلى نقاط موجزة باستخدام الذكاء الاصطناعي."
 
-#: apps/core/templates/core/home.html:81
+#: apps/core/templates/core/home.html:144
 msgid ""
 "Compare any two phones or devices and get a detailed AI analysis with a "
 "clear winner."
 msgstr "قارن بين أي جهازين تقنياً واحصل على تحليل مفصّل وتوصية واضحة بالأفضل."
 
-#: apps/core/templates/core/home.html:90
-#: apps/credits/templates/credits/user_credits.html:93
-#: apps/credits/templates/credits/user_credits.html:113
-#: apps/credits/templates/credits/user_credits.html:197
-#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:3
-#: apps/cv_analyzer/templates/cv_analyzer/analyze.html:11
-msgid "CV Analyzer"
-msgstr "محلل السيرة الذاتية"
-
-#: apps/core/templates/core/home.html:95
+#: apps/core/templates/core/home.html:158
 msgid ""
 "Upload your CV and get an AI-powered detailed analysis with strengths, "
 "weaknesses, and improvement tips."
@@ -2084,31 +2578,31 @@ msgstr ""
 "ارفع سيرتك الذاتية واحصل على تحليل مفصّل بالذكاء الاصطناعي — نقاط القوة، نقاط "
 "الضعف، واقتراحات التحسين."
 
-#: apps/core/templates/core/home.html:109
+#: apps/core/templates/core/home.html:172
 msgid ""
 "Compare two cars and prepare for future AI-based comparison across value, "
 "comfort, and performance."
 msgstr "قارن بين سيارتين وتهيأ لمقارنة ذكية لاحقًا تشمل القيمة والراحة والأداء."
 
-#: apps/core/templates/core/home.html:118 apps/credits/models.py:29
+#: apps/core/templates/core/home.html:181 apps/credits/models.py:29
 #: apps/credits/templates/credits/user_credits.html:240
 #: apps/ocr_tools/templates/ocr_tools/extract.html:4
 #: apps/ocr_tools/templates/ocr_tools/extract.html:11
 msgid "OCR to Editable Text"
 msgstr "استخراج النص من الصور والمستندات"
 
-#: apps/core/templates/core/home.html:123
+#: apps/core/templates/core/home.html:186
 msgid "Upload scans or PDFs and prepare them for editable text extraction."
 msgstr "ارفع الملفات الممسوحة أو PDF وجهّزها لاستخراج نص قابل للتعديل."
 
-#: apps/core/templates/core/home.html:132 apps/credits/models.py:30
+#: apps/core/templates/core/home.html:195 apps/credits/models.py:30
 #: apps/credits/templates/credits/user_credits.html:241
 #: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:4
 #: apps/pdf_cleaner/templates/pdf_cleaner/clean.html:11
 msgid "PDF to Word Cleaner"
 msgstr "تنظيف وتحويل PDF إلى Word"
 
-#: apps/core/templates/core/home.html:137
+#: apps/core/templates/core/home.html:200
 msgid ""
 "Prepare PDF files for clean editable Word export with better formatting."
 msgstr "جهّز ملفات PDF لتصدير Word نظيف وقابل للتعديل مع تنسيق أفضل."
@@ -2124,6 +2618,114 @@ msgstr "إذا لم تطلب ذلك، يمكنك تجاهل هذا البريد 
 #: apps/core/templates/emails/base_email.html:42
 msgid "Developed by"
 msgstr "طوّره"
+
+#: apps/core/views.py:77
+msgid "Archived"
+msgstr ""
+
+#: apps/core/views.py:91
+msgid "Resume creation, templates, and AI writing assistance."
+msgstr "إنشاء السير الذاتية والقوالب ومساعدات الكتابة بالذكاء الاصطناعي."
+
+#: apps/core/views.py:102
+msgid "Contract drafting, generation, and export workflows."
+msgstr "سير عمل صياغة العقود وتوليدها وتصديرها."
+
+#: apps/core/views.py:113
+msgid "AI document translation between Arabic and English."
+msgstr "ترجمة المستندات بالذكاء الاصطناعي بين العربية والإنجليزية."
+
+#: apps/core/views.py:124
+msgid "Text/document summarization with configurable output length."
+msgstr "تلخيص النصوص/المستندات مع طول مخرجات قابل للتخصيص."
+
+#: apps/core/views.py:135
+msgid "Compare phones and devices with AI-generated analysis."
+msgstr "مقارنة الهواتف والأجهزة بتحليل مولد بالذكاء الاصطناعي."
+
+#: apps/core/views.py:146
+msgid "Compare cars and generate structured recommendation outputs."
+msgstr "مقارنة السيارات وتوليد توصيات منظمة."
+
+#: apps/core/views.py:157
+msgid "Analyze CV quality and receive optimization suggestions."
+msgstr "تحليل جودة السيرة الذاتية والحصول على مقترحات تحسين."
+
+#: apps/core/views.py:168
+msgid "Extract editable text from files with OCR pipeline."
+msgstr "استخراج نص قابل للتحرير من الملفات عبر مسار OCR."
+
+#: apps/core/views.py:179
+msgid "Clean PDF output and convert to editable documents."
+msgstr "تنظيف مخرجات PDF وتحويلها إلى مستندات قابلة للتحرير."
+
+#: apps/core/views.py:255 apps/core/views.py:256 apps/core/views.py:316
+#: apps/core/views.py:317 apps/ocr_tools/templates/ocr_tools/history.html:29
+#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:29
+#: apps/summarizer/templates/summarizer/history.html:22
+#: apps/translator/templates/translator/history.html:22
+msgid "File"
+msgstr "الملف"
+
+#: apps/core/views.py:260
+msgid "Accounts"
+msgstr "الحسابات"
+
+#: apps/core/views.py:306
+#, fuzzy
+#| msgid "New Resume"
+msgid "View Result"
+msgstr "سيرة جديدة"
+
+#: apps/core/views.py:331
+msgid "Manage CV Records"
+msgstr "إدارة سجلات السير الذاتية"
+
+#: apps/core/views.py:332
+msgid "Manage Users & Points"
+msgstr "إدارة المستخدمين والنقاط"
+
+#: apps/core/views.py:333
+msgid "Open Django Admin"
+msgstr "فتح لوحة Django"
+
+#: apps/core/views.py:363
+msgid "Failed OCR job"
+msgstr "فشلت مهمة OCR"
+
+#: apps/core/views.py:365
+msgid "Failed PDF cleaning job"
+msgstr "فشلت مهمة تنظيف PDF"
+
+#: apps/core/views.py:370
+#, fuzzy
+#| msgid "Active users"
+msgid "Inactive users"
+msgstr "المستخدمون النشطون"
+
+#: apps/core/views.py:371
+#, fuzzy
+#| msgid "Superuser Dashboard"
+msgid "Superusers"
+msgstr "لوحة المشرف الأعلى"
+
+#: apps/core/views.py:372
+#, fuzzy
+#| msgid "Failed Jobs"
+msgid "Failed jobs (7d)"
+msgstr "المهام الفاشلة"
+
+#: apps/core/views.py:381
+#, fuzzy
+#| msgid "Pending Jobs"
+msgid "Pending jobs (current)"
+msgstr "المهام المعلقة"
+
+#: apps/core/views.py:466
+#, fuzzy
+#| msgid "Unknown error"
+msgid "Unknown app key."
+msgstr "خطأ غير معروف"
 
 #: apps/credits/models.py:10
 #: apps/credits/templates/credits/user_credits.html:156
@@ -2209,7 +2811,7 @@ msgstr "رفع وتحليل السيرة الذاتية"
 msgid "Generate Contract"
 msgstr "توليد العقد"
 
-#: apps/credits/models.py:25 apps/cv_analyzer/views.py:154
+#: apps/credits/models.py:25 apps/cv_analyzer/views.py:157
 msgid "CV Analysis"
 msgstr "تحليل السيرة الذاتية"
 
@@ -2364,6 +2966,14 @@ msgstr "الخدمات"
 #| msgid "Points & Credits Management"
 msgid "Credits Management"
 msgstr "إدارة النقاط والاعتمادات"
+
+#: apps/credits/templates/credits/admin_credits.html:18
+msgid "Admin Home"
+msgstr "الرئيسية الإدارية"
+
+#: apps/credits/templates/credits/admin_credits.html:20
+msgid "Apps"
+msgstr "التطبيقات"
 
 #: apps/credits/templates/credits/admin_credits.html:29
 #: apps/translator/templates/translator/history.html:25
@@ -2616,16 +3226,6 @@ msgstr "أسعار خدمات الذكاء الاصطناعي"
 #: apps/credits/templates/credits/user_credits.html:88
 msgid "Application"
 msgstr "التطبيق"
-
-#: apps/credits/templates/credits/user_credits.html:92
-#: apps/credits/templates/credits/user_credits.html:110
-msgid "Contracts"
-msgstr "العقود"
-
-#: apps/credits/templates/credits/user_credits.html:94
-#: apps/credits/templates/credits/user_credits.html:116
-msgid "Summarizer"
-msgstr "ملخّص المستندات"
 
 #: apps/credits/templates/credits/user_credits.html:95
 #: apps/credits/templates/credits/user_credits.html:119
@@ -2961,10 +3561,6 @@ msgstr "نظيف"
 msgid "Sidebar"
 msgstr "شريط جانبي"
 
-#: apps/cv_builder/models.py:36
-msgid "Timeline"
-msgstr "خط زمني"
-
 #: apps/cv_builder/models.py:43
 msgid "A clean, modern resume with a purple accent color. ATS-friendly layout."
 msgstr "سيرة ذاتية عصرية ونظيفة مع لون إبراز بنفسجي. تصميم متوافق مع ATS."
@@ -3294,6 +3890,12 @@ msgstr "سيرة جديدة"
 #: apps/cv_builder/templates/cv_builder/dashboard.html:188
 msgid "ATS score not checked yet"
 msgstr "لم يتم فحص درجة ATS بعد"
+
+#: apps/cv_builder/templates/cv_builder/dashboard.html:89
+#: apps/cv_builder/templates/cv_builder/dashboard.html:185
+#: apps/cv_builder/views.py:989
+msgid "Default template"
+msgstr "القالب الافتراضي"
 
 #: apps/cv_builder/templates/cv_builder/dashboard.html:101
 #: apps/cv_builder/templates/cv_builder/dashboard.html:191
@@ -4273,13 +4875,6 @@ msgstr "سجل الملخصات"
 msgid "New OCR"
 msgstr "OCR جديد"
 
-#: apps/ocr_tools/templates/ocr_tools/history.html:29
-#: apps/pdf_cleaner/templates/pdf_cleaner/history.html:29
-#: apps/summarizer/templates/summarizer/history.html:22
-#: apps/translator/templates/translator/history.html:22
-msgid "File"
-msgstr "الملف"
-
 #: apps/ocr_tools/templates/ocr_tools/history.html:60
 #: apps/ocr_tools/templates/ocr_tools/history.html:65
 msgid "No OCR jobs yet."
@@ -4660,6 +5255,39 @@ msgstr "جارٍ الترجمة بالذكاء الاصطناعي..."
 msgid "Source and target languages must be different."
 msgstr "يجب أن تكون لغة المصدر والهدف مختلفتين."
 
+#~ msgid "All apps in one place."
+#~ msgstr "كل خدماتك في مكان واحد."
+
+#~ msgid "All CVs"
+#~ msgstr "كل السير الذاتية"
+
+#~ msgid "No template selected"
+#~ msgstr "لم يتم اختيار قالب"
+
+#~ msgid "Current template"
+#~ msgstr "القالب الحالي"
+
+#~ msgid "No resumes found."
+#~ msgstr "لا توجد سير ذاتية."
+
+#~ msgid "CV Analytics & Management"
+#~ msgstr "تحليلات وإدارة السير الذاتية"
+
+#~ msgid "Preview any CV across all users and monitor usage stats."
+#~ msgstr "عاين أي سيرة ذاتية لجميع المستخدمين وتابع إحصاءات الاستخدام."
+
+#~ msgid "Public CVs"
+#~ msgstr "السير الذاتية العامة"
+
+#~ msgid "CV Status"
+#~ msgstr "حالة السيرة الذاتية"
+
+#~ msgid "CV Language"
+#~ msgstr "لغة السيرة الذاتية"
+
+#~ msgid "CVs"
+#~ msgstr "السير الذاتية"
+
 #~ msgid "Upload document"
 #~ msgstr "رفع مستند"
 
@@ -4764,255 +5392,50 @@ msgstr "يجب أن تكون لغة المصدر والهدف مختلفتين."
 #~ msgid "No transactions yet."
 #~ msgstr "لا توجد معاملات بعد."
 
-msgid "Unified Platform Command Center"
-msgstr "مركز قيادة المنصة الموحد"
+#~ msgid "Quick Controls"
+#~ msgstr "أدوات تحكم سريعة"
 
-msgid "Monitor platform activity, manage users, and jump into every AI tool from one place."
-msgstr "راقب نشاط المنصة، وأدر المستخدمين، وانتقل لكل أدوات الذكاء الاصطناعي من مكان واحد."
+#~ msgid "Credits Admin"
+#~ msgstr "إدارة النقاط"
 
-msgid "Today"
-msgstr "اليوم"
+#~ msgid "Apps Control Grid"
+#~ msgstr "شبكة التحكم بالتطبيقات"
 
-msgid "Last 30 days"
-msgstr "آخر 30 يومًا"
+#~ msgid "Open Tool"
+#~ msgstr "فتح الأداة"
 
-msgid "Platform KPIs"
-msgstr "مؤشرات المنصة الرئيسية"
+#~ msgid "Recent Platform Activity"
+#~ msgstr "آخر نشاط على المنصة"
 
-msgid "Registered Users"
-msgstr "المستخدمون المسجلون"
+#~ msgid "No recent activity yet."
+#~ msgstr "لا يوجد نشاط حديث بعد."
 
-msgid "Active in 30 Days"
-msgstr "نشطون خلال 30 يومًا"
+#~ msgid "Item"
+#~ msgstr "العنصر"
 
-msgid "New Users (30d)"
-msgstr "مستخدمون جدد (30 يومًا)"
+#~ msgid "App"
+#~ msgstr "التطبيق"
 
-msgid "Team Admins"
-msgstr "مشرفو الفريق"
+#~ msgid "Open app tool"
+#~ msgstr "فتح أداة التطبيق"
 
-msgid "Operational Metrics"
-msgstr "مؤشرات التشغيل"
+#~ msgid "Open history"
+#~ msgstr "فتح السجل"
 
-msgid "All AI Operations"
-msgstr "إجمالي عمليات الذكاء الاصطناعي"
+#~ msgid ""
+#~ "Track user behavior, operational events, and recent failures from one "
+#~ "stream."
+#~ msgstr ""
+#~ "تتبّع سلوك المستخدمين والأحداث التشغيلية والإخفاقات الأخيرة من تدفق واحد."
 
-msgid "Pending Jobs"
-msgstr "المهام المعلقة"
+#~ msgid "Recent Errors"
+#~ msgstr "آخر الأخطاء"
 
-msgid "Failed Jobs"
-msgstr "المهام الفاشلة"
+#~ msgid "No failures recorded recently."
+#~ msgstr "لا توجد إخفاقات مسجلة مؤخرًا."
 
-msgid "Resumes Published"
-msgstr "السير الذاتية المنشورة"
+#~ msgid "Jobs Health"
+#~ msgstr "صحة المهام"
 
-msgid "Credits Overview"
-msgstr "نظرة عامة على النقاط"
-
-msgid "Total Points Balance"
-msgstr "إجمالي رصيد النقاط"
-
-msgid "Spent in 30 Days"
-msgstr "المصروف خلال 30 يومًا"
-
-msgid "Transactions (7d)"
-msgstr "المعاملات (7 أيام)"
-
-msgid "Exempt Accounts"
-msgstr "الحسابات المعفاة"
-
-msgid "Quick Controls"
-msgstr "أدوات تحكم سريعة"
-
-msgid "Manage CV Records"
-msgstr "إدارة سجلات السير الذاتية"
-
-msgid "Manage Users & Points"
-msgstr "إدارة المستخدمين والنقاط"
-
-msgid "Credits Admin"
-msgstr "إدارة النقاط"
-
-msgid "Open Django Admin"
-msgstr "فتح لوحة Django"
-
-msgid "Go"
-msgstr "فتح"
-
-msgid "Apps Control Grid"
-msgstr "شبكة التحكم بالتطبيقات"
-
-msgid "Operations"
-msgstr "العمليات"
-
-msgid "Open Tool"
-msgstr "فتح الأداة"
-
-msgid "Recent Platform Activity"
-msgstr "آخر نشاط على المنصة"
-
-msgid "No recent activity yet."
-msgstr "لا يوجد نشاط حديث بعد."
-
-msgid "Item"
-msgstr "العنصر"
-
-msgid "App"
-msgstr "التطبيق"
-
-msgid "Last 7 Days Activity"
-msgstr "نشاط آخر 7 أيام"
-
-msgid "Daily operations"
-msgstr "العمليات اليومية"
-
-msgid "New users"
-msgstr "المستخدمون الجدد"
-
-msgid "Top Paid Services"
-msgstr "أكثر الخدمات المدفوعة استخدامًا"
-
-msgid "Usage count"
-msgstr "عدد مرات الاستخدام"
-
-msgid "Operations by App"
-msgstr "العمليات حسب التطبيق"
-
-msgid "Translator"
-msgstr "المترجم"
-
-msgid "OCR Tools"
-msgstr "أدوات OCR"
-
-msgid "PDF Cleaner"
-msgstr "منظف PDF"
-
-msgid "Accounts"
-msgstr "الحسابات"
-
-msgid "Admin System"
-msgstr "نظام الإدارة"
-
-msgid "Navigation for the complete control dashboard."
-msgstr "التنقل الخاص بلوحة التحكم الكاملة."
-
-msgid "Core"
-msgstr "الأساس"
-
-msgid "Apps Center"
-msgstr "مركز التطبيقات"
-
-msgid "Activity Center"
-msgstr "مركز النشاط"
-
-msgid "System Health"
-msgstr "صحة النظام"
-
-msgid "Insights"
-msgstr "الإحصاءات"
-
-msgid "Django Admin"
-msgstr "إدارة Django"
-
-msgid "Resume creation, templates, and AI writing assistance."
-msgstr "إنشاء السير الذاتية والقوالب ومساعدات الكتابة بالذكاء الاصطناعي."
-
-msgid "Contract drafting, generation, and export workflows."
-msgstr "سير عمل صياغة العقود وتوليدها وتصديرها."
-
-msgid "AI document translation between Arabic and English."
-msgstr "ترجمة المستندات بالذكاء الاصطناعي بين العربية والإنجليزية."
-
-msgid "Text/document summarization with configurable output length."
-msgstr "تلخيص النصوص/المستندات مع طول مخرجات قابل للتخصيص."
-
-msgid "Compare phones and devices with AI-generated analysis."
-msgstr "مقارنة الهواتف والأجهزة بتحليل مولد بالذكاء الاصطناعي."
-
-msgid "Compare cars and generate structured recommendation outputs."
-msgstr "مقارنة السيارات وتوليد توصيات منظمة."
-
-msgid "Analyze CV quality and receive optimization suggestions."
-msgstr "تحليل جودة السيرة الذاتية والحصول على مقترحات تحسين."
-
-msgid "Extract editable text from files with OCR pipeline."
-msgstr "استخراج نص قابل للتحرير من الملفات عبر مسار OCR."
-
-msgid "Clean PDF output and convert to editable documents."
-msgstr "تنظيف مخرجات PDF وتحويلها إلى مستندات قابلة للتحرير."
-
-msgid "Manage each product module, monitor workload, and jump directly to execution pages."
-msgstr "أدر كل وحدة منتج، وراقب ضغط العمل، وانتقل مباشرة إلى صفحات التنفيذ."
-
-msgid "Back to Overview"
-msgstr "عودة إلى النظرة العامة"
-
-msgid "Open app tool"
-msgstr "فتح أداة التطبيق"
-
-msgid "Open history"
-msgstr "فتح السجل"
-
-msgid "Monitoring"
-msgstr "المراقبة"
-
-msgid "Track user behavior, operational events, and recent failures from one stream."
-msgstr "تتبّع سلوك المستخدمين والأحداث التشغيلية والإخفاقات الأخيرة من تدفق واحد."
-
-msgid "Top Active Users"
-msgstr "أكثر المستخدمين نشاطًا"
-
-msgid "No activity yet."
-msgstr "لا يوجد نشاط بعد."
-
-msgid "Recent Errors"
-msgstr "آخر الأخطاء"
-
-msgid "No failures recorded recently."
-msgstr "لا توجد إخفاقات مسجلة مؤخرًا."
-
-msgid "System"
-msgstr "النظام"
-
-msgid "Operational checks for users, queues, failures, and platform management shortcuts."
-msgstr "فحوصات تشغيلية للمستخدمين والطوابير والإخفاقات واختصارات إدارة المنصة."
-
-msgid "Stable"
-msgstr "مستقر"
-
-msgid "Needs attention"
-msgstr "يحتاج متابعة"
-
-msgid "Critical"
-msgstr "حرج"
-
-msgid "Admin Shortcuts"
-msgstr "اختصارات الإدارة"
-
-msgid "Queue Snapshot"
-msgstr "لقطة الطابور"
-
-msgid "Top loaded modules"
-msgstr "أكثر الوحدات تحميلاً"
-
-msgid "Growth & Usage Insights"
-msgstr "إحصاءات النمو والاستخدام"
-
-msgid "Understand adoption trends, workload distribution, and service demand."
-msgstr "فهم اتجاهات التبنّي وتوزيع عبء العمل والطلب على الخدمات."
-
-msgid "Failed OCR job"
-msgstr "فشلت مهمة OCR"
-
-msgid "Failed PDF cleaning job"
-msgstr "فشلت مهمة تنظيف PDF"
-
-msgid "Tool Links"
-msgstr "روابط الأدوات"
-
-msgid "Jobs Health"
-msgstr "صحة المهام"
-
-msgid "Completed"
-msgstr "مكتمل"
-
+#~ msgid "Completed"
+#~ msgstr "مكتمل"

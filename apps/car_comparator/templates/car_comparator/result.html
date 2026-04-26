@@ -1,7 +1,7 @@
 {% extends 'core/base.html' %}
 {% load i18n %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
-{% block title %}{{ job.car_a }} vs {{ job.car_b }}{% endblock %}
+{% block title %}{% blocktrans with car_a=job.car_a car_b=job.car_b %}{{ car_a }} vs {{ car_b }}{% endblocktrans %}{% endblock %}
 
 {% block content %}
 <div class="container py-4" style="max-width:900px">

@@ -82,6 +82,43 @@ body {
   letter-spacing: 2px;
 }
 
+.brand-logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.brand-logo {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  line-height: 1;
+}
+
+[data-theme="light"] .brand-logo.mark-dark {
+  display: none;
+}
+
+[data-theme="light"] .brand-logo.mark-light {
+  display: block;
+}
+
+html:not([data-theme="light"]) .brand-logo.mark-dark {
+  display: block;
+}
+
+html:not([data-theme="light"]) .brand-logo.mark-light {
+  display: none;
+}
+
+
 .brand-accent {
   color: var(--primary);
 }

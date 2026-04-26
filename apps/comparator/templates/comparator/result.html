@@ -26,24 +26,36 @@
        style="background:linear-gradient(135deg,rgba(108,63,197,.08) 0%,rgba(245,158,11,.05) 100%);border:1px solid rgba(108,63,197,.22);overflow:hidden">
 
     <!-- Matchup row -->
-    <div class="px-4 pt-4 pb-3 d-flex align-items-center gap-2">
+    <div class="px-4 pt-4 pb-3 compare-matchup">
       <!-- Device A -->
-      <div class="compare-device compare-device-a">
-        <div class="compare-device-icon" style="background:rgba(108,63,197,.12)">
-          <i class="fas fa-mobile-screen-button" style="color:var(--primary)"></i>
+      <div class="compare-device">
+        <div class="compare-device-media">
+          {% if device_a_image %}
+          <img src="{{ device_a_image }}" alt="{{ job.device_a }}" loading="lazy" referrerpolicy="no-referrer">
+          {% else %}
+          <div class="compare-device-icon" style="background:rgba(108,63,197,.08)">
+            <i class="fas fa-mobile-screen-button" style="color:var(--primary)"></i>
+          </div>
+          {% endif %}
         </div>
         <div class="compare-device-name">{{ job.device_a }}</div>
       </div>
 
       <!-- VS badge -->
-      <div class="compare-vs flex-shrink-0">
+      <div class="compare-vs">
         <span>VS</span>
       </div>
 
       <!-- Device B -->
-      <div class="compare-device compare-device-b">
-        <div class="compare-device-icon" style="background:rgba(245,158,11,.12)">
-          <i class="fas fa-mobile-screen-button" style="color:#d97706"></i>
+      <div class="compare-device">
+        <div class="compare-device-media">
+          {% if device_b_image %}
+          <img src="{{ device_b_image }}" alt="{{ job.device_b }}" loading="lazy" referrerpolicy="no-referrer">
+          {% else %}
+          <div class="compare-device-icon" style="background:rgba(108,63,197,.08)">
+            <i class="fas fa-mobile-screen-button" style="color:#d97706"></i>
+          </div>
+          {% endif %}
         </div>
         <div class="compare-device-name">{{ job.device_b }}</div>
       </div>
@@ -177,17 +189,25 @@
 }
 
 /* Matchup card */
+.compare-matchup {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: .9rem;
+  align-items: stretch;
+}
 .compare-device {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .5rem;
+  justify-content: space-between;
+  gap: .65rem;
   text-align: center;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, var(--border));
+  border-radius: 14px;
+  padding: .7rem .6rem .65rem;
 }
-.compare-device-a { align-items: flex-start; text-align: start; }
-.compare-device-b { align-items: flex-end; text-align: end; }
 .compare-device-icon {
   width: 40px; height: 40px;
   border-radius: 11px;
@@ -195,11 +215,29 @@
   flex-shrink: 0;
   font-size: 1rem;
 }
+.compare-device-media {
+  width: 126px;
+  height: 190px;
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.compare-device-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: .35rem;
+  display: block;
+}
 .compare-device-name {
   font-weight: 700;
   font-size: .95rem;
   color: var(--text);
-  line-height: 1.3;
+  line-height: 1.35;
   word-break: break-word;
 }
 .compare-vs {
@@ -215,7 +253,13 @@
 }
 /* Mobile */
 @media (max-width: 576px) {
+  .compare-matchup {
+    grid-template-columns: 1fr;
+    gap: .75rem;
+  }
   .compare-device-name { font-size: .85rem; }
+  .compare-device-media { width: 96px; height: 146px; }
+  .compare-vs { margin: 0 auto; }
   .compare-hero-btn { width: 100%; text-align: center; justify-content: center; }
 }
 

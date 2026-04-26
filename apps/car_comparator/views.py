@@ -84,7 +84,15 @@ def result_view(request, pk):
         job = get_object_or_404(CarComparison, pk=pk)
     else:
         job = get_object_or_404(CarComparison, pk=pk, user=request.user)
-    return render(request, 'car_comparator/result.html', {'job': job})
+
+    car_a_image = services.get_car_image_url(job.car_a)
+    car_b_image = services.get_car_image_url(job.car_b)
+
+    return render(request, 'car_comparator/result.html', {
+        'job': job,
+        'car_a_image': car_a_image,
+        'car_b_image': car_b_image,
+    })
 
 
 @login_required
@@ -113,11 +121,18 @@ def pdf_view(request, pk):
     if job.output_lang == 'ar':
         content_html = re.sub(r'\s*\|[^<]+(?=</h[1-6]>)', '', content_html)
 
+    car_a_image = services.get_car_image_url(job.car_a)
+    car_b_image = services.get_car_image_url(job.car_b)
+
     context = {
         'lang': job.output_lang,
         'dir': 'rtl' if job.output_lang == 'ar' else 'ltr',
         'title': f'{job.car_a} vs {job.car_b}',
         'date': job.created_at.strftime('%Y-%m-%d'),
+        'car_a': job.car_a,
+        'car_b': job.car_b,
+        'car_a_image': car_a_image,
+        'car_b_image': car_b_image,
         'content': content_html,
         'font_dir': os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo'),
     }

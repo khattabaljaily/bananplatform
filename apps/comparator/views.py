@@ -101,7 +101,15 @@ def result_view(request, pk):
         job = get_object_or_404(Comparison, pk=pk)
     else:
         job = get_object_or_404(Comparison, pk=pk, user=request.user)
-    return render(request, 'comparator/result.html', {'job': job})
+
+    device_a_image = services.get_device_image_url(job.device_a)
+    device_b_image = services.get_device_image_url(job.device_b)
+
+    return render(request, 'comparator/result.html', {
+        'job': job,
+        'device_a_image': device_a_image,
+        'device_b_image': device_b_image,
+    })
 
 
 # ─────────────────────────────────────────────────────
@@ -141,11 +149,19 @@ def pdf_view(request, pk):
     )
     if job.output_lang == 'ar':
         content_html = re.sub(r'\s*\|[^<]+(?=</h[1-6]>)', '', content_html)
+
+    device_a_image = services.get_device_image_url(job.device_a)
+    device_b_image = services.get_device_image_url(job.device_b)
+
     ctx = {
         'lang':     job.output_lang,
         'dir':      'rtl' if job.output_lang == 'ar' else 'ltr',
         'title':    f'{job.device_a} vs {job.device_b}',
         'date':     job.created_at.strftime('%Y-%m-%d'),
+        'device_a': job.device_a,
+        'device_b': job.device_b,
+        'device_a_image': device_a_image,
+        'device_b_image': device_b_image,
         'content':  content_html,
         'font_dir': os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo'),
     }

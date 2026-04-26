@@ -52,8 +52,9 @@
   }
 
   .about-logo {
-    height: 230px;
-    width: auto;
+    width: min(100%, 230px);
+    height: auto;
+    display: block;
     filter: drop-shadow(0 6px 20px rgba(101,71,189,.24));
   }
 
@@ -129,10 +130,6 @@
     }
   }
 
-  [data-theme="light"] .about-logo.mark-dark { display: none; }
-  [data-theme="light"] .about-logo.mark-light { display: inline-block; }
-  html:not([data-theme="light"]) .about-logo.mark-dark { display: inline-block; }
-  html:not([data-theme="light"]) .about-logo.mark-light { display: none; }
 </style>
 {% endblock %}
 
@@ -142,8 +139,13 @@
     <div class="about-hero p-3 p-md-4 mb-4 mb-lg-4">
       <div class="about-hero-layout">
         <div class="about-logo-side">
-          <img class="about-logo mark-dark" src="{% static 'img/logo/logo-ffffff.png' %}" alt="{% trans 'Enjaz Platform' %}" />
-          <img class="about-logo mark-light" src="{% static 'img/logo/logo-161616.png' %}" alt="{% trans 'Enjaz Platform' %}" />
+          <img
+            class="about-logo"
+            src="{% static 'img/logo/logo-161616.png' %}"
+            data-light-src="{% static 'img/logo/logo-161616.png' %}"
+            data-dark-src="{% static 'img/logo/logo-ffffff.png' %}"
+            alt="{% trans 'Enjaz Platform' %}"
+          />
         </div>
         <div class="about-copy-side">
           <h1 class="about-headline">{% trans "One Platform. Many Smart Workflows." %}</h1>

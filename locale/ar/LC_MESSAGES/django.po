@@ -2503,6 +2503,54 @@ msgstr "الرصيد"
 msgid "Home"
 msgstr "الرئيسية"
 
+#: apps/core/templates/core/home.html
+msgid "Unified AI Workspace"
+msgstr "مساحة عمل موحدة بالذكاء الاصطناعي"
+
+#: apps/core/templates/core/home.html
+msgid "A modern productivity hub for writing, analysis, translation, comparison, and document workflows. Start any tool instantly and keep your work moving."
+msgstr "منصة إنتاجية حديثة للكتابة والتحليل والترجمة والمقارنة ومعالجة المستندات. ابدأ أي أداة فورًا واستمر في إنجاز أعمالك بسلاسة."
+
+#: apps/core/templates/core/home.html
+msgid "Explore Platform"
+msgstr "استكشف المنصة"
+
+#: apps/core/templates/core/home.html
+msgid "Start with CV Builder"
+msgstr "ابدأ بمنشئ السيرة الذاتية"
+
+#: apps/core/templates/core/home.html
+msgid "Platform Highlights"
+msgstr "أبرز مزايا المنصة"
+
+#: apps/core/templates/core/home.html
+msgid "Integrated AI tools"
+msgstr "حلول ذكية مدعومة بالذكاء الاصطناعي"
+
+#: apps/core/templates/core/home.html
+msgid "Export-ready workflows"
+msgstr "نتائج ومعلومات قابلة للتصدير"
+
+#: apps/core/templates/core/home.html
+msgid "Arabic and English support"
+msgstr "دعم العربية والإنجليزية"
+
+#: apps/core/templates/core/home.html
+msgid "Available from one dashboard"
+msgstr "تجربة موحدة لإدارة كل خدماتك"
+
+#: apps/core/templates/core/home.html
+msgid "Choose Your Tool"
+msgstr "اختر أداتك"
+
+#: apps/core/templates/core/home.html
+msgid "Each service is focused, fast, and designed for practical day-to-day outcomes."
+msgstr "كل خدمة مركزة وسريعة ومصممة لنتائج عملية في الاستخدام اليومي."
+
+#: apps/core/templates/core/home.html
+msgid "Open tool"
+msgstr "فتح الأداة"
+
 #: apps/core/templates/core/home.html:71
 msgid "Achieve More, Effort Less"
 msgstr "أنجز أكثر، بجهد أقل"

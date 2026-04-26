@@ -7,6 +7,35 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}{% trans "Enjaz Platform" %}{% endblock %} | {% trans "Enjaz Platform" %}</title>
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <style id="baseInlineStyle">
+    /* Prevent first-paint logo flicker/duplication before full CSS is parsed */
+    .brand-logo.mark-dark,
+    .about-logo.mark-dark,
+    .brand-logo.mark-light,
+    .about-logo.mark-light {
+      display: none;
+    }
+
+    html[data-theme="light"] .brand-logo.mark-light,
+    html[data-theme="light"] .about-logo.mark-light {
+      display: block;
+    }
+
+    html[data-theme="dark"] .brand-logo.mark-dark,
+    html[data-theme="dark"] .about-logo.mark-dark {
+      display: block;
+    }
+  </style>
   {% if LANGUAGE_BIDI %}
   <link id="bootstrapCss" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.rtl.min.css" />
   {% else %}
@@ -253,6 +282,7 @@
     const themeToggle = document.getElementById('themeToggle');
     const currentTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', currentTheme);
+    syncThemeAssets(currentTheme);
 
     if (!themeToggle) return;
     if (themeToggle.dataset.bound === '1') return;
@@ -263,6 +293,17 @@
       const next = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('theme', next);
+      syncThemeAssets(next);
+    });
+  }
+
+  function syncThemeAssets(theme) {
+    const normalizedTheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('.about-logo[data-light-src][data-dark-src]').forEach(function (img) {
+      const targetSrc = normalizedTheme === 'dark' ? img.dataset.darkSrc : img.dataset.lightSrc;
+      if (targetSrc && img.getAttribute('src') !== targetSrc) {
+        img.setAttribute('src', targetSrc);
+      }
     });
   }
   initThemeToggle();
@@ -332,13 +373,13 @@
       }
 
       // Swap page-specific styles BEFORE swapping content to avoid flash of unstyled content
-      const nextExtraHead = doc.getElementById('pageExtraHead');
       const currentExtraHead = document.getElementById('pageExtraHead');
-      if (nextExtraHead && currentExtraHead) {
-        // Force style adoption: clone each <style> into a fresh element so the browser re-processes it
+      if (currentExtraHead) {
+        // Pull page-level styles from fetched <head> (exclude persistent base inline style)
+        // so partial navigation has the same styling behavior as full page reload.
         const freshDiv = document.createElement('div');
         freshDiv.id = 'pageExtraHead';
-        nextExtraHead.querySelectorAll('style').forEach(s => {
+        doc.head.querySelectorAll('style:not(#baseInlineStyle)').forEach((s) => {
           const clone = document.createElement('style');
           clone.textContent = s.textContent;
           freshDiv.appendChild(clone);
@@ -379,6 +420,7 @@
       }
 
       initThemeToggle();
+      syncThemeAssets(document.documentElement.getAttribute('data-theme') || 'light');
       document.querySelectorAll('.global-flash-message').forEach(scheduleAlertDismiss);
     } catch (_) {
       if (options.fallbackSubmit) {

@@ -159,12 +159,12 @@ def _resume_render_context(resume, selected_template=None):
         'resume': resume,
         'template': selected_template or resume.template,
         'personal': PersonalInfo.objects.filter(resume=resume).first(),
-        'experiences': resume.experiences.all(),
-        'educations': resume.educations.all(),
+        'experiences': resume.experiences.all().order_by('-end_date'),
+        'educations': resume.educations.all().order_by('-end_date'),
         'skills': resume.skills.all(),
-        'certifications': resume.certifications.all(),
+        'certifications': resume.certifications.all().order_by('-issue_date'),
         'languages': resume.languages.all(),
-        'projects': resume.projects.all(),
+        'projects': resume.projects.all().order_by('-end_date'),
         'social_links': resume.social_links.all(),
     }
 

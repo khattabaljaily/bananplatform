@@ -833,6 +833,7 @@ def export_pdf(request, pk, template_id=None):
     context['for_pdf'] = True
     context['site_qr'] = _SITE_QR_B64
     context['personal_photo_src'] = _resume_photo_src_for_pdf(resume)
+    context['font_dir'] = os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo')
     pdf_lang = resume.language if resume.language else 'en'
     with translation_override(pdf_lang):
         html_string = render_to_string(tpl, context, request=request)

@@ -899,7 +899,7 @@ def export_pdf(request, pk, template_id=None):
     ).write_pdf()
     filename = f"resume_{resume.slug}.pdf"
     response = HttpResponse(pdf, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    response['Content-Disposition'] = f'inline; filename="{filename}"'
     return response
 
 

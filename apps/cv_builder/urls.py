@@ -55,7 +55,8 @@ urlpatterns = [
     path('ai/suggest-skills/', views.ai_suggest_skills, name='ai_suggest_skills'),
     path('ai/ats-score/', views.ai_ats_score, name='ai_ats_score'),
     path('ai/jd-match/', views.ai_jd_match, name='ai_jd_match'),
-    path('ai/rewrite/', views.ai_rewrite, name='ai_rewrite'),    path('ai/cover-letter/', views.ai_cover_letter, name='ai_cover_letter'),
+    path('ai/rewrite/', views.ai_rewrite, name='ai_rewrite'),
+    path('ai/cover-letter/', views.ai_cover_letter, name='ai_cover_letter'),
     path('ai/skills-gap/', views.ai_skills_gap, name='ai_skills_gap'),
     path('ai/interview-questions/', views.ai_interview_questions, name='ai_interview_questions'),
 
@@ -67,4 +68,5 @@ urlpatterns = [
     path('new/linkedin/', views.import_linkedin, name='import_linkedin'),
 
     # ── Public QR code ──────────────────────────────────────────────────
-    path('public/<slug:slug>/qr/', views.public_resume_qr, name='public_resume_qr'),]
+    path('public/<slug:slug>/qr/', views.public_resume_qr, name='public_resume_qr'),
+]

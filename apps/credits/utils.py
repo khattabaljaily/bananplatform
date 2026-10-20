@@ -41,3 +41,9 @@ def check_and_deduct(user, service_key: str) -> dict:
 
     credits.deduct(cost, service_key=service_key, description=f'AI service: {service_key}')
     return {'ok': True, 'cost': cost, 'balance': credits.balance}
+
+
+def refund_service(user, service_key: str, cost: int) -> None:
+    """Give back points that were deducted for a service call that failed."""
+    credits = get_or_create_credits(user)
+    credits.add(cost, description=f'Refund: {service_key} failed', action='refund')

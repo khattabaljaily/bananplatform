@@ -5,18 +5,22 @@ All public functions return a dict: {'ok': bool, 'data': ..., 'error': str|None}
 
 import json
 import logging
+import time
 import requests
 from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
-_API_URL = settings.DEEPSEEK_API_URL
-_MODEL   = settings.DEEPSEEK_MODEL
-_HEADERS = {
-    'Authorization': f'Bearer {settings.DEEPSEEK_API_KEY}',
-    'Content-Type': 'application/json',
-}
 _TIMEOUT = 30   # seconds
+_RETRIES = 2    # extra attempts on timeouts / 429 / 5xx
+
+
+def _headers() -> dict:
+    # Read at call time so settings overrides (and tests) take effect.
+    return {
+        'Authorization': f'Bearer {settings.DEEPSEEK_API_KEY}',
+        'Content-Type': 'application/json',
+    }
 
 
 def _normalize_lang_code(language: str | None) -> str:
@@ -38,30 +42,43 @@ def _language_instruction(language: str | None, json_mode: bool = False) -> str:
 #  Internal helper
 # ─────────────────────────────────────────────────────
 def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.7, timeout: int = _TIMEOUT) -> dict:
+    if not settings.DEEPSEEK_API_KEY:
+        logger.error('DEEPSEEK_API_KEY is not configured')
+        return {'ok': False, 'content': '', 'tokens': 0, 'error': 'AI service is not configured.'}
+
     payload = {
-        'model': _MODEL,
+        'model': settings.DEEPSEEK_MODEL,
         'temperature': temperature,
         'messages': [
             {'role': 'system', 'content': system_prompt},
             {'role': 'user',   'content': user_prompt},
         ],
     }
-    try:
-        resp = requests.post(_API_URL, headers=_HEADERS, json=payload, timeout=timeout)
-        resp.raise_for_status()
-        data = resp.json()
-        content = data['choices'][0]['message']['content'].strip()
-        tokens  = data.get('usage', {}).get('total_tokens', 0)
-        return {'ok': True, 'content': content, 'tokens': tokens, 'error': None}
-    except requests.Timeout:
-        logger.error('DeepSeek API timeout')
-        return {'ok': False, 'content': '', 'tokens': 0, 'error': 'Request timed out. Please try again.'}
-    except requests.HTTPError as e:
-        logger.error('DeepSeek API HTTP error: %s', e)
-        return {'ok': False, 'content': '', 'tokens': 0, 'error': f'API error: {e.response.status_code}'}
-    except Exception as e:
-        logger.exception('DeepSeek unexpected error')
-        return {'ok': False, 'content': '', 'tokens': 0, 'error': str(e)}
+    error = 'Unknown error'
+    for attempt in range(_RETRIES + 1):
+        try:
+            resp = requests.post(settings.DEEPSEEK_API_URL, headers=_headers(), json=payload, timeout=timeout)
+            if resp.status_code in (429, 500, 502, 503, 504) and attempt < _RETRIES:
+                logger.warning('DeepSeek transient HTTP %s (attempt %s)', resp.status_code, attempt + 1)
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+            content = data['choices'][0]['message']['content'].strip()
+            tokens  = data.get('usage', {}).get('total_tokens', 0)
+            return {'ok': True, 'content': content, 'tokens': tokens, 'error': None}
+        except requests.Timeout:
+            logger.error('DeepSeek API timeout (attempt %s)', attempt + 1)
+            error = 'Request timed out. Please try again.'
+            if attempt < _RETRIES:
+                continue
+        except requests.HTTPError as e:
+            logger.error('DeepSeek API HTTP error: %s', e)
+            return {'ok': False, 'content': '', 'tokens': 0, 'error': f'API error: {e.response.status_code}'}
+        except Exception as e:
+            logger.exception('DeepSeek unexpected error')
+            return {'ok': False, 'content': '', 'tokens': 0, 'error': str(e)}
+    return {'ok': False, 'content': '', 'tokens': 0, 'error': error}
 
 
 # ─────────────────────────────────────────────────────

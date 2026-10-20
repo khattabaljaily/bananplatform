@@ -401,7 +401,7 @@
             {% if personal and personal.phone %}<li>{{ personal.phone }}</li>{% endif %}
             {% if personal and personal.location %}<li>{{ personal.location }}</li>{% endif %}
             {% if personal and personal.website %}<li>{{ personal.website }}</li>{% endif %}
-            {% for link in social_links %}<li>{{ link.get_platform_display }}: {{ link.url }}</li>{% endfor %}
+            {% for link in social_links %}<li><bdi dir="ltr">{{ link.get_platform_display }}: {{ link.url }}</bdi></li>{% endfor %}
           </ul>
         </div>
       </div>

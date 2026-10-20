@@ -179,6 +179,17 @@ class ExportSmokeTests(TestCase):
             r = self.client.get(reverse('cv_builder:export_pdf_with_template', args=[self.resume.pk, t.pk]))
             self.assertEqual(r.status_code, 200, t.slug)
             self.assertEqual(r['Content-Type'], 'application/pdf', t.slug)
+            self.assertTrue(r['Content-Disposition'].startswith('attachment'), t.slug)
+
+    def test_preview_has_download_but_no_print(self):
+        from .models import ResumeTemplate
+        from .views.helpers import _ensure_default_resume_templates
+        _ensure_default_resume_templates()
+        t = ResumeTemplate.objects.filter(is_active=True).first()
+        html = self.client.get(reverse('cv_builder:preview_resume_with_template', args=[self.resume.pk, t.pk])).content.decode()
+        self.assertIn(reverse('cv_builder:export_pdf_with_template', args=[self.resume.pk, t.pk]), html)
+        self.assertNotIn('printResumePreview', html)
+        self.assertNotIn('fa-print', html)
 
 
 class NewestFirstOrderingTests(TestCase):

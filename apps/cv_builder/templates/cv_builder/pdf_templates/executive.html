@@ -438,7 +438,7 @@
       <div class="info-block">
         <div class="info-label">{% if resume.language == 'ar' %}على الإنترنت{% else %}ONLINE{% endif %}</div>
         {% for link in social_links %}
-          <div class="social-link">{{ link.get_platform_display }}: {{ link.url }}</div>
+          <div class="social-link"><bdi dir="ltr">{{ link.get_platform_display }}: {{ link.url }}</bdi></div>
         {% endfor %}
       </div>
       {% endif %}

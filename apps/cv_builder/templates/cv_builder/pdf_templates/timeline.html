@@ -478,9 +478,9 @@
     {% if personal and personal.email %}<span class="contact-item">{{ personal.email }}</span>{% endif %}
     {% if personal and personal.phone %}<span class="contact-item">{{ personal.phone }}</span>{% endif %}
     {% if personal and personal.location %}<span class="contact-item">{{ personal.location }}</span>{% endif %}
-    {% if personal and personal.website %}<span class="contact-item">{{ personal.website }}</span>{% endif %}
+    {% if personal and personal.website %}<span class="contact-item"><bdi dir="ltr">{{ personal.website }}</bdi></span>{% endif %}
     {% for link in social_links %}
-      <span class="contact-item">{{ link.get_platform_display }}: {{ link.url }}</span>
+      <span class="contact-item"><bdi dir="ltr">{{ link.get_platform_display }}: {{ link.url }}</bdi></span>
     {% endfor %}
   </div>
 </div>

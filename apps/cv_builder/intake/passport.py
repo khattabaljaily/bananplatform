@@ -59,12 +59,25 @@ def _date_from_mrz(yymmdd: str) -> str | None:
         return None
 
 
+def _mrz_like(text: str) -> bool:
+    """A line that looks like a passport MRZ even when OCR garbled it (filler '<' read as K/C/(...)."""
+    for raw in text.splitlines():
+        line = _normalise_line(raw)
+        if len(line) < 30:
+            continue
+        if line.count('<') >= 8:
+            return True
+        if re.match(r'^P[<KC(]?[<KC(]?[A-Z]{3}[A-Z<KC(0-9]{25,}$', line):
+            return True
+    return False
+
+
 def looks_like_passport(text: str) -> bool:
     """
-    True for a passport photo page: an MRZ pair is present, or the text carries an explicit
+    True for a passport photo page: an MRZ pair is present (even garbled), or the text carries an explicit
     passport marker and is short (a CV that merely lists "Passport no." is long, so it is not caught).
     """
-    if parse_mrz(text):
+    if parse_mrz(text) or _mrz_like(text):
         return True
     return len(text) < 1200 and bool(re.search(r'\bPASSPORT\b|جواز\s*سفر|\bPASSEPORT\b', text.upper()))
 

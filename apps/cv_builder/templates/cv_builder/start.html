@@ -50,7 +50,7 @@
         <div class="form-check mb-3">
           <input class="form-check-input" type="checkbox" id="consent">
           <label class="form-check-label" for="consent" style="color:var(--text);font-size:.9rem">
-            {% blocktrans trimmed %}I understand that the text of my documents is processed by an external AI service to build my resume, and that voice recordings are converted to text by a speech service and not stored. Passport pages are never sent to it. Uploaded files are deleted after 30 days.{% endblocktrans %}
+            {% blocktrans trimmed %}I understand that my documents (including photos and scans) are processed by external AI services to build my resume, and that voice recordings are converted to text by a speech service and not stored. Passport pages are detected on our server and are not sent. Uploaded files are deleted after 30 days.{% endblocktrans %}
           </label>
         </div>
 
@@ -87,6 +87,13 @@
           </div>
         </div>
         {% endif %}
+
+        <p class="mt-2 mb-0" style="font-size:.8rem;color:var(--text-muted)">
+          <i class="fas fa-coins me-1" style="color:var(--primary)"></i>
+          {% if vision_enabled %}{% blocktrans trimmed with doc=costs.intake_doc photo=costs.intake_vision %}Cost: {{ doc }} points per document, {{ photo }} points for photos and scans (read with AI).{% endblocktrans %}
+          {% else %}{% blocktrans trimmed with doc=costs.intake_doc %}Cost: {{ doc }} points per document.{% endblocktrans %}{% endif %}
+          {% if voice_enabled %}{% blocktrans trimmed with v=costs.intake_voice %}Voice note: {{ v }} points.{% endblocktrans %}{% endif %}
+        </p>
 
         <div class="mt-3">
           <button type="button" class="btn btn-sm btn-link p-0" id="toggleText" style="text-decoration:none">

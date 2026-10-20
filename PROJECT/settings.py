@@ -188,6 +188,13 @@ DEEPSEEK_API_KEY = get_secret('DEEPSEEK_API_KEY', '')
 DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
 DEEPSEEK_MODEL   = 'deepseek-chat'
 
+# ── Vision: AI reading of photos and scanned documents (CV builder smart start) ──
+# Claude reads images/scans directly (Tesseract OCR is unusable on Arabic and on phone photos).
+# Add "ANTHROPIC_API_KEY" to secrets.json to enable; without it photos/scans fall back to local OCR
+# with a confidence gate (poor results are refused instead of being charged).
+ANTHROPIC_API_KEY = get_secret('ANTHROPIC_API_KEY', '')
+VISION_MODEL = 'claude-haiku-5-5'
+
 # ── Speech-to-text (voice input in the CV builder) ─────────────
 # Any OpenAI-compatible /audio/transcriptions provider. Leave STT_API_KEY empty to disable voice entirely
 # (the microphone button is hidden). Set "STT_PROVIDER" ("openai" or "groq") and "STT_API_KEY" in secrets.json.
@@ -205,4 +212,5 @@ STT_PRICING_USD_PER_MIN = {'whisper-1': 0.006, 'whisper-large-v3': 0.002}
 # 'cache_hit' applies to prompt tokens served from DeepSeek's context cache.
 AI_PRICING_USD_PER_M = {
     'deepseek-chat': {'input': 0.28, 'cache_hit': 0.028, 'output': 0.42},
+    'claude-haiku-5-5': {'input': 0.10, 'cache_hit': 0.01, 'output': 0.50},   # prompts up to 100K tokens
 }

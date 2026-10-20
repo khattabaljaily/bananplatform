@@ -261,13 +261,15 @@ class IntakeViewTests(TestCase):
         self.assertEqual(self._balance(), 40)
 
     def test_file_upload_stores_original_for_retention(self):
+        import fitz
+        pdf = fitz.open(); pdf.new_page().insert_text((72, 72), 'Bachelor of Business Administration ' * 12); data = pdf.tobytes()
         ok = {'ok': True, 'doc_type': 'academic', 'data': CERT_DATA, 'content': '', 'tokens': 1, 'error': None}
-        with mock.patch('apps.cv_builder.views.intake.extract_text', return_value={'ok': True, 'text': 'diploma text'}), \
-             mock.patch('apps.cv_builder.views.intake.services.extract_document', return_value=ok):
-            body = self._post(file=self._file('diploma.pdf')).json()
-        self.assertTrue(body['ok'])
+        with mock.patch('apps.cv_builder.views.intake.services.extract_document', return_value=ok):
+            body = self._post(file=self._file('diploma.pdf', content=data)).json()
+        self.assertTrue(body['ok'], body)
         doc = SourceDocument.objects.get()
         self.assertTrue(doc.file)
+        self.assertIn('Bachelor', doc.extracted_text)
         doc.purge_file()
 
     def test_llm_failure_refunds(self):

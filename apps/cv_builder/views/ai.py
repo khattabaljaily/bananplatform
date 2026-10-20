@@ -20,11 +20,13 @@ from .helpers import (
 logger = logging.getLogger(__name__)
 
 
-def ai_endpoint(service_key: str):
+def ai_endpoint(service_key):
     """
     POST-only AI endpoint: charges credits up front and refunds them
     automatically if the view fails or reports ok=False.
     Unexpected exceptions are logged, never leaked to the client.
+    `service_key` is a string, or a callable(request) -> string when the price depends on the input
+    (e.g. a photo costs more than a text document).
     """
     def decorator(view):
         @functools.wraps(view)
@@ -32,24 +34,25 @@ def ai_endpoint(service_key: str):
         def wrapper(request, *args, **kwargs):
             if request.method != 'POST':
                 return JsonResponse({'error': 'POST required'}, status=405)
-            if (cr_err := _deduct_credits(request, service_key)):
+            service_key_ = service_key(request) if callable(service_key) else service_key
+            if (cr_err := _deduct_credits(request, service_key_)):
                 return cr_err
-            with usage_context(request.user, service_key) as usage:
+            with usage_context(request.user, service_key_) as usage:
                 try:
                     response = view(request, *args, **kwargs)
                 except Http404:
-                    _refund_credits(request, service_key)
+                    _refund_credits(request, service_key_)
                     return JsonResponse({'ok': False, 'error': 'Not found.'}, status=404)
                 except Exception:
-                    logger.exception('AI endpoint %s failed', service_key)
-                    _refund_credits(request, service_key)
+                    logger.exception('AI endpoint %s failed', service_key_)
+                    _refund_credits(request, service_key_)
                     return JsonResponse({'ok': False, 'error': 'Something went wrong. Please try again.'}, status=500)
                 try:
                     ok = json.loads(response.content).get('ok', False)
                 except Exception:
                     ok = response.status_code < 400
                 if not ok:
-                    _refund_credits(request, service_key)
+                    _refund_credits(request, service_key_)
                 usage.attach_points(getattr(request, '_credits_charged', 0))
                 return response
         return wrapper

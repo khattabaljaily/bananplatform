@@ -41,6 +41,31 @@ def _deduct_credits(request, service_key: str):
         return None
 
 
+def _topup_credits(request, service_key: str):
+    """
+    The work turned out to need a pricier service than the one charged up front (e.g. a PDF that is really a scan):
+    charge the difference. Returns None on success, or a 402 JsonResponse when the user cannot afford it
+    (the caller returns it; the decorator then refunds what was already charged).
+    """
+    try:
+        from apps.credits.utils import get_or_create_credits, get_service_cost
+        credits = get_or_create_credits(request.user)
+        if request.user.is_superuser or credits.is_free_now:
+            return None
+        charged = getattr(request, '_credits_charged', 0)
+        diff = get_service_cost(service_key) - charged
+        if diff <= 0:
+            return None
+        if credits.balance < diff:
+            return JsonResponse({'ok': False, 'error_code': 'insufficient_credits',
+                                 'cost': get_service_cost(service_key), 'balance': credits.balance}, status=402)
+        credits.deduct(diff, service_key=service_key, description=f'AI service: {service_key} (upgrade)')
+        request._credits_charged = charged + diff
+    except Exception:
+        logger.exception('Credits top-up failed; continuing')
+    return None
+
+
 def _refund_credits(request, service_key: str):
     charged = getattr(request, '_credits_charged', 0)
     if not charged:

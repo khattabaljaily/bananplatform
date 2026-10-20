@@ -5585,3 +5585,48 @@ msgstr ""
 
 msgid "Voice note – build from speech"
 msgstr ""
+
+msgid "I understand that my documents (including photos and scans) are processed by external AI services to build my resume, and that voice recordings are converted to text by a speech service and not stored. Passport pages are detected on our server and are not sent. Uploaded files are deleted after 30 days."
+msgstr ""
+
+msgid "Cost: %(doc)s points per document, %(photo)s points for photos and scans (read with AI)."
+msgstr ""
+
+msgid "Cost: %(doc)s points per document."
+msgstr ""
+
+msgid "Voice note: %(v)s points."
+msgstr ""
+
+msgid "Read a photo or scan with AI"
+msgstr ""
+
+msgid "Could not open this file. Make sure it is a valid image or PDF."
+msgstr ""
+
+msgid "This photo or scan cannot be read reliably without AI reading, which is not enabled yet. Upload a PDF or Word file, or paste the text."
+msgstr ""
+
+msgid "AI reading is not available right now."
+msgstr ""
+
+msgid "This image could not be processed. Try a clearer photo or a PDF."
+msgstr ""
+
+msgid "The AI service is busy. Please try again in a minute."
+msgstr ""
+
+msgid "The AI service timed out. Please try again."
+msgstr ""
+
+msgid "Could not reach the AI service. Please try again."
+msgstr ""
+
+msgid "The AI service had a problem. Please try again."
+msgstr ""
+
+msgid "The AI service could not read this document."
+msgstr ""
+
+msgid "This document is too long to read in one go. Upload fewer pages."
+msgstr ""

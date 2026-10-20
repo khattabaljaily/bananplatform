@@ -24,6 +24,7 @@ SERVICE_COST_DEFAULTS = {
     'design_ai':           (_('AI design pick'),                  3),
     'coach_polish':        (_('Resume coach – write from your answers'), 5),
     'intake_voice':        (_('Voice note – build from speech'), 25),
+    'intake_vision':       (_('Read a photo or scan with AI'),   15),
     'intake_doc':          (_('Read a document (smart start)'), 10),
     'generate_contract':   (_('Generate Contract'),          20),
     'cv_analyze':          (_('CV Analysis'),                15),

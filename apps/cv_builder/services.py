@@ -343,15 +343,15 @@ def parse_uploaded_cv(text: str) -> dict:
 DOC_TYPES = ('cv', 'academic', 'course', 'linkedin', 'other')
 
 
-def extract_document(text: str, filename: str = '', source: str = 'document') -> dict:
+def extraction_system_prompt(source: str = 'document') -> str:
     """
-    Classify one document and extract everything useful for a resume in a single call.
-    Returns {'ok', 'doc_type', 'data', 'error', 'tokens'}. Never used for passports.
+    The extraction rules shared by every way of reading a document (text, speech transcript, image/scan):
+    classify it, extract ONLY what is stated, never invent. `source`: 'document' | 'voice' | 'image'.
     """
     system = (
         "You read documents that a person uploads to build their resume and extract facts from them.\n"
         "First classify the document: cv (a resume/CV), academic (degree, diploma, transcript), "
-        "course (course/training/workshop certificate), linkedin (LinkedIn profile export), other.\n"
+        "course (course/training certificate), linkedin (LinkedIn profile export), other.\n"
         "Then extract ONLY what the document actually states. Never invent, guess or embellish. "
         "Use null or an empty string for anything not stated. Keep the document's own language.\n"
         "Place items like this: a degree/diploma goes to educations; a course or training certificate "
@@ -380,23 +380,45 @@ def extract_document(text: str, filename: str = '', source: str = 'document') ->
             "speech, standard English for English). Fix an obvious recognition error only when the intended word is clear. "
             "Never add facts that were not said. The doc_type is always \"cv\"."
         )
-    result = _chat(system, f"FILE NAME: {filename}\n\nDOCUMENT TEXT:\n\n{text[:12000]}", temperature=0.1, timeout=120)
+    if source == 'image':
+        system += (
+            "\nTHE DOCUMENT IS GIVEN AS IMAGE(S): a photo or a scan that may be rotated, skewed, shadowed, low resolution, "
+            "right-to-left Arabic, or contain stamps and handwriting. Read it carefully and copy names, institutions, "
+            "degrees, grades and dates exactly as printed (do not translate or normalise names). If something is illegible, "
+            "leave it empty rather than guessing. Several images are consecutive pages of ONE document.\n"
+            "PRIVACY: if the image is a passport, national ID card or residence permit, do NOT read it: return exactly "
+            '{"doc_type": "passport"} and nothing else.'
+        )
+    return system
+
+
+def parse_extraction(content: str) -> tuple[str, dict]:
+    """Parse the model's JSON answer into (doc_type, data). Raises ValueError when it is unusable."""
+    data = json.loads(content[content.find('{'):content.rfind('}') + 1])
+    if not isinstance(data, dict):
+        raise ValueError('not an object')
+    doc_type = str(data.pop('doc_type', 'other')).lower()
+    if doc_type == 'passport':
+        return 'passport', {}
+    return (doc_type if doc_type in DOC_TYPES else 'other'), data
+
+
+def extract_document(text: str, filename: str = '', source: str = 'document') -> dict:
+    """
+    Classify one text document and extract everything useful for a resume in a single call.
+    Returns {'ok', 'doc_type', 'data', 'error', 'tokens'}. Never used for passports.
+    """
+    result = _chat(extraction_system_prompt(source), f"FILE NAME: {filename}\n\nDOCUMENT TEXT:\n\n{text[:12000]}",
+                   temperature=0.1, timeout=120)
     result['data'] = {}
     result['doc_type'] = 'other'
     if not result['ok']:
         return result
     try:
-        content = result['content']
-        data = json.loads(content[content.find('{'):content.rfind('}') + 1])
-        if not isinstance(data, dict):
-            raise ValueError('not an object')
+        result['doc_type'], result['data'] = parse_extraction(result['content'])
     except Exception as e:
         logger.error('Intake JSON decode error: %s', e)
         result.update(ok=False, error='Could not understand the AI response. Please try again.')
-        return result
-    doc_type = str(data.pop('doc_type', 'other')).lower()
-    result['doc_type'] = doc_type if doc_type in DOC_TYPES else 'other'
-    result['data'] = data
     return result
 
 

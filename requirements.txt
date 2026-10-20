@@ -12,3 +12,4 @@ whitenoise>=6.8
 PyMuPDF>=1.24
 markdown>=3.6
 pytesseract>=0.3.10
+anthropic>=1.0

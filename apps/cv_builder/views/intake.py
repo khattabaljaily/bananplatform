@@ -14,13 +14,15 @@ from django.views.decorators.http import require_POST
 from .. import services
 from ..coach.gaps import analyze as analyze_gaps
 from ..intake import apply as intake_apply
-from ..intake import voice
+from ..intake import vision, voice
+from ..intake import extract
 from ..intake.extract import MAX_TEXT_CHARS, extract_text, validate_upload
 from ..intake.merge import merge_documents
 from ..intake.passport import looks_like_passport, parse_mrz
 from ..models import Resume, SourceDocument
 from .ai import ai_endpoint
-from .helpers import _refund_credits
+from apps.credits.utils import get_service_cost
+from .helpers import _refund_credits, _topup_credits
 
 logger = logging.getLogger(__name__)
 
@@ -51,71 +53,142 @@ def start(request):
     return render(request, 'cv_builder/start.html', {
         'batch': uuid.uuid4(),
         'max_docs': MAX_DOCS_PER_BATCH,
+        'vision_enabled': vision.is_enabled(),
+        'costs': {k: get_service_cost(k) for k in ('intake_doc', 'intake_vision', 'intake_voice')},
         'voice_enabled': voice.is_enabled(),
         'voice_max_seconds': 180,
         'voice_max_clock': '3:00',
     })
 
 
-@ai_endpoint('intake_doc')
-def intake_upload(request):
-    """One file (or pasted text) per request so the page can show progress per document."""
-    batch = _batch_or_none(request.POST.get('batch'))
-    if not batch:
-        return JsonResponse({'ok': False, 'error': _('Invalid request.')}, status=400)
-    if request.POST.get('consent') != '1':
-        return JsonResponse({'ok': False, 'error': _('Please accept the privacy notice first.')}, status=400)
-    if SourceDocument.objects.filter(user=request.user, batch=batch).count() >= MAX_DOCS_PER_BATCH:
-        return JsonResponse({'ok': False, 'error': _('Maximum %(n)s files per resume.') % {'n': MAX_DOCS_PER_BATCH}}, status=400)
+def _upload_service_key(request) -> str:
+    """Photos are read with AI vision (pricier than text), so the price depends on the file type."""
+    f = request.FILES.get('file')
+    if f and extract.kind_of(f.name) == 'image' and vision.is_enabled():
+        return 'intake_vision'
+    return 'intake_doc'
 
-    upload = request.FILES.get('file')
-    pasted = (request.POST.get('text') or '').strip()
-    raw = None
-    if upload:
-        err = validate_upload(upload.name, upload.size)
-        if err:
-            return JsonResponse({'ok': False, 'error': _(err)}, status=400)
-        name, mime, raw = upload.name[:255], upload.content_type or '', upload.read()
-        res = extract_text(name, raw)
-        if not res['ok']:
-            return JsonResponse({'ok': False, 'error': _(res['error'])})
-        text = res['text']
-    elif pasted:
-        name, mime, text = _('Pasted text'), 'text/plain', pasted[:MAX_TEXT_CHARS]
-    else:
-        return JsonResponse({'ok': False, 'error': _('Choose a file or paste some text.')}, status=400)
 
-    # Passports never leave the server: parsed locally from the MRZ, file and text are discarded.
-    if looks_like_passport(text):
-        _refund_credits(request, 'intake_doc')
-        mrz = parse_mrz(text)
-        if not mrz:
-            return JsonResponse({'ok': False, 'error': _(
-                'This looks like a passport but its two bottom lines could not be read. '
-                'Upload a clearer photo of the photo page, or enter the details manually.')})
-        doc = SourceDocument.objects.create(
-            user=request.user, batch=batch, original_name=name, mime_type=mime,
-            size=len(raw or b''), doc_type=SourceDocument.TYPE_PASSPORT,
-            status=SourceDocument.STATUS_EXTRACTED,
-            extracted_data={'identity': {
-                'full_name': mrz['full_name'], 'nationality': mrz['nationality'], 'birth_date': mrz['birth_date'],
-            }},
-        )
-        return JsonResponse({'ok': True, 'doc': _summary(doc), 'free': True})
+def _failed(request, batch, name, mime, size, message, reason) -> JsonResponse:
+    """Report an unreadable document and keep a record (no file, no text) so the failure rate is measurable."""
+    logger.warning('intake read failure user=%s file=%s reason=%s', request.user.pk, name, reason)
+    SourceDocument.objects.create(
+        user=request.user, batch=batch, original_name=name[:255], mime_type=mime, size=size,
+        status=SourceDocument.STATUS_FAILED, error=str(reason)[:255],
+    )
+    return JsonResponse({'ok': False, 'error': message})
 
-    result = services.extract_document(text, name)
-    if not result['ok']:
-        return JsonResponse({'ok': False, 'error': result.get('error') or _('Could not read this document.')})
 
+def _passport_response(request, batch, text, name, mime, size) -> JsonResponse:
+    """Passports never leave the server: parsed locally from the MRZ; no file, no text, and nothing is charged."""
+    _refund_credits(request, 'intake_doc')
+    mrz = parse_mrz(text)
+    if not mrz:
+        return JsonResponse({'ok': False, 'error': _(
+            'This looks like a passport but its two bottom lines could not be read. '
+            'Upload a clearer photo of the photo page, or enter the details manually.')})
+    doc = SourceDocument.objects.create(
+        user=request.user, batch=batch, original_name=name, mime_type=mime,
+        size=size, doc_type=SourceDocument.TYPE_PASSPORT,
+        status=SourceDocument.STATUS_EXTRACTED,
+        extracted_data={'identity': {
+            'full_name': mrz['full_name'], 'nationality': mrz['nationality'], 'birth_date': mrz['birth_date'],
+        }},
+    )
+    return JsonResponse({'ok': True, 'doc': _summary(doc), 'free': True})
+
+
+def _save_document(request, batch, name, mime, size, raw, doc_type, data, text='') -> JsonResponse:
     doc = SourceDocument(
-        user=request.user, batch=batch, original_name=name, mime_type=mime, size=len(raw or text),
-        doc_type=result['doc_type'], status=SourceDocument.STATUS_EXTRACTED,
-        extracted_text=text, extracted_data=result['data'],
+        user=request.user, batch=batch, original_name=name, mime_type=mime, size=size,
+        doc_type=doc_type, status=SourceDocument.STATUS_EXTRACTED, extracted_text=text, extracted_data=data,
     )
     if raw is not None:
         doc.file.save(name, ContentFile(raw), save=False)
     doc.save()
     return JsonResponse({'ok': True, 'doc': _summary(doc)})
+
+
+@ai_endpoint(_upload_service_key)
+def intake_upload(request):
+    """
+    One file (or pasted text) per request so the page can show progress per document.
+
+    Paths: text (DOCX, PDF with a text layer, pasted text) → DeepSeek; photo / scanned PDF → Claude vision
+    (priced as `intake_vision`); passports → local MRZ only. Without a vision key, photos fall back to local OCR
+    behind a confidence gate (poor OCR is refused, not charged).
+    """
+    batch = _batch_or_none(request.POST.get('batch'))
+    if not batch:
+        return JsonResponse({'ok': False, 'error': _('Invalid request.')}, status=400)
+    if request.POST.get('consent') != '1':
+        return JsonResponse({'ok': False, 'error': _('Please accept the privacy notice first.')}, status=400)
+    if SourceDocument.objects.filter(user=request.user, batch=batch).exclude(status=SourceDocument.STATUS_FAILED).count() >= MAX_DOCS_PER_BATCH:
+        return JsonResponse({'ok': False, 'error': _('Maximum %(n)s files per resume.') % {'n': MAX_DOCS_PER_BATCH}}, status=400)
+
+    upload = request.FILES.get('file')
+    pasted = (request.POST.get('text') or '').strip()
+    raw = None
+    images = None            # set when the document has to be read as pictures
+    if upload:
+        err = validate_upload(upload.name, upload.size)
+        if err:
+            return JsonResponse({'ok': False, 'error': _(err)}, status=400)
+        name, mime, raw = upload.name[:255], upload.content_type or '', upload.read()
+        kind = extract.kind_of(name)
+        if kind == 'pdf' and len(extract.pdf_text_layer(raw)) >= extract.MIN_TEXT_LAYER_CHARS:
+            kind = 'pdf-text'
+        if kind in ('image', 'pdf'):
+            try:
+                images = vision.prepare_images(name, raw)
+            except ValueError as exc:
+                return _failed(request, batch, name, mime, len(raw), _('Could not open this file. Make sure it is a valid image or PDF.'), exc)
+            text = ''
+        else:
+            res = extract_text(name, raw)
+            if not res['ok']:
+                return _failed(request, batch, name, mime, len(raw), _(res['error']), res['error'])
+            text = res['text']
+    elif pasted:
+        name, mime, text = _('Pasted text'), 'text/plain', pasted[:MAX_TEXT_CHARS]
+    else:
+        return JsonResponse({'ok': False, 'error': _('Choose a file or paste some text.')}, status=400)
+
+    size = len(raw) if raw is not None else len(text)
+
+    if images is None:                                       # ── text path ──
+        if looks_like_passport(text):
+            return _passport_response(request, batch, text, name, mime, size)
+        result = services.extract_document(text, name)
+        if not result['ok']:
+            return JsonResponse({'ok': False, 'error': result.get('error') or _('Could not read this document.')})
+        return _save_document(request, batch, name, mime, size, raw, result['doc_type'], result['data'], text)
+
+    # ── picture path: screen for passports locally, then read with AI vision ──
+    screen = extract.ocr_quick(images[0])
+    if looks_like_passport(screen):
+        return _passport_response(request, batch, screen, name, mime, size)
+
+    if vision.is_enabled():
+        if (low := _topup_credits(request, 'intake_vision')):   # scanned PDF was charged as a text document
+            return low
+        result = vision.read_document(images, name)
+        if not result['ok']:
+            return _failed(request, batch, name, mime, size, _(result['error']), result['error'])
+        if result['doc_type'] == 'passport':                  # the model recognised an identity document
+            return _passport_response(request, batch, screen, name, mime, size)
+        return _save_document(request, batch, name, mime, size, raw, result['doc_type'], result['data'])
+
+    # no vision key: local OCR, but only when it is trustworthy
+    text, confidence, words = extract.ocr_with_confidence(images)
+    if confidence < extract.MIN_OCR_CONFIDENCE or words < extract.MIN_OCR_WORDS:
+        return _failed(request, batch, name, mime, size, _(
+            'This photo or scan cannot be read reliably without AI reading, which is not enabled yet. '
+            'Upload a PDF or Word file, or paste the text.'), f'ocr confidence {confidence:.0f}, words {words}')
+    result = services.extract_document(text, name)
+    if not result['ok']:
+        return JsonResponse({'ok': False, 'error': result.get('error') or _('Could not read this document.')})
+    return _save_document(request, batch, name, mime, size, raw, result['doc_type'], result['data'], text)
 
 
 @ai_endpoint('intake_voice')
@@ -128,7 +201,7 @@ def intake_voice(request):
         return JsonResponse({'ok': False, 'error': _('Invalid request.')}, status=400)
     if request.POST.get('consent') != '1':
         return JsonResponse({'ok': False, 'error': _('Please accept the privacy notice first.')}, status=400)
-    if SourceDocument.objects.filter(user=request.user, batch=batch).count() >= MAX_DOCS_PER_BATCH:
+    if SourceDocument.objects.filter(user=request.user, batch=batch).exclude(status=SourceDocument.STATUS_FAILED).count() >= MAX_DOCS_PER_BATCH:
         return JsonResponse({'ok': False, 'error': _('Maximum %(n)s files per resume.') % {'n': MAX_DOCS_PER_BATCH}}, status=400)
     audio = request.FILES.get('audio')
     if not audio:
@@ -178,7 +251,7 @@ def _guess_language(merged: dict) -> str:
 
 @login_required
 def intake_review(request, batch):
-    docs = list(SourceDocument.objects.filter(user=request.user, batch=batch, resume__isnull=True))
+    docs = list(SourceDocument.objects.filter(user=request.user, batch=batch, resume__isnull=True).exclude(status=SourceDocument.STATUS_FAILED))
     if not docs:
         return redirect('cv_builder:start')
     merged = merge_documents([{'id': d.pk, 'doc_type': d.doc_type, 'data': d.extracted_data} for d in docs])

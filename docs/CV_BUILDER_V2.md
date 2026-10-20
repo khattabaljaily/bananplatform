@@ -79,12 +79,30 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
 - `purge_source_documents` must be scheduled daily on the server.
 - Choose-template page loads fonts via `file:///usr/share/fonts/...` in the browser preview (pre-existing console errors).
 
+## Reading photos and scans (AI vision)
+**Why:** Tesseract returned scrambled, reversed Arabic even on a *clean* PNG and garbage on phone photos – yet reported
+success, so the junk was sent to DeepSeek and points were charged for nothing (the "90% can't read" complaint).
+
+- `intake/vision.py` reads images/scanned PDFs with **Claude Haiku 5.5** (`claude-haiku-5-5`, official `anthropic` SDK):
+  one call classifies + extracts with the same no-invention rules as the text path (`services.extraction_system_prompt('image')`).
+  Images are EXIF-rotated, converted to RGB JPEG, downscaled to 1568px; scanned PDFs: first 4 pages.
+- Routing in `views/intake.py`: DOCX / PDF with a text layer / pasted text → DeepSeek (10 pts). Photos and scanned PDFs →
+  vision (`intake_vision`, 15 pts; a PDF charged 10 up front is topped up by 5 once it turns out to be a scan).
+  Passports → local MRZ only (screened with local OCR **before** anything is sent; the prompt also tells the model to return
+  `{"doc_type":"passport"}` for ID documents, which is then handled locally).
+- **Enable:** add `"ANTHROPIC_API_KEY": "sk-ant-…"` to `secrets.json` and restart. Without it, photos fall back to local OCR behind
+  a confidence gate (mean confidence < 60 or < 15 words → refused with a clear message, nothing charged).
+- Failures are now recorded (`SourceDocument.status = failed`, no file/text) and logged, so the failure rate can be measured.
+- Prices: Haiku 5.5 is $0.10 / $0.50 per 1M tokens (prompts ≤100K) – verify; a page is roughly $0.001, i.e. ~95%+ margin at 15 pts.
+- Not covered by live tests (no API key during development): the SDK path is exercised against a fake Messages-API server and mocks.
+
 ## Deploy checklist (production)
 1. DB backup, then `migrate` (credits 0003–0004, cv_builder 0006–0009 – all additive).
 2. `collectstatic` (new fonts + static) – required, the storage is manifest-based.
 3. `compilemessages -l ar -l en`.
 4. Check `tesseract --list-langs` contains `ara` (OCR for scanned Arabic documents).
 5. Schedule `manage.py purge_source_documents` daily (originals are deleted after 30 days).
-6. Optional – voice: add `STT_PROVIDER` + `STT_API_KEY` to secrets.json, restart. Without them the mic is hidden.
+6. `pip install anthropic` in the server venv (vision). Optional – set `ANTHROPIC_API_KEY` in secrets.json to turn it on.
+6b. Optional – voice: add `STT_PROVIDER` + `STT_API_KEY` to secrets.json, restart. Without them the mic is hidden.
 7. Restart the service and render one PDF on the server (production WeasyPrint is 68.1, local is 70).
 8. Verify prices in `AI_PRICING_USD_PER_M` / `STT_PRICING_USD_PER_MIN` against the providers' billing pages.

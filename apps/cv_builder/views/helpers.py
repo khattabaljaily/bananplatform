@@ -1,0 +1,210 @@
+import base64
+import io
+import logging
+import mimetypes
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from ..models import PersonalInfo, Resume, ResumeTemplate
+
+
+logger = logging.getLogger(__name__)
+
+
+# ── Credits helper ────────────────────────────────────────────────────────────
+
+def _deduct_credits(request, service_key: str):
+    """
+    Check balance and deduct credits for an AI service call.
+    Returns None on success (or if user is exempt / in free period).
+    Returns a 402 JsonResponse if the user cannot afford the cost.
+    Sets request._credits_charged to the amount actually deducted (0 if none).
+    """
+    request._credits_charged = 0
+    try:
+        from apps.credits.utils import check_and_deduct, get_or_create_credits
+        free = request.user.is_superuser or get_or_create_credits(request.user).is_free_now
+        r = check_and_deduct(request.user, service_key)
+        if not r['ok']:
+            return JsonResponse({
+                'ok': False,
+                'error_code': 'insufficient_credits',
+                'cost': r['cost'],
+                'balance': r['balance'],
+            }, status=402)
+        if not free:
+            request._credits_charged = r['cost']
+        return None
+    except Exception:
+        # If credits system is unavailable, allow the call to proceed
+        logger.exception('Credits check failed; allowing AI call')
+        return None
+
+
+def _refund_credits(request, service_key: str):
+    charged = getattr(request, '_credits_charged', 0)
+    if not charged:
+        return
+    try:
+        from apps.credits.utils import refund_service
+        refund_service(request.user, service_key, charged)
+        request._credits_charged = 0
+    except Exception:
+        logger.exception('Failed to refund %s credits for %s', charged, service_key)
+
+
+
+def _build_site_qr_b64():
+    try:
+        import qrcode
+        buf = io.BytesIO()
+        qrcode.make('https://enjazplatform.com').save(buf, format='PNG')
+        return base64.b64encode(buf.getvalue()).decode()
+    except Exception:
+        return ''
+
+_SITE_QR_B64 = _build_site_qr_b64()
+
+
+DEFAULT_TEMPLATE_DEFINITIONS = [
+    {
+        'name': 'Modern',
+        'slug': 'modern',
+        'description': 'A clean, modern resume with a strong hierarchy and ATS-friendly layout.',
+        'template_file': 'modern.html',
+        'is_active': True,
+        'order': 1,
+    },
+    {
+        'name': 'Executive',
+        'slug': 'executive',
+        'description': 'A polished executive layout with a structured side panel and ATS-friendly content flow.',
+        'template_file': 'executive.html',
+        'is_active': True,
+        'order': 2,
+    },
+    {
+        'name': 'Classic',
+        'slug': 'classic',
+        'description': 'Traditional layout with photo, narrow section-label column on the left, and progress-bar skills.',
+        'template_file': 'classic.html',
+        'is_active': True,
+        'order': 3,
+    },
+    {
+        'name': 'Clean',
+        'slug': 'clean',
+        'description': 'Bordered header box, bulleted list sections, and progress-bar skills. Crisp and minimal.',
+        'template_file': 'clean.html',
+        'is_active': True,
+        'order': 4,
+    },
+    {
+        'name': 'Sidebar',
+        'slug': 'sidebar',
+        'description': 'Photo float with definition-list layout: section labels on the left, content on the right.',
+        'template_file': 'sidebar.html',
+        'is_active': True,
+        'order': 5,
+    },
+    {
+        'name': 'Timeline',
+        'slug': 'timeline',
+        'description': 'Centered header with single-column timeline design and star-rated languages.',
+        'template_file': 'timeline.html',
+        'is_active': True,
+        'order': 6,
+    },
+]
+
+
+def _owned_resume(request, pk):
+    return get_object_or_404(Resume, pk=pk, user=request.user)
+
+
+def _is_ajax_request(request):
+    return request.headers.get('x-requested-with') == 'XMLHttpRequest'
+
+
+def _ensure_default_resume_templates():
+    created_templates = []
+    for template_data in DEFAULT_TEMPLATE_DEFINITIONS:
+        template, _ = ResumeTemplate.objects.get_or_create(
+            slug=template_data['slug'],
+            defaults={k: v for k, v in template_data.items() if k != 'slug'},
+        )
+        changed = False
+        for field, value in template_data.items():
+            if getattr(template, field) != value:
+                setattr(template, field, value)
+                changed = True
+        if changed:
+            template.save()
+        created_templates.append(template)
+    return created_templates
+
+
+def _active_resume_templates():
+    _ensure_default_resume_templates()
+    return ResumeTemplate.objects.filter(is_active=True).order_by('order', 'pk')
+
+
+def _resume_render_context(resume, selected_template=None):
+    return {
+        'resume': resume,
+        'template': selected_template or resume.template,
+        'personal': PersonalInfo.objects.filter(resume=resume).first(),
+        'experiences': resume.experiences.all(),
+        'educations': resume.educations.all(),
+        'skills': resume.skills.all(),
+        'certifications': resume.certifications.all(),
+        'languages': resume.languages.all(),
+        'projects': resume.projects.all(),
+        'social_links': resume.social_links.all(),
+    }
+
+
+def _resume_photo_src_for_pdf(resume):
+    personal = PersonalInfo.objects.filter(resume=resume).only('photo').first()
+    if not personal or not personal.photo:
+        return ''
+
+    try:
+        photo_path = personal.photo.path
+        with open(photo_path, 'rb') as f:
+            content = f.read()
+        mime, _ = mimetypes.guess_type(photo_path)
+        mime = mime or 'image/jpeg'
+        encoded = base64.b64encode(content).decode('ascii')
+        return f'data:{mime};base64,{encoded}'
+    except Exception:
+        try:
+            return personal.photo.url
+        except Exception:
+            return ''
+
+
+def _resume_text(resume):
+    parts = []
+    try:
+        pi = resume.personal_info
+        parts.append(f"Name: {pi.full_name}")
+        parts.append(f"Headline: {pi.headline}")
+        if pi.summary:
+            parts.append(f"Summary: {pi.summary}")
+    except PersonalInfo.DoesNotExist:
+        pass
+    parts.append("\n--- EXPERIENCE ---")
+    for exp in resume.experiences.all():
+        end = 'Present' if exp.is_current else str(exp.end_date)
+        parts.append(f"{exp.position} at {exp.company} ({exp.start_date} - {end})")
+        if exp.description:
+            parts.append(exp.description)
+    parts.append("\n--- EDUCATION ---")
+    for edu in resume.educations.all():
+        parts.append(f"{edu.degree} in {edu.field} - {edu.institution} ({edu.end_date})")
+    parts.append("\n--- SKILLS ---")
+    parts.append(', '.join(s.name for s in resume.skills.all()))
+    parts.append("\n--- CERTIFICATIONS ---")
+    for cert in resume.certifications.all():
+        parts.append(f"{cert.name} - {cert.issuer} ({cert.issue_date})")
+    return '\n'.join(parts)

@@ -40,8 +40,8 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
 
 ## Build order
 1. ✅ Cost tracking (`credits.AIUsage`, `manage.py ai_margin_report`) + `SourceDocument` + provenance.
-2. Start page: upload CVs/certificates/courses + review screen.
-3. Passport (MRZ, local) + gap chat.
+2. ✅ Start page (`/cv/start/`): upload CVs/certificates/courses/pasted text → read (OCR for scans) → classify+extract (one LLM call per document, `intake_doc` = 10 pts) → merge/dedupe across files → review screen (sources, conflicts, missing/approximate dates) → resume created with provenance. Code: `apps/cv_builder/intake/`, `views/intake.py`.
+3. Passport ✅ done locally in step 2 (`intake/passport.py`, MRZ with check digits, never sent to the LLM). Gap chat: pending.
 4. Live preview beside the editor.
 5. Layout engine replacing the six hand-written templates.
 6. Voice.
@@ -54,3 +54,15 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
 - Only `cv_builder` is wired so far. Other apps still have their own DeepSeek clients
   (contracts, translator, summarizer, cv_analyzer, comparator, car_comparator) – migrate them to one
   shared client so margins are visible platform-wide.
+
+## Measured numbers (local run, 3 synthetic documents × 4 runs)
+- One document ≈ 560 prompt + 180 completion tokens ≈ **$0.000135** at the configured prices.
+- Charged: 10 points = **$0.01** → ~99% margin. There is a lot of room to lower the price as a selling point.
+
+## Known gaps / next
+- Skill level is stored as 3 when a document does not state one (the model requires a level) – templates that draw
+  level bars would show an invented level. Add a "hide level" option.
+- Education/experience/certification dates are required by the models; the review screen forces the user to enter
+  them instead of the importer inventing them (the old `upload_cv` defaults to 2020-01-01 – replace it with this flow).
+- `purge_source_documents` must be scheduled daily on the server.
+- Choose-template page loads fonts via `file:///usr/share/fonts/...` in the browser preview (pre-existing console errors).

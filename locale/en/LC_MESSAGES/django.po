@@ -5048,3 +5048,261 @@ msgstr ""
 #: apps/core/templates/core/base.html:197
 msgid "Enjaz Information Technology"
 msgstr ""
+
+msgid "Smart Start"
+msgstr ""
+
+msgid "Build your resume from your documents"
+msgstr ""
+
+msgid "Upload what you already have. We read it, organize it, and prepare your resume. You review everything before it is created."
+msgstr ""
+
+msgid "Old resumes (PDF, Word, or a photo)"
+msgstr ""
+
+msgid "University and school certificates"
+msgstr ""
+
+msgid "Course and training certificates"
+msgstr ""
+
+msgid "Passport photo page (read on our server only, to check your name spelling)"
+msgstr ""
+
+msgid "Drop files here or click to choose"
+msgstr ""
+
+msgid "Or paste text instead"
+msgstr ""
+
+msgid "Paste your resume, LinkedIn About/Experience, or any text about your career…"
+msgstr ""
+
+msgid "Read this text"
+msgstr ""
+
+msgid "Start from scratch instead"
+msgstr ""
+
+msgid "Review & create"
+msgstr ""
+
+msgid "Reading…"
+msgstr ""
+
+msgid "Read locally – not sent to AI"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Dismiss"
+msgstr ""
+
+msgid "Network error. Please try again."
+msgstr ""
+
+msgid "Not enough points to read this document."
+msgstr ""
+
+msgid "jobs"
+msgstr ""
+
+msgid "education"
+msgstr ""
+
+msgid "certificates"
+msgstr ""
+
+msgid "skills"
+msgstr ""
+
+msgid "languages"
+msgstr ""
+
+msgid "projects"
+msgstr ""
+
+msgid "Maximum number of files reached."
+msgstr ""
+
+msgid "Pasted text"
+msgstr ""
+
+msgid "I understand that the text of my documents is processed by an external AI service to build my resume. Passport pages are never sent to it. Uploaded files are deleted after 30 days."
+msgstr ""
+
+msgid "Up to %(n)s files, 10 MB each"
+msgstr ""
+
+msgid "Review your resume"
+msgstr ""
+
+msgid "This is what we found in your documents. Fix anything that is wrong, fill in what is missing, and remove what you do not want. Nothing is added that is not in your documents."
+msgstr ""
+
+msgid "read from your passport on our server only, used to check your name spelling."
+msgstr ""
+
+msgid "Resume title"
+msgstr ""
+
+msgid "Resume language"
+msgstr ""
+
+msgid "Create my resume"
+msgstr ""
+
+msgid "Personal details"
+msgstr ""
+
+msgid "Work experience"
+msgstr ""
+
+msgid "Courses & certificates"
+msgstr ""
+
+msgid "Links"
+msgstr ""
+
+msgid "Nothing found in your documents for this section."
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "Also found:"
+msgstr ""
+
+msgid "No date was found in your documents. Please enter it."
+msgstr ""
+
+msgid "Only the year was found. Please confirm the month."
+msgstr ""
+
+msgid "I currently work here"
+msgstr ""
+
+msgid "Creating…"
+msgstr ""
+
+msgid "Native"
+msgstr ""
+
+msgid "Full name"
+msgstr ""
+
+msgid "Headline"
+msgstr ""
+
+msgid "Website"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "End"
+msgstr ""
+
+msgid "Field of study"
+msgstr ""
+
+msgid "Grade"
+msgstr ""
+
+msgid "Issued by"
+msgstr ""
+
+msgid "Role"
+msgstr ""
+
+msgid "Invalid request."
+msgstr ""
+
+msgid "Please accept the privacy notice first."
+msgstr ""
+
+msgid "Maximum %(n)s files per resume."
+msgstr ""
+
+msgid "Choose a file or paste some text."
+msgstr ""
+
+msgid "Could not read this document."
+msgstr ""
+
+msgid "Not found."
+msgstr ""
+
+msgid "Please complete the highlighted fields."
+msgstr ""
+
+msgid "Your resume is ready."
+msgstr ""
+
+msgid "Resume / CV"
+msgstr ""
+
+msgid "Academic certificate"
+msgstr ""
+
+msgid "Course / training certificate"
+msgstr ""
+
+msgid "Passport"
+msgstr ""
+
+msgid "LinkedIn profile"
+msgstr ""
+
+msgid "Not classified yet"
+msgstr ""
+
+msgid "Uploaded"
+msgstr ""
+
+msgid "Extracted"
+msgstr ""
+
+msgid "Applied to resume"
+msgstr ""
+
+msgid "Entered manually"
+msgstr ""
+
+msgid "From a document"
+msgstr ""
+
+msgid "Written by AI"
+msgstr ""
+
+msgid "Read a document (smart start)"
+msgstr ""
+
+msgid "AI Usage"
+msgstr ""
+
+msgid "Unsupported file type. Use PDF, Word (.docx) or an image (PNG/JPG)."
+msgstr ""
+
+msgid "File is too large (maximum 10 MB)."
+msgstr ""
+
+msgid "The file is empty."
+msgstr ""
+
+msgid "Could not read this file. Make sure it is not corrupted or password-protected."
+msgstr ""
+
+msgid "No readable text was found in this file."
+msgstr ""
+
+msgid "This looks like a passport but its two bottom lines could not be read. Upload a clearer photo of the photo page, or enter the details manually."
+msgstr ""

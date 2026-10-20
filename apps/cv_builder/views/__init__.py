@@ -4,6 +4,7 @@ CV Builder views, split by area:
   resumes  – dashboard, create/import, duplicate/rename/delete, public, translate
   editor   – per-section edit + delete-item views
   export   – preview and PDF export
+  intake   – smart start: upload documents, review, create resume
   ai       – AI endpoints (credits are charged and auto-refunded on failure)
   helpers  – shared helpers (credits, ownership, render context, QR)
 """
@@ -17,3 +18,4 @@ from .resumes import *  # noqa: F401,F403
 from .editor import *  # noqa: F401,F403
 from .export import *  # noqa: F401,F403
 from .ai import *  # noqa: F401,F403
+from .intake import *  # noqa: F401,F403

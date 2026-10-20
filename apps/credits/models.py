@@ -21,6 +21,7 @@ SERVICE_COST_DEFAULTS = {
     'interview_questions': (_('Interview Questions'),        15),
     'translate':           (_('Translate Resume'),           30),
     'upload_cv':           (_('Upload & Parse CV'),          10),
+    'intake_doc':          (_('Read a document (smart start)'), 10),
     'generate_contract':   (_('Generate Contract'),          20),
     'cv_analyze':          (_('CV Analysis'),                15),
     'summarize':           (_('Summarize Document'),          5),

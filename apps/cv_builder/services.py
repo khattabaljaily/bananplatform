@@ -336,6 +336,61 @@ def parse_uploaded_cv(text: str) -> dict:
 
 
 # ─────────────────────────────────────────────────────
+#  Intake: classify + extract one uploaded document
+# ─────────────────────────────────────────────────────
+DOC_TYPES = ('cv', 'academic', 'course', 'linkedin', 'other')
+
+
+def extract_document(text: str, filename: str = '') -> dict:
+    """
+    Classify one document and extract everything useful for a resume in a single call.
+    Returns {'ok', 'doc_type', 'data', 'error', 'tokens'}. Never used for passports.
+    """
+    system = (
+        "You read documents that a person uploads to build their resume and extract facts from them.\n"
+        "First classify the document: cv (a resume/CV), academic (degree, diploma, transcript), "
+        "course (course/training/workshop certificate), linkedin (LinkedIn profile export), other.\n"
+        "Then extract ONLY what the document actually states. Never invent, guess or embellish. "
+        "Use null or an empty string for anything not stated. Keep the document's own language.\n"
+        "Place items like this: a degree/diploma goes to educations; a course or training certificate "
+        "goes to certifications (issuer = the institute); jobs go to experiences.\n"
+        "Dates: use YYYY-MM-DD, or YYYY-MM, or YYYY exactly as precise as the document is. Never add a month or day that is not written.\n"
+        "Return ONE JSON object:\n"
+        "{\n"
+        '  "doc_type": "cv|academic|course|linkedin|other",\n'
+        '  "title": "", "target_job_title": "",\n'
+        '  "personal": {"full_name": "", "headline": "", "summary": "", "email": "", "phone": "", "location": "", "website": ""},\n'
+        '  "experiences": [{"company": "", "position": "", "location": "", "start_date": "", "end_date": "", "is_current": false, "description": ""}],\n'
+        '  "educations": [{"institution": "", "degree": "", "field": "", "start_date": "", "end_date": "", "grade": "", "description": ""}],\n'
+        '  "skills": [{"name": "", "category": "technical|soft|other", "level": 3}],\n'
+        '  "languages": [{"name": "", "level": "basic|conversational|professional|native"}],\n'
+        '  "certifications": [{"name": "", "issuer": "", "issue_date": "", "expiry_date": "", "credential_url": ""}],\n'
+        '  "projects": [{"name": "", "role": "", "url": "", "start_date": "", "end_date": "", "description": ""}],\n'
+        '  "social_links": [{"platform": "linkedin|github|twitter|portfolio|behance|dribbble|other", "url": ""}]\n'
+        "}\n"
+        "Return ONLY valid JSON. No markdown, no explanation."
+    )
+    result = _chat(system, f"FILE NAME: {filename}\n\nDOCUMENT TEXT:\n\n{text[:12000]}", temperature=0.1, timeout=120)
+    result['data'] = {}
+    result['doc_type'] = 'other'
+    if not result['ok']:
+        return result
+    try:
+        content = result['content']
+        data = json.loads(content[content.find('{'):content.rfind('}') + 1])
+        if not isinstance(data, dict):
+            raise ValueError('not an object')
+    except Exception as e:
+        logger.error('Intake JSON decode error: %s', e)
+        result.update(ok=False, error='Could not understand the AI response. Please try again.')
+        return result
+    doc_type = str(data.pop('doc_type', 'other')).lower()
+    result['doc_type'] = doc_type if doc_type in DOC_TYPES else 'other'
+    result['data'] = data
+    return result
+
+
+# ─────────────────────────────────────────────────────
 #  9. Generate Cover Letter
 # ─────────────────────────────────────────────────────
 def generate_cover_letter(name: str, position: str, company: str,

@@ -5491,3 +5491,261 @@ msgstr "يجب أن تكون لغة المصدر والهدف مختلفتين."
 #: apps/core/templates/core/base.html:197
 msgid "Enjaz Information Technology"
 msgstr "إنجاز لتقنية المعلومات"
+
+msgid "Smart Start"
+msgstr "البدء الذكي"
+
+msgid "Build your resume from your documents"
+msgstr "ابنِ سيرتك الذاتية من مستنداتك"
+
+msgid "Upload what you already have. We read it, organize it, and prepare your resume. You review everything before it is created."
+msgstr "ارفع ما لديك. نقرأه وننظمه ونجهّز سيرتك الذاتية، وتراجع كل شيء قبل إنشائها."
+
+msgid "Old resumes (PDF, Word, or a photo)"
+msgstr "السير الذاتية القديمة (PDF أو Word أو صورة)"
+
+msgid "University and school certificates"
+msgstr "الشهادات الجامعية والمدرسية"
+
+msgid "Course and training certificates"
+msgstr "شهادات الدورات والتدريب"
+
+msgid "Passport photo page (read on our server only, to check your name spelling)"
+msgstr "صفحة الصورة في جواز السفر (تُقرأ على خادمنا فقط، للتحقق من كتابة اسمك)"
+
+msgid "Drop files here or click to choose"
+msgstr "أفلت الملفات هنا أو اضغط للاختيار"
+
+msgid "Or paste text instead"
+msgstr "أو الصق نصاً بدلاً من ذلك"
+
+msgid "Paste your resume, LinkedIn About/Experience, or any text about your career…"
+msgstr "الصق سيرتك الذاتية أو نبذتك وخبراتك من LinkedIn أو أي نص عن مسيرتك…"
+
+msgid "Read this text"
+msgstr "اقرأ هذا النص"
+
+msgid "Start from scratch instead"
+msgstr "ابدأ من الصفر بدلاً من ذلك"
+
+msgid "Review & create"
+msgstr "مراجعة وإنشاء"
+
+msgid "Reading…"
+msgstr "جارٍ القراءة…"
+
+msgid "Read locally – not sent to AI"
+msgstr "قُرئ محلياً – لم يُرسل للذكاء الاصطناعي"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Dismiss"
+msgstr "إخفاء"
+
+msgid "Network error. Please try again."
+msgstr "خطأ في الاتصال. حاول مرة أخرى."
+
+msgid "Not enough points to read this document."
+msgstr "رصيد النقاط غير كافٍ لقراءة هذا المستند."
+
+msgid "jobs"
+msgstr "وظائف"
+
+msgid "education"
+msgstr "تعليم"
+
+msgid "certificates"
+msgstr "شهادات"
+
+msgid "skills"
+msgstr "مهارات"
+
+msgid "languages"
+msgstr "لغات"
+
+msgid "projects"
+msgstr "مشاريع"
+
+msgid "Maximum number of files reached."
+msgstr "تم بلوغ الحد الأقصى لعدد الملفات."
+
+msgid "Pasted text"
+msgstr "نص ملصوق"
+
+msgid "I understand that the text of my documents is processed by an external AI service to build my resume. Passport pages are never sent to it. Uploaded files are deleted after 30 days."
+msgstr "أفهم أن نص مستنداتي تعالجه خدمة ذكاء اصطناعي خارجية لبناء سيرتي الذاتية. صفحات جواز السفر لا تُرسل إليها أبداً. تُحذف الملفات المرفوعة بعد 30 يوماً."
+
+msgid "Up to %(n)s files, 10 MB each"
+msgstr "حتى %(n)s ملفات، بحد أقصى 10 ميغابايت للملف"
+
+msgid "Review your resume"
+msgstr "راجع سيرتك الذاتية"
+
+msgid "This is what we found in your documents. Fix anything that is wrong, fill in what is missing, and remove what you do not want. Nothing is added that is not in your documents."
+msgstr "هذا ما وجدناه في مستنداتك. صحّح أي خطأ، وأكمل الناقص، وأزل ما لا تريده. لا نضيف شيئاً غير موجود في مستنداتك."
+
+msgid "read from your passport on our server only, used to check your name spelling."
+msgstr "قُرئ من جواز سفرك على خادمنا فقط، ويُستخدم للتحقق من كتابة اسمك."
+
+msgid "Resume title"
+msgstr "عنوان السيرة الذاتية"
+
+msgid "Resume language"
+msgstr "لغة السيرة الذاتية"
+
+msgid "Create my resume"
+msgstr "أنشئ سيرتي الذاتية"
+
+msgid "Personal details"
+msgstr "البيانات الشخصية"
+
+msgid "Work experience"
+msgstr "الخبرات العملية"
+
+msgid "Courses & certificates"
+msgstr "الدورات والشهادات"
+
+msgid "Links"
+msgstr "الروابط"
+
+msgid "Nothing found in your documents for this section."
+msgstr "لم نجد في مستنداتك شيئاً لهذا القسم."
+
+msgid "Restore"
+msgstr "استعادة"
+
+msgid "From"
+msgstr "من"
+
+msgid "Also found:"
+msgstr "وُجد أيضاً:"
+
+msgid "No date was found in your documents. Please enter it."
+msgstr "لم نجد تاريخاً في مستنداتك. يرجى إدخاله."
+
+msgid "Only the year was found. Please confirm the month."
+msgstr "وجدنا السنة فقط. يرجى تأكيد الشهر."
+
+msgid "I currently work here"
+msgstr "أعمل هنا حالياً"
+
+msgid "Creating…"
+msgstr "جارٍ الإنشاء…"
+
+msgid "Native"
+msgstr "لغة أم"
+
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+msgid "Headline"
+msgstr "المسمى الوظيفي"
+
+msgid "Website"
+msgstr "الموقع الإلكتروني"
+
+msgid "Summary"
+msgstr "النبذة"
+
+msgid "Start"
+msgstr "البداية"
+
+msgid "End"
+msgstr "النهاية"
+
+msgid "Field of study"
+msgstr "التخصص"
+
+msgid "Grade"
+msgstr "التقدير"
+
+msgid "Issued by"
+msgstr "الجهة المانحة"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Invalid request."
+msgstr "طلب غير صالح."
+
+msgid "Please accept the privacy notice first."
+msgstr "يرجى الموافقة على إشعار الخصوصية أولاً."
+
+msgid "Maximum %(n)s files per resume."
+msgstr "الحد الأقصى %(n)s ملفات لكل سيرة ذاتية."
+
+msgid "Choose a file or paste some text."
+msgstr "اختر ملفاً أو الصق نصاً."
+
+msgid "Could not read this document."
+msgstr "تعذّرت قراءة هذا المستند."
+
+msgid "Not found."
+msgstr "غير موجود."
+
+msgid "Please complete the highlighted fields."
+msgstr "يرجى إكمال الحقول المظللة."
+
+msgid "Your resume is ready."
+msgstr "سيرتك الذاتية جاهزة."
+
+msgid "Resume / CV"
+msgstr "سيرة ذاتية"
+
+msgid "Academic certificate"
+msgstr "شهادة أكاديمية"
+
+msgid "Course / training certificate"
+msgstr "شهادة دورة / تدريب"
+
+msgid "Passport"
+msgstr "جواز سفر"
+
+msgid "LinkedIn profile"
+msgstr "ملف LinkedIn"
+
+msgid "Not classified yet"
+msgstr "لم يُصنَّف بعد"
+
+msgid "Uploaded"
+msgstr "مرفوع"
+
+msgid "Extracted"
+msgstr "تم الاستخراج"
+
+msgid "Applied to resume"
+msgstr "طُبّق على السيرة"
+
+msgid "Entered manually"
+msgstr "أُدخل يدوياً"
+
+msgid "From a document"
+msgstr "من مستند"
+
+msgid "Written by AI"
+msgstr "كتبه الذكاء الاصطناعي"
+
+msgid "Read a document (smart start)"
+msgstr "قراءة مستند (البدء الذكي)"
+
+msgid "AI Usage"
+msgstr "استخدام الذكاء الاصطناعي"
+
+msgid "Unsupported file type. Use PDF, Word (.docx) or an image (PNG/JPG)."
+msgstr "نوع الملف غير مدعوم. استخدم PDF أو Word (.docx) أو صورة (PNG/JPG)."
+
+msgid "File is too large (maximum 10 MB)."
+msgstr "الملف كبير جداً (الحد الأقصى 10 ميغابايت)."
+
+msgid "The file is empty."
+msgstr "الملف فارغ."
+
+msgid "Could not read this file. Make sure it is not corrupted or password-protected."
+msgstr "تعذّرت قراءة هذا الملف. تأكد أنه غير تالف وغير محمي بكلمة مرور."
+
+msgid "No readable text was found in this file."
+msgstr "لم نجد نصاً مقروءاً في هذا الملف."
+
+msgid "This looks like a passport but its two bottom lines could not be read. Upload a clearer photo of the photo page, or enter the details manually."
+msgstr "يبدو هذا جواز سفر لكن تعذّرت قراءة السطرين السفليين. ارفع صورة أوضح لصفحة الصورة، أو أدخل البيانات يدوياً."

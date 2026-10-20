@@ -161,6 +161,7 @@ class SourceDocument(models.Model):
 
     user           = models.ForeignKey(User, on_delete=models.CASCADE, related_name='source_documents')
     resume         = models.ForeignKey(Resume, null=True, blank=True, on_delete=models.SET_NULL, related_name='source_documents')
+    batch          = models.UUIDField(null=True, blank=True, db_index=True, help_text='Groups files uploaded together on the Start page')
     file           = models.FileField(upload_to='cv_sources/%Y/%m/', blank=True)
     original_name  = models.CharField(max_length=255)
     mime_type      = models.CharField(max_length=100, blank=True)

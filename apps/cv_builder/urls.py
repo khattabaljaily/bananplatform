@@ -7,6 +7,13 @@ urlpatterns = [
     # ── Dashboard ──────────────────────────────────────────────
     path('', views.dashboard, name='dashboard'),
 
+    # ── Smart start (documents → resume) ───────────────────────
+    path('start/', views.start, name='start'),
+    path('start/upload/', views.intake_upload, name='intake_upload'),
+    path('start/doc/<int:pk>/remove/', views.intake_remove, name='intake_remove'),
+    path('start/<uuid:batch>/review/', views.intake_review, name='intake_review'),
+    path('start/<uuid:batch>/create/', views.intake_create, name='intake_create'),
+
     # ── Create / Choose template ───────────────────────────────
     path('new/', views.create_resume, name='create_resume'),
     path('new/upload/', views.upload_cv, name='upload_cv'),

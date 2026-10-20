@@ -1,0 +1,261 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "Review your resume" %} – CV Builder{% endblock %}
+
+{% block extra_head %}
+<style>
+.rv-card{background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.rv-item{border:1px solid var(--border);border-radius:12px;padding:1rem;background:var(--surface)}
+.rv-item.excluded{opacity:.45}
+.rv-item.excluded .form-control,.rv-item.excluded .form-select{pointer-events:none}
+.rv-src{font-size:.75rem;padding:.1rem .55rem;border-radius:999px;background:rgba(108,63,197,.12);color:var(--primary);display:inline-block;margin-inline-end:.3rem}
+.rv-hint{font-size:.78rem;margin-top:.2rem}
+.rv-hint.warn{color:#d97706}
+.rv-hint.conflict{color:var(--text-muted)}
+.rv-alt{font-size:.78rem;border:1px dashed var(--border);background:transparent;color:var(--primary);border-radius:999px;padding:.05rem .6rem;margin-inline-end:.3rem;cursor:pointer}
+.rv-alt:hover{background:rgba(108,63,197,.1)}
+.rv-chipwrap{display:flex;flex-wrap:wrap;gap:.4rem}
+.rv-chip{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--border);border-radius:999px;padding:.15rem .3rem .15rem .75rem;font-size:.85rem;background:var(--surface);color:var(--text)}
+.rv-chip.excluded{opacity:.4;text-decoration:line-through}
+.rv-chip button{border:0;background:transparent;color:var(--text-muted);padding:0 .35rem}
+.rv-section-title{color:var(--text);font-weight:700}
+.rv-sticky{position:sticky;bottom:44px;background:var(--bg,var(--surface));border-top:1px solid var(--border);padding:.8rem 0;z-index:5} /* 44px = fixed page footer */
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:900px">
+  {% csrf_token %}
+  <div class="mb-4">
+    <h2 class="fw-bold" style="color:var(--text)">{% trans "Review your resume" %}</h2>
+    <p style="color:var(--text-muted)">{% trans "This is what we found in your documents. Fix anything that is wrong, fill in what is missing, and remove what you do not want. Nothing is added that is not in your documents." %}</p>
+  </div>
+
+  {% if merged.identity %}
+  <div class="rv-card p-3 mb-3" style="border-color:rgba(25,135,84,.5)">
+    <i class="fas fa-passport me-2" style="color:#198754"></i>
+    <strong>{{ merged.identity.full_name }}</strong>
+    {% if merged.identity.nationality %}· {{ merged.identity.nationality }}{% endif %}
+    <span style="color:var(--text-muted);font-size:.85rem">— {% trans "read from your passport on our server only, used to check your name spelling." %}</span>
+  </div>
+  {% endif %}
+
+  <div class="rv-card p-3 mb-3">
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Resume title" %}</label>
+        <input id="rv-title" class="form-control" maxlength="120">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Resume language" %}</label>
+        <select id="rv-lang" class="form-select">
+          <option value="en" {% if language == 'en' %}selected{% endif %}>{% trans "English" %}</option>
+          <option value="ar" {% if language == 'ar' %}selected{% endif %}>{% trans "Arabic" %}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="rv-root"></div>
+
+  <div class="rv-sticky">
+    <div class="d-flex gap-2 justify-content-between align-items-center">
+      <a href="{% url 'cv_builder:start' %}" class="btn py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+        <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %} me-1"></i>{% trans "Back" %}
+      </a>
+      <button id="rv-create" type="button" class="btn btn-primary py-2 px-4">
+        {% trans "Create my resume" %} <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-left{% else %}fa-arrow-right{% endif %} ms-2"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+{{ merged|json_script:"rv-data" }}
+{{ docs|json_script:"rv-docs" }}
+
+<script>
+(function(){
+  const CREATE_URL = "{{ create_url }}";
+  const state = JSON.parse(document.getElementById('rv-data').textContent);
+  const DOCS = JSON.parse(document.getElementById('rv-docs').textContent);
+  const L = {
+    personal: "{% filter escapejs %}{% trans 'Personal details' %}{% endfilter %}",
+    experiences: "{% filter escapejs %}{% trans 'Work experience' %}{% endfilter %}",
+    educations: "{% filter escapejs %}{% trans 'Education' %}{% endfilter %}",
+    certifications: "{% filter escapejs %}{% trans 'Courses & certificates' %}{% endfilter %}",
+    projects: "{% filter escapejs %}{% trans 'Projects' %}{% endfilter %}",
+    skills: "{% filter escapejs %}{% trans 'Skills' %}{% endfilter %}",
+    languages: "{% filter escapejs %}{% trans 'Languages' %}{% endfilter %}",
+    social_links: "{% filter escapejs %}{% trans 'Links' %}{% endfilter %}",
+    empty: "{% filter escapejs %}{% trans 'Nothing found in your documents for this section.' %}{% endfilter %}",
+    remove: "{% filter escapejs %}{% trans 'Remove' %}{% endfilter %}",
+    restore: "{% filter escapejs %}{% trans 'Restore' %}{% endfilter %}",
+    from: "{% filter escapejs %}{% trans 'From' %}{% endfilter %}",
+    other: "{% filter escapejs %}{% trans 'Also found:' %}{% endfilter %}",
+    missingDate: "{% filter escapejs %}{% trans 'No date was found in your documents. Please enter it.' %}{% endfilter %}",
+    approx: "{% filter escapejs %}{% trans 'Only the year was found. Please confirm the month.' %}{% endfilter %}",
+    present: "{% filter escapejs %}{% trans 'I currently work here' %}{% endfilter %}",
+    creating: "{% filter escapejs %}{% trans 'Creating…' %}{% endfilter %}",
+    network: "{% filter escapejs %}{% trans 'Network error. Please try again.' %}{% endfilter %}",
+    levels: {basic: "{% filter escapejs %}{% trans 'Basic' %}{% endfilter %}", conversational: "{% filter escapejs %}{% trans 'Conversational' %}{% endfilter %}", professional: "{% filter escapejs %}{% trans 'Professional' %}{% endfilter %}", native: "{% filter escapejs %}{% trans 'Native' %}{% endfilter %}"},
+  };
+  const F = {
+    full_name: "{% filter escapejs %}{% trans 'Full name' %}{% endfilter %}", headline: "{% filter escapejs %}{% trans 'Headline' %}{% endfilter %}",
+    email: "{% filter escapejs %}{% trans 'Email' %}{% endfilter %}", phone: "{% filter escapejs %}{% trans 'Phone' %}{% endfilter %}",
+    location: "{% filter escapejs %}{% trans 'Location' %}{% endfilter %}", website: "{% filter escapejs %}{% trans 'Website' %}{% endfilter %}",
+    summary: "{% filter escapejs %}{% trans 'Summary' %}{% endfilter %}", company: "{% filter escapejs %}{% trans 'Company' %}{% endfilter %}",
+    position: "{% filter escapejs %}{% trans 'Position' %}{% endfilter %}", start_date: "{% filter escapejs %}{% trans 'Start' %}{% endfilter %}",
+    end_date: "{% filter escapejs %}{% trans 'End' %}{% endfilter %}", description: "{% filter escapejs %}{% trans 'Description' %}{% endfilter %}",
+    institution: "{% filter escapejs %}{% trans 'Institution' %}{% endfilter %}", degree: "{% filter escapejs %}{% trans 'Degree' %}{% endfilter %}",
+    field: "{% filter escapejs %}{% trans 'Field of study' %}{% endfilter %}", grade: "{% filter escapejs %}{% trans 'Grade' %}{% endfilter %}",
+    name: "{% filter escapejs %}{% trans 'Name' %}{% endfilter %}", issuer: "{% filter escapejs %}{% trans 'Issued by' %}{% endfilter %}",
+    issue_date: "{% filter escapejs %}{% trans 'Date' %}{% endfilter %}", role: "{% filter escapejs %}{% trans 'Role' %}{% endfilter %}",
+    url: "{% filter escapejs %}{% trans 'Link' %}{% endfilter %}", level: "{% filter escapejs %}{% trans 'Level' %}{% endfilter %}",
+  };
+  // field spec: [key, type, col width]
+  const SPEC = {
+    experiences: [['company','text',6],['position','text',6],['location','text',4],['start_date','month',4],['end_date','month',4],['description','area',12]],
+    educations: [['institution','text',6],['degree','text',6],['field','text',6],['grade','text',6],['start_date','month',6],['end_date','month',6]],
+    certifications: [['name','text',6],['issuer','text',6],['issue_date','month',6]],
+    projects: [['name','text',6],['role','text',6],['url','text',12],['description','area',12]],
+    languages: [['name','text',6],['level','level',6]],
+    social_links: [['url','text',12]],
+  };
+  const PERSONAL = [['full_name',6],['headline',6],['email',4],['phone',4],['location',4],['website',6],['summary',12]];
+  const ORDER = ['experiences','educations','certifications','projects','skills','languages','social_links'];
+  const conflicts = {};
+  (state.conflicts || []).forEach(c => { conflicts[c.section + '.' + c.index + '.' + c.field] = c.options; });
+  const inputs = {};
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const srcNames = ids => (ids || []).map(id => DOCS[id] ? DOCS[id].name : null).filter(Boolean);
+
+  function fieldBox(section, idx, key, type, col, obj, label) {
+    const path = section + '.' + idx + '.' + key;
+    const wrap = el('div', 'col-md-' + col);
+    wrap.appendChild(Object.assign(el('label', 'form-label mb-1', label || F[key] || key), {style: 'font-size:.82rem;color:var(--text-muted)'}));
+    let input;
+    if (type === 'area') { input = el('textarea', 'form-control'); input.rows = 3; }
+    else if (type === 'level') {
+      input = el('select', 'form-select');
+      Object.entries(L.levels).forEach(([v, t]) => { const o = el('option', '', t); o.value = v; input.appendChild(o); });
+    } else { input = el('input', 'form-control'); input.type = type === 'month' ? 'month' : 'text'; }
+    input.value = obj[key] || (type === 'level' ? 'professional' : '');
+    if (type === 'level') obj[key] = input.value;
+    input.addEventListener('input', () => { obj[key] = input.value; input.classList.remove('is-invalid'); err.textContent = ''; });
+    input.dataset.path = path;
+    inputs[path] = input;
+    wrap.appendChild(input);
+    const err = el('div', 'invalid-feedback d-block rv-hint'); err.style.color = '#dc3545'; err.dataset.err = path; wrap.appendChild(err);
+
+    const flags = obj._flags || [];
+    if (flags.includes('missing_' + key)) wrap.appendChild(el('div', 'rv-hint warn', L.missingDate));
+    else if (flags.includes('approx_' + key)) wrap.appendChild(el('div', 'rv-hint warn', L.approx));
+    const alts = conflicts[path];
+    if (alts) {
+      const row = el('div', 'rv-hint conflict', L.other + ' ');
+      alts.forEach(o => {
+        if (String(o.value) === String(obj[key])) return;
+        const b = el('button', 'rv-alt', o.value + (o.sources && srcNames(o.sources)[0] ? ' (' + srcNames(o.sources)[0] + ')' : ''));
+        b.type = 'button';
+        b.addEventListener('click', () => { obj[key] = o.value; input.value = o.value; });
+        row.appendChild(b);
+      });
+      if (row.children.length) wrap.appendChild(row);
+    }
+    return wrap;
+  }
+
+  function itemCard(section, idx, obj) {
+    const card = el('div', 'rv-item');
+    const head = el('div', 'd-flex justify-content-between align-items-start mb-2 gap-2');
+    const src = el('div');
+    srcNames(obj._sources).forEach(n => src.appendChild(el('span', 'rv-src', L.from + ' ' + n)));
+    const rm = el('button', 'btn btn-sm btn-outline-secondary', L.remove); rm.type = 'button';
+    rm.addEventListener('click', () => { obj._excluded = !obj._excluded; card.classList.toggle('excluded', !!obj._excluded); rm.textContent = obj._excluded ? L.restore : L.remove; });
+    head.append(src, rm); card.appendChild(head);
+    const row = el('div', 'row g-2');
+    SPEC[section].forEach(([key, type, col]) => {
+      const box = fieldBox(section, idx, key, type, col, obj);
+      if (section === 'experiences' && key === 'end_date') {
+        const cb = el('div', 'form-check mt-1');
+        const c = el('input', 'form-check-input'); c.type = 'checkbox'; c.checked = !!obj.is_current; c.id = 'cur-' + idx;
+        const lb = el('label', 'form-check-label', L.present); lb.htmlFor = c.id; lb.style.fontSize = '.8rem';
+        const endInput = box.querySelector('input');
+        const sync = () => { endInput.disabled = c.checked; if (c.checked) { obj.end_date = ''; endInput.value = ''; } };
+        c.addEventListener('change', () => { obj.is_current = c.checked; sync(); });
+        cb.append(c, lb); box.appendChild(cb); sync();
+      }
+      row.appendChild(box);
+    });
+    card.appendChild(row);
+    return card;
+  }
+
+  function section(title) {
+    const wrap = el('div', 'rv-card p-3 mb-3');
+    wrap.appendChild(el('h5', 'rv-section-title mb-3', title));
+    return wrap;
+  }
+
+  function render() {
+    const root = document.getElementById('rv-root');
+    // personal
+    const ps = section(L.personal);
+    const prow = el('div', 'row g-2');
+    state.personal = state.personal || {};
+    PERSONAL.forEach(([key, col]) => prow.appendChild(fieldBox('personal', 0, key, key === 'summary' ? 'area' : 'text', col, state.personal)));
+    ps.appendChild(prow); root.appendChild(ps);
+
+    ORDER.forEach(sec => {
+      const items = state[sec] || [];
+      const box = section(L[sec]);
+      if (!items.length) { box.appendChild(el('div', '', L.empty)); box.lastChild.style.color = 'var(--text-muted)'; root.appendChild(box); return; }
+      if (sec === 'skills') {
+        const wrap = el('div', 'rv-chipwrap');
+        items.forEach(sk => {
+          const chip = el('span', 'rv-chip'); chip.appendChild(el('span', '', sk.name));
+          const b = el('button', '', '×'); b.type = 'button'; b.title = L.remove;
+          b.addEventListener('click', () => { sk._excluded = !sk._excluded; chip.classList.toggle('excluded', !!sk._excluded); });
+          chip.appendChild(b); wrap.appendChild(chip);
+        });
+        box.appendChild(wrap);
+      } else {
+        const list = el('div', 'd-grid gap-3');
+        items.forEach((obj, i) => list.appendChild(itemCard(sec, i, obj)));
+        box.appendChild(list);
+      }
+      root.appendChild(box);
+    });
+    document.getElementById('rv-title').value = state.title || '';
+  }
+
+  document.getElementById('rv-create').addEventListener('click', async function() {
+    const btn = this, old = btn.innerHTML;
+    btn.disabled = true; btn.textContent = L.creating;
+    document.querySelectorAll('[data-err]').forEach(e => e.textContent = '');
+    document.querySelectorAll('.is-invalid').forEach(e => e.classList.remove('is-invalid'));
+    state.title = document.getElementById('rv-title').value;
+    const payload = Object.assign({}, state); delete payload.conflicts; delete payload.identity;
+    try {
+      const r = await fetch(CREATE_URL, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value}, body: JSON.stringify({data: payload, language: document.getElementById('rv-lang').value})});
+      const d = await r.json();
+      if (d.ok) { showStatus(d.message, false); window.location.href = d.data.url; return; }
+      showStatus(d.error || L.network, true);
+      let first = null;
+      Object.entries(d.errors || {}).forEach(([path, msg]) => {
+        const inp = inputs[path]; if (!inp) return;
+        inp.classList.add('is-invalid');
+        const holder = inp.parentElement.querySelector('[data-err]'); if (holder) holder.textContent = msg;
+        first = first || inp;
+      });
+      if (first) first.scrollIntoView({behavior: 'smooth', block: 'center'});
+    } catch (e) { showStatus(L.network, true); }
+    btn.disabled = false; btn.innerHTML = old;
+  });
+
+  render();
+})();
+</script>
+{% endblock %}

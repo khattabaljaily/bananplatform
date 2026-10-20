@@ -23,6 +23,7 @@ SERVICE_COST_DEFAULTS = {
     'upload_cv':           (_('Upload & Parse CV'),          10),
     'design_ai':           (_('AI design pick'),                  3),
     'coach_polish':        (_('Resume coach – write from your answers'), 5),
+    'intake_voice':        (_('Voice note – build from speech'), 25),
     'intake_doc':          (_('Read a document (smart start)'), 10),
     'generate_contract':   (_('Generate Contract'),          20),
     'cv_analyze':          (_('CV Analysis'),                15),
@@ -215,6 +216,7 @@ class AIUsage(models.Model):
     prompt_tokens  = models.PositiveIntegerField(default=0)
     cache_hit_tokens = models.PositiveIntegerField(default=0)
     completion_tokens = models.PositiveIntegerField(default=0)
+    audio_seconds  = models.PositiveIntegerField(default=0, help_text='Speech-to-text: seconds of audio processed')
     cost_usd       = models.DecimalField(max_digits=10, decimal_places=6, default=0)
     points_charged = models.PositiveIntegerField(default=0)
     success        = models.BooleanField(default=True)

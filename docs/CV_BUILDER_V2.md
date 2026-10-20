@@ -42,9 +42,9 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
 1. ✅ Cost tracking (`credits.AIUsage`, `manage.py ai_margin_report`) + `SourceDocument` + provenance.
 2. ✅ Start page (`/cv/start/`): upload CVs/certificates/courses/pasted text → read (OCR for scans) → classify+extract (one LLM call per document, `intake_doc` = 10 pts) → merge/dedupe across files → review screen (sources, conflicts, missing/approximate dates) → resume created with provenance. Code: `apps/cv_builder/intake/`, `views/intake.py`.
 3. ✅ Passport done locally in step 2 (`intake/passport.py`, MRZ with check digits, never sent to the LLM). Gap chat ✅ done (see below).
-4. Live preview beside the editor.
-5. Layout engine replacing the six hand-written templates.
-6. Voice.
+4. ✅ Live preview beside the editor (`views/live.py`): renders the *unsaved* form inside a transaction that is rolled back, so the preview is exactly what saving would produce. Wide screens: sticky right column; narrow: full-screen overlay.
+5. ✅ Smart design engine (`design.py` + `pdf_templates/engine.html`): ONE parametric template. 12 contrast-checked palettes, 3 bundled OFL fonts (Cairo/Tajawal/Amiri – all Arabic+Latin), layouts (sidebar start/end/single, mirrored in RTL), headers, heading styles, skill styles, density. Chosen automatically from the profession with a stable per-resume seed; free *Shuffle*; manual controls; *AI pick* (3 pts, whitelisted values only, never touches the photo); *Fit to one page* (tries normal→compact→tight and counts WeasyPrint pages). Arabic: no letter-spacing (it breaks joined letters). The six old templates still exist (order 1–6) – retire them when ready.
+6. ✅ Voice (`intake/voice.py`, `/cv/start/voice/`): MediaRecorder → OpenAI-compatible `/audio/transcriptions` (Whisper via OpenAI or Groq, `STT_PROVIDER`/`STT_API_KEY` in secrets.json) → same extraction (speech mode converts dialect to professional MSA). Audio never stored. **The mic button is hidden until a key is configured.** Price `intake_voice` = 25 pts (verify margin with `ai_margin_report`).
 
 ## Cost tracking
 - `apps/credits/usage.py`: `record_usage()` stores tokens + USD cost per LLM call; `usage_context()`
@@ -78,3 +78,13 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
   them instead of the importer inventing them (the old `upload_cv` defaults to 2020-01-01 – replace it with this flow).
 - `purge_source_documents` must be scheduled daily on the server.
 - Choose-template page loads fonts via `file:///usr/share/fonts/...` in the browser preview (pre-existing console errors).
+
+## Deploy checklist (production)
+1. DB backup, then `migrate` (credits 0003–0004, cv_builder 0006–0009 – all additive).
+2. `collectstatic` (new fonts + static) – required, the storage is manifest-based.
+3. `compilemessages -l ar -l en`.
+4. Check `tesseract --list-langs` contains `ara` (OCR for scanned Arabic documents).
+5. Schedule `manage.py purge_source_documents` daily (originals are deleted after 30 days).
+6. Optional – voice: add `STT_PROVIDER` + `STT_API_KEY` to secrets.json, restart. Without them the mic is hidden.
+7. Restart the service and render one PDF on the server (production WeasyPrint is 68.1, local is 70).
+8. Verify prices in `AI_PRICING_USD_PER_M` / `STT_PRICING_USD_PER_MIN` against the providers' billing pages.

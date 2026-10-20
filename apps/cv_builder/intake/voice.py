@@ -1,0 +1,76 @@
+"""
+Speech-to-text for the smart start (voice notes). Provider-agnostic: any OpenAI-compatible
+/audio/transcriptions endpoint (OpenAI Whisper, Groq Whisper…), chosen with settings.STT_PROVIDER.
+Audio is processed in memory only – it is never written to disk or kept.
+"""
+import logging
+from pathlib import Path
+
+import requests
+from django.conf import settings
+
+from apps.credits.usage import record_usage
+
+logger = logging.getLogger(__name__)
+
+ALLOWED_EXTENSIONS = {'.webm', '.ogg', '.oga', '.mp4', '.m4a', '.mp3', '.wav', '.mpeg', '.mpga'}
+MAX_BYTES = 8 * 1024 * 1024
+MAX_SECONDS = 300           # hard ceiling on what we agree to pay for per recording
+MIN_TEXT_CHARS = 25
+_TIMEOUT = 90
+
+
+def provider():
+    """(url, model) of the configured provider, or None when voice is disabled."""
+    cfg = getattr(settings, 'STT_PROVIDERS', {}).get(getattr(settings, 'STT_PROVIDER', ''))
+    if not cfg or not getattr(settings, 'STT_API_KEY', ''):
+        return None
+    return cfg['url'], cfg['model']
+
+
+def is_enabled() -> bool:
+    return provider() is not None
+
+
+def validate_upload(name: str, size: int) -> str | None:
+    if Path(name or '').suffix.lower() not in ALLOWED_EXTENSIONS:
+        return 'Unsupported audio format.'
+    if size <= 0:
+        return 'The recording is empty.'
+    if size > MAX_BYTES:
+        return 'The recording is too large.'
+    return None
+
+
+def transcribe(audio: bytes, filename: str, language: str = '') -> dict:
+    """
+    Returns {'ok': True, 'text': str, 'seconds': float} or {'ok': False, 'error': str}.
+    `language` is an ISO-639-1 hint ('ar', 'en'); empty = auto-detect (better for mixed speech).
+    """
+    cfg = provider()
+    if not cfg:
+        return {'ok': False, 'error': 'Voice input is not available right now.'}
+    url, model = cfg
+    data = {'model': model, 'response_format': 'verbose_json', 'temperature': '0'}
+    if language in ('ar', 'en'):
+        data['language'] = language
+    try:
+        resp = requests.post(
+            url, headers={'Authorization': f'Bearer {settings.STT_API_KEY}'},
+            files={'file': (filename, audio)}, data=data, timeout=_TIMEOUT,
+        )
+        resp.raise_for_status()
+        body = resp.json()
+        text = (body.get('text') or '').strip()
+        seconds = float(body.get('duration') or 0)
+    except requests.Timeout:
+        record_usage(model, None, success=False)
+        return {'ok': False, 'error': 'The speech service timed out. Please try again.'}
+    except Exception:
+        logger.exception('Speech-to-text call failed')
+        record_usage(model, None, success=False)
+        return {'ok': False, 'error': 'Could not process the recording. Please try again.'}
+    record_usage(model, None, success=True, audio_seconds=seconds)
+    if seconds > MAX_SECONDS:
+        return {'ok': False, 'error': 'The recording is too long (maximum 5 minutes).'}
+    return {'ok': True, 'text': text, 'seconds': seconds}

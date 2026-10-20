@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 from .. import services
 from ..coach.gaps import analyze as analyze_gaps
 from ..intake import apply as intake_apply
+from ..intake import voice
 from ..intake.extract import MAX_TEXT_CHARS, extract_text, validate_upload
 from ..intake.merge import merge_documents
 from ..intake.passport import looks_like_passport, parse_mrz
@@ -50,6 +51,9 @@ def start(request):
     return render(request, 'cv_builder/start.html', {
         'batch': uuid.uuid4(),
         'max_docs': MAX_DOCS_PER_BATCH,
+        'voice_enabled': voice.is_enabled(),
+        'voice_max_seconds': 180,
+        'voice_max_clock': '3:00',
     })
 
 
@@ -112,6 +116,44 @@ def intake_upload(request):
         doc.file.save(name, ContentFile(raw), save=False)
     doc.save()
     return JsonResponse({'ok': True, 'doc': _summary(doc)})
+
+
+@ai_endpoint('intake_voice')
+def intake_voice(request):
+    """A recorded voice note → transcript → the same extraction as any document. Audio is never stored."""
+    if not voice.is_enabled():
+        return JsonResponse({'ok': False, 'error': _('Voice input is not available right now.')}, status=503)
+    batch = _batch_or_none(request.POST.get('batch'))
+    if not batch:
+        return JsonResponse({'ok': False, 'error': _('Invalid request.')}, status=400)
+    if request.POST.get('consent') != '1':
+        return JsonResponse({'ok': False, 'error': _('Please accept the privacy notice first.')}, status=400)
+    if SourceDocument.objects.filter(user=request.user, batch=batch).count() >= MAX_DOCS_PER_BATCH:
+        return JsonResponse({'ok': False, 'error': _('Maximum %(n)s files per resume.') % {'n': MAX_DOCS_PER_BATCH}}, status=400)
+    audio = request.FILES.get('audio')
+    if not audio:
+        return JsonResponse({'ok': False, 'error': _('Invalid request.')}, status=400)
+    err = voice.validate_upload(audio.name, audio.size)
+    if err:
+        return JsonResponse({'ok': False, 'error': _(err)}, status=400)
+
+    stt = voice.transcribe(audio.read(), audio.name[:100], request.POST.get('lang', ''))
+    if not stt['ok']:
+        return JsonResponse({'ok': False, 'error': _(stt['error'])})
+    if len(stt['text']) < voice.MIN_TEXT_CHARS:
+        return JsonResponse({'ok': False, 'error': _('We could not hear enough. Please speak a little longer and closer to the microphone.')})
+
+    result = services.extract_document(stt['text'], 'voice-note', source='voice')
+    if not result['ok']:
+        return JsonResponse({'ok': False, 'error': result.get('error') or _('Could not read this document.')})
+    doc = SourceDocument.objects.create(
+        user=request.user, batch=batch, original_name=_('Voice note'), mime_type=audio.content_type or '',
+        size=audio.size, doc_type=SourceDocument.TYPE_VOICE, status=SourceDocument.STATUS_EXTRACTED,
+        extracted_text=stt['text'], extracted_data=result['data'],
+    )
+    summary = _summary(doc)
+    summary['transcript'] = stt['text'][:600]
+    return JsonResponse({'ok': True, 'doc': summary})
 
 
 @login_required

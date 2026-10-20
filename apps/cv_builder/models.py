@@ -136,6 +136,7 @@ class SourceDocument(models.Model):
     TYPE_COURSE    = 'course'
     TYPE_PASSPORT  = 'passport'
     TYPE_LINKEDIN  = 'linkedin'
+    TYPE_VOICE     = 'voice'
     TYPE_OTHER     = 'other'
     TYPE_UNKNOWN   = 'unknown'
     TYPE_CHOICES = [
@@ -144,6 +145,7 @@ class SourceDocument(models.Model):
         (TYPE_COURSE,   _('Course / training certificate')),
         (TYPE_PASSPORT, _('Passport')),
         (TYPE_LINKEDIN, _('LinkedIn profile')),
+        (TYPE_VOICE,    _('Voice note')),
         (TYPE_OTHER,    _('Other')),
         (TYPE_UNKNOWN,  _('Not classified yet')),
     ]

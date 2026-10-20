@@ -15,6 +15,11 @@
 .doc-row .name{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc-row .meta{font-size:.8rem;color:var(--text-muted)}
 .doc-row.failed{border-color:rgba(220,53,69,.5)}
+.vr-panel{border:1px solid var(--border);border-radius:12px;padding:1rem}
+.vr-dot{width:12px;height:12px;border-radius:50%;background:#dc3545;animation:vrPulse 1s infinite}
+@keyframes vrPulse{50%{opacity:.25}}
+.vr-guide{margin:0 0 .8rem;padding-inline-start:1.2rem;color:var(--text-muted);font-size:.88rem}
+.doc-row .tx{font-size:.78rem;color:var(--text-muted);margin-top:.25rem;white-space:pre-wrap}
 .accepts li{margin-bottom:.35rem;color:var(--text-muted);font-size:.9rem}
 .accepts i{width:1.4rem;color:var(--primary)}
 </style>
@@ -45,7 +50,7 @@
         <div class="form-check mb-3">
           <input class="form-check-input" type="checkbox" id="consent">
           <label class="form-check-label" for="consent" style="color:var(--text);font-size:.9rem">
-            {% blocktrans trimmed %}I understand that the text of my documents is processed by an external AI service to build my resume. Passport pages are never sent to it. Uploaded files are deleted after 30 days.{% endblocktrans %}
+            {% blocktrans trimmed %}I understand that the text of my documents is processed by an external AI service to build my resume, and that voice recordings are converted to text by a speech service and not stored. Passport pages are never sent to it. Uploaded files are deleted after 30 days.{% endblocktrans %}
           </label>
         </div>
 
@@ -55,6 +60,33 @@
           <div style="font-size:.85rem">{% blocktrans trimmed with n=max_docs %}Up to {{ n }} files, 10 MB each{% endblocktrans %}</div>
           <input type="file" id="fileInput" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.webp" hidden>
         </div>
+
+        {% if voice_enabled %}
+        <div class="mt-3" id="vrBox">
+          <button type="button" class="btn btn-outline-primary" id="vrStart" disabled>
+            <i class="fas fa-microphone me-1"></i>{% trans "Tell us your story by voice" %}
+          </button>
+          <span class="ms-2" style="font-size:.8rem;color:var(--text-muted)">{% trans "Speak Arabic or English – any dialect is fine." %}</span>
+          <div id="vrPanel" class="vr-panel d-none mt-3">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <span class="vr-dot"></span>
+              <strong id="vrTimer" style="color:var(--text);font-variant-numeric:tabular-nums" dir="ltr">0:00</strong>
+              <span style="color:var(--text-muted);font-size:.85rem">{% trans "Maximum" %} <bdi dir="ltr">{{ voice_max_clock }}</bdi></span>
+            </div>
+            <ol class="vr-guide">
+              <li>{% trans "Your name and the job you are looking for" %}</li>
+              <li>{% trans "Your jobs: where, what you did, from when to when" %}</li>
+              <li>{% trans "Your studies and courses" %}</li>
+              <li>{% trans "Your skills and languages" %}</li>
+              <li>{% trans "Your proudest achievements, with numbers if you have them" %}</li>
+            </ol>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-primary btn-sm" id="vrStop"><i class="fas fa-stop me-1"></i>{% trans "Stop and use" %}</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="vrCancel">{% trans "Cancel" %}</button>
+            </div>
+          </div>
+        </div>
+        {% endif %}
 
         <div class="mt-3">
           <button type="button" class="btn btn-sm btn-link p-0" id="toggleText" style="text-decoration:none">
@@ -86,6 +118,8 @@
   const BATCH = "{{ batch }}";
   const MAX_DOCS = {{ max_docs }};
   const UPLOAD_URL = "{% url 'cv_builder:intake_upload' %}";
+  const VOICE_URL = "{% url 'cv_builder:intake_voice' %}";
+  const VOICE_MAX = {{ voice_max_seconds }};
   const REMOVE_URL = "{% url 'cv_builder:intake_remove' 0 %}";
   const REVIEW_URL = "{% url 'cv_builder:intake_review' batch %}";
   const L = {
@@ -114,6 +148,7 @@
   function refresh() {
     dz.classList.toggle('disabled', !consent.checked);
     document.getElementById('addText').disabled = !consent.checked;
+    const vs = document.getElementById('vrStart'); if (vs) vs.disabled = !consent.checked || busy;
     const ok = doneCount > 0 && !busy;
     cont.classList.toggle('disabled', !ok);
     cont.setAttribute('aria-disabled', ok ? 'false' : 'true');
@@ -147,6 +182,7 @@
     const chip = el('span', 'doc-chip', doc.type_label); ui.meta.appendChild(chip);
     const detail = doc.identity ? doc.identity + ' · ' + L.free : parts.join(' · ');
     if (detail) ui.meta.appendChild(el('span', '', ' ' + detail));
+    if (doc.transcript) ui.body.appendChild(el('div', 'tx', doc.transcript));
     ui.btn.textContent = L.remove; ui.btn.classList.remove('d-none');
     ui.btn.onclick = async () => {
       ui.btn.disabled = true;
@@ -166,10 +202,10 @@
     ui.btn.onclick = () => { ui.row.remove(); total--; refresh(); };
   }
 
-  async function send(fd, name) {
+  async function send(fd, name, url) {
     const ui = makeRow(name);
     try {
-      const r = await fetch(UPLOAD_URL, {method: 'POST', headers: {'X-CSRFToken': csrf(), 'X-Requested-With': 'XMLHttpRequest'}, body: fd});
+      const r = await fetch(url || UPLOAD_URL, {method: 'POST', headers: {'X-CSRFToken': csrf(), 'X-Requested-With': 'XMLHttpRequest'}, body: fd});
       const d = await r.json();
       if (r.status === 402) { setFailed(ui, L.noCredits); showStatus(L.noCredits, true); return; }
       if (d.ok) { doneCount++; setDone(ui, d.doc, d.free); }
@@ -180,15 +216,15 @@
   async function drain() {
     if (busy) return;
     busy = true; refresh();
-    while (queue.length) { const job = queue.shift(); await send(job.fd, job.name); }
+    while (queue.length) { const job = queue.shift(); await send(job.fd, job.name, job.url); }
     busy = false; refresh();
   }
 
-  function enqueue(fd, name) {
+  function enqueue(fd, name, url) {
     if (total >= MAX_DOCS) { showStatus("{% filter escapejs %}{% trans 'Maximum number of files reached.' %}{% endfilter %}", true); return; }
     total++;
     fd.append('batch', BATCH); fd.append('consent', '1');
-    queue.push({fd, name}); drain();
+    queue.push({fd, name, url}); drain();
   }
 
   function addFiles(files) {
@@ -210,6 +246,45 @@
     enqueue(fd, "{% filter escapejs %}{% trans 'Pasted text' %}{% endfilter %}");
     ta.value = '';
   });
+
+  // ── voice recording (only present when the server has a speech provider configured) ──
+  const vrStart = document.getElementById('vrStart');
+  if (vrStart) {
+    const panel = document.getElementById('vrPanel'), timerEl = document.getElementById('vrTimer');
+    let mr = null, chunks = [], stream = null, t0 = 0, tick = null, cancelled = false;
+    const LV = {
+      denied: "{% filter escapejs %}{% trans 'Microphone access was denied. Allow it in your browser settings and try again.' %}{% endfilter %}",
+      unsupported: "{% filter escapejs %}{% trans 'Your browser cannot record audio.' %}{% endfilter %}",
+      voice: "{% filter escapejs %}{% trans 'Voice note' %}{% endfilter %}",
+    };
+    const pickMime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+    const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    function cleanup() { clearInterval(tick); if (stream) stream.getTracks().forEach(t => t.stop()); panel.classList.add('d-none'); vrStart.classList.remove('d-none'); }
+    function stop() { if (mr && mr.state !== 'inactive') mr.stop(); }
+    vrStart.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !window.MediaRecorder) { showStatus(LV.unsupported, true); return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { showStatus(LV.denied, true); return; }
+      const mime = pickMime();
+      mr = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+      chunks = []; cancelled = false;
+      mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = () => {
+        const type = mr.mimeType || mime || 'audio/webm';
+        cleanup();
+        if (cancelled || !chunks.length) return;
+        const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+        const fd = new FormData();
+        fd.append('audio', new Blob(chunks, {type}), 'voice.' + ext);
+        enqueue(fd, LV.voice, VOICE_URL);
+      };
+      mr.start(1000);
+      t0 = Date.now(); timerEl.textContent = '0:00';
+      tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); timerEl.textContent = fmt(s); if (s >= VOICE_MAX) stop(); }, 250);
+      vrStart.classList.add('d-none'); panel.classList.remove('d-none');
+    });
+    document.getElementById('vrStop').addEventListener('click', stop);
+    document.getElementById('vrCancel').addEventListener('click', () => { cancelled = true; stop(); });
+  }
   cont.addEventListener('click', e => { if (cont.classList.contains('disabled')) e.preventDefault(); });
   refresh();
 })();

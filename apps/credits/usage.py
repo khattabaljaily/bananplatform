@@ -53,13 +53,25 @@ def compute_cost(model: str, prompt_tokens: int, completion_tokens: int, cache_h
     return cost.quantize(Decimal('0.000001'))
 
 
-def record_usage(model: str, usage: dict | None, success: bool = True, service_key: str = '') -> AIUsage | None:
-    """Persist one LLM call. `usage` is the provider's `usage` block (may be empty on failure)."""
+def compute_audio_cost(model: str, seconds: float) -> Decimal:
+    per_min = getattr(settings, 'STT_PRICING_USD_PER_MIN', {}).get(model)
+    if not per_min:
+        return Decimal(0)
+    return (Decimal(str(per_min)) * Decimal(str(seconds)) / Decimal(60)).quantize(Decimal('0.000001'))
+
+
+def record_usage(model: str, usage: dict | None, success: bool = True, service_key: str = '',
+                 audio_seconds: float = 0) -> AIUsage | None:
+    """
+    Persist one provider call. `usage` is the LLM `usage` block (may be empty on failure);
+    for speech-to-text pass `audio_seconds` instead and the cost is computed per minute of audio.
+    """
     usage = usage or {}
     prompt = int(usage.get('prompt_tokens', 0) or 0)
     completion = int(usage.get('completion_tokens', 0) or 0)
     cache_hit = int(usage.get('prompt_cache_hit_tokens', 0) or 0)
     ctx = _current.get()
+    cost = compute_audio_cost(model, audio_seconds) if audio_seconds else compute_cost(model, prompt, completion, cache_hit)
     try:
         row = AIUsage.objects.create(
             user=ctx.user if ctx else None,
@@ -68,7 +80,8 @@ def record_usage(model: str, usage: dict | None, success: bool = True, service_k
             prompt_tokens=prompt,
             cache_hit_tokens=cache_hit,
             completion_tokens=completion,
-            cost_usd=compute_cost(model, prompt, completion, cache_hit),
+            audio_seconds=int(round(audio_seconds or 0)),
+            cost_usd=cost,
             success=success,
         )
     except Exception:  # tracking must never break the user-facing call

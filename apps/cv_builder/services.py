@@ -343,7 +343,7 @@ def parse_uploaded_cv(text: str) -> dict:
 DOC_TYPES = ('cv', 'academic', 'course', 'linkedin', 'other')
 
 
-def extract_document(text: str, filename: str = '') -> dict:
+def extract_document(text: str, filename: str = '', source: str = 'document') -> dict:
     """
     Classify one document and extract everything useful for a resume in a single call.
     Returns {'ok', 'doc_type', 'data', 'error', 'tokens'}. Never used for passports.
@@ -372,6 +372,14 @@ def extract_document(text: str, filename: str = '') -> dict:
         "}\n"
         "Return ONLY valid JSON. No markdown, no explanation."
     )
+    if source == 'voice':
+        system += (
+            "\nTHIS IS A SPEECH TRANSCRIPT of the person describing their career, not a written document. It may contain "
+            "spoken dialect (e.g. Gulf/Sudanese/Egyptian Arabic), filler words, repetitions and recognition mistakes. "
+            "Write every extracted text value in clear professional written language (Modern Standard Arabic for Arabic "
+            "speech, standard English for English). Fix an obvious recognition error only when the intended word is clear. "
+            "Never add facts that were not said. The doc_type is always \"cv\"."
+        )
     result = _chat(system, f"FILE NAME: {filename}\n\nDOCUMENT TEXT:\n\n{text[:12000]}", temperature=0.1, timeout=120)
     result['data'] = {}
     result['doc_type'] = 'other'

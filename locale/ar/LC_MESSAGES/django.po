@@ -5962,3 +5962,69 @@ msgstr "تصميم يُولَّد لمهنتك: الألوان والخطوط و
 
 msgid "AI design pick"
 msgstr "اختيار تصميم بالذكاء الاصطناعي"
+
+msgid "I understand that the text of my documents is processed by an external AI service to build my resume, and that voice recordings are converted to text by a speech service and not stored. Passport pages are never sent to it. Uploaded files are deleted after 30 days."
+msgstr "أفهم أن نص مستنداتي تعالجه خدمة ذكاء اصطناعي خارجية لبناء سيرتي الذاتية، وأن التسجيلات الصوتية تُحوَّل إلى نص بواسطة خدمة تفريغ صوتي ولا تُخزَّن. صفحات جواز السفر لا تُرسل إليها أبداً. تُحذف الملفات المرفوعة بعد 30 يوماً."
+
+msgid "Tell us your story by voice"
+msgstr "احكِ لنا قصتك بالصوت"
+
+msgid "Speak Arabic or English – any dialect is fine."
+msgstr "تحدّث بالعربية أو الإنجليزية – أي لهجة مقبولة."
+
+msgid "Maximum"
+msgstr "الحد الأقصى"
+
+msgid "Your name and the job you are looking for"
+msgstr "اسمك والوظيفة التي تبحث عنها"
+
+msgid "Your jobs: where, what you did, from when to when"
+msgstr "وظائفك: أين عملت، وماذا فعلت، ومن متى إلى متى"
+
+msgid "Your studies and courses"
+msgstr "دراستك ودوراتك"
+
+msgid "Your skills and languages"
+msgstr "مهاراتك ولغاتك"
+
+msgid "Your proudest achievements, with numbers if you have them"
+msgstr "أفخر إنجازاتك، مع الأرقام إن وجدت"
+
+msgid "Stop and use"
+msgstr "إيقاف واستخدام التسجيل"
+
+msgid "Microphone access was denied. Allow it in your browser settings and try again."
+msgstr "تم رفض الوصول إلى الميكروفون. اسمح به من إعدادات المتصفح وحاول مجدداً."
+
+msgid "Your browser cannot record audio."
+msgstr "متصفحك لا يدعم تسجيل الصوت."
+
+msgid "Voice note"
+msgstr "ملاحظة صوتية"
+
+msgid "Voice input is not available right now."
+msgstr "الإدخال الصوتي غير متاح حالياً."
+
+msgid "We could not hear enough. Please speak a little longer and closer to the microphone."
+msgstr "لم نسمع بما يكفي. تحدّث لوقت أطول وبالقرب من الميكروفون."
+
+msgid "Unsupported audio format."
+msgstr "صيغة الصوت غير مدعومة."
+
+msgid "The recording is empty."
+msgstr "التسجيل فارغ."
+
+msgid "The recording is too large."
+msgstr "التسجيل كبير جداً."
+
+msgid "The speech service timed out. Please try again."
+msgstr "انتهت مهلة خدمة التفريغ الصوتي. حاول مرة أخرى."
+
+msgid "Could not process the recording. Please try again."
+msgstr "تعذّرت معالجة التسجيل. حاول مرة أخرى."
+
+msgid "The recording is too long (maximum 5 minutes)."
+msgstr "التسجيل طويل جداً (الحد الأقصى 5 دقائق)."
+
+msgid "Voice note – build from speech"
+msgstr "ملاحظة صوتية – بناء السيرة من الكلام"

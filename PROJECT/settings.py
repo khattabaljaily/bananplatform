@@ -188,6 +188,18 @@ DEEPSEEK_API_KEY = get_secret('DEEPSEEK_API_KEY', '')
 DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
 DEEPSEEK_MODEL   = 'deepseek-chat'
 
+# ── Speech-to-text (voice input in the CV builder) ─────────────
+# Any OpenAI-compatible /audio/transcriptions provider. Leave STT_API_KEY empty to disable voice entirely
+# (the microphone button is hidden). Set "STT_PROVIDER" ("openai" or "groq") and "STT_API_KEY" in secrets.json.
+STT_PROVIDER = get_secret('STT_PROVIDER', '')
+STT_API_KEY  = get_secret('STT_API_KEY', '')
+STT_PROVIDERS = {
+    'openai': {'url': 'https://api.openai.com/v1/audio/transcriptions', 'model': 'whisper-1'},
+    'groq':   {'url': 'https://api.groq.com/openai/v1/audio/transcriptions', 'model': 'whisper-large-v3'},
+}
+# USD per audio minute, for internal margin tracking only. VERIFY against the provider's billing page.
+STT_PRICING_USD_PER_MIN = {'whisper-1': 0.006, 'whisper-large-v3': 0.002}
+
 # USD per 1M tokens, used only for internal cost/margin tracking (credits.AIUsage).
 # VERIFY against the DeepSeek billing page and update when their pricing changes.
 # 'cache_hit' applies to prompt tokens served from DeepSeek's context cache.

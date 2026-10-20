@@ -5519,3 +5519,69 @@ msgstr ""
 
 msgid "AI design pick"
 msgstr ""
+
+msgid "I understand that the text of my documents is processed by an external AI service to build my resume, and that voice recordings are converted to text by a speech service and not stored. Passport pages are never sent to it. Uploaded files are deleted after 30 days."
+msgstr ""
+
+msgid "Tell us your story by voice"
+msgstr ""
+
+msgid "Speak Arabic or English – any dialect is fine."
+msgstr ""
+
+msgid "Maximum"
+msgstr ""
+
+msgid "Your name and the job you are looking for"
+msgstr ""
+
+msgid "Your jobs: where, what you did, from when to when"
+msgstr ""
+
+msgid "Your studies and courses"
+msgstr ""
+
+msgid "Your skills and languages"
+msgstr ""
+
+msgid "Your proudest achievements, with numbers if you have them"
+msgstr ""
+
+msgid "Stop and use"
+msgstr ""
+
+msgid "Microphone access was denied. Allow it in your browser settings and try again."
+msgstr ""
+
+msgid "Your browser cannot record audio."
+msgstr ""
+
+msgid "Voice note"
+msgstr ""
+
+msgid "Voice input is not available right now."
+msgstr ""
+
+msgid "We could not hear enough. Please speak a little longer and closer to the microphone."
+msgstr ""
+
+msgid "Unsupported audio format."
+msgstr ""
+
+msgid "The recording is empty."
+msgstr ""
+
+msgid "The recording is too large."
+msgstr ""
+
+msgid "The speech service timed out. Please try again."
+msgstr ""
+
+msgid "Could not process the recording. Please try again."
+msgstr ""
+
+msgid "The recording is too long (maximum 5 minutes)."
+msgstr ""
+
+msgid "Voice note – build from speech"
+msgstr ""

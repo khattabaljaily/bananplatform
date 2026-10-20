@@ -20,7 +20,7 @@ SECTIONS = {
     'languages':      (('name',), ('level',)),
     'social_links':   (('url',), ()),
 }
-DOC_PRIORITY = {'cv': 0, 'linkedin': 1, 'academic': 2, 'course': 3, 'other': 4, 'unknown': 5}
+DOC_PRIORITY = {'cv': 0, 'linkedin': 1, 'voice': 2, 'academic': 3, 'course': 4, 'other': 5, 'unknown': 6}
 DATE_FIELDS = {'start_date', 'end_date', 'issue_date', 'expiry_date'}
 
 # Degree wording varies between documents ("BA" vs "Bachelor of Business Administration"),
@@ -132,7 +132,7 @@ def merge_documents(docs: list[dict]) -> dict:
         if doc['doc_type'] == 'passport':
             identity = (data.get('identity') or None)
             continue
-        if doc['doc_type'] in ('cv', 'linkedin'):  # a certificate's heading is not the resume's title
+        if doc['doc_type'] in ('cv', 'linkedin', 'voice'):  # a certificate's heading is not the resume's title
             title = title or (data.get('title') or '')
             target = target or (data.get('target_job_title') or '')
         for f in PERSONAL_FIELDS:

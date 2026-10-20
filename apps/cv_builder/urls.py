@@ -10,6 +10,7 @@ urlpatterns = [
     # ── Smart start (documents → resume) ───────────────────────
     path('start/', views.start, name='start'),
     path('start/upload/', views.intake_upload, name='intake_upload'),
+    path('start/voice/', views.intake_voice, name='intake_voice'),
     path('start/doc/<int:pk>/remove/', views.intake_remove, name='intake_remove'),
     path('start/<uuid:batch>/review/', views.intake_review, name='intake_review'),
     path('start/<uuid:batch>/create/', views.intake_create, name='intake_create'),

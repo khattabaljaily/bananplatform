@@ -41,7 +41,7 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
 ## Build order
 1. ✅ Cost tracking (`credits.AIUsage`, `manage.py ai_margin_report`) + `SourceDocument` + provenance.
 2. ✅ Start page (`/cv/start/`): upload CVs/certificates/courses/pasted text → read (OCR for scans) → classify+extract (one LLM call per document, `intake_doc` = 10 pts) → merge/dedupe across files → review screen (sources, conflicts, missing/approximate dates) → resume created with provenance. Code: `apps/cv_builder/intake/`, `views/intake.py`.
-3. Passport ✅ done locally in step 2 (`intake/passport.py`, MRZ with check digits, never sent to the LLM). Gap chat: pending.
+3. ✅ Passport done locally in step 2 (`intake/passport.py`, MRZ with check digits, never sent to the LLM). Gap chat ✅ done (see below).
 4. Live preview beside the editor.
 5. Layout engine replacing the six hand-written templates.
 6. Voice.
@@ -54,6 +54,18 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
 - Only `cv_builder` is wired so far. Other apps still have their own DeepSeek clients
   (contracts, translator, summarizer, cv_analyzer, comparator, car_comparator) – migrate them to one
   shared client so margins are visible platform-wide.
+
+## Resume coach (step 3) – `/cv/<id>/coach/`
+- `coach/gaps.py` finds weak spots deterministically (free): missing/short/number-less experience descriptions,
+  missing summary, missing contact. Questions are fixed and bilingual – the user supplies facts, the AI phrases them.
+- `coach/guard.py`: any bullet containing a number that is not in the user's text/answers/job dates is **dropped**
+  (Arabic-Indic digits normalised). If nothing survives, the call fails and the points are refunded.
+- Prompts (`services.polish_experience`, `write_summary_from_facts`) forbid inventing numbers/tools/team sizes.
+  The old `generate_exp_description` prompt said "Quantify impact when possible" (an invitation to invent
+  numbers) – changed to "use only numbers the user provided".
+- Nothing is saved until the user accepts (`coach_apply`). Price: `coach_polish` = 5 points.
+- After the smart start the user lands on the coach (unless nothing to improve), with "Skip" to the templates.
+- Verified with the live model: number-free answers → number-free bullets; numbers appear only when given.
 
 ## Measured numbers (local run, 3 synthetic documents × 4 runs)
 - One document ≈ 560 prompt + 180 completion tokens ≈ **$0.000135** at the configured prices.

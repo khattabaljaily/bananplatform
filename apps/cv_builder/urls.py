@@ -14,6 +14,11 @@ urlpatterns = [
     path('start/<uuid:batch>/review/', views.intake_review, name='intake_review'),
     path('start/<uuid:batch>/create/', views.intake_create, name='intake_create'),
 
+    # ── Resume coach ───────────────────────────────────────────
+    path('<int:pk>/coach/', views.coach, name='coach'),
+    path('<int:pk>/coach/draft/', views.coach_draft, name='coach_draft'),
+    path('<int:pk>/coach/apply/', views.coach_apply, name='coach_apply'),
+
     # ── Create / Choose template ───────────────────────────────
     path('new/', views.create_resume, name='create_resume'),
     path('new/upload/', views.upload_cv, name='upload_cv'),

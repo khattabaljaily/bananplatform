@@ -5749,3 +5749,87 @@ msgstr "لم نجد نصاً مقروءاً في هذا الملف."
 
 msgid "This looks like a passport but its two bottom lines could not be read. Upload a clearer photo of the photo page, or enter the details manually."
 msgstr "يبدو هذا جواز سفر لكن تعذّرت قراءة السطرين السفليين. ارفع صورة أوضح لصفحة الصورة، أو أدخل البيانات يدوياً."
+
+msgid "Strengthen your resume"
+msgstr "قوِّ سيرتك الذاتية"
+
+msgid "Answer a few short questions. We write only from your answers – we never add numbers or details you did not give."
+msgstr "أجب عن بضعة أسئلة قصيرة. نكتب من إجاباتك فقط، ولا نضيف أبداً أرقاماً أو تفاصيل لم تذكرها."
+
+msgid "Resume strength"
+msgstr "قوة السيرة الذاتية"
+
+msgid "Nothing left to improve right now."
+msgstr "لا يوجد ما يحتاج تحسيناً الآن."
+
+msgid "Skip"
+msgstr "تخطّي"
+
+msgid "Choose a template"
+msgstr "اختر قالباً"
+
+msgid "Skip this question"
+msgstr "تخطَّ هذا السؤال"
+
+msgid "Write it for me"
+msgstr "اكتبها لي"
+
+msgid "Writing…"
+msgstr "جارٍ الكتابة…"
+
+msgid "Type your answer…"
+msgstr "اكتب إجابتك…"
+
+msgid "Suggested text (you can edit it):"
+msgstr "النص المقترح (يمكنك تعديله):"
+
+msgid "Save to my resume"
+msgstr "احفظ في سيرتي"
+
+msgid "Try again"
+msgstr "حاول مرة أخرى"
+
+msgid "Current text:"
+msgstr "النص الحالي:"
+
+msgid "Add your email and phone so employers can reach you."
+msgstr "أضف بريدك الإلكتروني ورقم هاتفك ليتمكن أصحاب العمل من التواصل معك."
+
+msgid "Add contact details"
+msgstr "أضف بيانات التواصل"
+
+msgid "Not enough points for this."
+msgstr "رصيد النقاط غير كافٍ لهذه الخدمة."
+
+msgid "Professional summary"
+msgstr "النبذة المهنية"
+
+msgid "Some lines were removed because they contained details you did not give."
+msgstr "أُزيلت بعض الأسطر لأنها احتوت تفاصيل لم تذكرها."
+
+msgid "No description yet"
+msgstr "لا يوجد وصف بعد"
+
+msgid "Description is too short"
+msgstr "الوصف قصير جداً"
+
+msgid "No measurable results"
+msgstr "لا توجد نتائج قابلة للقياس"
+
+msgid "Summary is missing or short"
+msgstr "النبذة ناقصة أو قصيرة"
+
+msgid "Answer at least one question first."
+msgstr "أجب عن سؤال واحد على الأقل أولاً."
+
+msgid "Add your personal details first."
+msgstr "أضف بياناتك الشخصية أولاً."
+
+msgid "Saved."
+msgstr "تم الحفظ."
+
+msgid "Resume coach – write from your answers"
+msgstr "مدرّب السيرة – الكتابة من إجاباتك"
+
+msgid "We could not write this from your answers without adding details you did not give. Please add more specifics (numbers, names, tools) and try again."
+msgstr "لم نتمكن من الكتابة من إجاباتك دون إضافة تفاصيل لم تذكرها. أضف تفاصيل أدق (أرقاماً أو أسماء أو أدوات) وحاول مرة أخرى."

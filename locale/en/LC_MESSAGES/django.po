@@ -5306,3 +5306,87 @@ msgstr ""
 
 msgid "This looks like a passport but its two bottom lines could not be read. Upload a clearer photo of the photo page, or enter the details manually."
 msgstr ""
+
+msgid "Strengthen your resume"
+msgstr ""
+
+msgid "Answer a few short questions. We write only from your answers – we never add numbers or details you did not give."
+msgstr ""
+
+msgid "Resume strength"
+msgstr ""
+
+msgid "Nothing left to improve right now."
+msgstr ""
+
+msgid "Skip"
+msgstr ""
+
+msgid "Choose a template"
+msgstr ""
+
+msgid "Skip this question"
+msgstr ""
+
+msgid "Write it for me"
+msgstr ""
+
+msgid "Writing…"
+msgstr ""
+
+msgid "Type your answer…"
+msgstr ""
+
+msgid "Suggested text (you can edit it):"
+msgstr ""
+
+msgid "Save to my resume"
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Current text:"
+msgstr ""
+
+msgid "Add your email and phone so employers can reach you."
+msgstr ""
+
+msgid "Add contact details"
+msgstr ""
+
+msgid "Not enough points for this."
+msgstr ""
+
+msgid "Professional summary"
+msgstr ""
+
+msgid "Some lines were removed because they contained details you did not give."
+msgstr ""
+
+msgid "No description yet"
+msgstr ""
+
+msgid "Description is too short"
+msgstr ""
+
+msgid "No measurable results"
+msgstr ""
+
+msgid "Summary is missing or short"
+msgstr ""
+
+msgid "Answer at least one question first."
+msgstr ""
+
+msgid "Add your personal details first."
+msgstr ""
+
+msgid "Saved."
+msgstr ""
+
+msgid "Resume coach – write from your answers"
+msgstr ""
+
+msgid "We could not write this from your answers without adding details you did not give. Please add more specifics (numbers, names, tools) and try again."
+msgstr ""

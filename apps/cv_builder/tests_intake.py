@@ -328,7 +328,7 @@ class IntakeViewTests(TestCase):
         resume = Resume.objects.get()
         self.assertEqual(resume.user, self.user)
         self.assertEqual(resume.experiences.get().source_id, doc.pk)
-        self.assertIn(f'/{resume.pk}/template/', r.json()['data']['url'])
+        self.assertIn(f'/{resume.pk}/coach/', r.json()['data']['url'])  # weak descriptions -> coach first
         self.assertEqual(self._balance(), 50)  # creating is free
 
     def test_other_users_batch_is_invisible(self):

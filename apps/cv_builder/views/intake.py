@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .. import services
+from ..coach.gaps import analyze as analyze_gaps
 from ..intake import apply as intake_apply
 from ..intake.extract import MAX_TEXT_CHARS, extract_text, validate_upload
 from ..intake.merge import merge_documents
@@ -164,7 +165,9 @@ def intake_create(request, batch):
     if errors:
         return JsonResponse({'ok': False, 'error': _('Please complete the highlighted fields.'), 'errors': errors}, status=422)
     resume = intake_apply.build_resume(request.user, data, body.get('language', 'en'))
+    has_gaps = any(g['type'] != 'contact' for g in analyze_gaps(resume))
+    next_view = 'cv_builder:coach' if has_gaps else 'cv_builder:choose_template'
     return JsonResponse({
         'ok': True, 'message': _('Your resume is ready.'),
-        'data': {'url': reverse('cv_builder:choose_template', args=[resume.pk])},
+        'data': {'url': reverse(next_view, args=[resume.pk])},
     })

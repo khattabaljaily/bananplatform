@@ -1,0 +1,194 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% trans "Strengthen your resume" %} – CV Builder{% endblock %}
+
+{% block extra_head %}
+<style>
+.co-card{background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.co-meter{height:10px;border-radius:999px;background:var(--border);overflow:hidden}
+.co-meter>div{height:100%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width .5s}
+.co-bubble{background:rgba(108,63,197,.1);color:var(--text);border-radius:14px 14px 14px 4px;padding:.8rem 1rem;max-width:90%}
+[dir=rtl] .co-bubble{border-radius:14px 14px 4px 14px}
+.co-answered{background:var(--primary);color:#fff;border-radius:14px 14px 4px 14px;padding:.6rem 1rem;max-width:90%;margin-inline-start:auto;white-space:pre-wrap}
+[dir=rtl] .co-answered{border-radius:14px 14px 14px 4px}
+.co-step{font-size:.78rem;color:var(--text-muted)}
+.co-existing{border-inline-start:3px solid var(--border);padding-inline-start:.8rem;color:var(--text-muted);font-size:.9rem;white-space:pre-wrap}
+.co-badge{font-size:.72rem;border-radius:999px;padding:.1rem .6rem;background:rgba(217,119,6,.15);color:#d97706}
+.co-done{opacity:.55}
+.co-sticky{position:sticky;bottom:44px;background:var(--bg,var(--surface));border-top:1px solid var(--border);padding:.8rem 0;z-index:5}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:760px;padding-bottom:5rem !important">
+  {% csrf_token %}
+  <div class="mb-3">
+    <h2 class="fw-bold" style="color:var(--text)">{% trans "Strengthen your resume" %}</h2>
+    <p style="color:var(--text-muted)">{% trans "Answer a few short questions. We write only from your answers – we never add numbers or details you did not give." %}</p>
+  </div>
+
+  <div class="co-card p-3 mb-3">
+    <div class="d-flex justify-content-between mb-1" style="color:var(--text)">
+      <strong>{% trans "Resume strength" %}</strong><strong id="co-pct">0%</strong>
+    </div>
+    <div class="co-meter"><div id="co-bar" style="width:0"></div></div>
+  </div>
+
+  <div id="co-list" class="d-grid gap-3"></div>
+  <div id="co-empty" class="co-card p-4 text-center d-none">
+    <i class="fas fa-circle-check mb-2" style="font-size:2rem;color:#22c55e"></i>
+    <div class="fw-semibold" style="color:var(--text)">{% trans "Nothing left to improve right now." %}</div>
+  </div>
+
+  <div class="co-sticky">
+    <div class="d-flex justify-content-between align-items-center">
+      <a href="{{ next_url }}" class="btn py-2" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">{% trans "Skip" %}</a>
+      <a href="{{ next_url }}" class="btn btn-primary py-2 px-4">
+        {% trans "Choose a template" %} <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-left{% else %}fa-arrow-right{% endif %} ms-2"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+{{ coach|json_script:"co-data" }}
+
+<script>
+(function(){
+  const DRAFT_URL = "{{ draft_url }}", APPLY_URL = "{{ apply_url }}", PERSONAL_URL = "{{ personal_url }}";
+  const L = {
+    next: "{% filter escapejs %}{% trans 'Next' %}{% endfilter %}",
+    skip: "{% filter escapejs %}{% trans 'Skip this question' %}{% endfilter %}",
+    write: "{% filter escapejs %}{% trans 'Write it for me' %}{% endfilter %}",
+    writing: "{% filter escapejs %}{% trans 'Writing…' %}{% endfilter %}",
+    placeholder: "{% filter escapejs %}{% trans 'Type your answer…' %}{% endfilter %}",
+    suggestion: "{% filter escapejs %}{% trans 'Suggested text (you can edit it):' %}{% endfilter %}",
+    accept: "{% filter escapejs %}{% trans 'Save to my resume' %}{% endfilter %}",
+    retry: "{% filter escapejs %}{% trans 'Try again' %}{% endfilter %}",
+    current: "{% filter escapejs %}{% trans 'Current text:' %}{% endfilter %}",
+    contact: "{% filter escapejs %}{% trans 'Add your email and phone so employers can reach you.' %}{% endfilter %}",
+    addContact: "{% filter escapejs %}{% trans 'Add contact details' %}{% endfilter %}",
+    network: "{% filter escapejs %}{% trans 'Network error. Please try again.' %}{% endfilter %}",
+    noCredits: "{% filter escapejs %}{% trans 'Not enough points for this.' %}{% endfilter %}",
+    summaryTitle: "{% filter escapejs %}{% trans 'Professional summary' %}{% endfilter %}",
+    droppedNote: "{% filter escapejs %}{% trans 'Some lines were removed because they contained details you did not give.' %}{% endfilter %}",
+    reasons: {
+      exp_missing: "{% filter escapejs %}{% trans 'No description yet' %}{% endfilter %}",
+      exp_thin: "{% filter escapejs %}{% trans 'Description is too short' %}{% endfilter %}",
+      exp_no_numbers: "{% filter escapejs %}{% trans 'No measurable results' %}{% endfilter %}",
+      summary: "{% filter escapejs %}{% trans 'Summary is missing or short' %}{% endfilter %}",
+    },
+  };
+  const csrf = () => document.querySelector('[name=csrfmiddlewaretoken]').value;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const post = async (url, body) => {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf()}, body: JSON.stringify(body)});
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    return {status: r.status, data: d};
+  };
+  const list = document.getElementById('co-list');
+  let state = JSON.parse(document.getElementById('co-data').textContent);
+
+  function setStrength(n) {
+    document.getElementById('co-pct').textContent = n + '%';
+    document.getElementById('co-bar').style.width = n + '%';
+  }
+
+  function renderAll(openId) {
+    list.textContent = '';
+    setStrength(state.strength);
+    document.getElementById('co-empty').classList.toggle('d-none', state.gaps.length > 0);
+    state.gaps.forEach((g, i) => list.appendChild(gapCard(g, g.id === openId || (!openId && i === 0))));
+  }
+
+  function gapCard(g, open) {
+    const card = el('div', 'co-card p-3' + (open ? '' : ' co-done'));
+    const head = el('div', 'd-flex justify-content-between align-items-center gap-2');
+    const title = g.type === 'experience' ? g.title : g.type === 'summary' ? L.summaryTitle : L.contact;
+    const heading = el('div', 'fw-semibold');
+    const bdi = el('bdi', '', g.type === 'contact' ? L.contact : title);  // keeps Latin job titles intact inside RTL pages
+    heading.appendChild(bdi); head.appendChild(heading);
+    if (g.reason && L.reasons[g.reason]) head.appendChild(el('span', 'co-badge', L.reasons[g.reason]));
+    card.appendChild(head);
+    if (g.type === 'contact') {
+      const a = el('a', 'btn btn-outline-primary btn-sm mt-3', L.addContact); a.href = PERSONAL_URL; card.appendChild(a);
+      return card;
+    }
+    if (!open) { card.style.cursor = 'pointer'; card.addEventListener('click', () => renderAll(g.id)); return card; }
+    if (g.existing) {
+      card.appendChild(Object.assign(el('div', 'co-step mt-2', L.current)));
+      card.appendChild(el('div', 'co-existing mt-1', g.existing));
+    }
+    wizard(card, g);
+    return card;
+  }
+
+  function wizard(card, g) {
+    const body = el('div', 'mt-3 d-grid gap-2'); card.appendChild(body);
+    const answers = [];
+    let idx = 0;
+
+    function ask() {
+      if (idx >= g.questions.length) return finish();
+      const q = g.questions[idx];
+      const step = el('div', 'co-step', '\u2066' + (idx + 1) + ' / ' + g.questions.length + '\u2069');  // isolate so RTL does not reverse the counter
+      const bubble = el('div', 'co-bubble', q.q);
+      const ta = el('textarea', 'form-control'); ta.rows = 2; ta.placeholder = L.placeholder; ta.maxLength = 600;
+      const row = el('div', 'd-flex gap-2 justify-content-end');
+      const skip = el('button', 'btn btn-sm btn-link', L.skip); skip.type = 'button';
+      const next = el('button', 'btn btn-sm btn-primary', L.next); next.type = 'button';
+      row.append(skip, next);
+      const block = el('div', 'd-grid gap-2'); block.append(step, bubble, ta, row);
+      body.appendChild(block); ta.focus();
+      const advance = (text) => {
+        block.remove();
+        if (text) { body.appendChild(el('div', 'co-bubble', q.q)); body.appendChild(el('div', 'co-answered', text)); answers.push({q: q.q, a: text}); }
+        idx++; ask();
+      };
+      skip.addEventListener('click', () => advance(''));
+      next.addEventListener('click', () => advance(ta.value.trim()));
+    }
+
+    function finish() {
+      if (!answers.length) { body.appendChild(el('div', 'co-step', '')); renderAll(); return; }
+      const btn = el('button', 'btn btn-primary mt-2', L.write); btn.type = 'button';
+      body.appendChild(btn);
+      btn.addEventListener('click', () => draft(btn));
+    }
+
+    async function draft(btn) {
+      btn.disabled = true; btn.textContent = L.writing;
+      let res;
+      try { res = await post(DRAFT_URL, {gap_id: g.id, answers}); } catch (e) { showStatus(L.network, true); btn.disabled = false; btn.textContent = L.write; return; }
+      if (res.status === 402) showStatus(L.noCredits, true);
+      else if (!res.data.ok) showStatus(res.data.error || L.network, true);
+      btn.disabled = false; btn.textContent = L.write;
+      if (!res.data.ok) return;
+      btn.remove();
+      const sug = el('div', 'd-grid gap-2 mt-2');
+      sug.appendChild(el('div', 'co-step', L.suggestion));
+      const ta = el('textarea', 'form-control'); ta.rows = Math.min(10, res.data.text.split('\n').length + 2); ta.value = res.data.text;
+      sug.appendChild(ta);
+      if (res.data.dropped) sug.appendChild(el('div', 'co-step', L.droppedNote));
+      const row = el('div', 'd-flex gap-2 justify-content-end');
+      const retry = el('button', 'btn btn-sm btn-outline-secondary', L.retry); retry.type = 'button';
+      const ok = el('button', 'btn btn-sm btn-success', L.accept); ok.type = 'button';
+      row.append(retry, ok); sug.appendChild(row); body.appendChild(sug);
+      sug.scrollIntoView({behavior: 'smooth', block: 'center'});
+      retry.addEventListener('click', () => { sug.remove(); body.appendChild(btn); });
+      ok.addEventListener('click', async () => {
+        ok.disabled = true;
+        try {
+          const r = await post(APPLY_URL, {gap_id: g.id, text: ta.value});
+          if (r.data.ok) { showStatus(r.data.message, false); state = r.data.data; renderAll(); }
+          else { showStatus(r.data.error || L.network, true); ok.disabled = false; }
+        } catch (e) { showStatus(L.network, true); ok.disabled = false; }
+      });
+    }
+    ask();
+  }
+
+  renderAll();
+})();
+</script>
+{% endblock %}

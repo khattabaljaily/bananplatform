@@ -132,7 +132,9 @@ def generate_exp_description(position: str, company: str, responsibilities: str 
     system = (
         "You are an expert CV writer. Convert job responsibilities into powerful bullet points "
         "using the STAR format (Situation, Task, Action, Result). "
-        "Start each bullet with a strong action verb. Quantify impact when possible. "
+        "Start each bullet with a strong action verb. "
+        "Use ONLY numbers and facts the user provided; never invent figures, percentages, tools or team sizes. "
+        "If no number was given, write the bullet without one. "
         "Return 4-5 bullet points. "
         + _language_instruction(language)
     )
@@ -387,6 +389,66 @@ def extract_document(text: str, filename: str = '') -> dict:
     doc_type = str(data.pop('doc_type', 'other')).lower()
     result['doc_type'] = doc_type if doc_type in DOC_TYPES else 'other'
     result['data'] = data
+    return result
+
+
+# ─────────────────────────────────────────────────────
+#  Coach: turn the user's own answers into resume text (facts only)
+# ─────────────────────────────────────────────────────
+def _parse_json_object(content: str):
+    try:
+        obj = json.loads(content[content.find('{'):content.rfind('}') + 1])
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        return None
+
+
+def polish_experience(position: str, company: str, existing: str, answers: list[dict], language: str = 'en') -> dict:
+    """answers: [{'q': question, 'a': answer}] – only answered ones. Returns result with 'bullets' (list[str])."""
+    system = (
+        "You rewrite the bullet points of one job on a resume.\n"
+        "RULES: use ONLY the facts in FACTS. Never add numbers, percentages, amounts, team sizes, tools, "
+        "employers or achievements that are not in FACTS. If a detail is missing, leave it out instead of guessing. "
+        "Write 3-5 bullets, each starting with a strong action verb, each under 25 words, no first person. "
+        + _language_instruction(language, json_mode=True)
+        + '\nReturn ONLY JSON: {"bullets": ["...", "..."]}'
+    )
+    qa = '\n'.join(f"- {a['q']}\n  {a['a']}" for a in answers)
+    user = (
+        f"Position: {position}\nCompany: {company}\n"
+        f"EXISTING TEXT:\n{existing or '(none)'}\n\nANSWERS FROM THE USER:\n{qa}"
+    )
+    result = _chat(system, user, temperature=0.3)
+    result['bullets'] = []
+    if result['ok']:
+        obj = _parse_json_object(result['content'])
+        bullets = obj.get('bullets') if obj else None
+        if isinstance(bullets, list):
+            result['bullets'] = [str(b).strip() for b in bullets if str(b).strip()]
+        else:
+            result.update(ok=False, error='Could not understand the AI response. Please try again.')
+    return result
+
+
+def write_summary_from_facts(facts: str, answers: list[dict], language: str = 'en') -> dict:
+    """Professional summary built only from the resume facts and the user's answers. Returns result with 'text'."""
+    system = (
+        "You write the professional summary of a resume: 3-4 sentences, no first person.\n"
+        "RULES: use ONLY the facts in FACTS and the user's answers. Never invent years of experience, numbers, "
+        "employers, skills or achievements. If something is missing, leave it out. "
+        + _language_instruction(language, json_mode=True)
+        + '\nReturn ONLY JSON: {"summary": "..."}'
+    )
+    qa = '\n'.join(f"- {a['q']}\n  {a['a']}" for a in answers)
+    result = _chat(system, f"FACTS:\n{facts}\n\nANSWERS FROM THE USER:\n{qa}", temperature=0.3)
+    result['text'] = ''
+    if result['ok']:
+        obj = _parse_json_object(result['content'])
+        text = str((obj or {}).get('summary') or '').strip()
+        if text:
+            result['text'] = text
+        else:
+            result.update(ok=False, error='Could not understand the AI response. Please try again.')
     return result
 
 

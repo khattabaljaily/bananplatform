@@ -20,7 +20,7 @@
 .rv-chip.excluded{opacity:.4;text-decoration:line-through}
 .rv-chip button{border:0;background:transparent;color:var(--text-muted);padding:0 .35rem}
 .rv-section-title{color:var(--text);font-weight:700}
-.rv-sticky{position:sticky;bottom:44px;background:var(--bg,var(--surface));border-top:1px solid var(--border);padding:.8rem 0;z-index:5} /* 44px = fixed page footer */
+.rv-sticky{position:sticky;bottom:0;background:var(--bg,var(--surface));border-top:1px solid var(--border);padding:.8rem 0 calc(.8rem + 46px);z-index:5} /* bottom padding sits behind the fixed page footer */
 </style>
 {% endblock %}
 

@@ -16,7 +16,7 @@
 .co-existing{border-inline-start:3px solid var(--border);padding-inline-start:.8rem;color:var(--text-muted);font-size:.9rem;white-space:pre-wrap}
 .co-badge{font-size:.72rem;border-radius:999px;padding:.1rem .6rem;background:rgba(217,119,6,.15);color:#d97706}
 .co-done{opacity:.55}
-.co-sticky{position:sticky;bottom:44px;background:var(--bg,var(--surface));border-top:1px solid var(--border);padding:.8rem 0;z-index:5}
+.co-sticky{position:sticky;bottom:0;background:var(--bg,var(--surface));border-top:1px solid var(--border);padding:.8rem 0 calc(.8rem + 46px);z-index:5} /* bottom padding sits behind the fixed page footer */
 </style>
 {% endblock %}
 

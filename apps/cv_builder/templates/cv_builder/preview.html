@@ -620,9 +620,9 @@
       <div class="dp-top">
         <div class="dp-title"><i class="fas fa-wand-magic-sparkles me-1"></i>{% trans "Design" %}</div>
         <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="btn btn-sm btn-outline-light" data-dp-action="shuffle"><i class="fas fa-shuffle me-1"></i>{% trans "Shuffle design" %}</button>
-          <button type="button" class="btn btn-sm btn-outline-light" data-dp-action="ai"><i class="fas fa-robot me-1"></i>{% trans "AI pick" %} <small class="opacity-75">(3 {% trans "pts" %})</small></button>
-          <button type="button" class="btn btn-sm btn-outline-light" data-dp-action="fit"><i class="fas fa-compress me-1"></i>{% trans "Fit to one page" %}</button>
+          <button type="button" class="btn btn-sm dp-btn" data-dp-action="shuffle"><i class="fas fa-shuffle me-1"></i>{% trans "Shuffle design" %}</button>
+          <button type="button" class="btn btn-sm dp-btn" data-dp-action="ai"><i class="fas fa-robot me-1"></i>{% trans "AI pick" %} <small class="opacity-75">(3 {% trans "pts" %})</small></button>
+          <button type="button" class="btn btn-sm dp-btn" data-dp-action="fit"><i class="fas fa-compress me-1"></i>{% trans "Fit to one page" %}</button>
         </div>
       </div>
       <div class="dp-sw-row" role="radiogroup" aria-label="{% trans 'Color' %}">
@@ -662,6 +662,8 @@
 .dp-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
 .dp-top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.7rem}
 .dp-title{font-weight:700;color:var(--text)}
+.dp-btn{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.dp-btn:hover,.dp-btn:focus{border-color:var(--primary);color:var(--primary)}
 .dp-sw-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.7rem}
 .dp-sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;outline:1px solid var(--border);cursor:pointer;padding:0}
 .dp-sw.on{border-color:var(--surface);outline:2px solid var(--primary)}

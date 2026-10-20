@@ -268,3 +268,31 @@ class StaticResolutionTests(TestCase):
     def test_path_traversal_out_of_static_root_is_refused(self):
         from .views.export import _local_resource
         self.assertIsNone(_local_resource('http://example.com/static/../../../etc/passwd'))
+
+
+class FetcherTests(TestCase):
+    def test_fetcher_serves_bundled_fonts_from_disk(self):
+        from django.templatetags.static import static
+        from .views.export import _make_url_fetcher
+        fetcher = _make_url_fetcher()
+        url = 'http://localhost' + static('fonts/amiri/Amiri-Regular.ttf')
+        if hasattr(fetcher, 'fetch'):                     # WeasyPrint >= 68
+            resp = fetcher.fetch(url)
+            data = resp.read()
+        else:                                             # old function API returns a dict
+            data = fetcher(url)['content']
+        self.assertGreater(len(data), 100000)
+
+    def test_pdf_actually_embeds_the_chosen_font(self):
+        from weasyprint import HTML
+        from django.templatetags.static import static
+        from .views.export import _make_url_fetcher
+        html = ('<style>@font-face{font-family:Probe;src:url("%s")} body{font-family:Probe}</style><p>Hello</p>'
+                % static('fonts/tajawal/Tajawal-Bold.ttf'))
+        pdf = HTML(string=html, base_url='http://localhost/', url_fetcher=_make_url_fetcher()).write_pdf()
+        import io
+        from pypdf import PdfReader
+        fonts = PdfReader(io.BytesIO(pdf)).pages[0]['/Resources']['/Font']
+        names = [str(fonts[k].get_object()['/BaseFont']) for k in fonts]
+        self.assertTrue(any('+Probe' in n for n in names), names)   # the bundled font, not a system fallback
+        self.assertFalse(any('DejaVu' in n for n in names), names)

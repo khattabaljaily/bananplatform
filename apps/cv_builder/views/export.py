@@ -153,23 +153,27 @@ def _local_resource(url):
 
 
 def _make_url_fetcher():
-    """WeasyPrint url_fetcher serving local static/media files; works with old and new WeasyPrint APIs."""
-    try:  # WeasyPrint < 68: function fetchers returning dicts
+    """
+    WeasyPrint url_fetcher serving local static/media files from disk (no HTTP round-trip).
+    Prefers the URLFetcher class API (WeasyPrint >= 68; the old function API is still importable in 68.x
+    but silently fails to load fonts there) and falls back to the function API for older versions.
+    """
+    try:
+        from weasyprint.urls import URLFetcher, URLFetcherResponse
+    except ImportError:  # WeasyPrint < 68
         from weasyprint.urls import default_url_fetcher
 
         def fetcher(url):
             return _local_resource(url) or default_url_fetcher(url)
         return fetcher
-    except ImportError:  # WeasyPrint >= 68: URLFetcher subclasses
-        from weasyprint.urls import URLFetcher, URLFetcherResponse
 
-        class LocalFirstFetcher(URLFetcher):
-            def fetch(self, url, headers=None):
-                res = _local_resource(url)
-                if res:
-                    return URLFetcherResponse(url, body=res['content'], headers={'Content-Type': res['mime_type']})
-                return super().fetch(url, headers)
-        return LocalFirstFetcher()
+    class LocalFirstFetcher(URLFetcher):
+        def fetch(self, url, headers=None):
+            res = _local_resource(url)
+            if res:
+                return URLFetcherResponse(url, body=res['content'], headers={'Content-Type': res['mime_type']})
+            return super().fetch(url, headers)
+    return LocalFirstFetcher()
 
 
 @login_required

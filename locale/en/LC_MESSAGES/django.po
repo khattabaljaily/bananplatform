@@ -5044,3 +5044,7 @@ msgstr ""
 #: apps/translator/views.py:33
 msgid "Source and target languages must be different."
 msgstr ""
+
+#: apps/core/templates/core/base.html:197
+msgid "Enjaz Information Technology"
+msgstr ""

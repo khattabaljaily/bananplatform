@@ -5487,3 +5487,7 @@ msgstr "يجب أن تكون لغة المصدر والهدف مختلفتين."
 
 #~ msgid "Completed"
 #~ msgstr "مكتمل"
+
+#: apps/core/templates/core/base.html:197
+msgid "Enjaz Information Technology"
+msgstr "إنجاز لتقنية المعلومات"

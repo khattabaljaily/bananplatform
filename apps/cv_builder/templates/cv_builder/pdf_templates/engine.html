@@ -1,0 +1,185 @@
+{% load static %}<!DOCTYPE html>
+{% comment %}
+  Smart design engine: ONE parametric layout. `design` (from apps/cv_builder/design.py) picks palette,
+  font, layout, header, heading and skills style, photo shape and density – all whitelisted, all
+  professional. Colours/fonts are written inline (no CSS variables) for maximum WeasyPrint compatibility.
+{% endcomment %}
+{% with c=design.colors ar=resume.language|default:'en' %}
+<html lang="{% if resume.language == 'ar' %}ar{% else %}en{% endif %}" dir="{% if resume.language == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=794">
+<title>{{ personal.full_name|default:resume.title }} – Resume</title>
+<style>
+  @page { size: A4; margin: 10mm 11mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  @font-face { font-family: 'Amiri'; font-weight: 400; src: url('{% static "fonts/amiri/Amiri-Regular.ttf" %}') format('truetype'); }
+  @font-face { font-family: 'Amiri'; font-weight: 700; src: url('{% static "fonts/amiri/Amiri-Bold.ttf" %}') format('truetype'); }
+  @font-face { font-family: 'Tajawal'; font-weight: 400; src: url('{% static "fonts/tajawal/Tajawal-Regular.ttf" %}') format('truetype'); }
+  @font-face { font-family: 'Tajawal'; font-weight: 500; src: url('{% static "fonts/tajawal/Tajawal-Medium.ttf" %}') format('truetype'); }
+  @font-face { font-family: 'Tajawal'; font-weight: 700; src: url('{% static "fonts/tajawal/Tajawal-Bold.ttf" %}') format('truetype'); }
+  @font-face { font-family: 'Tajawal'; font-weight: 800; src: url('{% static "fonts/tajawal/Tajawal-ExtraBold.ttf" %}') format('truetype'); }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.eng, body.eng * { font-family: '{{ design.font_family }}', 'Cairo', 'Noto Sans Arabic', sans-serif !important; }
+  body.eng { color: {{ c.text }}; background: #fff; font-size: 10pt; line-height: 1.5; text-align: left; }
+  html[dir="rtl"] body.eng { direction: rtl; text-align: right; }
+  html[dir="rtl"] body.eng, html[dir="rtl"] body.eng * { line-height: 1.7; }
+
+  /* ── density ── */
+  {% if design.font == 'serif' %}{# Amiri has a small x-height: set it ~6% larger #}
+  body.d-airy    { font-size: 11.2pt; }
+  body.d-normal  { font-size: 10.6pt; }
+  body.d-compact { font-size: 10pt;   }
+  body.d-tight   { font-size: 9.4pt;  }
+  {% else %}
+  body.d-airy    { font-size: 10.6pt; }
+  body.d-normal  { font-size: 10pt;   }
+  body.d-compact { font-size: 9.4pt;  }
+  body.d-tight   { font-size: 8.8pt;  }
+  {% endif %}
+  .item { margin-bottom: 10px; }
+  .sec  { margin-top: 16px; }
+  body.d-airy .item { margin-bottom: 13px; }   body.d-airy .sec { margin-top: 21px; }
+  body.d-compact .item { margin-bottom: 7px; } body.d-compact .sec { margin-top: 12px; }
+  body.d-tight .item { margin-bottom: 5px; }   body.d-tight .sec { margin-top: 9px; }
+  body.d-compact .hdr, body.d-tight .hdr { padding-top: 14px; padding-bottom: 14px; }
+
+  /* ── header ── */
+  .hdr { margin-bottom: 4px; }
+  .hdr-row { display: table; width: 100%; }
+  .hdr-photo, .hdr-text { display: table-cell; vertical-align: middle; }
+  .hdr-photo { width: 92px; }
+  .photo { width: 78px; height: 78px; object-fit: cover; display: block; }
+  .ph-circle .photo { border-radius: 50%; }
+  .ph-rounded .photo { border-radius: 14px; }
+  .name { font-size: 25pt; font-weight: 800; line-height: 1.15; }
+  .headline { font-size: 11.5pt; font-weight: 600; margin-top: 3px; }
+  .contact { margin-top: 9px; font-size: 9pt; }
+  .ci { display: inline-block; margin: 0 0 2px 0; }
+  .sep { display: inline-block; padding: 0 7px; opacity: .55; }
+
+  .h-band  .hdr { background: {{ c.primary }}; color: #fff; padding: 22px 26px; border-radius: 10px; }
+  .h-band  .headline { color: {{ c.soft }}; }
+  .h-plain .hdr { padding: 4px 0 12px 0; border-bottom: 3px solid {{ c.accent }}; }
+  .h-plain .name { color: {{ c.primary }}; }
+  .h-plain .headline { color: {{ c.muted }}; }
+  .h-centered .hdr { text-align: center; padding: 4px 0 12px 0; border-bottom: 1px solid {{ c.soft }}; }
+  .h-centered .hdr-photo { display: block; width: auto; margin: 0 auto 8px auto; }
+  .h-centered .photo { margin: 0 auto; }
+  .h-centered .hdr-row, .h-centered .hdr-text { display: block; }
+  .h-centered .name { color: {{ c.primary }}; }
+  .h-centered .headline { color: {{ c.muted }}; }
+  .h-boxed .hdr { border: 1.5px solid {{ c.primary }}; background: {{ c.tint }}; border-radius: 10px; padding: 18px 22px; }
+  .h-boxed .name { color: {{ c.primary }}; }
+  .h-boxed .headline { color: {{ c.muted }}; }
+
+  /* ── layout ── */
+  .cols { display: table; width: 100%; table-layout: fixed; margin-top: 8px; }
+  .col-main, .col-side { display: table-cell; vertical-align: top; }
+  .col-main { width: 64%; padding: 0 18px 0 0; }
+  .col-side { width: 36%; background: {{ c.tint }}; padding: 6px 16px 14px 16px; border-radius: 10px; }
+  html[dir="rtl"] .col-main { padding: 0 0 0 18px; }
+  .l-sidebar-start .col-main { padding: 0 0 0 18px; }
+  html[dir="rtl"] .l-sidebar-start .col-main { padding: 0 18px 0 0; }
+  .l-single .col-main { width: 100%; padding: 0; display: block; }
+  .l-single .cols { display: block; }
+
+  /* ── section headings ── */
+  .sh { font-size: 11pt; font-weight: 700; color: {{ c.primary }}; margin: 0 0 7px 0; break-after: avoid; page-break-after: avoid; }
+  .hd-underline .sh { border-bottom: 1.5px solid {{ c.primary }}; padding-bottom: 2px; }
+  .hd-caps .sh { text-transform: uppercase; letter-spacing: 1.4px; font-size: 9.2pt; border-bottom: 1px solid {{ c.soft }}; padding-bottom: 3px; }
+  /* letter-spacing would detach the joined Arabic letters, so Arabic keeps normal spacing */
+  html[dir="rtl"] .hd-caps .sh { text-transform: none; letter-spacing: 0; font-size: 10.5pt; }
+  .hd-pill .sh { display: inline-block; background: {{ c.primary }}; color: #fff; padding: 2px 13px 3px; line-height: 1.3 !important; border-radius: 999px; font-size: 9.4pt; margin-bottom: 8px; }
+  .hd-bar .sh { padding: 0 9px; border-left: 4px solid {{ c.accent }}; }
+  html[dir="rtl"] .hd-bar .sh { border-left: 0; border-right: 4px solid {{ c.accent }}; }
+
+  /* ── items ── */
+  .item { break-inside: avoid; page-break-inside: avoid; }
+  .row { display: table; width: 100%; }
+  .row .t { display: table-cell; font-weight: 700; color: {{ c.text }}; }
+  .row .dt { display: table-cell; white-space: nowrap; text-align: right; font-size: 8.6pt; color: {{ c.muted }}; padding-left: 10px; vertical-align: top; }
+  html[dir="rtl"] .row .dt { text-align: left; padding-left: 0; padding-right: 10px; }
+  .sub { color: {{ c.primary }}; font-weight: 600; font-size: .95em; }
+  .meta { color: {{ c.muted }}; font-size: .92em; }
+  .desc { margin-top: 3px; color: {{ c.text }}; }
+  .summary { color: {{ c.text }}; }
+  .col-side .item { margin-bottom: 6px; }
+
+  /* ── skills ── */
+  .chip { display: inline-block; background: {{ c.tint }}; border: 1px solid {{ c.soft }}; border-radius: 999px; padding: 1px 9px; margin: 0 3px 5px 3px; font-size: .92em; }
+  .col-side .chip { background: #fff; }
+  .sk-row { display: table; width: 100%; margin-bottom: 5px; }
+  .sk-n { display: table-cell; }
+  .sk-d { display: table-cell; text-align: right; white-space: nowrap; }
+  html[dir="rtl"] .sk-d { text-align: left; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: {{ c.soft }}; margin: 0 1px; }
+  .dot.on { background: {{ c.accent }}; }
+  .bar-track { height: 5px; background: {{ c.soft }}; border-radius: 3px; margin: 2px 0 7px 0; }
+  .bar-fill { height: 5px; background: {{ c.accent }}; border-radius: 3px; }
+  .plain-list { color: {{ c.text }}; }
+</style>
+</head>
+<body class="eng d-{{ design.density }} h-{{ design.header }} hd-{{ design.headings }} l-{{ design.layout }} ph-{{ design.photo }}">
+
+<div class="hdr">
+  <div class="hdr-row">
+    {% if personal and personal.photo and design.photo != 'none' %}
+    <div class="hdr-photo"><img class="photo" src="{{ personal_photo_src|default:personal.photo.url }}" alt=""></div>
+    {% endif %}
+    <div class="hdr-text">
+      <div class="name">{% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}</div>
+      {% if personal and personal.headline %}<div class="headline">{{ personal.headline }}</div>
+      {% elif resume.target_job_title %}<div class="headline">{{ resume.target_job_title }}</div>{% endif %}
+      <div class="contact">
+        {% if personal.email %}<span class="ci"><bdi dir="ltr">{{ personal.email }}</bdi></span>{% endif %}
+        {% if personal.phone %}{% if personal.email %}<span class="sep">•</span>{% endif %}<span class="ci"><bdi dir="ltr">{{ personal.phone }}</bdi></span>{% endif %}
+        {% if personal.location %}{% if personal.email or personal.phone %}<span class="sep">•</span>{% endif %}<span class="ci">{{ personal.location }}</span>{% endif %}
+        {% if personal.website %}<span class="sep">•</span><span class="ci"><bdi dir="ltr">{{ personal.website }}</bdi></span>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if design.layout == 'single' %}
+<div class="cols l-single"><div class="col-main">
+  {% include 'cv_builder/pdf_templates/engine/_summary.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_experience.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_education.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_projects.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_skills.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_languages.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_certifications.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_links.html' %}
+</div></div>
+{% elif design.layout == 'sidebar-start' %}
+<div class="cols"><div class="col-side">
+  {% include 'cv_builder/pdf_templates/engine/_skills.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_languages.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_certifications.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_links.html' %}
+</div><div class="col-main">
+  {% include 'cv_builder/pdf_templates/engine/_summary.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_experience.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_education.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_projects.html' %}
+</div></div>
+{% else %}
+<div class="cols"><div class="col-main">
+  {% include 'cv_builder/pdf_templates/engine/_summary.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_experience.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_education.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_projects.html' %}
+</div><div class="col-side">
+  {% include 'cv_builder/pdf_templates/engine/_skills.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_languages.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_certifications.html' %}
+  {% include 'cv_builder/pdf_templates/engine/_links.html' %}
+</div></div>
+{% endif %}
+
+{% include 'cv_builder/pdf_templates/_branding.html' %}
+</body>
+</html>
+{% endwith %}

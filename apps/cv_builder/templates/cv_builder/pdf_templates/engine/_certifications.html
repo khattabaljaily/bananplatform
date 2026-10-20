@@ -1,0 +1,4 @@
+{% if certifications %}
+<div class="sec"><div class="sh">{% if resume.language == 'ar' %}الدورات والشهادات{% else %}Certifications{% endif %}</div>
+{% for c in certifications %}<div class="item"><div style="font-weight:700">{{ c.name }}</div><div class="meta">{{ c.issuer }} · {{ c.issue_date|date:"M Y" }}</div></div>{% endfor %}</div>
+{% endif %}

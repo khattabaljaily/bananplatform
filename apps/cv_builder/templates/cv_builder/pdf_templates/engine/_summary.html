@@ -1,0 +1,4 @@
+{% if personal and personal.summary %}
+<div class="sec" style="margin-top:6px"><div class="sh">{% if resume.language == 'ar' %}نبذة مهنية{% else %}Profile{% endif %}</div>
+<div class="summary">{{ personal.summary|linebreaksbr }}</div></div>
+{% endif %}

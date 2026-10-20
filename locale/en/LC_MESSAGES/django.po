@@ -5390,3 +5390,132 @@ msgstr ""
 
 msgid "We could not write this from your answers without adding details you did not give. Please add more specifics (numbers, names, tools) and try again."
 msgstr ""
+
+msgid "Live preview"
+msgstr ""
+
+msgid "Templates & download"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Updating…"
+msgstr ""
+
+msgid "Up to date"
+msgstr ""
+
+msgid "Complete the required fields to preview"
+msgstr ""
+
+msgid "Design"
+msgstr ""
+
+msgid "Shuffle design"
+msgstr ""
+
+msgid "AI pick"
+msgstr ""
+
+msgid "Fit to one page"
+msgstr ""
+
+msgid "Layout"
+msgstr ""
+
+msgid "Sidebar (start)"
+msgstr ""
+
+msgid "Sidebar (end)"
+msgstr ""
+
+msgid "Single column"
+msgstr ""
+
+msgid "Header"
+msgstr ""
+
+msgid "Colored band"
+msgstr ""
+
+msgid "Plain"
+msgstr ""
+
+msgid "Centered"
+msgstr ""
+
+msgid "Boxed"
+msgstr ""
+
+msgid "Headings"
+msgstr ""
+
+msgid "Underline"
+msgstr ""
+
+msgid "Small caps"
+msgstr ""
+
+msgid "Pill"
+msgstr ""
+
+msgid "Side bar"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Dots"
+msgstr ""
+
+msgid "Bars"
+msgstr ""
+
+msgid "Plain list"
+msgstr ""
+
+msgid "Font"
+msgstr ""
+
+msgid "Geometric"
+msgstr ""
+
+msgid "Classic serif"
+msgstr ""
+
+msgid "Spacing"
+msgstr ""
+
+msgid "Airy"
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Compact"
+msgstr ""
+
+msgid "Tight"
+msgstr ""
+
+msgid "Fitted to one page."
+msgstr ""
+
+msgid "Your resume is too long for one page even with tight spacing. Shorten some descriptions."
+msgstr ""
+
+msgid "See my resume"
+msgstr ""
+
+msgid "Could not understand the AI response. Please try again."
+msgstr ""
+
+msgid "Smart Design"
+msgstr ""
+
+msgid "A design generated for your profession: colors, fonts and layout adapt to you. Reshuffle anytime."
+msgstr ""
+
+msgid "AI design pick"
+msgstr ""

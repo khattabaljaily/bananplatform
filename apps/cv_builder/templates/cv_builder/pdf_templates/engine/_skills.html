@@ -1,0 +1,8 @@
+{% if skills %}
+<div class="sec"><div class="sh">{% if resume.language == 'ar' %}المهارات{% else %}Skills{% endif %}</div>
+{% if design.skills == 'chips' %}<div>{% for s in skills %}<span class="chip">{{ s.name }}</span>{% endfor %}</div>
+{% elif design.skills == 'plain' %}<div class="plain-list">{% for s in skills %}{{ s.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
+{% elif design.skills == 'dots' %}{% for s in skills %}<div class="sk-row"><div class="sk-n">{{ s.name }}</div><div class="sk-d">{% for i in "12345" %}<span class="dot{% if forloop.counter <= s.level %} on{% endif %}"></span>{% endfor %}</div></div>{% endfor %}
+{% else %}{% for s in skills %}<div>{{ s.name }}</div><div class="bar-track"><div class="bar-fill" style="width:{% widthratio s.level 5 100 %}%"></div></div>{% endfor %}{% endif %}
+</div>
+{% endif %}

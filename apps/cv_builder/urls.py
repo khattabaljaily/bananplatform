@@ -47,6 +47,11 @@ urlpatterns = [
 
     # ── Preview & Export ───────────────────────────────────────
     path('<int:pk>/preview/', views.preview_resume, name='preview_resume'),
+    path('<int:pk>/preview/live/', views.preview_live, name='preview_live'),
+    path('<int:pk>/design/', views.design_update, name='design_update'),
+    path('<int:pk>/design/shuffle/', views.design_shuffle, name='design_shuffle'),
+    path('<int:pk>/design/ai/', views.design_ai, name='design_ai'),
+    path('<int:pk>/design/fit/', views.design_fit, name='design_fit'),
     path('<int:pk>/preview/template/<int:template_id>/', views.preview_resume, name='preview_resume_with_template'),
     path('<int:pk>/preview/template/<int:template_id>/document/', views.preview_resume_document, name='preview_resume_document'),
     path('<int:pk>/pdf/', views.export_pdf, name='export_pdf'),

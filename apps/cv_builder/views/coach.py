@@ -73,7 +73,7 @@ def coach(request, pk):
         'coach': _payload(resume),
         'draft_url': reverse('cv_builder:coach_draft', args=[pk]),
         'apply_url': reverse('cv_builder:coach_apply', args=[pk]),
-        'next_url': reverse('cv_builder:choose_template', args=[pk]),
+        'next_url': reverse('cv_builder:preview_resume', args=[pk]),
         'personal_url': reverse('cv_builder:edit_personal', args=[pk]),
     })
 

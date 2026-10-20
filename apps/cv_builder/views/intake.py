@@ -166,7 +166,7 @@ def intake_create(request, batch):
         return JsonResponse({'ok': False, 'error': _('Please complete the highlighted fields.'), 'errors': errors}, status=422)
     resume = intake_apply.build_resume(request.user, data, body.get('language', 'en'))
     has_gaps = any(g['type'] != 'contact' for g in analyze_gaps(resume))
-    next_view = 'cv_builder:coach' if has_gaps else 'cv_builder:choose_template'
+    next_view = 'cv_builder:coach' if has_gaps else 'cv_builder:preview_resume'
     return JsonResponse({
         'ok': True, 'message': _('Your resume is ready.'),
         'data': {'url': reverse(next_view, args=[resume.pk])},

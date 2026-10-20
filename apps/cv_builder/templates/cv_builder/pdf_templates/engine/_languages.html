@@ -1,0 +1,5 @@
+{% if languages %}
+<div class="sec"><div class="sh">{% if resume.language == 'ar' %}اللغات{% else %}Languages{% endif %}</div>
+{% for l in languages %}<div class="item"><span style="font-weight:700">{{ l.name }}</span> <span class="meta">·
+{% if l.level == 'basic' %}{% if resume.language == 'ar' %}مبتدئ{% else %}Basic{% endif %}{% elif l.level == 'conversational' %}{% if resume.language == 'ar' %}محادثة{% else %}Conversational{% endif %}{% elif l.level == 'professional' %}{% if resume.language == 'ar' %}محترف{% else %}Professional{% endif %}{% else %}{% if resume.language == 'ar' %}لغة أم{% else %}Native{% endif %}{% endif %}</span></div>{% endfor %}</div>
+{% endif %}

@@ -4,6 +4,7 @@ import logging
 import mimetypes
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
+from .. import design as resume_design
 from ..models import PersonalInfo, Resume, ResumeTemplate
 
 
@@ -66,6 +67,14 @@ _SITE_QR_B64 = _build_site_qr_b64()
 
 
 DEFAULT_TEMPLATE_DEFINITIONS = [
+    {
+        'name': 'Smart Design',
+        'slug': 'smart',
+        'description': 'A design generated for your profession: colors, fonts and layout adapt to you. Reshuffle anytime.',
+        'template_file': 'engine.html',
+        'is_active': True,
+        'order': 0,
+    },
     {
         'name': 'Modern',
         'slug': 'modern',
@@ -149,10 +158,12 @@ def _active_resume_templates():
 
 
 def _resume_render_context(resume, selected_template=None):
+    personal = PersonalInfo.objects.filter(resume=resume).first()
     return {
         'resume': resume,
         'template': selected_template or resume.template,
-        'personal': PersonalInfo.objects.filter(resume=resume).first(),
+        'design': resume_design.resolve(resume, personal),
+        'personal': personal,
         'experiences': resume.experiences.all(),
         'educations': resume.educations.all(),
         'skills': resume.skills.all(),

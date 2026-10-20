@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load i18n %}
+{% load i18n cv_builder_tags %}
 
 {% block content %}
 <div class="container-fluid py-4">
@@ -174,7 +174,10 @@
 
     <!-- ── Main content ───────────────────────── -->
     <div class="col-lg-10 col-md-9 col-12 editor-main-col">
-      {% block editor_content %}{% endblock %}
+      <div class="row g-3">
+        <div class="col-12 col-xxl-7 editor-form-col">{% block editor_content %}{% endblock %}</div>
+        <div class="col-xxl-5 d-none d-xxl-block"><div id="lp-slot-wide" class="lp-sticky"></div></div>
+      </div>
     </div>
 
   </div>
@@ -644,6 +647,83 @@ textarea.cv-input { resize: vertical; min-height: 90px; line-height: 1.5; }
       });
     }
   });
+}());
+</script>
+
+<!-- ── Live preview (wide screens: right column; narrow: full-screen overlay) ── -->
+<div id="lp-holder">{% live_preview resume section %}</div>
+<button type="button" id="lp-fab" class="btn btn-primary shadow lp-fab d-xxl-none" style="display:none">
+  <i class="fas fa-eye me-1"></i>{% trans "Preview" %}
+</button>
+<div id="lp-overlay" class="lp-overlay d-none"><div id="lp-slot-narrow" class="lp-narrow"></div></div>
+
+<style>
+.lp-pane{background:var(--card,var(--surface));border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.lp-sticky{position:sticky;top:80px}
+.lp-head{display:flex;justify-content:space-between;align-items:center;padding:.55rem .8rem;border-bottom:1px solid var(--border);color:var(--text);font-size:.9rem;font-weight:600}
+.lp-state{font-weight:400;font-size:.75rem;color:var(--text-muted);margin-inline-start:.5rem}
+.lp-wrap{background:#e9ebf0;padding:12px;overflow:hidden}
+.lp-frame{border:0;background:#fff;transform-origin:top left;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+[dir=rtl] .lp-frame{transform-origin:top right}
+.lp-fab{position:fixed;inset-inline-end:1rem;bottom:56px;z-index:1030;border-radius:999px}
+.lp-overlay{position:fixed;inset:0;z-index:1055;background:rgba(0,0,0,.55);padding:.8rem;overflow:auto}
+.lp-narrow{max-width:760px;margin:0 auto}
+</style>
+
+<script>
+(function(){
+  const pane = document.getElementById('live-pane');
+  if (!pane) return;
+  const BASE_W = 794, A4_H = 1123;
+  const wide = window.matchMedia('(min-width: 1400px)');
+  const frame = document.getElementById('lp-frame'), wrap = document.getElementById('lp-wrap');
+  const state = document.getElementById('lp-state');
+  const fab = document.getElementById('lp-fab'), overlay = document.getElementById('lp-overlay');
+  const slotWide = document.getElementById('lp-slot-wide'), slotNarrow = document.getElementById('lp-slot-narrow');
+  const L = {updating: "{% filter escapejs %}{% trans 'Updating…' %}{% endfilter %}", ok: "{% filter escapejs %}{% trans 'Up to date' %}{% endfilter %}", incomplete: "{% filter escapejs %}{% trans 'Complete the required fields to preview' %}{% endfilter %}"};
+
+  function fit() {
+    const padding = 24;
+    const scale = Math.max(0.2, (wrap.clientWidth - padding) / BASE_W);
+    frame.style.width = BASE_W + 'px'; frame.style.height = A4_H + 'px';
+    frame.style.transform = 'scale(' + scale + ')';
+    wrap.style.height = Math.round(A4_H * scale) + padding + 'px';
+  }
+  function place() {
+    if (wide.matches) { slotWide.appendChild(pane); overlay.classList.add('d-none'); fab.style.display = 'none'; }
+    else { fab.style.display = ''; if (!overlay.classList.contains('d-none')) slotNarrow.appendChild(pane); else document.getElementById('lp-holder').appendChild(pane); }
+    fit();
+  }
+  fab.addEventListener('click', () => { slotNarrow.appendChild(pane); overlay.classList.remove('d-none'); fit(); });
+  document.getElementById('lp-close').addEventListener('click', () => { overlay.classList.add('d-none'); document.getElementById('lp-holder').appendChild(pane); });
+  overlay.addEventListener('click', e => { if (e.target === overlay) document.getElementById('lp-close').click(); });
+  frame.addEventListener('load', fit);
+  window.addEventListener('resize', place);
+  wide.addEventListener('change', place);
+  place();
+
+  // live updates while typing
+  const main = document.querySelector('.editor-form-col');
+  let timer = null, seq = 0;
+  async function refresh(form) {
+    const fd = new FormData(form);
+    for (const [k, v] of Array.from(fd.entries())) if (v instanceof File) fd.delete(k);   // never upload files for a preview
+    fd.set('section', pane.dataset.section);
+    const mine = ++seq;
+    state.textContent = L.updating;
+    try {
+      const r = await fetch(pane.dataset.liveUrl, {method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest'}, body: fd});
+      if (mine !== seq) return;                    // a newer keystroke superseded this one
+      if (r.status === 200) { frame.srcdoc = await r.text(); state.textContent = L.ok; }
+      else state.textContent = r.status === 422 ? L.incomplete : '';
+    } catch (e) { if (mine === seq) state.textContent = ''; }
+  }
+  function schedule(e) {
+    const form = e.target.closest && e.target.closest('form');
+    if (!form || form.method.toLowerCase() !== 'post' || /delete/.test(form.getAttribute('action') || '')) return;
+    clearTimeout(timer); timer = setTimeout(() => refresh(form), 650);
+  }
+  if (main) { main.addEventListener('input', schedule); main.addEventListener('change', schedule); }
 }());
 </script>
 {% endblock %}

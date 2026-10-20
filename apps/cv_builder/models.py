@@ -29,6 +29,7 @@ class ResumeTemplate(models.Model):
     @property
     def translated_name(self):
         slug_map = {
+            'smart': _('Smart Design'),
             'modern': _('Modern'),
             'executive': _('Executive'),
             'classic': _('Classic'),
@@ -41,6 +42,7 @@ class ResumeTemplate(models.Model):
     @property
     def translated_description(self):
         desc_map = {
+            'smart': _('A design generated for your profession: colors, fonts and layout adapt to you. Reshuffle anytime.'),
             'modern': _('A clean, modern resume with a purple accent color. ATS-friendly layout.'),
             'executive': _('A polished executive resume with a structured side panel and ATS-friendly layout.'),
             'classic': _('Traditional layout with photo, narrow section-label column on the left, and progress-bar skills.'),
@@ -83,6 +85,7 @@ class Resume(models.Model):
         blank=True,
         help_text='Custom section display order for the editor (list of slugs)'
     )
+    design           = models.JSONField(default=dict, blank=True, help_text='Smart design overrides (see apps/cv_builder/design.py)')
     is_public        = models.BooleanField(default=False)
     slug             = models.SlugField(unique=True, blank=True)
     created_at       = models.DateTimeField(auto_now_add=True)

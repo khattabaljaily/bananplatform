@@ -24,10 +24,14 @@ from .helpers import (
 def preview_resume(request, pk, template_id=None):
     resume = _owned_resume(request, pk)
 
-    # /cv/<pk>/preview/ with no template → pick one first.
+    # /cv/<pk>/preview/ with no template → use the resume's own, else the smart design (generated for the person).
     if template_id is None:
-        messages.info(request, _('Choose a template to preview your resume.'))
-        return redirect('cv_builder:choose_template', pk=pk)
+        from .live import preview_template_for
+        template = preview_template_for(resume)
+        if not template:
+            messages.info(request, _('Choose a template to preview your resume.'))
+            return redirect('cv_builder:choose_template', pk=pk)
+        return redirect('cv_builder:preview_resume_with_template', pk=pk, template_id=template.pk)
 
     selected_template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
 
@@ -48,6 +52,18 @@ def preview_resume(request, pk, template_id=None):
         'preview_document_url': preview_document_url,
         'export_pdf_url': export_pdf_url,
     })
+    if selected_template.template_file == 'engine.html':
+        from .. import design as D
+        context['design_panel'] = {
+            'current': {k: context['design'][k] for k in D.OPTIONS},
+            'palettes': [(name, p['primary'], p['accent']) for name, p in D.PALETTES.items()],
+            'urls': {
+                'update': reverse('cv_builder:design_update', args=[pk]),
+                'shuffle': reverse('cv_builder:design_shuffle', args=[pk]),
+                'ai': reverse('cv_builder:design_ai', args=[pk]),
+                'fit': reverse('cv_builder:design_fit', args=[pk]),
+            },
+        }
     return render(request, 'cv_builder/preview.html', context)
 
 
@@ -148,8 +164,12 @@ def _make_url_fetcher():
 def export_pdf(request, pk, template_id=None):
     resume = _owned_resume(request, pk)
     if template_id is None:
-        messages.info(request, _('Please choose a template before download.'))
-        return redirect('cv_builder:choose_template', pk=pk)
+        from .live import preview_template_for
+        template = preview_template_for(resume)
+        if not template:
+            messages.info(request, _('Please choose a template before download.'))
+            return redirect('cv_builder:choose_template', pk=pk)
+        return redirect('cv_builder:export_pdf_with_template', pk=pk, template_id=template.pk)
     selected_template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
 
     tpl = 'cv_builder/pdf_templates/modern.html'

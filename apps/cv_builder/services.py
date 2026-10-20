@@ -453,6 +453,23 @@ def write_summary_from_facts(facts: str, answers: list[dict], language: str = 'e
 
 
 # ─────────────────────────────────────────────────────
+#  Design director: choose a look from the whitelisted options
+# ─────────────────────────────────────────────────────
+def pick_design(job: str, headline: str, years, language: str, options: dict) -> dict:
+    """Ask the model to pick one value per design option. Returns result with 'raw' (JSON text)."""
+    system = (
+        "You are the art director for professional resumes. Choose a visual design that suits the person's "
+        "profession and seniority: conservative for law/finance/academia, modern for tech, expressive for creative "
+        "fields. Pick EXACTLY one value per key, only from the allowed values.\n"
+        f"Allowed values: {json.dumps(options)}\n"
+        'Return ONLY JSON like {"palette": "...", "font": "...", "layout": "...", "header": "...", '
+        '"headings": "...", "skills": "...", "photo": "..."}.'
+    )
+    user = f"Job title: {job or 'unknown'}\nHeadline: {headline or ''}\nYears of experience: {years if years is not None else 'unknown'}\nResume language: {language}"
+    return _chat(system, user, temperature=0.8, timeout=30)
+
+
+# ─────────────────────────────────────────────────────
 #  9. Generate Cover Letter
 # ─────────────────────────────────────────────────────
 def generate_cover_letter(name: str, position: str, company: str,

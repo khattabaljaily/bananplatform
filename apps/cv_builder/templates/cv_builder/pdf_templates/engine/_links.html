@@ -1,0 +1,4 @@
+{% if social_links %}
+<div class="sec"><div class="sh">{% if resume.language == 'ar' %}الروابط{% else %}Links{% endif %}</div>
+{% for link in social_links %}<div class="item meta"><bdi dir="ltr">{{ link.get_platform_display }}: {{ link.url }}</bdi></div>{% endfor %}</div>
+{% endif %}

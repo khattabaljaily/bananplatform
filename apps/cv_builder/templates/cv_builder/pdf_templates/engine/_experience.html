@@ -1,0 +1,11 @@
+{% if experiences %}
+<div class="sec"><div class="sh">{% if resume.language == 'ar' %}الخبرة العملية{% else %}Work Experience{% endif %}</div>
+{% for exp in experiences %}
+  <div class="item">
+    <div class="row"><div class="t">{{ exp.position }}</div>
+      <div class="dt">{{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}{% if resume.language == 'ar' %}حتى الآن{% else %}Present{% endif %}{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% endif %}</div></div>
+    <div class="sub">{{ exp.company }}{% if exp.location %} <span class="meta">· {{ exp.location }}</span>{% endif %}</div>
+    {% if exp.description %}<div class="desc">{{ exp.description|linebreaksbr }}</div>{% endif %}
+  </div>
+{% endfor %}</div>
+{% endif %}

@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load i18n %}
+{% load i18n cv_builder_tags %}
 {% block title %}Preview – {{ resume.title }}{% endblock %}
 {% block content %}
 <style>
@@ -614,6 +614,39 @@
       </div>
     </div>
 
+    {% if design_panel %}
+    <!-- ── Smart design controls ─────────────────────────────── -->
+    <div class="dp-card mb-3" id="design-panel">
+      <div class="dp-top">
+        <div class="dp-title"><i class="fas fa-wand-magic-sparkles me-1"></i>{% trans "Design" %}</div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-outline-light" data-dp-action="shuffle"><i class="fas fa-shuffle me-1"></i>{% trans "Shuffle design" %}</button>
+          <button type="button" class="btn btn-sm btn-outline-light" data-dp-action="ai"><i class="fas fa-robot me-1"></i>{% trans "AI pick" %} <small class="opacity-75">(3 {% trans "pts" %})</small></button>
+          <button type="button" class="btn btn-sm btn-outline-light" data-dp-action="fit"><i class="fas fa-compress me-1"></i>{% trans "Fit to one page" %}</button>
+        </div>
+      </div>
+      <div class="dp-sw-row" role="radiogroup" aria-label="{% trans 'Color' %}">
+        {% for name, primary, accent in design_panel.palettes %}
+        <button type="button" class="dp-sw{% if design_panel.current.palette == name %} on{% endif %}" data-dp-key="palette" data-dp-value="{{ name }}" title="{{ name|capfirst }}" aria-label="{{ name|capfirst }}" style="background:linear-gradient(135deg,{{ primary }} 55%,{{ accent }} 55%)"></button>
+        {% endfor %}
+      </div>
+      <div class="dp-selects">
+        <label>{% trans "Layout" %}<select data-dp-key="layout" class="form-select form-select-sm">
+          <option value="sidebar-start">{% trans "Sidebar (start)" %}</option><option value="sidebar-end">{% trans "Sidebar (end)" %}</option><option value="single">{% trans "Single column" %}</option></select></label>
+        <label>{% trans "Header" %}<select data-dp-key="header" class="form-select form-select-sm">
+          <option value="band">{% trans "Colored band" %}</option><option value="plain">{% trans "Plain" %}</option><option value="centered">{% trans "Centered" %}</option><option value="boxed">{% trans "Boxed" %}</option></select></label>
+        <label>{% trans "Headings" %}<select data-dp-key="headings" class="form-select form-select-sm">
+          <option value="underline">{% trans "Underline" %}</option><option value="caps">{% trans "Small caps" %}</option><option value="pill">{% trans "Pill" %}</option><option value="bar">{% trans "Side bar" %}</option></select></label>
+        <label>{% trans "Skills" %}<select data-dp-key="skills" class="form-select form-select-sm">
+          <option value="chips">{% trans "Tags" %}</option><option value="dots">{% trans "Dots" %}</option><option value="bars">{% trans "Bars" %}</option><option value="plain">{% trans "Plain list" %}</option></select></label>
+        <label>{% trans "Font" %}<select data-dp-key="font" class="form-select form-select-sm">
+          <option value="sans">{% trans "Modern" %}</option><option value="geo">{% trans "Geometric" %}</option><option value="serif">{% trans "Classic serif" %}</option></select></label>
+        <label>{% trans "Spacing" %}<select data-dp-key="density" class="form-select form-select-sm">
+          <option value="airy">{% trans "Airy" %}</option><option value="normal">{% trans "Normal" %}</option><option value="compact">{% trans "Compact" %}</option><option value="tight">{% trans "Tight" %}</option></select></label>
+      </div>
+    </div>
+    {% endif %}
+
     <!-- ── CV Viewer ─────────────────────────────────────────── -->
     <div class="preview-stage mb-4">
       <div class="paper-preview-shell">
@@ -625,6 +658,59 @@
   </div><!-- /shell -->
 </div><!-- /preview-page -->
 
+<style>
+.dp-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
+.dp-top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.7rem}
+.dp-title{font-weight:700;color:var(--text)}
+.dp-sw-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.7rem}
+.dp-sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;outline:1px solid var(--border);cursor:pointer;padding:0}
+.dp-sw.on{border-color:var(--surface);outline:2px solid var(--primary)}
+.dp-selects{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
+.dp-selects label{font-size:.75rem;color:var(--text-muted)}
+</style>
+<script>
+(function(){
+  const panel = document.getElementById('design-panel');
+  if (!panel) return;
+  const URLS = {{ design_panel.urls|safe_json }};
+  const CURRENT = {{ design_panel.current|safe_json }};
+  const frame = document.getElementById('cv-document-frame');
+  const baseSrc = frame ? frame.getAttribute('src').split('?')[0] : '';
+  const L = {
+    noCredits: "{% filter escapejs %}{% trans 'Not enough points for this.' %}{% endfilter %}",
+    network: "{% filter escapejs %}{% trans 'Network error. Please try again.' %}{% endfilter %}",
+    fits: "{% filter escapejs %}{% trans 'Fitted to one page.' %}{% endfilter %}",
+    noFit: "{% filter escapejs %}{% trans 'Your resume is too long for one page even with tight spacing. Shorten some descriptions.' %}{% endfilter %}",
+  };
+  const csrf = () => document.querySelector('[name=csrfmiddlewaretoken]').value;
+  function reload() { if (frame) frame.src = baseSrc + '?t=' + Date.now(); }
+  function sync(design) {
+    panel.querySelectorAll('select[data-dp-key]').forEach(s => { if (design[s.dataset.dpKey]) s.value = design[s.dataset.dpKey]; });
+    panel.querySelectorAll('.dp-sw').forEach(b => b.classList.toggle('on', b.dataset.dpValue === design.palette));
+  }
+  async function post(url, body) {
+    const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf()}, body: JSON.stringify(body || {})});
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    return {status: r.status, data: d};
+  }
+  async function run(url, body, after) {
+    panel.style.opacity = '.6';
+    try {
+      const {status, data} = await post(url, body);
+      if (status === 402) showStatus(L.noCredits, true);
+      else if (!data.ok) showStatus(data.error || L.network, true);
+      else { sync(data.design); reload(); if (after) after(data); }
+    } catch (e) { showStatus(L.network, true); }
+    panel.style.opacity = '';
+  }
+  sync(CURRENT);
+  panel.querySelectorAll('select[data-dp-key]').forEach(s => s.addEventListener('change', () => run(URLS.update, {changes: {[s.dataset.dpKey]: s.value}})));
+  panel.querySelectorAll('.dp-sw').forEach(b => b.addEventListener('click', () => run(URLS.update, {changes: {palette: b.dataset.dpValue}})));
+  panel.querySelector('[data-dp-action=shuffle]').addEventListener('click', () => run(URLS.shuffle));
+  panel.querySelector('[data-dp-action=ai]').addEventListener('click', () => run(URLS.ai));
+  panel.querySelector('[data-dp-action=fit]').addEventListener('click', () => run(URLS.fit, {}, d => showStatus(d.fits ? L.fits : L.noFit, !d.fits)));
+})();
+</script>
 <script>
   (function(){
     const RESUME_ID = {{ resume.pk }};

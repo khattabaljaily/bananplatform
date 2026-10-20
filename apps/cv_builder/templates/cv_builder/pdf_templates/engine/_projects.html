@@ -1,0 +1,11 @@
+{% if projects %}
+<div class="sec"><div class="sh">{% if resume.language == 'ar' %}المشاريع{% else %}Projects{% endif %}</div>
+{% for p in projects %}
+  <div class="item">
+    <div class="row"><div class="t">{{ p.name }}{% if p.role %} <span class="meta">· {{ p.role }}</span>{% endif %}</div>
+      {% if p.start_date %}<div class="dt">{{ p.start_date|date:"M Y" }}{% if p.end_date %} – {{ p.end_date|date:"M Y" }}{% endif %}</div>{% endif %}</div>
+    {% if p.url %}<div class="meta"><bdi dir="ltr">{{ p.url }}</bdi></div>{% endif %}
+    {% if p.description %}<div class="desc">{{ p.description|linebreaksbr }}</div>{% endif %}
+  </div>
+{% endfor %}</div>
+{% endif %}

@@ -5833,3 +5833,132 @@ msgstr "مدرّب السيرة – الكتابة من إجاباتك"
 
 msgid "We could not write this from your answers without adding details you did not give. Please add more specifics (numbers, names, tools) and try again."
 msgstr "لم نتمكن من الكتابة من إجاباتك دون إضافة تفاصيل لم تذكرها. أضف تفاصيل أدق (أرقاماً أو أسماء أو أدوات) وحاول مرة أخرى."
+
+msgid "Live preview"
+msgstr "معاينة حية"
+
+msgid "Templates & download"
+msgstr "القوالب والتحميل"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Updating…"
+msgstr "جارٍ التحديث…"
+
+msgid "Up to date"
+msgstr "محدّثة"
+
+msgid "Complete the required fields to preview"
+msgstr "أكمل الحقول المطلوبة لعرض المعاينة"
+
+msgid "Design"
+msgstr "التصميم"
+
+msgid "Shuffle design"
+msgstr "تصميم جديد"
+
+msgid "AI pick"
+msgstr "اختيار الذكاء الاصطناعي"
+
+msgid "Fit to one page"
+msgstr "ملاءمة في صفحة واحدة"
+
+msgid "Layout"
+msgstr "التخطيط"
+
+msgid "Sidebar (start)"
+msgstr "عمود جانبي (البداية)"
+
+msgid "Sidebar (end)"
+msgstr "عمود جانبي (النهاية)"
+
+msgid "Single column"
+msgstr "عمود واحد"
+
+msgid "Header"
+msgstr "الترويسة"
+
+msgid "Colored band"
+msgstr "شريط ملوّن"
+
+msgid "Plain"
+msgstr "بسيطة"
+
+msgid "Centered"
+msgstr "متوسّطة"
+
+msgid "Boxed"
+msgstr "داخل إطار"
+
+msgid "Headings"
+msgstr "العناوين"
+
+msgid "Underline"
+msgstr "خط سفلي"
+
+msgid "Small caps"
+msgstr "حروف مميّزة"
+
+msgid "Pill"
+msgstr "كبسولة"
+
+msgid "Side bar"
+msgstr "شريط جانبي"
+
+msgid "Tags"
+msgstr "وسوم"
+
+msgid "Dots"
+msgstr "نقاط"
+
+msgid "Bars"
+msgstr "أشرطة"
+
+msgid "Plain list"
+msgstr "قائمة بسيطة"
+
+msgid "Font"
+msgstr "الخط"
+
+msgid "Geometric"
+msgstr "هندسي"
+
+msgid "Classic serif"
+msgstr "كلاسيكي بزوائد"
+
+msgid "Spacing"
+msgstr "التباعد"
+
+msgid "Airy"
+msgstr "واسع"
+
+msgid "Normal"
+msgstr "عادي"
+
+msgid "Compact"
+msgstr "مضغوط"
+
+msgid "Tight"
+msgstr "ضيّق جداً"
+
+msgid "Fitted to one page."
+msgstr "تمت الملاءمة في صفحة واحدة."
+
+msgid "Your resume is too long for one page even with tight spacing. Shorten some descriptions."
+msgstr "سيرتك أطول من صفحة واحدة حتى مع التباعد الضيّق. اختصر بعض الأوصاف."
+
+msgid "See my resume"
+msgstr "اعرض سيرتي"
+
+msgid "Could not understand the AI response. Please try again."
+msgstr "تعذّر فهم رد الذكاء الاصطناعي. حاول مرة أخرى."
+
+msgid "Smart Design"
+msgstr "التصميم الذكي"
+
+msgid "A design generated for your profession: colors, fonts and layout adapt to you. Reshuffle anytime."
+msgstr "تصميم يُولَّد لمهنتك: الألوان والخطوط والتخطيط تتكيّف معك. يمكنك تغييره في أي وقت."
+
+msgid "AI design pick"
+msgstr "اختيار تصميم بالذكاء الاصطناعي"

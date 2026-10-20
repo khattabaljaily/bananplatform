@@ -125,6 +125,93 @@ class Resume(models.Model):
 
 
 # ─────────────────────────────────────────────────────
+#  Source documents (files the user uploads to build a resume)
+# ─────────────────────────────────────────────────────
+class SourceDocument(models.Model):
+    TYPE_CV        = 'cv'
+    TYPE_ACADEMIC  = 'academic'
+    TYPE_COURSE    = 'course'
+    TYPE_PASSPORT  = 'passport'
+    TYPE_LINKEDIN  = 'linkedin'
+    TYPE_OTHER     = 'other'
+    TYPE_UNKNOWN   = 'unknown'
+    TYPE_CHOICES = [
+        (TYPE_CV,       _('Resume / CV')),
+        (TYPE_ACADEMIC, _('Academic certificate')),
+        (TYPE_COURSE,   _('Course / training certificate')),
+        (TYPE_PASSPORT, _('Passport')),
+        (TYPE_LINKEDIN, _('LinkedIn profile')),
+        (TYPE_OTHER,    _('Other')),
+        (TYPE_UNKNOWN,  _('Not classified yet')),
+    ]
+
+    STATUS_UPLOADED  = 'uploaded'
+    STATUS_EXTRACTED = 'extracted'
+    STATUS_APPLIED   = 'applied'
+    STATUS_FAILED    = 'failed'
+    STATUS_CHOICES = [
+        (STATUS_UPLOADED,  _('Uploaded')),
+        (STATUS_EXTRACTED, _('Extracted')),
+        (STATUS_APPLIED,   _('Applied to resume')),
+        (STATUS_FAILED,    _('Failed')),
+    ]
+
+    # Originals are deleted after this many days; extracted data stays with the resume.
+    RETENTION_DAYS = 30
+
+    user           = models.ForeignKey(User, on_delete=models.CASCADE, related_name='source_documents')
+    resume         = models.ForeignKey(Resume, null=True, blank=True, on_delete=models.SET_NULL, related_name='source_documents')
+    file           = models.FileField(upload_to='cv_sources/%Y/%m/', blank=True)
+    original_name  = models.CharField(max_length=255)
+    mime_type      = models.CharField(max_length=100, blank=True)
+    size           = models.PositiveIntegerField(default=0)
+    doc_type       = models.CharField(max_length=20, choices=TYPE_CHOICES, default=TYPE_UNKNOWN)
+    status         = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_UPLOADED)
+    extracted_text = models.TextField(blank=True)
+    extracted_data = models.JSONField(default=dict, blank=True)
+    error          = models.CharField(max_length=255, blank=True)
+    file_deleted_at = models.DateTimeField(null=True, blank=True)
+    created_at     = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.original_name} ({self.get_doc_type_display()})"
+
+    def purge_file(self, clear_text: bool = True):
+        """Delete the uploaded original (and optionally its raw text). Keeps extracted_data."""
+        from django.utils import timezone
+        if self.file:
+            self.file.delete(save=False)
+        if clear_text:
+            self.extracted_text = ''
+        self.file_deleted_at = timezone.now()
+        self.save(update_fields=['file', 'extracted_text', 'file_deleted_at'])
+
+
+class ProvenanceMixin(models.Model):
+    """Where a resume item came from: typed by the user, read from a document, or written by AI."""
+    ORIGIN_MANUAL   = 'manual'
+    ORIGIN_DOCUMENT = 'document'
+    ORIGIN_AI       = 'ai'
+    ORIGIN_CHOICES = [
+        (ORIGIN_MANUAL,   _('Entered manually')),
+        (ORIGIN_DOCUMENT, _('From a document')),
+        (ORIGIN_AI,       _('Written by AI')),
+    ]
+
+    origin = models.CharField(max_length=10, choices=ORIGIN_CHOICES, default=ORIGIN_MANUAL)
+    source = models.ForeignKey(
+        'cv_builder.SourceDocument', null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='+',
+    )
+
+    class Meta:
+        abstract = True
+
+
+# ─────────────────────────────────────────────────────
 #  Personal Info
 # ─────────────────────────────────────────────────────
 class PersonalInfo(models.Model):
@@ -145,7 +232,7 @@ class PersonalInfo(models.Model):
 # ─────────────────────────────────────────────────────
 #  Work Experience
 # ─────────────────────────────────────────────────────
-class WorkExperience(models.Model):
+class WorkExperience(ProvenanceMixin):
     resume      = models.ForeignKey(Resume, on_delete=models.CASCADE, related_name='experiences')
     company     = models.CharField(max_length=120)
     position    = models.CharField(max_length=120)
@@ -167,7 +254,7 @@ class WorkExperience(models.Model):
 # ─────────────────────────────────────────────────────
 #  Education
 # ─────────────────────────────────────────────────────
-class Education(models.Model):
+class Education(ProvenanceMixin):
     resume      = models.ForeignKey(Resume, on_delete=models.CASCADE, related_name='educations')
     institution = models.CharField(max_length=150)
     degree      = models.CharField(max_length=100)
@@ -189,7 +276,7 @@ class Education(models.Model):
 # ─────────────────────────────────────────────────────
 #  Skill
 # ─────────────────────────────────────────────────────
-class Skill(models.Model):
+class Skill(ProvenanceMixin):
     LEVEL_CHOICES = [
         (1, _('Beginner')),
         (2, _('Elementary')),
@@ -224,7 +311,7 @@ class Skill(models.Model):
 # ─────────────────────────────────────────────────────
 #  Certification
 # ─────────────────────────────────────────────────────
-class Certification(models.Model):
+class Certification(ProvenanceMixin):
     resume         = models.ForeignKey(Resume, on_delete=models.CASCADE, related_name='certifications')
     name           = models.CharField(max_length=150)
     issuer         = models.CharField(max_length=120)
@@ -243,7 +330,7 @@ class Certification(models.Model):
 # ─────────────────────────────────────────────────────
 #  Language
 # ─────────────────────────────────────────────────────
-class Language(models.Model):
+class Language(ProvenanceMixin):
     LEVEL_CHOICES = [
         ('basic',          _('Basic')),
         ('conversational', _('Conversational')),
@@ -266,7 +353,7 @@ class Language(models.Model):
 # ─────────────────────────────────────────────────────
 #  Project
 # ─────────────────────────────────────────────────────
-class Project(models.Model):
+class Project(ProvenanceMixin):
     resume      = models.ForeignKey(Resume, on_delete=models.CASCADE, related_name='projects')
     name        = models.CharField(max_length=120)
     role        = models.CharField(max_length=100, blank=True)

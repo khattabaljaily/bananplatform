@@ -243,3 +243,116 @@ class NewestFirstOrderingTests(TestCase):
         cur = WorkExperience.objects.create(resume=r, company='Cur', position='p', start_date='2019-01-01', is_current=True)
         ctx = _resume_render_context(r)
         self.assertEqual(list(ctx['experiences']), [cur, old])
+
+
+class UsageTrackingTests(TestCase):
+    def setUp(self):
+        from apps.credits.models import AIUsage
+        self.AIUsage = AIUsage
+        self.user = User.objects.create_user(username='uu', email='uu@example.com', password=PW)
+        self.resume = Resume.objects.create(user=self.user, title='CV')
+        ServiceCost.objects.update_or_create(service_key='headline', defaults={'service_name': 'Headline', 'base_cost': 5})
+        credits, _ = UserCredits.objects.get_or_create(user=self.user)
+        credits.balance = 20
+        credits.save()
+        self.client.force_login(self.user)
+        self.url = reverse('cv_builder:ai_generate_headline')
+
+    def _provider_response(self):
+        r = mock.Mock(status_code=200)
+        r.raise_for_status.return_value = None
+        r.json.return_value = {
+            'choices': [{'message': {'content': 'Great headline'}}],
+            'usage': {'prompt_tokens': 1000, 'completion_tokens': 500, 'total_tokens': 1500,
+                      'prompt_cache_hit_tokens': 400},
+        }
+        return r
+
+    def _post(self):
+        return self.client.post(self.url, json.dumps({'resume_id': self.resume.pk, 'job_title': 'Dev'}),
+                                content_type='application/json')
+
+    @override_settings(
+        DEEPSEEK_API_KEY='k', DEEPSEEK_MODEL='m',
+        AI_PRICING_USD_PER_M={'m': {'input': 1.0, 'cache_hit': 0.1, 'output': 2.0}},
+    )
+    def test_call_is_recorded_with_cost_and_points(self):
+        with mock.patch('apps.cv_builder.services.requests.post', return_value=self._provider_response()):
+            r = self._post()
+        self.assertTrue(r.json()['ok'])
+        row = self.AIUsage.objects.get()
+        self.assertEqual((row.user, row.service_key), (self.user, 'headline'))
+        self.assertEqual((row.prompt_tokens, row.cache_hit_tokens, row.completion_tokens), (1000, 400, 500))
+        # (600 * 1.0 + 400 * 0.1 + 500 * 2.0) / 1e6
+        from decimal import Decimal
+        self.assertEqual(row.cost_usd, Decimal('0.001640'))
+        self.assertEqual(row.points_charged, 5)
+        self.assertTrue(row.success)
+
+    @override_settings(DEEPSEEK_API_KEY='k', DEEPSEEK_MODEL='m', AI_PRICING_USD_PER_M={'m': {'input': 1, 'output': 1}})
+    def test_failed_call_is_recorded_and_not_charged(self):
+        with mock.patch('apps.cv_builder.services.requests.post',
+                        side_effect=requests.ConnectionError('down')):
+            r = self._post()
+        self.assertFalse(r.json()['ok'])
+        row = self.AIUsage.objects.get()
+        self.assertFalse(row.success)
+        self.assertEqual(row.points_charged, 0)
+        self.assertEqual(UserCredits.objects.get(user=self.user).balance, 20)
+
+    def test_unknown_model_costs_zero(self):
+        from apps.credits.usage import compute_cost
+        self.assertEqual(compute_cost('nope', 1000, 1000), 0)
+
+    def test_margin_report_runs(self):
+        from django.core.management import call_command
+        from io import StringIO
+        self.AIUsage.objects.create(service_key='headline', model='m', cost_usd='0.001', points_charged=5)
+        out = StringIO()
+        call_command('ai_margin_report', stdout=out)
+        text = out.getvalue()
+        self.assertIn('headline', text)
+        self.assertIn('TOTAL', text)
+
+
+class SourceDocumentTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='sd', email='sd@example.com', password=PW)
+
+    def test_purge_removes_file_and_text_but_keeps_data(self):
+        from django.core.files.base import ContentFile
+        from .models import SourceDocument
+        doc = SourceDocument.objects.create(
+            user=self.user, original_name='cv.pdf', extracted_text='secret text',
+            extracted_data={'name': 'A'},
+        )
+        doc.file.save('cv.pdf', ContentFile(b'%PDF-1.4'), save=True)
+        path = doc.file.path
+        import os
+        self.assertTrue(os.path.exists(path))
+        doc.purge_file()
+        doc.refresh_from_db()
+        self.assertFalse(os.path.exists(path))
+        self.assertEqual(doc.extracted_text, '')
+        self.assertEqual(doc.extracted_data, {'name': 'A'})
+        self.assertIsNotNone(doc.file_deleted_at)
+
+    def test_purge_command_only_touches_old_documents(self):
+        from datetime import timedelta
+        from django.core.management import call_command
+        from django.utils import timezone
+        from .models import SourceDocument
+        old = SourceDocument.objects.create(user=self.user, original_name='old.pdf', extracted_text='x')
+        new = SourceDocument.objects.create(user=self.user, original_name='new.pdf', extracted_text='y')
+        SourceDocument.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=45))
+        call_command('purge_source_documents', stdout=mock.MagicMock())
+        old.refresh_from_db(); new.refresh_from_db()
+        self.assertIsNotNone(old.file_deleted_at)
+        self.assertIsNone(new.file_deleted_at)
+        self.assertEqual(new.extracted_text, 'y')
+
+    def test_new_items_default_to_manual_origin(self):
+        resume = Resume.objects.create(user=self.user, title='CV')
+        exp = WorkExperience.objects.create(resume=resume, company='X', position='Y', start_date='2020-01-01')
+        self.assertEqual(exp.origin, 'manual')
+        self.assertIsNone(exp.source)

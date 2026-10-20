@@ -1,8 +1,12 @@
-import logging
 import functools
 import json
+import logging
+
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
+
+from apps.credits.usage import usage_context
+
 from .. import services
 from ..models import AILog, PersonalInfo
 from .helpers import (
@@ -30,22 +34,24 @@ def ai_endpoint(service_key: str):
                 return JsonResponse({'error': 'POST required'}, status=405)
             if (cr_err := _deduct_credits(request, service_key)):
                 return cr_err
-            try:
-                response = view(request, *args, **kwargs)
-            except Http404:
-                _refund_credits(request, service_key)
-                return JsonResponse({'ok': False, 'error': 'Not found.'}, status=404)
-            except Exception:
-                logger.exception('AI endpoint %s failed', service_key)
-                _refund_credits(request, service_key)
-                return JsonResponse({'ok': False, 'error': 'Something went wrong. Please try again.'}, status=500)
-            try:
-                ok = json.loads(response.content).get('ok', False)
-            except Exception:
-                ok = response.status_code < 400
-            if not ok:
-                _refund_credits(request, service_key)
-            return response
+            with usage_context(request.user, service_key) as usage:
+                try:
+                    response = view(request, *args, **kwargs)
+                except Http404:
+                    _refund_credits(request, service_key)
+                    return JsonResponse({'ok': False, 'error': 'Not found.'}, status=404)
+                except Exception:
+                    logger.exception('AI endpoint %s failed', service_key)
+                    _refund_credits(request, service_key)
+                    return JsonResponse({'ok': False, 'error': 'Something went wrong. Please try again.'}, status=500)
+                try:
+                    ok = json.loads(response.content).get('ok', False)
+                except Exception:
+                    ok = response.status_code < 400
+                if not ok:
+                    _refund_credits(request, service_key)
+                usage.attach_points(getattr(request, '_credits_charged', 0))
+                return response
         return wrapper
     return decorator
 

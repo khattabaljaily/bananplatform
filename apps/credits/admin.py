@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import PointsConfig, UserCredits, PointsTransaction, ServiceCost
+from .models import AIUsage, PointsConfig, UserCredits, PointsTransaction, ServiceCost
 
 
 @admin.register(PointsConfig)
@@ -32,3 +32,18 @@ class PointsTransactionAdmin(admin.ModelAdmin):
 @admin.register(ServiceCost)
 class ServiceCostAdmin(admin.ModelAdmin):
     list_display = ('service_key', 'service_name', 'base_cost')
+
+
+@admin.register(AIUsage)
+class AIUsageAdmin(admin.ModelAdmin):
+    list_display  = ('created_at', 'service_key', 'user', 'model', 'prompt_tokens', 'completion_tokens', 'cost_usd', 'points_charged', 'success')
+    list_filter   = ('service_key', 'model', 'success')
+    search_fields = ('user__username', 'user__email')
+    date_hierarchy = 'created_at'
+    raw_id_fields = ('user',)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

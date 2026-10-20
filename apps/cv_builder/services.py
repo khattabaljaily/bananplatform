@@ -9,6 +9,8 @@ import time
 import requests
 from django.conf import settings
 
+from apps.credits.usage import record_usage
+
 logger = logging.getLogger(__name__)
 
 _TIMEOUT = 30   # seconds
@@ -65,7 +67,9 @@ def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.7, timeou
             resp.raise_for_status()
             data = resp.json()
             content = data['choices'][0]['message']['content'].strip()
-            tokens  = data.get('usage', {}).get('total_tokens', 0)
+            usage   = data.get('usage', {})
+            tokens  = usage.get('total_tokens', 0)
+            record_usage(settings.DEEPSEEK_MODEL, usage, success=True)
             return {'ok': True, 'content': content, 'tokens': tokens, 'error': None}
         except requests.Timeout:
             logger.error('DeepSeek API timeout (attempt %s)', attempt + 1)
@@ -74,10 +78,13 @@ def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.7, timeou
                 continue
         except requests.HTTPError as e:
             logger.error('DeepSeek API HTTP error: %s', e)
+            record_usage(settings.DEEPSEEK_MODEL, None, success=False)
             return {'ok': False, 'content': '', 'tokens': 0, 'error': f'API error: {e.response.status_code}'}
         except Exception as e:
             logger.exception('DeepSeek unexpected error')
+            record_usage(settings.DEEPSEEK_MODEL, None, success=False)
             return {'ok': False, 'content': '', 'tokens': 0, 'error': str(e)}
+    record_usage(settings.DEEPSEEK_MODEL, None, success=False)
     return {'ok': False, 'content': '', 'tokens': 0, 'error': error}
 
 

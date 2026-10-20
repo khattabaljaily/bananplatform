@@ -187,3 +187,10 @@ LINK_TRACKER_NOTIFY_EMAIL = get_secret('LINK_TRACKER_NOTIFY_EMAIL', 'khattabalja
 DEEPSEEK_API_KEY = get_secret('DEEPSEEK_API_KEY', '')
 DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
 DEEPSEEK_MODEL   = 'deepseek-chat'
+
+# USD per 1M tokens, used only for internal cost/margin tracking (credits.AIUsage).
+# VERIFY against the DeepSeek billing page and update when their pricing changes.
+# 'cache_hit' applies to prompt tokens served from DeepSeek's context cache.
+AI_PRICING_USD_PER_M = {
+    'deepseek-chat': {'input': 0.28, 'cache_hit': 0.028, 'output': 0.42},
+}

@@ -1,0 +1,80 @@
+"""
+Central LLM usage tracking.
+
+Every provider call should be recorded with `record_usage()`. Inside a request that
+charges points, wrap the work in `usage_context(user, service_key)` so each call is
+linked to the user and the points charged can be attached at the end.
+"""
+import contextvars
+from contextlib import contextmanager
+from decimal import Decimal
+
+from django.conf import settings
+
+from .models import AIUsage
+
+_MILLION = Decimal(1_000_000)
+_current = contextvars.ContextVar('ai_usage_context', default=None)
+
+
+class UsageContext:
+    def __init__(self, user, service_key):
+        self.user = user
+        self.service_key = service_key
+        self.row_ids = []
+
+    def attach_points(self, points: int):
+        """Store the points charged on the first row of this context (others stay 0)."""
+        if self.row_ids:
+            AIUsage.objects.filter(pk=self.row_ids[0]).update(points_charged=max(points, 0))
+
+
+@contextmanager
+def usage_context(user, service_key):
+    ctx = UsageContext(user, service_key)
+    token = _current.set(ctx)
+    try:
+        yield ctx
+    finally:
+        _current.reset(token)
+
+
+def compute_cost(model: str, prompt_tokens: int, completion_tokens: int, cache_hit_tokens: int = 0) -> Decimal:
+    price = getattr(settings, 'AI_PRICING_USD_PER_M', {}).get(model)
+    if not price:
+        return Decimal(0)
+    cache_hit = min(cache_hit_tokens, prompt_tokens)
+    miss = prompt_tokens - cache_hit
+    cost = (
+        Decimal(str(price['input'])) * miss
+        + Decimal(str(price.get('cache_hit', price['input']))) * cache_hit
+        + Decimal(str(price['output'])) * completion_tokens
+    ) / _MILLION
+    return cost.quantize(Decimal('0.000001'))
+
+
+def record_usage(model: str, usage: dict | None, success: bool = True, service_key: str = '') -> AIUsage | None:
+    """Persist one LLM call. `usage` is the provider's `usage` block (may be empty on failure)."""
+    usage = usage or {}
+    prompt = int(usage.get('prompt_tokens', 0) or 0)
+    completion = int(usage.get('completion_tokens', 0) or 0)
+    cache_hit = int(usage.get('prompt_cache_hit_tokens', 0) or 0)
+    ctx = _current.get()
+    try:
+        row = AIUsage.objects.create(
+            user=ctx.user if ctx else None,
+            service_key=(ctx.service_key if ctx else service_key) or '',
+            model=model,
+            prompt_tokens=prompt,
+            cache_hit_tokens=cache_hit,
+            completion_tokens=completion,
+            cost_usd=compute_cost(model, prompt, completion, cache_hit),
+            success=success,
+        )
+    except Exception:  # tracking must never break the user-facing call
+        import logging
+        logging.getLogger(__name__).exception('Failed to record AI usage')
+        return None
+    if ctx:
+        ctx.row_ids.append(row.pk)
+    return row

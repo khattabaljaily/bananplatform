@@ -253,3 +253,18 @@ class DesignEndpointTests(TestCase):
         classic = ResumeTemplate.objects.get(slug='classic')
         html = self.client.get(reverse('cv_builder:preview_resume_with_template', args=[self.resume.pk, classic.pk])).content.decode()
         self.assertNotIn('id="design-panel"', html)
+
+
+class StaticResolutionTests(TestCase):
+    def test_hashed_static_urls_resolve_from_static_root(self):
+        from django.templatetags.static import static
+        from .views.export import _local_resource
+        url = static('fonts/tajawal/Tajawal-Regular.ttf')          # hashed under the manifest storage
+        res = _local_resource('http://example.com' + url)
+        self.assertIsNotNone(res, url)
+        self.assertEqual(res['mime_type'], 'font/truetype')
+        self.assertGreater(len(res['content']), 10000)
+
+    def test_path_traversal_out_of_static_root_is_refused(self):
+        from .views.export import _local_resource
+        self.assertIsNone(_local_resource('http://example.com/static/../../../etc/passwd'))

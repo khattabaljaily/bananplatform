@@ -1,5 +1,7 @@
 import mimetypes
 import os
+
+from django.core.exceptions import SuspiciousFileOperation
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -100,7 +102,17 @@ def _local_resource(url):
     static_url = (settings.STATIC_URL or '/static/').lstrip('/')
     if path.startswith(static_url):
         rel = path[len(static_url):]
-        found = finders.find(rel)
+        try:
+            found = finders.find(rel)
+        except SuspiciousFileOperation:      # '..' escape attempt
+            return None
+        if not found and getattr(settings, 'STATIC_ROOT', None):
+            # Production URLs carry a collectstatic hash (Font.abc123.ttf) that source-dir finders do not know,
+            # so look in the collected files directly (no HTTP round-trip to ourselves).
+            root = os.path.normpath(str(settings.STATIC_ROOT))
+            candidate = os.path.normpath(os.path.join(root, rel))
+            if candidate.startswith(root + os.sep) and os.path.isfile(candidate):
+                found = candidate
         if found:
             with open(found, 'rb') as f:
                 data = f.read()

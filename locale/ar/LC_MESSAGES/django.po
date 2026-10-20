@@ -2665,7 +2665,7 @@ msgstr "إذا لم تطلب ذلك، يمكنك تجاهل هذا البريد 
 
 #: apps/core/templates/emails/base_email.html:42
 msgid "Developed by"
-msgstr "طوّره"
+msgstr "تم التطوير بواسطة"
 
 #: apps/core/views.py:77
 msgid "Archived"

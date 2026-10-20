@@ -1,5 +1,6 @@
 import uuid
 from django.db import models
+from django.db.models import F
 from django.contrib.auth import get_user_model
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
@@ -110,12 +111,15 @@ class Resume(models.Model):
 
     @property
     def completion_pct(self):
-        """Rough completion percentage for dashboard progress bar."""
+        """Completion percentage for dashboard progress bar."""
+        info = PersonalInfo.objects.filter(resume=self).first()
         checks = [
-            bool(hasattr(self, 'personal_info') and self.personal_info),
+            bool(info and info.full_name and (info.email or info.phone)),
+            bool(info and info.summary),
             self.experiences.exists(),
             self.educations.exists(),
             self.skills.exists(),
+            self.languages.exists(),
         ]
         return int(sum(checks) / len(checks) * 100)
 
@@ -153,7 +157,8 @@ class WorkExperience(models.Model):
     order       = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        ordering = ['order', '-start_date']
+        # Newest first: current job on top, then latest end date, then latest start date.
+        ordering = ['-is_current', F('end_date').desc(nulls_first=True), '-start_date', '-pk']
 
     def __str__(self):
         return f"{self.position} @ {self.company}"
@@ -174,7 +179,8 @@ class Education(models.Model):
     order       = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        ordering = ['order', '-start_date']
+        # Newest first: ongoing study on top, then latest end date, then latest start date.
+        ordering = [F('end_date').desc(nulls_first=True), '-start_date', '-pk']
 
     def __str__(self):
         return f"{self.degree} – {self.institution}"
@@ -228,7 +234,7 @@ class Certification(models.Model):
     order          = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        ordering = ['order', '-issue_date']
+        ordering = ['-issue_date', '-pk']
 
     def __str__(self):
         return f"{self.name} – {self.issuer}"
@@ -271,7 +277,8 @@ class Project(models.Model):
     order       = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
-        ordering = ['order', '-start_date']
+        # Newest first: ongoing projects on top, then latest end date, then latest start date.
+        ordering = [F('end_date').desc(nulls_first=True), F('start_date').desc(nulls_last=True), '-pk']
 
     def __str__(self):
         return self.name

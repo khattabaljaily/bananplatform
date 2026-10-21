@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .models import PointsConfig, UserCredits, PointsTransaction, ServiceCost
-from .utils import get_or_create_credits
+from .utils import format_usd, get_or_create_credits, usd_to_points
 
 User = get_user_model()
 
@@ -70,7 +70,7 @@ def admin_add_points(request):
         body        = json.loads(request.body)
         user_ids    = body.get('user_ids', [])   # list of PKs or 'all'
         username    = body.get('username', '').strip()
-        amount      = int(body.get('amount', 0))
+        amount      = usd_to_points(body['amount_usd']) if 'amount_usd' in body else int(body.get('amount', 0))
         description = body.get('description', '') or _('Admin top-up')
         action      = PointsTransaction.ACTION_ADMIN_GRANT if amount >= 0 else PointsTransaction.ACTION_REFUND
 
@@ -194,7 +194,7 @@ def admin_update_config(request):
         body              = json.loads(request.body)
         config            = PointsConfig.get()
         ppd = int(body.get('points_per_dollar', config.points_per_dollar))
-        nug = int(body.get('new_user_gift',    config.new_user_gift))
+        nug = usd_to_points(body['new_user_gift_usd']) if 'new_user_gift_usd' in body else int(body.get('new_user_gift', config.new_user_gift))
         if ppd != 1000 or nug < 0:
             raise ValueError('Points per dollar is fixed at 1000 (1 point = $0.001); prices and floors rely on it.')
         config.points_per_dollar = ppd
@@ -212,19 +212,19 @@ def admin_update_service_cost(request):
     try:
         body     = json.loads(request.body)
         svc_key  = body.get('service_key', '').strip()
-        new_cost = int(body.get('cost', 5))
+        new_cost = usd_to_points(body['cost_usd']) if 'cost_usd' in body else int(body.get('cost', 5))
         if new_cost < 0:
             raise ValueError('Cost must be ≥ 0')
         obj = ServiceCost.objects.filter(service_key=svc_key).first()
         if not obj:
-            return JsonResponse({'ok': False, 'error': gettext('Unknown service key')}, status=404)
+            return JsonResponse({'ok': False, 'error': _('Unknown service key')}, status=404)
         floor = obj.floor_cost
         if floor is not None and new_cost < floor:
-            return JsonResponse({'ok': False, 'error': f'Below the guaranteed minimum price ({floor} pts): '
-                                 'it would not cover the worst-case cost + fees + margin.'}, status=400)
+            return JsonResponse({'ok': False, 'error': _('Below the guaranteed minimum price (%(floor)s): it would not cover the worst-case cost + fees + margin.')
+                                 % {'floor': format_usd(floor)}}, status=400)
         obj.base_cost = new_cost
         obj.save(update_fields=['base_cost'])
-        return JsonResponse({'ok': True, 'cost': new_cost})
+        return JsonResponse({'ok': True, 'cost': new_cost, 'cost_display': format_usd(new_cost)})
     except Exception as e:
         return JsonResponse({'ok': False, 'error': str(e)}, status=400)
 

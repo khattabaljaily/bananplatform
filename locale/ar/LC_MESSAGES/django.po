@@ -6262,3 +6262,93 @@ msgstr "تم نسخ الرابط."
 
 msgid "Copy failed."
 msgstr "فشل النسخ."
+
+msgid "Contact us"
+msgstr "اتصل بنا"
+
+msgid "Questions, suggestions or a problem? Write to us and we will get back to you."
+msgstr "أسئلة أو اقتراحات أو مشكلة؟ راسلنا وسنرد عليك."
+
+msgid "WhatsApp"
+msgstr "واتساب"
+
+msgid "Chat on WhatsApp"
+msgstr "تحدث عبر واتساب"
+
+msgid "Send an email"
+msgstr "أرسل بريداً إلكترونياً"
+
+msgid "Balance & Credits Management"
+msgstr "إدارة الأرصدة والاعتمادات"
+
+msgid "Manage user balances, service prices, and pricing configuration."
+msgstr "إدارة أرصدة المستخدمين وأسعار الخدمات وإعدادات التسعير."
+
+msgid "US Dollar"
+msgstr "الدولار الأمريكي"
+
+msgid "Add Balance (Bulk)"
+msgstr "إضافة رصيد (جماعي)"
+
+msgid "Add Balance"
+msgstr "إضافة رصيد"
+
+msgid "AI Service Prices (USD)"
+msgstr "أسعار خدمات الذكاء الاصطناعي (بالدولار)"
+
+msgid "Minimum"
+msgstr "الحد الأدنى"
+
+msgid "Price ($)"
+msgstr "السعر ($)"
+
+msgid "New User Welcome Balance ($)"
+msgstr "رصيد الترحيب للمستخدم الجديد ($)"
+
+msgid "Balance given automatically to new registrations. Set 0 to disable."
+msgstr "رصيد يُمنح تلقائياً للتسجيلات الجديدة. اجعله 0 للتعطيل."
+
+msgid "Amount"
+msgstr "المبلغ"
+
+msgid "Amount ($)"
+msgstr "المبلغ ($)"
+
+msgid "Balances in Circulation"
+msgstr "الأرصدة المتداولة"
+
+msgid "Manage user accounts and top up balances."
+msgstr "إدارة حسابات المستخدمين وشحن أرصدتهم."
+
+msgid "Users & Balances"
+msgstr "المستخدمون والأرصدة"
+
+msgid "Top Up Balance"
+msgstr "شحن الرصيد"
+
+msgid "Amount to add ($)"
+msgstr "المبلغ المراد إضافته ($)"
+
+msgid "e.g. 5 or -1 to deduct"
+msgstr "مثال: 5 أو -1 للخصم"
+
+msgid "Use a negative number to deduct."
+msgstr "استخدم رقماً سالباً للخصم."
+
+msgid "applied."
+msgstr "تم التطبيق."
+
+msgid "applied to"
+msgstr "تم التطبيق على"
+
+msgid "Total Balances"
+msgstr "إجمالي الأرصدة"
+
+msgid "Below the guaranteed minimum price (%(floor)s): it would not cover the worst-case cost + fees + margin."
+msgstr "أقل من الحد الأدنى المضمون (%(floor)s): لن يغطي أسوأ تكلفة + الرسوم + الهامش."
+
+msgid "Prices & Settings"
+msgstr "الأسعار والإعدادات"
+
+msgid "Manage Users & Balances"
+msgstr "إدارة المستخدمين والأرصدة"

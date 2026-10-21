@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load i18n %}
+{% load i18n credits_tags %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}{% trans "Credits Management" %}{% endblock %}
 {% block footer %}{% endblock %}
@@ -10,28 +10,7 @@
     <div class="row g-3 g-lg-4">
 
       {# ── Sidebar ────────────────────────────────────────────────────────── #}
-      <div class="col-lg-3 col-xl-2">
-        <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
-          <div class="card-body">
-            <div class="mb-4">
-              <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Control" %}</div>
-              <h1 class="h5 fw-bold mb-1" style="color:var(--text)">{% trans "Admin Home" %}</h1>
-            </div>
-            <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Apps" %}</div>
-            <div class="d-grid gap-2">
-              <a href="{% url 'core:admin_dashboard' %}" class="btn btn-outline-secondary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
-                <span class="icon-label"><i class="fas fa-chart-line"></i>{% trans "Overview" %}</span>
-              </a>
-              <a href="{% url 'core:admin_cv_builder' %}" class="btn btn-outline-secondary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
-                <span class="icon-label"><i class="fas fa-file-lines"></i>{% trans "CV Builder" %}</span>
-              </a>
-              <a href="{% url 'credits:admin_credits' %}" class="btn btn-primary text-{% if LANGUAGE_BIDI %}end{% else %}start{% endif %}">
-                <span class="icon-label"><i class="fas fa-coins"></i>{% trans "Credits" %}</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+      {% include 'core/_admin_sidebar.html' %}
 
       {# ── Main ──────────────────────────────────────────────────────────── #}
       <div class="col-lg-9 col-xl-10">
@@ -40,8 +19,8 @@
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
           <div>
             <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Credits System" %}</div>
-            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "Points & Credits Management" %}</h2>
-            <p class="mb-0" style="color:var(--text-muted)">{% trans "Manage user points, service costs, and pricing configuration." %}</p>
+            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "Balance & Credits Management" %}</h2>
+            <p class="mb-0" style="color:var(--text-muted)">{% trans "Manage user balances, service prices, and pricing configuration." %}</p>
           </div>
         </div>
 
@@ -50,10 +29,8 @@
           <div class="col-sm-4">
             <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
               <div class="card-body text-center">
-                <div class="small mb-1" style="color:var(--text-muted)">{% trans "Exchange Rate" %}</div>
-                <div class="fw-bold" style="font-size:1.4rem;color:var(--primary)">
-                  <span id="ppdDisplay">{{ config.points_per_dollar }}</span> {% trans "pts / $1" %}
-                </div>
+                <div class="small mb-1" style="color:var(--text-muted)">{% trans "Currency" %}</div>
+                <div class="fw-bold" style="font-size:1.4rem;color:var(--primary)">{% trans "US Dollar" %} (USD)</div>
               </div>
             </div>
           </div>
@@ -62,7 +39,7 @@
               <div class="card-body text-center">
                 <div class="small mb-1" style="color:var(--text-muted)">{% trans "New User Gift" %}</div>
                 <div class="fw-bold" style="font-size:1.4rem;color:var(--success, #22c55e)">
-                  <span id="nugDisplay">{{ config.new_user_gift }}</span> {% trans "pts" %}
+                  <span id="nugDisplay">{{ config.new_user_gift|usd }}</span>
                 </div>
               </div>
             </div>
@@ -100,7 +77,7 @@
                 </form>
                 <div class="d-flex gap-2 flex-wrap">
                   <button class="btn btn-sm btn-primary" onclick="openBulkModal()">
-                    <i class="fas fa-coins me-1"></i>{% trans "Add Points (Bulk)" %}
+                    <i class="fas fa-coins me-1"></i>{% trans "Add Balance (Bulk)" %}
                   </button>
                   <button class="btn btn-sm btn-outline-secondary" onclick="openFreeModal()">
                     <i class="fas fa-clock me-1"></i>{% trans "Free Period (Bulk)" %}
@@ -128,8 +105,8 @@
                         <div class="small" style="color:var(--text-muted)">{{ item.user.email }}</div>
                       </td>
                       <td class="text-center">
-                        <span class="badge {% if item.credits.balance <= 0 %}bg-danger{% elif item.credits.balance < 20 %}bg-warning text-dark{% else %}bg-success{% endif %}" id="bal-{{ item.user.pk }}">
-                          {{ item.credits.balance }}
+                        <span class="badge {% if item.credits.balance <= 0 %}bg-danger{% elif item.credits.balance < 100 %}bg-warning text-dark{% else %}bg-success{% endif %}" id="bal-{{ item.user.pk }}">
+                          {{ item.credits.balance|usd }}
                         </span>
                       </td>
                       <td class="text-center">
@@ -147,7 +124,7 @@
                       </td>
                       <td>
                         <button class="btn btn-xs btn-outline-primary single-add" data-uid="{{ item.user.pk }}" data-uname="{{ item.user.username }}" style="font-size:.75rem;padding:2px 8px">
-                          <i class="fas fa-plus"></i> {% trans "Points" %}
+                          <i class="fas fa-plus"></i> {% trans "Balance" %}
                         </button>
                         <button class="btn btn-xs btn-outline-warning single-free" data-uid="{{ item.user.pk }}" data-uname="{{ item.user.username }}" style="font-size:.75rem;padding:2px 8px">
                           <i class="fas fa-clock"></i>
@@ -192,7 +169,7 @@
           <div class="tab-pane fade" id="tab-costs">
             <div class="card" style="border:1px solid var(--border);background:var(--card)">
               <div class="card-header py-2">
-                <span class="fw-semibold" style="color:var(--text)">{% trans "AI Service Costs (Points)" %}</span>
+                <span class="fw-semibold" style="color:var(--text)">{% trans "AI Service Prices (USD)" %}</span>
               </div>
               <div class="table-responsive">
                 <table class="table table-hover mb-0 small" style="color:var(--text)">
@@ -200,7 +177,8 @@
                     <tr>
                       <th>{% trans "Service" %}</th>
                       <th>{% trans "Key" %}</th>
-                      <th class="text-center" style="width:150px">{% trans "Cost (pts)" %}</th>
+                      <th class="text-center">{% trans "Minimum" %}</th>
+                      <th class="text-center" style="width:170px">{% trans "Price ($)" %}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -208,9 +186,11 @@
                     <tr>
                       <td class="fw-semibold">{{ sc.service_name }}</td>
                       <td style="font-family:monospace;color:var(--text-muted)">{{ sc.service_key }}</td>
+                      <td class="text-center" style="color:var(--text-muted)">{% if sc.floor_cost %}{{ sc.floor_cost|usd }}{% else %}&mdash;{% endif %}</td>
                       <td class="text-center">
-                        <div class="input-group input-group-sm" style="max-width:130px;margin:auto">
-                          <input type="number" class="form-control cost-input" min="0" value="{{ sc.base_cost }}"
+                        <div class="input-group input-group-sm" style="max-width:150px;margin:auto">
+                          <span class="input-group-text" style="background:var(--surface2);border-color:var(--border)">$</span>
+                          <input type="number" class="form-control cost-input" min="0" step="0.01" value="{{ sc.base_cost|usd_plain }}"
                                  data-skey="{{ sc.service_key }}" style="background:var(--surface2);border-color:var(--border);color:var(--text)">
                           <button class="btn btn-outline-primary save-cost" data-skey="{{ sc.service_key }}" type="button">{% trans "Save" %}</button>
                         </div>
@@ -230,16 +210,10 @@
                 <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Pricing Configuration" %}</h5>
                 <div class="row g-3">
                   <div class="col-md-5">
-                    <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Points per Dollar ($1 = X points)" %}</label>
-                    <input id="cfgPPD" type="number" min="1" class="form-control" value="{{ config.points_per_dollar }}"
+                    <label class="form-label fw-semibold" style="color:var(--text)">{% trans "New User Welcome Balance ($)" %}</label>
+                    <input id="cfgGift" type="number" min="0" step="0.01" class="form-control" value="{{ config.new_user_gift|usd_plain }}"
                            style="background:var(--surface2);border-color:var(--border);color:var(--text)">
-                    <div class="form-text" style="color:var(--text-muted)">{% trans "e.g. 100 means $1 = 100 points" %}</div>
-                  </div>
-                  <div class="col-md-5">
-                    <label class="form-label fw-semibold" style="color:var(--text)">{% trans "New User Welcome Gift (points)" %}</label>
-                    <input id="cfgGift" type="number" min="0" class="form-control" value="{{ config.new_user_gift }}"
-                           style="background:var(--surface2);border-color:var(--border);color:var(--text)">
-                    <div class="form-text" style="color:var(--text-muted)">{% trans "Points given automatically to new registrations. Set 0 to disable." %}</div>
+                    <div class="form-text" style="color:var(--text-muted)">{% trans "Balance given automatically to new registrations. Set 0 to disable." %}</div>
                   </div>
                   <div class="col-md-2 d-flex align-items-end">
                     <button id="saveConfig" class="btn btn-primary w-100">{% trans "Save" %}</button>
@@ -257,7 +231,7 @@
                   <thead style="background:var(--surface2)">
                     <tr>
                       <th>{% trans "User" %}</th>
-                      <th class="text-center">{% trans "Points" %}</th>
+                      <th class="text-center">{% trans "Amount" %}</th>
                       <th>{% trans "Action" %}</th>
                       <th>{% trans "Service" %}</th>
                       <th>{% trans "Description" %}</th>
@@ -269,7 +243,7 @@
                     <tr>
                       <td>{{ txn.user.username }}</td>
                       <td class="text-center fw-bold {% if txn.delta >= 0 %}text-success{% else %}text-danger{% endif %}">
-                        {% if txn.delta >= 0 %}+{% endif %}{{ txn.delta }}
+                        {{ txn.delta|usd_signed }}
                       </td>
                       <td>{{ txn.get_action_display }}</td>
                       <td style="font-family:monospace;font-size:.8rem;color:var(--text-muted)">{{ txn.service_key|default:"—" }}</td>
@@ -294,7 +268,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
       <div class="modal-header" style="border-bottom:1px solid var(--border)">
-        <h5 class="modal-title fw-bold" style="color:var(--text)"><i class="fas fa-coins me-2" style="color:var(--primary)"></i><span id="addModalTitle">{% trans "Add Points" %}</span></h5>
+        <h5 class="modal-title fw-bold" style="color:var(--text)"><i class="fas fa-coins me-2" style="color:var(--primary)"></i><span id="addModalTitle">{% trans "Add Balance" %}</span></h5>
         <button type="button" class="btn-close m-0" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
@@ -304,8 +278,8 @@
           <p id="addTargetDesc" class="mb-0 p-2 rounded" style="background:var(--surface2);color:var(--text-muted);font-size:.87rem"></p>
         </div>
         <div class="mb-3">
-          <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Points" %} <small class="text-muted">{% trans "(negative to remove)" %}</small></label>
-          <input type="number" id="addAmount" class="form-control" value="50" style="background:var(--surface2);border-color:var(--border);color:var(--text)">
+          <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Amount ($)" %} <small class="text-muted">{% trans "(negative to remove)" %}</small></label>
+          <input type="number" id="addAmount" class="form-control" value="1" step="0.01" style="background:var(--surface2);border-color:var(--border);color:var(--text)">
         </div>
         <div class="mb-0">
           <label class="form-label fw-semibold" style="color:var(--text)">{% trans "Note / Description" %}</label>
@@ -392,7 +366,7 @@
     const desc = checked.length ? `{% trans "Selected" %}: ${checked.length} {% trans "user(s)" %}` : '{% trans "All users" %}';
     document.getElementById('addTargetIds').value = JSON.stringify(ids);
     document.getElementById('addTargetDesc').textContent = desc;
-    document.getElementById('addModalTitle').textContent = '{% trans "Add Points (Bulk)" %}';
+    document.getElementById('addModalTitle').textContent = '{% trans "Add Balance (Bulk)" %}';
     (_addModal = _addModal || new bootstrap.Modal(document.getElementById('addPointsModal'))).show();
   }
   window.openBulkModal = openBulkModal;
@@ -402,16 +376,16 @@
       const uid = btn.dataset.uid, uname = btn.dataset.uname;
       document.getElementById('addTargetIds').value = JSON.stringify([uid]);
       document.getElementById('addTargetDesc').textContent = uname;
-      document.getElementById('addModalTitle').textContent = '{% trans "Add Points" %}: ' + uname;
+      document.getElementById('addModalTitle').textContent = '{% trans "Add Balance" %}: ' + uname;
       (_addModal = _addModal || new bootstrap.Modal(document.getElementById('addPointsModal'))).show();
     });
   });
 
   document.getElementById('addConfirmBtn').addEventListener('click', async () => {
     const ids  = JSON.parse(document.getElementById('addTargetIds').value);
-    const amt  = parseInt(document.getElementById('addAmount').value);
+    const amt  = document.getElementById('addAmount').value;
     const desc = document.getElementById('addDesc').value || '{% trans "Admin top-up" %}';
-    const r = await post("{% url 'credits:admin_add_points' %}", {user_ids: ids, amount: amt, description: desc});
+    const r = await post("{% url 'credits:admin_add_points' %}", {user_ids: ids, amount_usd: amt, description: desc});
     if (r.ok) {
       toast(`{% trans "Done! Updated" %} ${r.count} {% trans "user(s)." %}`);
       bootstrap.Modal.getInstance(document.getElementById('addPointsModal')).hide();
@@ -455,21 +429,19 @@
   document.querySelectorAll('.save-cost').forEach(btn => {
     btn.addEventListener('click', async () => {
       const skey = btn.dataset.skey;
-      const cost = parseInt(document.querySelector(`.cost-input[data-skey="${skey}"]`).value);
-      const r = await post("{% url 'credits:admin_update_service_cost' %}", {service_key: skey, cost});
-      if (r.ok) toast(`{% trans "Saved" %}: ${skey} = ${r.cost} {% trans "pts" %}`);
+      const cost = document.querySelector(`.cost-input[data-skey="${skey}"]`).value;
+      const r = await post("{% url 'credits:admin_update_service_cost' %}", {service_key: skey, cost_usd: cost});
+      if (r.ok) toast(`{% trans "Saved" %}: ${skey} = ${r.cost_display}`);
       else toast(r.error, false);
     });
   });
 
   // ── Global config save ────────────────────────────────────────────────────
   document.getElementById('saveConfig').addEventListener('click', async () => {
-    const ppd  = parseInt(document.getElementById('cfgPPD').value);
-    const gift = parseInt(document.getElementById('cfgGift').value);
-    const r = await post("{% url 'credits:admin_update_config' %}", {points_per_dollar: ppd, new_user_gift: gift});
+    const gift = document.getElementById('cfgGift').value;
+    const r = await post("{% url 'credits:admin_update_config' %}", {new_user_gift_usd: gift});
     if (r.ok) {
-      document.getElementById('ppdDisplay').textContent = ppd;
-      document.getElementById('nugDisplay').textContent = gift;
+      document.getElementById('nugDisplay').textContent = window.fmtUsd(Math.round(parseFloat(gift) * 1000));
       toast('{% trans "Configuration saved." %}');
     } else { toast(r.error, false); }
   });

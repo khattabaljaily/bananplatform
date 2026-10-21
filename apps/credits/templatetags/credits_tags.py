@@ -29,3 +29,11 @@ def usd_signed(points):
     points = int(points or 0)
     sign = '+' if points >= 0 else '−'
     return _ltr(f'{sign}{format_usd(abs(points))}')
+
+
+@register.filter
+def usd_plain(points):
+    """Points → plain decimal dollars for form inputs: 200 → 0.2, 1500 → 1.5, 15 → 0.015"""
+    from decimal import Decimal
+    text = f'{Decimal(int(points or 0)) / 1000:.3f}'.rstrip('0')
+    return text + '0' if text.endswith('.') else text

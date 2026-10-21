@@ -2,6 +2,7 @@ import json
 from collections import defaultdict
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -329,7 +330,7 @@ def _build_admin_dashboard_context():
 
 	quick_controls = [
 		{'title': _('Manage CV Records'), 'icon': 'fa-file-lines', 'url': _safe_reverse_with_kwargs('core:admin_apps_center_records', app_key='cv_builder')},
-		{'title': _('Manage Users & Points'), 'icon': 'fa-users-gear', 'url': _safe_reverse('credits:admin_credits')},
+		{'title': _('Manage Users & Balances'), 'icon': 'fa-users-gear', 'url': _safe_reverse('credits:admin_credits')},
 		{'title': _('Open Django Admin'), 'icon': 'fa-screwdriver-wrench', 'url': _safe_reverse('admin:index')},
 	]
 
@@ -434,6 +435,14 @@ def home(request):
 
 def about(request):
 	return render(request, 'core/about.html')
+
+
+def contact(request):
+	"""Public contact page: Enjaz's email and WhatsApp."""
+	return render(request, 'core/contact.html', {
+		'contact_email': settings.CONTACT_EMAIL,
+		'contact_whatsapp': settings.CONTACT_WHATSAPP,
+	})
 
 
 @login_required

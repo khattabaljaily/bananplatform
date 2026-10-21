@@ -13,7 +13,7 @@
       {% elif request.resolver_match.url_name == 'admin_insights_center' %}
         <span class="icon-label"><i class="fas fa-chart-pie"></i>{% trans "Insights" %}</span>
       {% elif request.resolver_match.url_name == 'admin_users_points' %}
-        <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Points" %}</span>
+        <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Balances" %}</span>
       {% else %}
         <span class="icon-label"><i class="fas fa-bars-staggered"></i>{% trans "Admin Menu" %}</span>
       {% endif %}
@@ -51,7 +51,10 @@
         <div class="small text-uppercase fw-bold mt-4 mb-2" style="letter-spacing:.1em;color:var(--text-muted)">{% trans "Operations" %}</div>
         <div class="d-grid gap-2">
           <a href="{% url 'core:admin_users_points' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_users_points' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-            <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Points" %}</span>
+            <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Balances" %}</span>
+          </a>
+          <a href="{% url 'credits:admin_credits' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_credits' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <span class="icon-label"><i class="fas fa-tags"></i>{% trans "Prices & Settings" %}</span>
           </a>
           <a href="{% url 'admin:index' %}" class="btn btn-sm text-start btn-outline-secondary">
             <span class="icon-label"><i class="fas fa-screwdriver-wrench"></i>{% trans "Django Admin" %}</span>

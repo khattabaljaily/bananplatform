@@ -7,6 +7,7 @@ app_name = 'core'
 urlpatterns = [
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
+    path('contact/', views.contact, name='contact'),
     path('dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('dashboard/apps/', views.admin_apps_center, name='admin_apps_center'),
     path('dashboard/apps/<str:app_key>/', views.admin_apps_center_records, name='admin_apps_center_records'),

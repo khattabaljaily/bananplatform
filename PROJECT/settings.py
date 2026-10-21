@@ -180,6 +180,10 @@ EMAIL_USE_SSL       = str(_email_cfg.get('EMAIL_USE_SSL', 'True')).lower() == 't
 EMAIL_USE_TLS       = False
 DEFAULT_FROM_EMAIL  = f'ENJAZPLATFORM <{EMAIL_HOST_USER}>'
 
+# Public contact details of Enjaz (contact page, footer link)
+CONTACT_EMAIL    = 'info@enjaztechnology.com'
+CONTACT_WHATSAPP = '249110100110'     # international format, digits only (wa.me)
+
 # Recipient for link-tracker visit notifications
 LINK_TRACKER_NOTIFY_EMAIL = get_secret('LINK_TRACKER_NOTIFY_EMAIL', 'khattabaljaily@gmail.com')
 

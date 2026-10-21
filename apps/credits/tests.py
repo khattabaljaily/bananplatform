@@ -527,3 +527,59 @@ class ResetCreditsTests(TestCase):
         self.assertEqual(PointsConfig.get().new_user_gift, 1000)
         fresh = User.objects.create_user(username='fresh', email='fresh@example.com', password=PW)
         self.assertEqual(balance(fresh), 1000)
+
+
+class AdminUsdTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(username='boss', email='boss@example.com', password=PW)
+        self.client.force_login(self.admin)
+        self.user = make_user('target', balance=0)
+
+    def _post(self, name, body):
+        return self.client.post(reverse(name), json.dumps(body), content_type='application/json')
+
+    def test_top_up_in_dollars(self):
+        r = self._post('credits:admin_add_points', {'user_ids': [self.user.pk], 'amount_usd': '1.5'})
+        self.assertTrue(r.json()['ok'], r.content)
+        self.assertEqual(balance(self.user), 1500)
+        self._post('credits:admin_add_points', {'user_ids': [self.user.pk], 'amount_usd': '-0.25'})
+        self.assertEqual(balance(self.user), 1250)
+        self.assertEqual(self._post('credits:admin_add_points', {'user_ids': [self.user.pk], 'amount_usd': 'abc'}).status_code, 400)
+
+    def test_service_price_in_dollars_respects_the_floor(self):
+        ServiceCost.ensure_defaults()
+        ok = self._post('credits:admin_update_service_cost', {'service_key': 'headline', 'cost_usd': '0.25'}).json()
+        self.assertEqual((ok['ok'], ok['cost'], ok['cost_display']), (True, 250, '$0.25'))
+        low = self._post('credits:admin_update_service_cost', {'service_key': 'intake_voice', 'cost_usd': '0.01'})
+        self.assertEqual(low.status_code, 400)
+        self.assertIn('$', low.json()['error'])
+
+    def test_welcome_balance_in_dollars(self):
+        self.assertTrue(self._post('credits:admin_update_config', {'new_user_gift_usd': '2'}).json()['ok'])
+        from .models import PointsConfig
+        self.assertEqual(PointsConfig.get().new_user_gift, 2000)
+
+    def test_admin_pages_show_dollars_not_points(self):
+        page = self.client.get(reverse('credits:admin_credits')).content.decode()
+        self.assertIn('$', page)
+        self.assertNotIn('pts / $1', page)
+        self.assertEqual(self.client.get(reverse('core:admin_users_points')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('core:admin_dashboard')).status_code, 200)
+
+    def test_usd_helpers(self):
+        from .templatetags.credits_tags import usd_plain
+        from .utils import format_usd, usd_to_points
+        self.assertEqual([usd_to_points(x) for x in ('1', '0.1', '1.5', '-0.25', '0.0005')], [1000, 100, 1500, -250, 1])
+        self.assertEqual([usd_plain(x) for x in (200, 1500, 15, 1000)], ['0.2', '1.5', '0.015', '1.0'])
+        self.assertEqual(format_usd(100), '$0.1')
+
+
+class ContactPageTests(TestCase):
+    def test_public_contact_page_has_email_and_whatsapp_and_the_footer_hides_the_developer(self):
+        r = self.client.get('/contact/')
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn('mailto:info@enjaztechnology.com', html)
+        self.assertIn('https://wa.me/249110100110', html)
+        self.assertNotIn('Developed by', html)
+        self.assertNotIn('enjaztechnology.com"', html.split('mailto:')[0])

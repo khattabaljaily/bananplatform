@@ -68,6 +68,15 @@ def format_usd(points) -> str:
     return '$' + (text + '0' if text.endswith('.') else text)
 
 
+def usd_to_points(value) -> int:
+    """Admin input in dollars ("1.5", "-0.25") → points (1 point = $0.001), rounded to the nearest point."""
+    from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+    try:
+        return int((Decimal(str(value).strip()) * 1000).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+    except (InvalidOperation, ValueError):
+        raise ValueError('Enter an amount in dollars, e.g. 1.5')
+
+
 def credit_message(code: str, cost: int = 0, balance: int = 0) -> str:
     """User-facing text for a refused charge."""
     from django.utils.translation import gettext as _

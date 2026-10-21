@@ -1,7 +1,7 @@
 {% extends 'core/base.html' %}
-{% load i18n %}
+{% load i18n credits_tags %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
-{% block title %}Users & Points{% endblock %}
+{% block title %}{% trans "Users & Balances" %}{% endblock %}
 {% block footer %}{% endblock %}
 
 {% block content %}
@@ -40,8 +40,8 @@
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
           <div>
             <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Superuser Dashboard" %}</div>
-            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "Users & Points" %}</h2>
-            <p class="mb-0" style="color:var(--text-muted)">{% trans "Manage user accounts and top up points." %}</p>
+            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "Users & Balances" %}</h2>
+            <p class="mb-0" style="color:var(--text-muted)">{% trans "Manage user accounts and top up balances." %}</p>
           </div>
         </div>
 
@@ -55,8 +55,8 @@
           </div>
           <div class="col-6 col-md-3">
             <div class="up-stat-card">
-              <div class="small mb-1" style="color:var(--text-muted)"><i class="fas fa-coins me-1"></i>{% trans "Points in Circulation" %}</div>
-              <div class="fw-bold" style="font-size:1.6rem;color:var(--primary);line-height:1">{{ total_pts }}</div>
+              <div class="small mb-1" style="color:var(--text-muted)"><i class="fas fa-coins me-1"></i>{% trans "Balances in Circulation" %}</div>
+              <div class="fw-bold" style="font-size:1.6rem;color:var(--primary);line-height:1">{{ total_pts|usd }}</div>
             </div>
           </div>
         </div>
@@ -119,9 +119,9 @@
                 {# Balance + Top Up #}
                 <div class="d-flex align-items-center justify-content-between gap-2 mt-1">
                   <span class="badge rounded-pill px-3 py-1 bal-badge-{{ user.pk }}
-                    {% if item.balance <= 0 %}bg-danger{% elif item.balance < 20 %}bg-warning text-dark{% else %}bg-success{% endif %}"
+                    {% if item.balance <= 0 %}bg-danger{% elif item.balance < 100 %}bg-warning text-dark{% else %}bg-success{% endif %}"
                     style="font-size:.8rem">
-                    {{ item.balance }} {% trans "pts" %}
+                    {{ item.balance|usd }}
                   </span>
                   <button class="topup-btn"
                           style="background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);border:1px solid color-mix(in srgb,var(--primary) 25%,transparent);font-size:.75rem;padding:4px 12px;border-radius:20px;white-space:nowrap;transition:background .15s"
@@ -195,7 +195,7 @@
       <div class="modal-header px-4 pt-4 pb-0 border-0">
         <div>
           <h5 class="modal-title fw-bold mb-0" id="topupModalLabel" style="color:var(--text);font-size:1.05rem">
-            <i class="fas fa-coins me-2" style="color:var(--primary)"></i>{% trans "Top Up Points" %}
+            <i class="fas fa-coins me-2" style="color:var(--primary)"></i>{% trans "Top Up Balance" %}
           </h5>
           <div class="small mt-1" style="color:var(--text-muted)">@<span id="tuUsername" class="fw-semibold" style="color:var(--primary)"></span></div>
         </div>
@@ -212,11 +212,11 @@
         </div>
         <input type="hidden" id="tuUid">
         <div class="mb-3">
-          <label class="form-label fw-semibold small" style="color:var(--text)">{% trans "Points to Add" %}</label>
-          <input type="number" id="tuAmount" class="form-control search-input"
-                 placeholder="{% trans 'e.g. 50 or -10 to deduct' %}"
+          <label class="form-label fw-semibold small" style="color:var(--text)">{% trans "Amount to add ($)" %}</label>
+          <input type="number" step="0.01" id="tuAmount" class="form-control search-input"
+                 placeholder="{% trans 'e.g. 5 or -1 to deduct' %}"
                  style="background:var(--surface2);border-color:var(--border);color:var(--text);border-radius:10px;{% if LANGUAGE_BIDI %}text-align:right;{% endif %}">
-          <div class="form-text small">{% trans "Use a negative number to deduct points." %}</div>
+          <div class="form-text small">{% trans "Use a negative number to deduct." %}</div>
         </div>
         <div class="mb-3">
           <label class="form-label fw-semibold small" style="color:var(--text)">
@@ -255,11 +255,11 @@
       </div>
       <div class="modal-body px-4 pt-3 pb-2">
         <div class="mb-3">
-          <label class="form-label fw-semibold small" style="color:var(--text)">{% trans "Points to Add" %}</label>
-          <input type="number" id="taAmount" class="form-control search-input"
-                 placeholder="{% trans 'e.g. 50 or -10 to deduct' %}"
+          <label class="form-label fw-semibold small" style="color:var(--text)">{% trans "Amount to add ($)" %}</label>
+          <input type="number" step="0.01" id="taAmount" class="form-control search-input"
+                 placeholder="{% trans 'e.g. 5 or -1 to deduct' %}"
                  style="background:var(--surface2);border-color:var(--border);color:var(--text);border-radius:10px;{% if LANGUAGE_BIDI %}text-align:right;{% endif %}">
-          <div class="form-text small">{% trans "Use a negative number to deduct points." %}</div>
+          <div class="form-text small">{% trans "Use a negative number to deduct." %}</div>
         </div>
         <div class="mb-3">
           <label class="form-label fw-semibold small" style="color:var(--text)">
@@ -284,12 +284,19 @@
 
 {% block extra_js %}
 <script>
+function setBadge(badge, pts) {          // balances are tracked in points (1 point = $0.001) and shown in dollars
+  badge.textContent = window.fmtUsd(pts);
+  badge.className = badge.className.replace(/bg-\S+/g, '');
+  badge.classList.add(pts <= 0 ? 'bg-danger' : pts < 100 ? 'bg-warning' : 'bg-success');
+  if (pts > 0 && pts < 100) badge.classList.add('text-dark'); else badge.classList.remove('text-dark');
+}
+
 document.querySelectorAll('.topup-btn').forEach(btn => {
   btn.addEventListener('click', function() {
     const letter = (this.dataset.uname || '?').charAt(0).toUpperCase();
     document.getElementById('tuUid').value              = this.dataset.uid;
     document.getElementById('tuUsername').textContent   = this.dataset.uname;
-    document.getElementById('tuBalance').textContent    = this.dataset.balance + ' pts';
+    document.getElementById('tuBalance').textContent    = window.fmtUsd(this.dataset.balance);
     document.getElementById('tuAvatarCircle').textContent = letter;
     document.getElementById('tuAmount').value           = '';
     document.getElementById('tuDesc').value             = '';
@@ -300,7 +307,8 @@ document.querySelectorAll('.topup-btn').forEach(btn => {
 
 document.getElementById('tuSubmit').addEventListener('click', function() {
   const uid    = document.getElementById('tuUid').value;
-  const amount = parseInt(document.getElementById('tuAmount').value, 10);
+  const amount = parseFloat(document.getElementById('tuAmount').value);
+  const amountPts = Math.round(amount * 1000);
   const desc   = document.getElementById('tuDesc').value.trim();
   const msgEl  = document.getElementById('tuMsg');
   if (!amount || isNaN(amount)) {
@@ -314,26 +322,19 @@ document.getElementById('tuSubmit').addEventListener('click', function() {
   fetch('{% url "credits:admin_add_points" %}', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
-    body: JSON.stringify({ user_ids: [uid], amount: amount, description: desc || undefined }),
+    body: JSON.stringify({ user_ids: [uid], amount_usd: String(amount), description: desc || undefined }),
   })
   .then(r => r.json())
   .then(data => {
     if (data.ok) {
-      const oldBal = parseInt(document.getElementById('tuBalance').textContent) || 0;
-      const newBal = oldBal + amount;
-      document.getElementById('tuBalance').textContent = newBal + ' pts';
-      // update table badge
-      const badge = document.querySelector('.bal-badge-' + uid);
-      if (badge) {
-        badge.textContent = newBal + ' {% trans "pts" %}';
-        badge.className = badge.className.replace(/bg-\S+/g, '');
-        badge.classList.add(newBal <= 0 ? 'bg-danger' : newBal < 20 ? 'bg-warning' : 'bg-success');
-        if (newBal > 0 && newBal < 20) badge.classList.add('text-dark'); else badge.classList.remove('text-dark');
-      }
-      // update button data
       const btn = document.querySelector('.topup-btn[data-uid="'+uid+'"]');
+      const oldBal = btn ? (parseInt(btn.dataset.balance, 10) || 0) : 0;
+      const newBal = oldBal + amountPts;
+      document.getElementById('tuBalance').textContent = window.fmtUsd(newBal);
+      const badge = document.querySelector('.bal-badge-' + uid);
+      if (badge) setBadge(badge, newBal);
       if (btn) btn.dataset.balance = newBal;
-      msgEl.textContent = '✓ ' + (amount > 0 ? '+' : '') + amount + ' {% trans "pts applied." %}';
+      msgEl.textContent = '✓ ' + (amountPts > 0 ? '+' : '−') + window.fmtUsd(Math.abs(amountPts)) + ' {% trans "applied." %}';
       msgEl.style.color = 'var(--success,#22c55e)';
       msgEl.style.background = 'color-mix(in srgb,#22c55e 10%,transparent)';
       // close modal after short delay
@@ -360,7 +361,8 @@ document.getElementById('topupAllModal').addEventListener('show.bs.modal', funct
 });
 
 document.getElementById('taSubmit').addEventListener('click', function() {
-  const amount = parseInt(document.getElementById('taAmount').value, 10);
+  const amount = parseFloat(document.getElementById('taAmount').value);
+  const amountPts = Math.round(amount * 1000);
   const desc   = document.getElementById('taDesc').value.trim();
   const msgEl  = document.getElementById('taMsg');
   if (!amount || isNaN(amount)) {
@@ -374,30 +376,22 @@ document.getElementById('taSubmit').addEventListener('click', function() {
   fetch('{% url "credits:admin_add_points" %}', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
-    body: JSON.stringify({ user_ids: 'all', amount: amount, description: desc || undefined }),
+    body: JSON.stringify({ user_ids: 'all', amount_usd: String(amount), description: desc || undefined }),
   })
   .then(r => r.json())
   .then(data => {
     if (data.ok) {
-      msgEl.textContent = '✓ ' + (amount > 0 ? '+' : '') + amount + ' {% trans "pts applied to" %} ' + data.count + ' {% trans "users." %}';
+      msgEl.textContent = '✓ ' + (amountPts > 0 ? '+' : '−') + window.fmtUsd(Math.abs(amountPts)) + ' {% trans "applied to" %} ' + data.count + ' {% trans "users." %}';
       msgEl.style.color = 'var(--success,#22c55e)';
       msgEl.style.background = 'color-mix(in srgb,#22c55e 10%,transparent)';
       document.getElementById('taAmount').value = '';
       document.getElementById('taDesc').value   = '';
       // update all balance badges in the table
-      document.querySelectorAll('[class*="bal-badge-"]').forEach(badge => {
-        const cur = parseInt(badge.textContent) || 0;
-        const newBal = cur + amount;
-        badge.textContent = newBal + ' {% trans "pts" %}';
-        badge.className = badge.className.replace(/bg-\S+/g, '');
-        badge.classList.add(newBal <= 0 ? 'bg-danger' : newBal < 20 ? 'bg-warning' : 'bg-success');
-        if (newBal > 0 && newBal < 20) badge.classList.add('text-dark'); else badge.classList.remove('text-dark');
-        // update topup-btn data-balance too
-        const uidMatch = badge.className.match(/bal-badge-(\d+)/);
-        if (uidMatch) {
-          const btn = document.querySelector('.topup-btn[data-uid="'+uidMatch[1]+'"]');
-          if (btn) btn.dataset.balance = newBal;
-        }
+      document.querySelectorAll('.topup-btn').forEach(btn => {
+        const newBal = (parseInt(btn.dataset.balance, 10) || 0) + amountPts;
+        btn.dataset.balance = newBal;
+        const badge = document.querySelector('.bal-badge-' + btn.dataset.uid);
+        if (badge) setBadge(badge, newBal);
       });
       setTimeout(() => { bootstrap.Modal.getInstance(document.getElementById('topupAllModal'))?.hide(); }, 1200);
     } else {

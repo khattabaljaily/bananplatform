@@ -139,8 +139,11 @@ class PricingTests(TestCase):
         with override_settings(AI_PRICING_USD_PER_M={}):
             self.assertGreater(pricing.max_cost_usd('ats_score'), Decimal('0.01'))
 
-    def test_local_services_only_need_the_minimum_point(self):
-        self.assertEqual(pricing.floor_points('ocr_extract'), 1)
+    def test_ocr_services_are_ai_priced_and_stay_under_their_default_price(self):
+        for key in ('ocr_extract', 'pdf_to_word_cleaner'):
+            floor = pricing.floor_points(key)
+            self.assertGreater(floor, 1, key)                      # scanned files go through the AI, so they have a real floor
+            self.assertLessEqual(floor, SERVICE_COST_DEFAULTS[key][1], key)
 
     def test_voice_floor_includes_the_audio_cost(self):
         with override_settings(STT_PROVIDER='', STT_PRICING_USD_PER_MIN={'a': 0.006, 'b': 0.002}):

@@ -39,7 +39,7 @@ def _normalise(img) -> bytes:
     return buf.getvalue()
 
 
-def prepare_images(name: str, data: bytes) -> list[bytes]:
+def prepare_images(name: str, data: bytes, max_pages: int = MAX_PAGES) -> list[bytes]:
     """JPEG bytes for each page/image to read. Raises ValueError when the file cannot be opened."""
     from pathlib import Path
     from PIL import Image
@@ -49,7 +49,7 @@ def prepare_images(name: str, data: bytes) -> list[bytes]:
             import fitz
             doc = fitz.open(stream=data, filetype='pdf')
             pages = []
-            for i in range(min(len(doc), MAX_PAGES)):
+            for i in range(min(len(doc), max_pages)):
                 pix = doc[i].get_pixmap(matrix=fitz.Matrix(2, 2))
                 pages.append(_normalise(Image.frombytes('RGB', (pix.width, pix.height), pix.samples)))
             if not pages:

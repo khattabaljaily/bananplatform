@@ -53,8 +53,8 @@ LIMITS: dict[str, Limit] = {
     'car_compare':         Limit(in_tokens=1500,  out_tokens=2200),
     'generate_contract':   Limit(in_tokens=5000,  out_tokens=6000),
     'translate':           Limit(in_tokens=6000,  out_tokens=6000, max_units=20),   # unit = one ~1500-word chunk
-    'ocr_extract':         Limit(model=LOCAL),
-    'pdf_to_word_cleaner': Limit(model=LOCAL),
+    'ocr_extract':         Limit(model=VISION, in_tokens=1500, out_tokens=8000, images=4, calls=3),   # up to 12 pages, 4 per call
+    'pdf_to_word_cleaner': Limit(model=VISION, in_tokens=1500, out_tokens=8000, images=4, calls=3),   # scanned PDFs go through the AI OCR
 }
 
 

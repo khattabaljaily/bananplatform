@@ -1,9 +1,16 @@
 import io
+import logging
 import re
 from pathlib import Path
 
 import fitz
+from django.conf import settings
 from PIL import Image, ImageFilter, ImageOps
+
+logger = logging.getLogger(__name__)
+
+VISION_PAGES_PER_CALL = 4
+VISION_MAX_PAGES = 12            # = limits.LIMITS['ocr_extract'].calls × images
 
 
 _OCR_SETUP_ERROR = (
@@ -113,16 +120,55 @@ def _ocr_scanned_pdf_with_tesseract(file_bytes: bytes, language_hint: str) -> st
     return _normalize_text('\n\n'.join(page_texts))
 
 
+_VISION_PROMPT = (
+    "You are an OCR engine. Transcribe ALL the text visible in the image(s) exactly as written: keep the original language "
+    "and script (Arabic stays Arabic, right-to-left), the reading order, line breaks, headings, list items and numbers. "
+    "Render tables as plain text rows. Do not translate, summarise, correct, explain or add anything. "
+    "If several images are given they are consecutive pages: separate pages with a blank line. "
+    "Return ONLY the transcribed text. If there is no readable text return an empty answer."
+)
+
+
+def _ocr_with_vision(images: list[bytes]) -> str:
+    """AI transcription (DeepSeek vision) of page images, in batches. Returns '' when unavailable or nothing was read."""
+    if not getattr(settings, 'DEEPSEEK_API_KEY', ''):
+        return ''
+    from apps.credits import llm
+    parts = []
+    for i in range(0, min(len(images), VISION_MAX_PAGES), VISION_PAGES_PER_CALL):
+        res = llm.chat(_VISION_PROMPT, 'Transcribe the text in the image(s) above.', temperature=0.0, max_tokens=8000,
+                       timeout=90, images=images[i:i + VISION_PAGES_PER_CALL], service_key='ocr_extract')
+        if not res['ok']:
+            logger.warning('Vision OCR failed (%s); falling back to local OCR', res.get('code'))
+            return ''
+        if res['content'].strip():
+            parts.append(res['content'].strip())
+    return _normalize_text('\n\n'.join(parts))
+
+
+def _page_images_for_vision(file_name: str, file_bytes: bytes) -> list[bytes]:
+    from apps.cv_builder.intake.vision import prepare_images
+    return prepare_images(file_name, file_bytes, max_pages=VISION_MAX_PAGES)
+
+
+def _try_vision(file_name: str, file_bytes: bytes) -> str:
+    try:
+        return _ocr_with_vision(_page_images_for_vision(file_name, file_bytes))
+    except Exception:
+        logger.exception('Vision OCR error; falling back to local OCR')
+        return ''
+
+
 def extract_text_from_document(file_name: str, file_bytes: bytes, language_hint: str = 'auto') -> dict:
     suffix = Path(file_name).suffix.lower()
 
     try:
         if suffix == '.pdf':
             text = _extract_text_from_pdf(file_bytes)
-            if not text:
-                text = _ocr_scanned_pdf_with_tesseract(file_bytes, language_hint)
+            if not text:                                   # scanned PDF: AI transcription first, Tesseract as the fallback
+                text = _try_vision(file_name, file_bytes) or _ocr_scanned_pdf_with_tesseract(file_bytes, language_hint)
         elif suffix in {'.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff', '.webp'}:
-            text = _ocr_image_with_tesseract(file_bytes, language_hint)
+            text = _try_vision(file_name, file_bytes) or _ocr_image_with_tesseract(file_bytes, language_hint)
         else:
             return {'ok': False, 'error': 'Unsupported file format. Use PDF or image files.'}
 

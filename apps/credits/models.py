@@ -45,7 +45,7 @@ class PointsConfig(models.Model):
         help_text=_('How many points equal 1 USD.  e.g. 1000 → $1 = 1000 pts'),
     )
     new_user_gift = models.PositiveIntegerField(
-        default=1000,
+        default=0,
         verbose_name=_('New User Gift'),
         help_text=_('Points given automatically to every newly registered user.'),
     )

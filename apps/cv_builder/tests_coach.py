@@ -121,6 +121,7 @@ class CoachViewTests(TestCase):
         self.assertEqual(r.context['coach']['gaps'][0]['type'], 'experience')
 
     def test_foreign_resume_is_404(self):
+        UserCredits.objects.filter(user=self.other).update(balance=100)     # reach the ownership check, not the balance check
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(reverse('cv_builder:coach', args=[self.resume.pk])).status_code, 404)
         self.assertEqual(self._draft([{'q': 'q', 'a': 'a'}]).status_code, 404)

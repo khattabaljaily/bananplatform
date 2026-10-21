@@ -232,6 +232,7 @@ class DesignEndpointTests(TestCase):
         self.assertEqual([c.args[2] for c in cp.call_args_list], ['normal', 'compact'])
 
     def test_other_users_resume_is_404_everywhere(self):
+        UserCredits.objects.filter(user=self.other).update(balance=100)     # reach the ownership check, not the balance check
         self.client.force_login(self.other)
         for name in ('update', 'shuffle', 'ai', 'fit'):
             self.assertEqual(self._post(name, {'changes': {'palette': 'plum'}}).status_code, 404, name)

@@ -42,9 +42,8 @@
   <link id="bootstrapCss" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
   {% endif %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preload" href="{% static 'fonts/cairo/cairo-arabic.woff2' %}" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}" />
   <link rel="icon" type="image/png" href="{% static 'img/logo/logo-6547bd.png' %}" />
   <link rel="apple-touch-icon" href="{% static 'img/logo/logo-cba03e.png' %}" />
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=11" />

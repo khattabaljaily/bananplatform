@@ -11,9 +11,9 @@ Provider prices: `settings.AI_PRICING_USD_PER_M` (LLMs, per 1M tokens) and `STT_
 
 ## How the bound is enforced
 * `apps/credits/limits.py` – one `Limit` per service: model, calls, max input tokens, max output tokens, images, audio seconds, max units.
-* `apps/credits/llm.py` – the ONLY DeepSeek client. Caps `max_tokens`, refuses oversized inputs and extra calls
+* `apps/credits/llm.py` – the ONLY DeepSeek client (text and vision, one model: `deepseek-flash`, thinking disabled). Caps `max_tokens`, refuses oversized inputs and extra calls
   (`calls × units`) before spending anything, retries once, records every call in `AIUsage`.
-* Vision (`intake_vision`): ≤4 images, ≤1568px, output ≤8000 tokens. Voice: duration measured locally with PyAV
+* Vision (`intake_vision`): ≤4 images (counted as 1024 tokens each), output ≤8000 tokens. Voice: duration measured locally with PyAV
   **before** the provider is called (>3:05 refused, unreadable audio refused). Translation: billed per ~1500-word chunk, ≤20 chunks.
 * `apps/credits/pricing.py` – turns limits + provider prices into `max_cost_usd`, `floor_points`. `ServiceCost.get_cost()` returns
   `max(configured price, floor)`: even a stale or wrongly edited price can never undercharge. The admin refuses to save a lower price.

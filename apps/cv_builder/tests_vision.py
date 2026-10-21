@@ -2,13 +2,11 @@ import base64
 import io
 import json
 from decimal import Decimal
-from types import SimpleNamespace
 from unittest import mock
 import uuid
 
-import anthropic
 import fitz
-import httpx2
+import requests
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -23,8 +21,9 @@ from .models import SourceDocument
 
 User = get_user_model()
 PW = 'StrongPass123!456'
-KEY = dict(ANTHROPIC_API_KEY='sk-test', VISION_MODEL='claude-haiku-5-5')
-KEY_EXAGGERATED_PRICES = dict(KEY, AI_PRICING_USD_PER_M={'claude-haiku-5-5': {'input': 1.0, 'cache_hit': 0.1, 'output': 2.0}})
+KEY = dict(DEEPSEEK_API_KEY='sk-test', DEEPSEEK_MODEL='deepseek-flash')
+KEY_EXAGGERATED_PRICES = dict(KEY, DEEPSEEK_PEAK_HOURS_UTC=[],
+                              AI_PRICING_USD_PER_M={'deepseek-flash': {'input': 1.0, 'cache_hit': 0.1, 'output': 2.0}})
 MRZ = ("P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<\nL898902C36UTO7408122F1204159ZE184226B<<<<<10")
 CERT = {'educations': [{'institution': 'جامعة الخرطوم', 'degree': 'بكالوريوس', 'end_date': '2018-07'}]}
 
@@ -41,16 +40,12 @@ def scanned_pdf(pages=1):
     return doc.tobytes()
 
 
-def model_reply(text, stop='end_turn', inp=3000, out=900):
-    return SimpleNamespace(
-        content=[SimpleNamespace(type='thinking', text=''), SimpleNamespace(type='text', text=text)],
-        stop_reason=stop, usage=SimpleNamespace(input_tokens=inp, output_tokens=out,
-                                                cache_creation_input_tokens=0, cache_read_input_tokens=0))
-
-
-def api_error(cls, status):
-    req = httpx2.Request('POST', 'https://api.anthropic.com/v1/messages')
-    return cls(message='x', response=httpx2.Response(status, request=req), body=None)
+def api_reply(text, finish='stop', inp=3000, out=900, status=200):
+    resp = mock.Mock(status_code=status)
+    resp.json.return_value = {'choices': [{'message': {'content': text}, 'finish_reason': finish}],
+                              'usage': {'prompt_tokens': inp, 'completion_tokens': out, 'total_tokens': inp + out}}
+    resp.raise_for_status.side_effect = None if status < 400 else requests.HTTPError(response=resp)
+    return resp
 
 
 class PrepareImagesTests(TestCase):
@@ -120,66 +115,62 @@ class ExtractHelpersTests(TestCase):
 @override_settings(**KEY_EXAGGERATED_PRICES)
 class ReadDocumentTests(TestCase):
     def _run(self, reply=None, error=None):
-        client = mock.Mock()
-        if error:
-            client.messages.create.side_effect = error
-        else:
-            client.messages.create.return_value = reply
-        with mock.patch('anthropic.Anthropic', return_value=client) as ctor:
+        with mock.patch('apps.credits.llm.requests.post', side_effect=error, return_value=reply) as post:
             res = vision.read_document([jpeg(), jpeg()], 'cert.jpg')
-        return res, client, ctor
+        return res, post
 
     def test_request_shape_result_and_cost(self):
-        res, client, ctor = self._run(model_reply(json.dumps({'doc_type': 'academic', **CERT})))
+        res, post = self._run(api_reply(json.dumps({'doc_type': 'academic', **CERT})))
         self.assertTrue(res['ok'])
         self.assertEqual((res['doc_type'], res['data']), ('academic', CERT))
-        kw = client.messages.create.call_args.kwargs
-        self.assertEqual(kw['model'], 'claude-haiku-5-5')
-        self.assertEqual(kw['output_config'], {'effort': 'low'})
-        self.assertNotIn('temperature', kw)                    # sampling params are rejected on this model family
-        blocks = kw['messages'][0]['content']
-        self.assertEqual([b['type'] for b in blocks], ['image', 'image', 'text'])
-        self.assertEqual(blocks[0]['source']['media_type'], 'image/jpeg')
-        self.assertTrue(base64.b64decode(blocks[0]['source']['data']).startswith(b'\xff\xd8'))
-        self.assertIn('passport', kw['system'].lower())        # privacy instruction present
-        self.assertIn('Never invent', kw['system'])
-        self.assertEqual(ctor.call_args.kwargs['api_key'], 'sk-test')
+        payload = post.call_args.kwargs['json']
+        self.assertEqual(payload['model'], 'deepseek-flash')
+        self.assertEqual(payload['thinking'], {'type': 'disabled'})
+        self.assertEqual(post.call_args.kwargs['headers']['Authorization'], 'Bearer sk-test')
+        self.assertEqual(payload['messages'][0]['role'], 'system')
+        self.assertIn('passport', payload['messages'][0]['content'].lower())      # privacy instruction present
+        self.assertIn('Never invent', payload['messages'][0]['content'])
+        parts = payload['messages'][1]['content']
+        self.assertEqual([p['type'] for p in parts], ['image_url', 'image_url', 'text'])
+        url = parts[0]['image_url']['url']
+        self.assertTrue(url.startswith('data:image/jpeg;base64,'))
+        self.assertTrue(base64.b64decode(url.split(',', 1)[1]).startswith(b'\xff\xd8'))
         row = AIUsage.objects.get()
         self.assertEqual((row.prompt_tokens, row.completion_tokens, row.success), (3000, 900, True))
         self.assertEqual(row.cost_usd, Decimal('0.004800'))     # 3000*1 + 900*2 per million
 
     def test_model_flags_identity_document(self):
-        res, *_ = self._run(model_reply('{"doc_type": "passport"}'))
+        res, _ = self._run(api_reply('{"doc_type": "passport"}'))
         self.assertEqual((res['ok'], res['doc_type'], res['data']), (True, 'passport', {}))
 
     def test_json_wrapped_in_text_is_parsed(self):
-        res, *_ = self._run(model_reply('Here you go:\n```json\n' + json.dumps({'doc_type': 'cv', 'skills': []}) + '\n```'))
+        res, _ = self._run(api_reply('Here you go:\n```json\n' + json.dumps({'doc_type': 'cv', 'skills': []}) + '\n```'))
         self.assertTrue(res['ok'])
 
     def test_errors_become_friendly_messages_and_failed_usage(self):
         cases = [
-            (api_error(anthropic.AuthenticationError, 401), 'not available'),
-            (api_error(anthropic.RateLimitError, 429), 'busy'),
-            (api_error(anthropic.BadRequestError, 400), 'could not be processed'),
-            (api_error(anthropic.InternalServerError, 500), 'problem'),
-            (anthropic.APIConnectionError(request=httpx2.Request('POST', 'https://x')), 'Could not reach'),
+            (dict(reply=api_reply('', status=429)), 'busy'),
+            (dict(reply=api_reply('', status=400)), 'could not be processed'),
+            (dict(reply=api_reply('', status=500)), 'problem'),
+            (dict(error=requests.Timeout()), 'timed out'),
+            (dict(error=requests.ConnectionError('sk-test leaked?')), 'problem'),
         ]
-        for err, fragment in cases:
-            res, *_ = self._run(error=err)
-            self.assertFalse(res['ok'])
-            self.assertIn(fragment, res['error'], type(err).__name__)
-            self.assertNotIn('sk-test', res['error'])
+        with mock.patch('apps.credits.llm.time.sleep'):
+            for kw, fragment in cases:
+                res, _ = self._run(**kw)
+                self.assertFalse(res['ok'])
+                self.assertIn(fragment, res['error'])
+                self.assertNotIn('sk-test', res['error'])
         self.assertEqual(AIUsage.objects.filter(success=False).count(), len(cases))
 
-    def test_refusal_truncation_and_bad_json(self):
-        for reply, fragment in ((model_reply('', stop='refusal'), 'could not read'),
-                                (model_reply('{"doc_type":', stop='max_tokens'), 'too long'),
-                                (model_reply('sorry, cannot'), 'understand')):
-            res, *_ = self._run(reply)
+    def test_truncation_and_bad_json(self):
+        for reply, fragment in ((api_reply('{"doc_type":', finish='length'), 'too long'),
+                                (api_reply('sorry, cannot'), 'understand')):
+            res, _ = self._run(reply)
             self.assertFalse(res['ok'])
             self.assertIn(fragment, res['error'])
 
-    @override_settings(ANTHROPIC_API_KEY='')
+    @override_settings(DEEPSEEK_API_KEY='')
     def test_disabled_without_key(self):
         self.assertFalse(vision.is_enabled())
 
@@ -187,7 +178,7 @@ class ReadDocumentTests(TestCase):
 class VisionUploadTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='vu', email='vu@example.com', password=PW)
-        for key, cost in (('intake_doc', 10), ('intake_vision', 15)):
+        for key, cost in (('intake_doc', 12), ('intake_vision', 18)):
             ServiceCost.objects.update_or_create(service_key=key, defaults={'service_name': key, 'base_cost': cost})
         credits, _ = UserCredits.objects.get_or_create(user=self.user)
         credits.balance = 100
@@ -216,7 +207,7 @@ class VisionUploadTests(TestCase):
         self.assertEqual(body['doc']['type'], 'academic')
         rd.assert_called_once()
         text_llm.assert_not_called()                         # DeepSeek is not used for pictures
-        self.assertEqual(self._balance(), 85)                # 15 points
+        self.assertEqual(self._balance(), 82)                # 18 points
         doc = SourceDocument.objects.get()
         self.assertTrue(doc.file)
         self.assertEqual(doc.extracted_text, '')
@@ -229,7 +220,7 @@ class VisionUploadTests(TestCase):
              mock.patch('apps.cv_builder.views.intake.vision.read_document', return_value=self._vision_ok()):
             body = self._post('scan.pdf', scanned_pdf(), 'application/pdf').json()
         self.assertTrue(body['ok'], body)
-        self.assertEqual(self._balance(), 85)                # 10 up front + 5 top-up = 15 total, not 25
+        self.assertEqual(self._balance(), 82)                # 12 up front + 6 top-up = 18 total, not 30
         SourceDocument.objects.get().purge_file()
 
     @override_settings(**KEY)
@@ -259,10 +250,10 @@ class VisionUploadTests(TestCase):
     def test_passport_photo_never_reaches_the_model(self):
         with mock.patch('apps.cv_builder.views.intake.extract.ocr_quick', return_value=MRZ), \
              mock.patch('apps.cv_builder.views.intake.vision.read_document') as rd, \
-             mock.patch('anthropic.Anthropic') as sdk:
+             mock.patch('apps.credits.llm.requests.post') as post:
             body = self._post('passport.jpg', jpeg()).json()
         rd.assert_not_called()
-        sdk.assert_not_called()
+        post.assert_not_called()
         self.assertTrue(body['ok'])
         self.assertTrue(body['free'])
         self.assertEqual(body['doc']['identity'], 'Anna Maria Eriksson')
@@ -280,7 +271,7 @@ class VisionUploadTests(TestCase):
         self.assertEqual(self._balance(), 100)
         self.assertFalse(SourceDocument.objects.filter(status='extracted').exists())
 
-    @override_settings(ANTHROPIC_API_KEY='')
+    @override_settings(DEEPSEEK_API_KEY='')
     def test_without_a_key_poor_ocr_is_refused_not_charged(self):
         with mock.patch('apps.cv_builder.views.intake.extract.ocr_quick', return_value=''), \
              mock.patch('apps.cv_builder.views.intake.extract.ocr_with_confidence', return_value=('garbage', 31.0, 40)), \
@@ -292,7 +283,7 @@ class VisionUploadTests(TestCase):
         self.assertEqual(self._balance(), 100)
         self.assertEqual(SourceDocument.objects.get().status, 'failed')
 
-    @override_settings(ANTHROPIC_API_KEY='')
+    @override_settings(DEEPSEEK_API_KEY='')
     def test_without_a_key_confident_ocr_still_works_at_text_price(self):
         ok = {'ok': True, 'doc_type': 'cv', 'data': {'skills': []}, 'content': '', 'tokens': 1, 'error': None}
         with mock.patch('apps.cv_builder.views.intake.extract.ocr_quick', return_value=''), \
@@ -300,7 +291,7 @@ class VisionUploadTests(TestCase):
              mock.patch('apps.cv_builder.views.intake.services.extract_document', return_value=ok):
             body = self._post('cv.jpg', jpeg()).json()
         self.assertTrue(body['ok'], body)
-        self.assertEqual(self._balance(), 90)
+        self.assertEqual(self._balance(), 88)
         SourceDocument.objects.get().purge_file()
 
     def test_unopenable_image_is_refused_and_refunded(self):
@@ -321,5 +312,5 @@ class VisionUploadTests(TestCase):
     @override_settings(**KEY)
     def test_start_page_shows_prices(self):
         r = self.client.get(reverse('cv_builder:start'))
-        self.assertEqual(r.context['costs'], {'intake_doc': 10, 'intake_vision': 15, 'intake_voice': r.context['costs']['intake_voice']})
+        self.assertEqual(r.context['costs'], {'intake_doc': 12, 'intake_vision': 18, 'intake_voice': r.context['costs']['intake_voice']})
         self.assertTrue(r.context['vision_enabled'])

@@ -266,7 +266,7 @@ class IntakeViewTests(TestCase):
         self.assertEqual(body['doc']['counts']['experiences'], 1)
         doc = SourceDocument.objects.get()
         self.assertEqual((doc.user, doc.batch, doc.doc_type), (self.user, self.batch, 'cv'))
-        self.assertEqual(self._balance(), 40)
+        self.assertEqual(self._balance(), 38)                # intake_doc floor is 12 points
 
     def test_file_upload_stores_original_for_retention(self):
         import fitz

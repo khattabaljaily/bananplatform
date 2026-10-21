@@ -186,14 +186,11 @@ LINK_TRACKER_NOTIFY_EMAIL = get_secret('LINK_TRACKER_NOTIFY_EMAIL', 'khattabalja
 # ── AI / DeepSeek ──────────────────────────────────────────────
 DEEPSEEK_API_KEY = get_secret('DEEPSEEK_API_KEY', '')
 DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
-DEEPSEEK_MODEL   = 'deepseek-chat'
+DEEPSEEK_MODEL   = 'deepseek-flash'   # text AND vision (image_url) – the whole platform runs on this one model
+DEEPSEEK_THINKING = False          # thinking mode off: same quality on our tasks at ~5-10x fewer output tokens
 
-# ── Vision: AI reading of photos and scanned documents (CV builder smart start) ──
-# Claude reads images/scans directly (Tesseract OCR is unusable on Arabic and on phone photos).
-# Add "ANTHROPIC_API_KEY" to secrets.json to enable; without it photos/scans fall back to local OCR
-# with a confidence gate (poor results are refused instead of being charged).
-ANTHROPIC_API_KEY = get_secret('ANTHROPIC_API_KEY', '')
-VISION_MODEL = 'claude-haiku-5-5'
+# Vision (CV builder smart start): photos and scanned PDFs are read by DeepSeek directly with the same key
+# (Tesseract OCR is unusable on Arabic and on phone photos). No extra key or provider needed.
 
 # ── Speech-to-text (voice input in the CV builder) ─────────────
 # Any OpenAI-compatible /audio/transcriptions provider. Leave STT_API_KEY empty to disable voice entirely
@@ -242,6 +239,9 @@ ESTIMATE_CHARS_PER_TOKEN  = 2.5           # conservative (Arabic text); used to 
 # VERIFY against the DeepSeek billing page and update when their pricing changes.
 # 'cache_hit' applies to prompt tokens served from DeepSeek's context cache.
 AI_PRICING_USD_PER_M = {
-    'deepseek-chat': {'input': 0.28, 'cache_hit': 0.028, 'output': 0.42},
-    'claude-haiku-5-5': {'input': 0.10, 'cache_hit': 0.01, 'output': 0.50},   # prompts up to 100K tokens
+    # off-peak prices; DeepSeek charges `peak_multiplier` × during peak hours (see credits/usage.py).
+    # Floors always assume the peak price, actual cost is recorded at the price in force when the call was made.
+    'deepseek-flash': {'input': 0.15, 'cache_hit': 0.003, 'output': 0.60, 'peak_multiplier': 2},
 }
+# Peak windows (UTC, Mon–Fri) during which DeepSeek's price is multiplied.
+DEEPSEEK_PEAK_HOURS_UTC = [(1, 4), (6, 10)]

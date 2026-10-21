@@ -20,7 +20,7 @@ class Limit:
 
 
 DEEPSEEK = 'deepseek-chat'
-VISION = 'vision'                   # resolved to settings.VISION_MODEL
+VISION = 'vision'                   # image input; same DeepSeek model (settings.DEEPSEEK_MODEL)
 LOCAL = 'none'
 
 LIMITS: dict[str, Limit] = {

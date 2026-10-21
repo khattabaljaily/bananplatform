@@ -39,7 +39,7 @@ def balance(user):
 
 
 # ───────────────────────── unified LLM client ─────────────────────────
-@override_settings(DEEPSEEK_API_KEY='k', DEEPSEEK_MODEL='deepseek-chat')
+@override_settings(DEEPSEEK_API_KEY='k', DEEPSEEK_MODEL='deepseek-flash')
 class LLMClientTests(TestCase):
     def setUp(self):
         self.user = make_user('llm')
@@ -118,8 +118,8 @@ class PricingTests(TestCase):
 
     def test_floor_formula(self):
         cost = pricing.max_cost_usd('headline')
-        # 600 in + 150 out tokens at DeepSeek prices
-        self.assertEqual(cost, (Decimal(600) * Decimal('0.28') + Decimal(150) * Decimal('0.42')) / 1_000_000)
+        # 600 in + 150 out tokens at DeepSeek's PEAK price (2 × off-peak)
+        self.assertEqual(cost, (Decimal(600) * Decimal('0.15') + Decimal(150) * Decimal('0.60')) * 2 / 1_000_000)
         self.assertEqual(pricing.multiplier(), Decimal('1.1') * Decimal('1.1') * Decimal('1.3'))
         self.assertEqual(pricing.floor_usd('headline'), cost * pricing.multiplier())
         self.assertGreaterEqual(pricing.floor_points('headline'), 1)
@@ -131,7 +131,7 @@ class PricingTests(TestCase):
 
     def test_floor_follows_provider_price_changes(self):
         before = pricing.floor_points('ats_score')
-        with override_settings(AI_PRICING_USD_PER_M={'deepseek-chat': {'input': 2.8, 'cache_hit': 0.28, 'output': 4.2}}):
+        with override_settings(AI_PRICING_USD_PER_M={'deepseek-flash': {'input': 1.5, 'cache_hit': 0.03, 'output': 6.0, 'peak_multiplier': 2}}):
             after = pricing.floor_points('ats_score')
         self.assertGreater(after, before * 5)
 
@@ -464,3 +464,26 @@ class SignupGiftTests(TestCase):
         self.assertIsNotNone(user, r.content[:300])
         self.assertEqual(balance(user), 50)
         self.assertEqual(list(PointsTransaction.objects.filter(user=user).values_list('action', 'delta')), [('gift', 50)])
+
+
+class PeakPricingTests(TestCase):
+    def test_peak_windows_are_utc_weekdays_only(self):
+        from datetime import datetime, timezone as tz
+        from .usage import is_peak
+        self.assertTrue(is_peak(datetime(2026, 10, 21, 7, 0, tzinfo=tz.utc)))      # Wednesday 07:00
+        self.assertFalse(is_peak(datetime(2026, 10, 21, 12, 0, tzinfo=tz.utc)))
+        self.assertFalse(is_peak(datetime(2026, 10, 24, 7, 0, tzinfo=tz.utc)))     # Saturday
+
+    def test_recorded_cost_doubles_at_peak(self):
+        from decimal import Decimal
+        from .usage import compute_cost
+        with mock.patch('apps.credits.usage.is_peak', return_value=False):
+            off = compute_cost('deepseek-flash', 1000, 1000)
+        with mock.patch('apps.credits.usage.is_peak', return_value=True):
+            on = compute_cost('deepseek-flash', 1000, 1000)
+        self.assertEqual(on, off * 2)
+        self.assertEqual(off, Decimal('0.000750'))
+
+    def test_thinking_is_disabled_in_requests(self):
+        from . import llm
+        self.assertEqual(llm._thinking(), {'thinking': {'type': 'disabled'}})

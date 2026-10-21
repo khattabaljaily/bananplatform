@@ -45,13 +45,23 @@ def usage_context(user, service_key, units=1):
         _current.reset(token)
 
 
+def is_peak(now=None) -> bool:
+    """True during DeepSeek's peak-price windows (UTC, Mon–Fri)."""
+    from django.utils import timezone
+    now = (now or timezone.now()).astimezone(timezone.utc)
+    if now.weekday() > 4:
+        return False
+    return any(a <= now.hour < b for a, b in getattr(settings, 'DEEPSEEK_PEAK_HOURS_UTC', []))
+
+
 def compute_cost(model: str, prompt_tokens: int, completion_tokens: int, cache_hit_tokens: int = 0) -> Decimal:
     price = getattr(settings, 'AI_PRICING_USD_PER_M', {}).get(model)
     if not price:
         return Decimal(0)
+    factor = Decimal(str(price.get('peak_multiplier', 1))) if is_peak() else Decimal(1)
     cache_hit = min(cache_hit_tokens, prompt_tokens)
     miss = prompt_tokens - cache_hit
-    cost = (
+    cost = factor * (
         Decimal(str(price['input'])) * miss
         + Decimal(str(price.get('cache_hit', price['input']))) * cache_hit
         + Decimal(str(price['output'])) * completion_tokens

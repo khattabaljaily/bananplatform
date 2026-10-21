@@ -15,7 +15,7 @@ from django.conf import settings
 from . import limits
 
 POINTS_PER_DOLLAR = 1000
-IMAGE_TOKENS = 3300            # tokens one 1568px image can use (w*h/750, square worst case)
+IMAGE_TOKENS = 1024            # DeepSeek: an image costs at most 1024 tokens
 _FALLBACK_PRICE = {'input': Decimal('1.00'), 'output': Decimal('5.00')}   # unknown model: assume expensive
 _MILLION = Decimal(1_000_000)
 
@@ -25,7 +25,8 @@ def _llm_price(model: str) -> dict:
     p = table.get(model)
     if not p:
         return _FALLBACK_PRICE
-    return {'input': Decimal(str(p['input'])), 'output': Decimal(str(p['output']))}
+    peak = Decimal(str(p.get('peak_multiplier', 1)))   # worst case = peak-hour price
+    return {'input': Decimal(str(p['input'])) * peak, 'output': Decimal(str(p['output'])) * peak}
 
 
 def _stt_price_per_min() -> Decimal:
@@ -38,7 +39,7 @@ def _stt_price_per_min() -> Decimal:
 
 
 def _model_name(limit: limits.Limit) -> str:
-    return getattr(settings, 'VISION_MODEL', 'claude-haiku-5-5') if limit.model == limits.VISION else limit.model
+    return settings.DEEPSEEK_MODEL if limit.model in (limits.VISION, limits.DEEPSEEK) else limit.model
 
 
 def max_cost_usd(service_key: str) -> Decimal | None:

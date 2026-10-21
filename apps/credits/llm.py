@@ -7,6 +7,7 @@ worst-case cost (see limits.py / pricing.py). Bounds enforced here:
   * input size  – refused above the service's `in_tokens` limit (estimated from characters)
   * call count  – at most `calls × units` calls per charge
 """
+import base64
 import logging
 import math
 import time
@@ -27,13 +28,25 @@ def estimate_tokens(text: str) -> int:
     return math.ceil(len(text or '') / float(settings.ESTIMATE_CHARS_PER_TOKEN))
 
 
+def _thinking() -> dict:
+    return {} if getattr(settings, 'DEEPSEEK_THINKING', False) else {'thinking': {'type': 'disabled'}}
+
+
+def _user_content(text: str, images: list | None):
+    if not images:
+        return text
+    parts = [{'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + base64.b64encode(img).decode('ascii')}}
+             for img in images]
+    return parts + [{'type': 'text', 'text': text}]
+
+
 def _fail(message: str) -> dict:
-    return {'ok': False, 'content': '', 'tokens': 0, 'error': message}
+    return {'ok': False, 'content': '', 'tokens': 0, 'finish': '', 'error': message}
 
 
 def chat(system_prompt: str, user_prompt: str, *, temperature: float = 0.7, max_tokens: int | None = None,
-         timeout: int = 60, retries: int = 1, service_key: str = '') -> dict:
-    """Returns {'ok', 'content', 'tokens', 'error'}. Never raises."""
+         timeout: int = 60, retries: int = 1, service_key: str = '', images: list | None = None) -> dict:
+    """Returns {'ok', 'content', 'tokens', 'finish', 'error'}. Never raises. `images` = JPEG bytes (vision services)."""
     if not settings.DEEPSEEK_API_KEY:
         logger.error('DEEPSEEK_API_KEY is not configured')
         return _fail('AI service is not configured.')
@@ -41,7 +54,7 @@ def chat(system_prompt: str, user_prompt: str, *, temperature: float = 0.7, max_
     ctx = current()
     key = service_key or (ctx.service_key if ctx else '')
     limit = limits.for_service(key) if key else None
-    if limit is not None and limit.model == limits.DEEPSEEK:
+    if limit is not None and limit.model in (limits.DEEPSEEK, limits.VISION):
         if limit.in_tokens and estimate_tokens(system_prompt) + estimate_tokens(user_prompt) > limit.in_tokens:
             logger.warning('LLM input over the %s limit (%s tokens)', key, limit.in_tokens)
             return _fail('The input is too long for this service. Please shorten it and try again.')
@@ -50,6 +63,9 @@ def chat(system_prompt: str, user_prompt: str, *, temperature: float = 0.7, max_
             if ctx.calls > limit.calls * ctx.units:
                 logger.error('LLM call limit exceeded for %s (%s calls, %s units)', key, ctx.calls, ctx.units)
                 return _fail('This request needs more AI calls than it was charged for.')
+        if images and len(images) > limit.images:
+            logger.error('LLM image limit exceeded for %s (%s > %s)', key, len(images), limit.images)
+            return _fail('Too many images for this service.')
         cap = limit.out_tokens
         max_tokens = min(max_tokens or cap, cap)
     else:
@@ -59,9 +75,10 @@ def chat(system_prompt: str, user_prompt: str, *, temperature: float = 0.7, max_
         'model': settings.DEEPSEEK_MODEL,
         'temperature': temperature,
         'max_tokens': max_tokens,
+        **_thinking(),
         'messages': [
             {'role': 'system', 'content': system_prompt},
-            {'role': 'user', 'content': user_prompt},
+            {'role': 'user', 'content': _user_content(user_prompt, images)},
         ],
     }
     headers = {'Authorization': f'Bearer {settings.DEEPSEEK_API_KEY}', 'Content-Type': 'application/json'}
@@ -75,10 +92,12 @@ def chat(system_prompt: str, user_prompt: str, *, temperature: float = 0.7, max_
                 continue
             resp.raise_for_status()
             data = resp.json()
-            content = data['choices'][0]['message']['content'].strip()
+            choice = data['choices'][0]
+            content = (choice['message']['content'] or '').strip()
             usage = data.get('usage', {})
             record_usage(settings.DEEPSEEK_MODEL, usage, success=True, service_key=key)
-            return {'ok': True, 'content': content, 'tokens': usage.get('total_tokens', 0), 'error': None}
+            return {'ok': True, 'content': content, 'tokens': usage.get('total_tokens', 0),
+                    'finish': choice.get('finish_reason') or '', 'error': None}
         except requests.Timeout:
             logger.error('DeepSeek API timeout (attempt %s)', attempt + 1)
             error = 'Request timed out. Please try again.'

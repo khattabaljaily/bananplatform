@@ -114,7 +114,7 @@ def intake_upload(request):
     """
     One file (or pasted text) per request so the page can show progress per document.
 
-    Paths: text (DOCX, PDF with a text layer, pasted text) → DeepSeek; photo / scanned PDF → Claude vision
+    Paths: text (DOCX, PDF with a text layer, pasted text) → DeepSeek; photo / scanned PDF → DeepSeek vision
     (priced as `intake_vision`); passports → local MRZ only. Without a vision key, photos fall back to local OCR
     behind a confidence gate (poor OCR is refused, not charged).
     """

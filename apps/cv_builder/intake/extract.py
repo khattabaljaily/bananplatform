@@ -86,6 +86,42 @@ def ocr_quick(jpeg: bytes, lang: str = 'eng') -> str:
         return ''
 
 
+MRZ_WHITELIST = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<'
+
+
+def mrz_text(name: str, raw: bytes, max_pages: int = 4) -> str:
+    """
+    Local OCR aimed only at a passport's machine-readable zone. Works from the ORIGINAL file at high resolution
+    (the copy sent to the AI is downscaled and too small for the two MRZ lines), on the bottom of every page,
+    restricted to the MRZ alphabet. Used to screen uploads so passports are recognised and parsed on this server.
+    """
+    try:
+        import pytesseract
+        from PIL import Image, ImageOps
+        pages = []
+        if kind_of(name) == 'pdf':
+            import fitz
+            doc = fitz.open(stream=raw, filetype='pdf')
+            for i in range(min(len(doc), max_pages)):
+                pix = doc[i].get_pixmap(matrix=fitz.Matrix(3, 3))
+                pages.append(Image.frombytes('RGB', (pix.width, pix.height), pix.samples))
+        else:
+            pages.append(ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert('RGB'))
+        out = []
+        for page in pages:
+            w, h = page.size
+            for top in (0.62, 0.45):                         # the MRZ sits at the very bottom of the photo page
+                strip = ImageOps.autocontrast(page.crop((0, int(h * top), w, h)).convert('L'))
+                if strip.width < 2200:
+                    scale = 2200 / strip.width
+                    strip = strip.resize((2200, int(strip.height * scale)), Image.LANCZOS)
+                out.append(pytesseract.image_to_string(
+                    strip, lang='eng', config=f'--psm 6 -c tessedit_char_whitelist={MRZ_WHITELIST}'))
+        return '\n'.join(out)
+    except Exception:
+        return ''
+
+
 def ocr_with_confidence(images: list[bytes], lang: str = 'ara+eng') -> tuple[str, float, int]:
     """Local OCR of every image → (text, mean word confidence 0-100, word count). Fallback when AI reading is off."""
     try:

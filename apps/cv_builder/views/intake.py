@@ -82,7 +82,7 @@ def _failed(request, batch, name, mime, size, message, reason) -> JsonResponse:
 def _passport_response(request, batch, text, name, mime, size) -> JsonResponse:
     """Passports never leave the server: parsed locally from the MRZ; no file, no text, and nothing is charged."""
     _refund_credits(request, 'intake_doc')
-    mrz = parse_mrz(text)
+    mrz = parse_mrz(text, lenient=True)
     if not mrz:
         return JsonResponse({'ok': False, 'error': _(
             'This looks like a passport but its two bottom lines could not be read. '
@@ -165,7 +165,8 @@ def intake_upload(request):
         return _save_document(request, batch, name, mime, size, raw, result['doc_type'], result['data'], text)
 
     # ── picture path: screen for passports locally, then read with AI vision ──
-    screen = extract.ocr_quick(images[0])
+    screen = '\n'.join(extract.ocr_quick(img) for img in images)        # every page, not only the first
+    screen += '\n' + extract.mrz_text(name, raw)                        # high-resolution pass over the MRZ area
     if looks_like_passport(screen, from_image=True):
         return _passport_response(request, batch, screen, name, mime, size)
 

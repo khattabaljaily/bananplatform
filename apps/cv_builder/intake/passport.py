@@ -86,12 +86,27 @@ def looks_like_passport(text: str, from_image: bool = False) -> bool:
     if they contain a real MRZ pair. For OCR text of a picture (`from_image=True`) a garbled MRZ pair, or an explicit
     passport marker in a short text, also counts.
     """
-    if parse_mrz(text) or _mrz_pair_like(text, from_image):
+    if parse_mrz(text, lenient=from_image) or _mrz_pair_like(text, from_image):
         return True
     return from_image and len(text) < 1200 and bool(re.search(r'\bPASSPORT\b|جواز\s*سفر|\bPASSEPORT\b', text.upper()))
 
 
-def parse_mrz(text: str) -> dict | None:
+def _clean_tokens(part: str) -> str:
+    """Drop OCR debris from a name field: single letters and tokens made only of the letters filler is misread as."""
+    tokens = [t for t in part.split('<') if t and len(t) > 1 and not re.fullmatch(r'[CKEA]+', t)]
+    return ' '.join(tokens)
+
+
+def _repair_names(line1: str) -> str:
+    """OCR often reads the '<' filler of the name line as C or K: turn long runs back into fillers."""
+    head, names = line1[:5], line1[5:]
+    names = re.sub(r'[CK<]{3,}', lambda m: '<' * len(m.group()), names)
+    if '<<' not in names:
+        names = re.sub(r'[CK]{2}', '<<', names, count=1)
+    return head + names
+
+
+def parse_mrz(text: str, lenient: bool = False) -> dict | None:
     """
     Parse a TD3 (passport) MRZ out of OCR text. Returns
     {'full_name', 'surname', 'given_names', 'nationality_code', 'nationality', 'birth_date', 'checks_ok'}
@@ -99,14 +114,21 @@ def parse_mrz(text: str) -> dict | None:
     """
     lines = [_normalise_line(l) for l in text.splitlines()]
     lines = [l for l in lines if len(l) >= 40]
+    best = None
     for i, l1 in enumerate(lines[:-1]):
         l2 = lines[i + 1]
-        if not l1.startswith('P') or '<<' not in l1:
+        if not l1.startswith('P'):
+            continue
+        repaired = False
+        if lenient:                       # OCR of a picture: mend the filler characters first
+            fixed = _repair_names(l1[:44])
+            repaired, l1 = fixed != l1[:44], fixed + l1[44:]
+        if '<<' not in l1:                # a real name line carries its own filler (padding added below doesn't count)
             continue
         l1, l2 = l1[:44].ljust(44, '<'), l2[:44].ljust(44, '<')
         names = l1[5:].split('<<', 1)
-        surname = names[0].replace('<', ' ').strip()
-        given = names[1].replace('<', ' ').strip() if len(names) > 1 else ''
+        surname = _clean_tokens(names[0])
+        given = _clean_tokens(names[1]) if len(names) > 1 else ''
         if not surname:
             continue
         nat = l2[10:13].replace('<', '')
@@ -114,7 +136,7 @@ def parse_mrz(text: str) -> dict | None:
         checks_ok = _valid(dob_raw, dob_digit) and _valid(l2[0:9], l2[9])
         birth = _date_from_mrz(dob_raw)
         full = ' '.join(p.capitalize() for p in f'{given} {surname}'.split())
-        return {
+        cand = {
             'full_name': full,
             'surname': surname.title(),
             'given_names': given.title(),
@@ -123,4 +145,12 @@ def parse_mrz(text: str) -> dict | None:
             'birth_date': birth,
             'checks_ok': checks_ok,
         }
-    return None
+        # several OCR passes may be concatenated: prefer a pair whose check digits verify, then the cleanest name
+        noise = len(re.findall(r'[CK]{2,}', full.upper())) + sum(1 for w in full.split() if len(w) == 1)
+        if repaired and not checks_ok:    # a mended line is only trusted when the check digits confirm the pair
+            continue
+        score = (checks_ok, -noise)               # ties keep the earliest candidate
+        if best is None or score > best[0]:   # strictly better only
+            best = (score, cand)
+    return best[1] if best else None
+

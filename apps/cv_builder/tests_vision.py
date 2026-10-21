@@ -74,6 +74,34 @@ class PrepareImagesTests(TestCase):
             vision.prepare_images('x.pdf', b'not a pdf')
 
 
+class MrzScreeningTests(TestCase):
+    def _passport_pdf(self, width=1240, height=1754, font=20):
+        from PIL import ImageDraw, ImageFont
+        im = Image.new('RGB', (width, height), (235, 235, 230))
+        draw = ImageDraw.Draw(im)
+        f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', font)
+        y = height - int(height * 0.12)
+        for i, line in enumerate(MRZ.splitlines()):
+            draw.text((70, y + i * font * 1.6), line, font=f, fill=(20, 20, 20))
+        buf = io.BytesIO(); im.save(buf, 'JPEG', quality=60)
+        doc = fitz.open(); page = doc.new_page(width=595, height=842); page.insert_image(page.rect, stream=buf.getvalue())
+        return doc.tobytes()
+
+    def test_scanned_passport_pdf_is_recognised_and_parsed_locally(self):
+        from .intake.passport import parse_mrz
+        text = extract.mrz_text('passport.pdf', self._passport_pdf())
+        self.assertTrue(looks_like_passport(text, from_image=True))
+        self.assertEqual(parse_mrz(text, lenient=True)['full_name'], 'Anna Maria Eriksson')
+
+    def test_ocr_debris_in_the_name_line_is_cleaned(self):
+        from .intake.passport import parse_mrz
+        noisy = "P<UTOERIKSSON<<ANNA<MARIA<ceccccaccccecccc<<\nL898902C36UTO7408122F1204159ZE184226B<<<<<10"
+        self.assertEqual(parse_mrz(noisy, lenient=True)['full_name'], 'Anna Maria Eriksson')
+
+    def test_a_resume_pdf_has_no_mrz(self):
+        self.assertFalse(looks_like_passport(extract.mrz_text('cv.pdf', scanned_pdf()), from_image=True))
+
+
 class ExtractHelpersTests(TestCase):
     def test_kinds(self):
         self.assertEqual([extract.kind_of(n) for n in ('a.JPG', 'b.png', 'c.pdf', 'd.docx', 'e.exe')],

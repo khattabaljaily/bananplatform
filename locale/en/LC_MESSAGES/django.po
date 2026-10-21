@@ -5813,3 +5813,9 @@ msgstr ""
 
 msgid "Request timed out. Please try again."
 msgstr ""
+
+msgid "Link copied to clipboard."
+msgstr ""
+
+msgid "Copy failed."
+msgstr ""

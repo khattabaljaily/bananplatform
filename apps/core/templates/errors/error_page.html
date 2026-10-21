@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-theme="dark">
 <head>
@@ -224,7 +224,7 @@
 
 <!-- theme toggle (top-right corner) -->
 <button id="themeToggle"
-        title="Toggle theme"
+        title="{% trans 'Toggle theme' %}"
         style="position:fixed;top:1rem;right:1rem;z-index:9999;
                background:var(--surface);border:1px solid var(--border);
                color:var(--text-muted);border-radius:10px;

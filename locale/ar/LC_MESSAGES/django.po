@@ -6256,3 +6256,9 @@ msgstr "عدد الصور أكبر من المسموح لهذه الخدمة."
 
 msgid "Request timed out. Please try again."
 msgstr "انتهت مهلة الطلب. حاول مرة أخرى."
+
+msgid "Link copied to clipboard."
+msgstr "تم نسخ الرابط."
+
+msgid "Copy failed."
+msgstr "فشل النسخ."

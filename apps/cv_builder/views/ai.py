@@ -1,3 +1,4 @@
+from django.utils import translation
 from django.utils.translation import gettext
 import functools
 import json
@@ -135,7 +136,7 @@ def ai_suggest_skills(request):
 def ai_ats_score(request):
     body   = json.loads(request.body)
     resume = _owned_resume(request, body.get('resume_id'))
-    result = services.score_ats(_resume_text(resume), resume.target_job_title, language=resume.language)
+    result = services.score_ats(_resume_text(resume), resume.target_job_title, language=translation.get_language())
     if result['ok'] and result.get('ats'):
         ats = result['ats']
         resume.ats_score    = ats.get('score')
@@ -150,7 +151,7 @@ def ai_ats_score(request):
 def ai_jd_match(request):
     body   = json.loads(request.body)
     resume = _owned_resume(request, body.get('resume_id'))
-    result = services.match_jd(_resume_text(resume), body.get('job_description',''), language=resume.language)
+    result = services.match_jd(_resume_text(resume), body.get('job_description',''), language=translation.get_language())
     if result['ok']:
         AILog.objects.create(resume=resume, action=AILog.ACTION_JD_MATCH,
             prompt=body.get('job_description','')[:500], response=result['content'], tokens_used=result['tokens'])
@@ -204,7 +205,7 @@ def ai_skills_gap(request):
     body   = json.loads(request.body)
     resume = _owned_resume(request, body.get('resume_id'))
     result = services.skills_gap_analysis(
-        _resume_text(resume), body.get('job_description', ''), language=resume.language
+        _resume_text(resume), body.get('job_description', ''), language=translation.get_language()
     )
     if result['ok']:
         AILog.objects.create(resume=resume, action=AILog.ACTION_SKILLS_GAP,

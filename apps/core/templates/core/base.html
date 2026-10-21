@@ -259,7 +259,7 @@
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      showStatus('Link copied to clipboard.');
+      showStatus('{% trans "Link copied to clipboard." %}');
     } catch (error) {
       try {
         const input = document.createElement('textarea');
@@ -271,9 +271,9 @@
         input.select();
         document.execCommand('copy');
         document.body.removeChild(input);
-        showStatus('Link copied to clipboard.');
+        showStatus('{% trans "Link copied to clipboard." %}');
       } catch (_err) {
-        showStatus('Copy failed.', true);
+        showStatus('{% trans "Copy failed." %}', true);
       }
     }
   }

@@ -592,7 +592,7 @@ class LegalPagesTests(TestCase):
     def test_public_legal_pages_exist_in_both_languages_and_describe_real_behaviour(self):
         for url, needle_en, needle_ar in (
             ('/terms/', 'prepaid balance in US dollars', 'رصيد مدفوع مسبقاً بالدولار'),
-            ('/privacy/', 'DeepSeek', '30 يوماً'),
+            ('/privacy/', 'AI service provider', '30 يوماً'),
             ('/refund-policy/', '14 days', '14 يوماً'),
         ):
             self.client.cookies['django_language'] = 'en'
@@ -737,3 +737,15 @@ class TermsAcceptanceTests(TestCase):
         page = self.client.get(reverse('accounts:register')).content.decode()
         self.assertIn('href="/terms/"', page)
         self.assertIn('href="/privacy/"', page)
+
+
+class NoProviderNamesInPagesTests(TestCase):
+    def test_public_pages_do_not_name_the_ai_provider_and_footer_links_use_the_brand_colour(self):
+        for lang in ('en', 'ar'):
+            self.client.cookies['django_language'] = lang
+            for url in ('/terms/', '/privacy/', '/refund-policy/', '/contact/'):
+                self.assertNotContains(self.client.get(url), 'DeepSeek', msg_prefix=f'{lang} {url}')
+        html = self.client.get('/contact/').content.decode()
+        footer = html[html.index('<footer'):html.index('</footer>')]
+        self.assertIn('color:var(--primary)', footer)
+        self.assertNotIn('var(--secondary)', footer)

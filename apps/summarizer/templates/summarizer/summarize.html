@@ -49,11 +49,11 @@
         <label class="fw-semibold mb-2 d-block" style="color:var(--text);font-size:.875rem">{% trans "Output Language" %}</label>
         <div class="d-flex gap-2">
           <label class="lang-card flex-fill text-center py-2 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s;font-size:.85rem">
-            <input type="radio" name="output_lang" value="ar" class="d-none lang-radio" checked>
+            <input type="radio" name="output_lang" value="ar" class="d-none lang-radio" {% if LANGUAGE_CODE == 'ar' %}checked{% endif %}>
             <div class="fw-semibold" style="color:var(--text)">🇸🇦 AR</div>
           </label>
           <label class="lang-card flex-fill text-center py-2 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s;font-size:.85rem">
-            <input type="radio" name="output_lang" value="en" class="d-none lang-radio">
+            <input type="radio" name="output_lang" value="en" class="d-none lang-radio" {% if LANGUAGE_CODE != 'ar' %}checked{% endif %}>
             <div class="fw-semibold" style="color:var(--text)">🇬🇧 EN</div>
           </label>
         </div>

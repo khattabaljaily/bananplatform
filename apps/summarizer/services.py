@@ -43,14 +43,19 @@ _LENGTH_INSTRUCTIONS = {
     'medium': (
         'Provide a structured summary with:\n'
         '- A short introductory paragraph (2-3 sentences)\n'
-        '- A "## Key Points" section with 4-6 bullet points\n'
-        '- A "## Conclusion" section with 1-2 sentences'
+        '- A "## {key_points}" section with 4-6 bullet points\n'
+        '- A "## {conclusion}" section with 1-2 sentences'
     ),
     'detailed': (
         'Provide a comprehensive structured summary with clearly titled sections using ## headings. '
         'Each section should have bullet points or short paragraphs. '
         'Include: main topic, key ideas, important details, and a final conclusion.'
     ),
+}
+
+_HEADINGS = {                      # section titles are written in the summary's language too
+    'ar': {'key_points': 'النقاط الرئيسية', 'conclusion': 'الخاتمة'},
+    'en': {'key_points': 'Key Points', 'conclusion': 'Conclusion'},
 }
 
 _LANG_INSTRUCTIONS = {
@@ -64,7 +69,9 @@ def summarize_document(text: str, length: str = 'medium', output_lang: str = 'ar
     Summarize text using DeepSeek.
     Returns {'ok': True, 'content': str} or {'ok': False, 'error': str}.
     """
-    length_inst = _LENGTH_INSTRUCTIONS.get(length, _LENGTH_INSTRUCTIONS['medium'])
+    length_inst = _LENGTH_INSTRUCTIONS.get(length, _LENGTH_INSTRUCTIONS['medium']).format(**_HEADINGS.get(output_lang, _HEADINGS['ar']))
+    if output_lang == 'ar':
+        length_inst += ' Write every heading in Arabic as well, never in English.'
     lang_inst   = _LANG_INSTRUCTIONS.get(output_lang, _LANG_INSTRUCTIONS['ar'])
 
     # If text is very long, truncate to ~6000 words to keep within context limits

@@ -378,14 +378,15 @@ class ContractsAndLegacyCvTests(TestCase):
         from apps.contracts.models import Contract
         contract = Contract.objects.create(user=self.user, contract_type='service', language='en', party_a_name='A',
                                            party_b_name='B', contract_date='2026-01-01')
+        UserCredits.objects.filter(user=self.user).update(balance=10000)
         price = get_service_cost('generate_contract')
         url = reverse('contracts:generate', args=[contract.pk])
         with mock.patch('apps.contracts.views.services.generate_contract', return_value={'ok': False, 'error': 'x', 'content': ''}):
             self.assertFalse(self.client.post(url).json()['ok'])
-        self.assertEqual(balance(self.user), 1000)
+        self.assertEqual(balance(self.user), 10000)
         with mock.patch('apps.contracts.views.services.generate_contract', return_value={'ok': True, 'content': 'text', 'error': None}):
             self.assertTrue(self.client.post(url).json()['ok'])
-        self.assertEqual(balance(self.user), 1000 - price)
+        self.assertEqual(balance(self.user), 10000 - price)
 
     def test_contract_generation_with_low_balance_returns_402(self):
         from apps.contracts.models import Contract

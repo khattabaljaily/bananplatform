@@ -88,7 +88,7 @@ success, so the junk was sent to DeepSeek and points were charged for nothing (t
   same no-invention rules as the text path (`services.extraction_system_prompt('image')`).
   Images are EXIF-rotated, converted to RGB JPEG, downscaled to 1300px; scanned PDFs: first 4 pages.
 - Routing in `views/intake.py`: DOCX / PDF with a text layer / pasted text → text path (`intake_doc`, $0.2). Photos and scanned
-  PDFs → vision (`intake_vision`, $0.3; a PDF charged $0.2 up front is topped up by $0.1 once it turns out to be a scan).
+  PDFs → vision (`intake_vision`, $0.5; a PDF charged $0.2 up front is topped up by $0.3 once it turns out to be a scan).
   Passports → local MRZ only (screened with local OCR **before** anything is sent; the prompt also tells the model to return
   `{"doc_type":"passport"}` for ID documents, which is then handled locally).
 - No extra key: it uses the existing `DEEPSEEK_API_KEY`. If the key is missing, photos fall back to local OCR behind

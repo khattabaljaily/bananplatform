@@ -22,7 +22,10 @@ class LoginRequiredMiddleware:
             '/static/',
             '/media/',
             '/cv/public/',
-            '/contact/',                      # public: people must be able to reach us before logging in
+            '/contact/',
+            '/terms/',
+            '/privacy/',
+            '/refund-policy/',                      # public: people must be able to reach us before logging in
             '/credits/stripe/webhook/',      # Stripe is not logged in; the view authenticates by signature
         )
         if any(path.startswith(p) for p in _exempt):

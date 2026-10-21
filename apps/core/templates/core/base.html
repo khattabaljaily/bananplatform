@@ -125,7 +125,7 @@
 
 {% block navbar %}
 <nav id="appNavbar" class="navbar navbar-expand-lg">
-  <div class="container">
+  <div class="{% block navbar_container_class %}container{% endblock %}">
     <a class="navbar-brand brand-logo-link" href="{% url 'core:home' %}" aria-label="{% trans 'Enjaz Platform' %}">
       <img class="brand-logo mark-dark" src="{% static 'img/logo/logo-ffffff.png' %}" alt="{% trans 'Enjaz Platform' %}" />
       <img class="brand-logo mark-light" src="{% static 'img/logo/logo-161616.png' %}" alt="{% trans 'Enjaz Platform' %}" />
@@ -137,6 +137,15 @@
     <div class="collapse navbar-collapse" id="navmenu">
       <div class="navbar-actions d-flex align-items-center gap-2">
         <a href="{% url 'core:about' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "About Platform" %}</a>
+        <a href="{% url 'core:contact' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Contact us" %}</a>
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary btn-sm rounded dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" data-no-loader>{% trans "Legal" %}</button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'core:terms' %}">{% trans "Terms of Service" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:privacy' %}">{% trans "Privacy Policy" %}</a></li>
+            <li><a class="dropdown-item" href="{% url 'core:refund_policy' %}">{% trans "Refund Policy" %}</a></li>
+          </ul>
+        </div>
         {% if request.user.is_authenticated %}
           {% if request.user.is_superuser %}
             <a href="{% url 'admin:index' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Control Panel" %}</a>
@@ -194,7 +203,12 @@
 
 {% block footer %}
 <footer class="text-center py-2 mt-auto" style="border-top: 1px solid var(--border); color: var(--text-muted)">
-  <p class="mb-0" style="font-size:.88rem;font-weight:500"><a href="{% url 'core:contact' %}" style="color:var(--secondary);text-decoration:underline">{% trans "Contact us" %}</a></p>
+  <p class="mb-0" style="font-size:.88rem;font-weight:500">
+    <a href="{% url 'core:contact' %}" style="color:var(--secondary);text-decoration:underline">{% trans "Contact us" %}</a>
+    <span class="mx-1">·</span><a href="{% url 'core:terms' %}" style="color:var(--secondary);text-decoration:underline">{% trans "Terms of Service" %}</a>
+    <span class="mx-1">·</span><a href="{% url 'core:privacy' %}" style="color:var(--secondary);text-decoration:underline">{% trans "Privacy Policy" %}</a>
+    <span class="mx-1">·</span><a href="{% url 'core:refund_policy' %}" style="color:var(--secondary);text-decoration:underline">{% trans "Refund Policy" %}</a>
+  </p>
 </footer>
 {% endblock %}
 

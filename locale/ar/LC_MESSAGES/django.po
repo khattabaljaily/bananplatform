@@ -6352,3 +6352,21 @@ msgstr "الأسعار والإعدادات"
 
 msgid "Manage Users & Balances"
 msgstr "إدارة المستخدمين والأرصدة"
+
+msgid "Terms of Service"
+msgstr "شروط الاستخدام"
+
+msgid "Privacy Policy"
+msgstr "سياسة الخصوصية"
+
+msgid "Refund Policy"
+msgstr "سياسة الاسترداد"
+
+msgid "Last updated"
+msgstr "آخر تحديث"
+
+msgid "Questions about this page?"
+msgstr "أسئلة حول هذه الصفحة؟"
+
+msgid "Legal"
+msgstr "قانوني"

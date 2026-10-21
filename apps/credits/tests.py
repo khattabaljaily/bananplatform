@@ -586,3 +586,42 @@ class ContactPageTests(TestCase):
         self.assertIn('https://wa.me/249110100110', html)
         self.assertNotIn('Developed by', html)
         self.assertNotIn('enjaztechnology.com"', html.split('mailto:')[0])
+
+
+class LegalPagesTests(TestCase):
+    def test_public_legal_pages_exist_in_both_languages_and_describe_real_behaviour(self):
+        for url, needle_en, needle_ar in (
+            ('/terms/', 'prepaid balance in US dollars', 'رصيد مدفوع مسبقاً بالدولار'),
+            ('/privacy/', 'DeepSeek', '30 يوماً'),
+            ('/refund-policy/', '14 days', '14 يوماً'),
+        ):
+            self.client.cookies['django_language'] = 'en'
+            en = self.client.get(url)
+            self.assertEqual(en.status_code, 200, url)
+            self.assertContains(en, needle_en)
+            self.client.cookies['django_language'] = 'ar'
+            ar = self.client.get(url)
+            self.assertContains(ar, needle_ar)
+
+    def test_footer_links_to_every_legal_page(self):
+        html = self.client.get('/contact/').content.decode()
+        for url in ('/terms/', '/privacy/', '/refund-policy/', '/contact/'):
+            self.assertIn(f'href="{url}"', html)
+
+
+class NavbarTests(TestCase):
+    def test_navbar_has_contact_and_legal_links(self):
+        html = self.client.get('/contact/').content.decode()
+        nav = html[html.index('id="appNavbar"'):html.index('</nav>')]
+        for url in ('/contact/', '/terms/', '/privacy/', '/refund-policy/', '/about/'):
+            self.assertIn(f'href="{url}"', nav)
+
+    def test_admin_pages_use_a_full_width_navbar(self):
+        admin = User.objects.create_superuser(username='boss2', email='b2@example.com', password=PW)
+        self.client.force_login(admin)
+        for name in ('core:admin_dashboard', 'core:admin_users_points', 'credits:admin_credits'):
+            html = self.client.get(reverse(name)).content.decode()
+            nav = html[html.index('id="appNavbar"'):html.index('</nav>')]
+            self.assertIn('class="container-fluid"', nav, name)
+        html = self.client.get('/contact/').content.decode()
+        self.assertIn('class="container"', html[html.index('id="appNavbar"'):html.index('</nav>')])

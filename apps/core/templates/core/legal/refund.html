@@ -1,0 +1,39 @@
+{% extends 'core/legal/_legal_base.html' %}
+{% load i18n %}
+{% block legal_title %}{% trans "Refund Policy" %}{% endblock %}
+{% block legal_heading %}{% trans "Refund Policy" %}{% endblock %}
+{% block legal_body %}
+{% if LANGUAGE_CODE == 'ar' %}
+<h2>1. العمليات الفاشلة</h2>
+<p>إذا فشلت عملية ذكاء اصطناعي (بسبب خطأ من جانبنا أو من المزوّد، أو لأن الملف غير قابل للقراءة)، يُعاد سعرها <strong>تلقائياً</strong> إلى رصيدك دون أي طلب منك.</p>
+<h2>2. استرداد المبلغ المدفوع</h2>
+<ul>
+<li>يمكنك طلب استرداد <strong>الرصيد غير المستخدم</strong> من أي عملية شحن خلال <strong>14 يوماً</strong> من تاريخ الشراء.</li>
+<li>الرصيد الذي استُهلك في خدمات نُفِّذت بنجاح غير قابل للاسترداد.</li>
+<li>يُردّ المبلغ إلى وسيلة الدفع نفسها عبر Stripe، وقد يستغرق ظهوره 5 إلى 10 أيام عمل بحسب البنك.</li>
+<li>عند الاسترداد يُخصم من رصيدك ما يقابل المبلغ المُسترد.</li>
+</ul>
+<h2>3. الشحن الخاطئ أو المكرر</h2>
+<p>إن حدث خصم مكرر أو بمبلغ خاطئ، تواصل معنا وسنصحّحه أو نسترده بالكامل.</p>
+<h2>4. النزاعات</h2>
+<p>نرجو التواصل معنا قبل فتح نزاع لدى البنك، فنحل المشكلة أسرع. وفي حال فتح نزاع يُسحب الرصيد المقابل مؤقتاً إلى حين البتّ فيه.</p>
+<h2>5. كيف تطلب الاسترداد</h2>
+<p>عبر <a href="{% url 'core:contact' %}">صفحة اتصل بنا</a> (واتساب أو بريد إلكتروني) مع اسم المستخدم وتاريخ الشحن ومبلغه.</p>
+{% else %}
+<h2>1. Failed operations</h2>
+<p>If an AI operation fails (because of an error on our side or at the provider, or because the file cannot be read), its price is returned to your balance <strong>automatically</strong>, with no request needed.</p>
+<h2>2. Refunding a payment</h2>
+<ul>
+<li>You can request a refund of the <strong>unused balance</strong> of any top-up within <strong>14 days</strong> of the purchase date.</li>
+<li>Balance already spent on successfully completed services is not refundable.</li>
+<li>The refund goes back to the original payment method through Stripe and may take 5 to 10 business days to appear, depending on your bank.</li>
+<li>When a refund is made, the matching amount is removed from your balance.</li>
+</ul>
+<h2>3. Wrong or duplicate charges</h2>
+<p>If you were charged twice or with a wrong amount, contact us and we will correct or fully refund it.</p>
+<h2>4. Disputes</h2>
+<p>Please contact us before opening a dispute with your bank, as we can solve it faster. If a dispute is opened, the matching balance is temporarily removed until it is resolved.</p>
+<h2>5. How to request a refund</h2>
+<p>Through the <a href="{% url 'core:contact' %}">Contact us</a> page (WhatsApp or email) with your username, the top-up date and its amount.</p>
+{% endif %}
+{% endblock %}

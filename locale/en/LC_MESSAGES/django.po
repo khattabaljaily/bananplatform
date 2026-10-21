@@ -5909,3 +5909,21 @@ msgstr ""
 
 msgid "Manage Users & Balances"
 msgstr ""
+
+msgid "Terms of Service"
+msgstr ""
+
+msgid "Privacy Policy"
+msgstr ""
+
+msgid "Refund Policy"
+msgstr ""
+
+msgid "Last updated"
+msgstr ""
+
+msgid "Questions about this page?"
+msgstr ""
+
+msgid "Legal"
+msgstr ""

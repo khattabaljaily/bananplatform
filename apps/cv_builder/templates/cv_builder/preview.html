@@ -616,7 +616,9 @@
     <!-- ── Smart design controls ─────────────────────────────── -->
     <div class="dp-card mb-3" id="design-panel">
       <div class="dp-top">
-        <div class="dp-title"><i class="fas fa-wand-magic-sparkles me-1"></i>{% trans "Design" %}</div>
+        <button type="button" class="dp-title dp-toggle" id="dp-toggle" aria-expanded="true" aria-controls="dp-body">
+          <i class="fas fa-wand-magic-sparkles me-1"></i>{% trans "Design" %}<i class="fas fa-chevron-up dp-chev ms-2"></i>
+        </button>
         <div class="d-flex flex-wrap gap-2">
           <button type="button" class="btn btn-sm dp-btn" data-dp-action="shuffle"><i class="fas fa-shuffle me-1"></i>{% trans "Surprise me" %}</button>
           <button type="button" class="btn btn-sm dp-btn" data-dp-action="ai"><i class="fas fa-robot me-1"></i>{% trans "AI pick" %} <small class="opacity-75">({% price 'design_ai' %})</small></button>
@@ -624,7 +626,8 @@
         </div>
       </div>
 
-      <div class="dp-lbl">{% trans "Colors" %}</div>
+      <div id="dp-body">
+      <div class="dp-colors">
       <div class="dp-sw-row" role="radiogroup" aria-label="{% trans 'Color' %}">
         {% for name, primary, accent in design_panel.palettes %}
         <button type="button" class="dp-sw{% if design_panel.current.palette == name %} on{% endif %}" data-dp-key="palette" data-dp-value="{{ name }}" title="{{ name|capfirst }}" aria-label="{{ name|capfirst }}" style="background:linear-gradient(135deg,{{ primary }} 55%,{{ accent }} 55%)"></button>
@@ -635,6 +638,7 @@
         <label class="dp-pick"><input type="color" id="dp-c1" value="{{ design_panel.colors.primary }}"><span>{% trans "Main" %}</span></label>
         <label class="dp-pick"><input type="color" id="dp-c2" value="{{ design_panel.colors.accent }}"><span>{% trans "Accent" %}</span></label>
         <small class="dp-hint">{% trans "Too light colors are darkened automatically so the text stays readable." %}</small>
+      </div>
       </div>
 
       <div class="dp-groups">
@@ -653,6 +657,7 @@
         <div class="dp-group" data-dp-key="density"><div class="dp-lbl">{% trans "Spacing" %}</div><div class="dp-seg">
           <button type="button" data-dp-value="airy">{% trans "Airy" %}</button><button type="button" data-dp-value="normal">{% trans "Normal" %}</button><button type="button" data-dp-value="compact">{% trans "Compact" %}</button><button type="button" data-dp-value="tight">{% trans "Tight" %}</button></div></div>
       </div>
+      </div>
     </div>
     {% endif %}
 
@@ -668,24 +673,33 @@
 </div><!-- /preview-page -->
 
 <style>
-.dp-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
-.dp-top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.7rem}
-.dp-title{font-weight:700;color:var(--text)}
-.dp-btn{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.dp-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.6rem .85rem}
+.dp-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.dp-card.open .dp-top{margin-bottom:.5rem}
+.dp-title{font-weight:700;color:var(--text);background:none;border:0;padding:.1rem 0;display:inline-flex;align-items:center;cursor:pointer}
+.dp-chev{font-size:.7rem;color:var(--text-muted);transition:transform .2s}
+.dp-card:not(.open) .dp-chev{transform:rotate(180deg)}
+.dp-card:not(.open) #dp-body{display:none}
+.dp-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.2rem .65rem;font-size:.78rem}
 .dp-btn:hover,.dp-btn:focus{border-color:var(--primary);color:var(--primary)}
-.dp-lbl{font-size:.74rem;font-weight:700;letter-spacing:.03em;color:var(--text-muted);margin:.2rem 0 .35rem}
-.dp-sw-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.6rem}
-.dp-sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;outline:1px solid var(--border);cursor:pointer;padding:0}
+.dp-lbl{font-size:.72rem;font-weight:700;color:var(--text-muted);margin:0}
+.dp-colors{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;margin-bottom:.55rem}
+.dp-sw-row{display:flex;flex-wrap:wrap;gap:.3rem}
+.dp-sw{width:22px;height:22px;border-radius:50%;border:2px solid transparent;outline:1px solid var(--border);cursor:pointer;padding:0}
 .dp-sw.on{border-color:var(--surface);outline:2px solid var(--primary)}
-.dp-custom{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .9rem;margin-bottom:.8rem;padding:.5rem .7rem;border:1px dashed var(--border);border-radius:12px}
-.dp-pick{display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--text);margin:0;cursor:pointer}
-.dp-pick input{width:34px;height:28px;padding:0;border:1px solid var(--border);border-radius:8px;background:none;cursor:pointer}
-.dp-hint{color:var(--text-muted);font-size:.72rem}
-.dp-groups{display:grid;gap:.5rem}
-.dp-seg{display:flex;flex-wrap:wrap;gap:.35rem}
-.dp-seg button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:.28rem .8rem;font-size:.8rem;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.dp-custom{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;margin:0}
+.dp-pick{display:inline-flex;align-items:center;gap:.35rem;font-size:.76rem;color:var(--text);margin:0;cursor:pointer}
+.dp-pick input{width:28px;height:22px;padding:0;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer}
+.dp-hint{display:none}
+.dp-groups{display:grid;gap:.3rem .9rem;grid-template-columns:1fr}
+@media (min-width:900px){.dp-groups{grid-template-columns:1fr 1fr}}
+.dp-group{display:flex;align-items:center;gap:.5rem;min-width:0}
+.dp-group .dp-lbl{flex:0 0 62px}
+.dp-seg{display:flex;flex-wrap:wrap;gap:.25rem;min-width:0}
+.dp-seg button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:.12rem .6rem;font-size:.76rem;line-height:1.5;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
 .dp-seg button:hover{border-color:var(--primary)}
 .dp-seg button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+@media (max-width:575px){.dp-group{flex-direction:column;align-items:flex-start;gap:.15rem}.dp-group .dp-lbl{flex:none}}
 </style>
 <script>
 (function(){
@@ -727,6 +741,12 @@
     } catch (e) { showStatus(L.network, true); }
     panel.style.opacity = '';
   }
+  // collapsible: remembered, and closed by default on phones so the preview stays in view
+  const toggle = document.getElementById('dp-toggle');
+  function setOpen(open) { panel.classList.toggle('open', open); toggle.setAttribute('aria-expanded', open ? 'true' : 'false'); try { localStorage.setItem('dpOpen', open ? '1' : '0'); } catch (e) {} }
+  let saved = null; try { saved = localStorage.getItem('dpOpen'); } catch (e) {}
+  setOpen(saved === null ? window.innerWidth >= 768 : saved === '1');
+  toggle.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
   sync(CURRENT);
   panel.querySelectorAll('.dp-group').forEach(g => g.querySelectorAll('button').forEach(b =>
     b.addEventListener('click', () => run(URLS.update, {changes: {[g.dataset.dpKey]: b.dataset.dpValue}}))));

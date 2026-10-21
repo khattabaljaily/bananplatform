@@ -192,7 +192,7 @@ def export_pdf(request, pk, template_id=None):
     if not ratelimit.allowed(request.user, 'pdf', 60):
         return ratelimit.too_many_http()
 
-    tpl = 'cv_builder/pdf_templates/modern.html'
+    tpl = 'cv_builder/pdf_templates/engine.html'
     if selected_template:
         tpl = f'cv_builder/pdf_templates/{selected_template.template_file}'
 

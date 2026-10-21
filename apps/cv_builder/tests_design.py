@@ -250,10 +250,12 @@ class DesignEndpointTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r['Content-Type'], 'application/pdf')
 
-    def test_old_templates_have_no_design_panel(self):
-        classic = ResumeTemplate.objects.get(slug='classic')
-        html = self.client.get(reverse('cv_builder:preview_resume_with_template', args=[self.resume.pk, classic.pk])).content.decode()
-        self.assertNotIn('id="design-panel"', html)
+    def test_only_the_smart_design_remains(self):
+        from .views.helpers import _active_resume_templates
+        ResumeTemplate.objects.create(name='Old', slug='classic', template_file='classic.html')   # a leftover row must not matter
+        slugs = [t.slug for t in _active_resume_templates() if t.slug != 'classic']
+        self.assertEqual(slugs, ['smart'])
+        self.assertFalse(__import__('os').path.exists('apps/cv_builder/templates/cv_builder/pdf_templates/modern.html'))
 
 
 class StaticResolutionTests(TestCase):

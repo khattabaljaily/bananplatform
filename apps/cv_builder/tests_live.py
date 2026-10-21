@@ -78,7 +78,7 @@ class LivePreviewTests(TestCase):
         self.assertEqual(self._post(self._exp()).status_code, 404)
 
     def test_uses_chosen_template(self):
-        t = ResumeTemplate.objects.filter(slug='classic').first() or ResumeTemplate.objects.last()
+        t = ResumeTemplate.objects.get(slug='smart')
         Resume.objects.filter(pk=self.resume.pk).update(template=t)
         self.assertEqual(self._post(self._exp()).status_code, 200)
 

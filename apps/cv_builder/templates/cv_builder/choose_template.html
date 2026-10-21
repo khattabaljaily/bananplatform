@@ -274,7 +274,7 @@
         <h1>{% trans "Choose a Template" %}</h1>
         <p>{% trans "Pick a design for" %} <strong style="color:var(--text)">{{ resume.title }}</strong></p>
       </div>
-      {% if templates %}
+      {% if templates|length > 1 %}
       <div class="tpl-count-badge">
         <i class="fas fa-layer-group"></i>
         {% blocktrans count counter=templates|length %}{{ counter }} template available{% plural %}{{ counter }} templates available{% endblocktrans %}

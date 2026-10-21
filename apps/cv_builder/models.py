@@ -30,12 +30,6 @@ class ResumeTemplate(models.Model):
     def translated_name(self):
         slug_map = {
             'smart': _('Smart Design'),
-            'modern': _('Modern'),
-            'executive': _('Executive'),
-            'classic': _('Classic'),
-            'clean': _('Clean'),
-            'sidebar': _('Sidebar'),
-            'timeline': _('Timeline'),
         }
         return slug_map.get(self.slug, self.name)
 

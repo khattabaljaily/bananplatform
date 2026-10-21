@@ -42,6 +42,15 @@
           {% if form.password_confirm.errors %}<div class="text-danger small mt-1">{{ form.password_confirm.errors|join:', ' }}</div>{% endif %}
         </div>
 
+        <div class="form-check mb-4">
+          {{ form.accept_terms }}
+          <label class="form-check-label small" for="{{ form.accept_terms.id_for_label }}" style="color:var(--text-muted)">
+            {% trans "I agree to the" %} <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">{% trans "Terms of Service" %}</a>
+            {% trans "and the" %} <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener">{% trans "Privacy Policy" %}</a>
+          </label>
+          {% if form.accept_terms.errors %}<div class="text-danger small mt-1">{{ form.accept_terms.errors|join:', ' }}</div>{% endif %}
+        </div>
+
         <button type="submit" class="btn btn-primary w-100">{% trans "Create Account" %}</button>
       </form>
 

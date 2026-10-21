@@ -463,7 +463,7 @@ class SignupGiftTests(TestCase):
         cfg.new_user_gift = 50
         cfg.save()
         r = self.client.post(reverse('accounts:register'), {
-            'email': 'newbie@example.com', 'password': PW, 'confirm_password': PW, 'password_confirm': PW, 'password2': PW,
+            'email': 'newbie@example.com', 'password': PW, 'confirm_password': PW, 'password_confirm': PW, 'password2': PW, 'accept_terms': 'on',
         })
         user = User.objects.filter(email='newbie@example.com').first()
         self.assertIsNotNone(user, r.content[:300])
@@ -718,3 +718,22 @@ class ComparisonImagesTests(TestCase):
         a, b = resolve_both(slow, 'slow', 'fast', budget=0.3)
         self.assertEqual((a[0], b[0]), ('', 'https://img.example/ok.jpg'))
         self.assertLess(time.time() - t, 1.5)
+
+
+class TermsAcceptanceTests(TestCase):
+    def _signup(self, **extra):
+        return self.client.post(reverse('accounts:register'), {'email': 'legal@example.com', 'password': PW, 'password_confirm': PW, **extra})
+
+    def test_signup_requires_accepting_the_terms(self):
+        r = self._signup()
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(User.objects.filter(email='legal@example.com').exists())
+        self.assertContains(r, 'Please accept the Terms of Service')
+
+    def test_signup_with_acceptance_works_and_the_page_links_the_policies(self):
+        self.assertEqual(self._signup(accept_terms='on').status_code, 302)
+        self.assertTrue(User.objects.filter(email='legal@example.com').exists())
+        self.client.logout()
+        page = self.client.get(reverse('accounts:register')).content.decode()
+        self.assertIn('href="/terms/"', page)
+        self.assertIn('href="/privacy/"', page)

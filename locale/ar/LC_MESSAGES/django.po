@@ -6421,3 +6421,15 @@ msgstr "مربع"
 
 msgid "No photo"
 msgstr "بدون صورة"
+
+msgid "Please accept the Terms of Service and Privacy Policy to create an account."
+msgstr "يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية لإنشاء حساب."
+
+msgid "I agree to the"
+msgstr "أوافق على"
+
+msgid "and the"
+msgstr "و"
+
+msgid "By paying you agree to the"
+msgstr "بإتمام الدفع فإنك توافق على"

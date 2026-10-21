@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
@@ -45,6 +46,11 @@ class RegisterForm(forms.Form):
             'placeholder': 'Confirm password',
             'autocomplete': 'new-password',
         })
+    )
+    accept_terms = forms.BooleanField(
+        required=True,
+        error_messages={'required': _('Please accept the Terms of Service and Privacy Policy to create an account.')},
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
     )
 
     def clean_email(self):

@@ -50,6 +50,7 @@
   </div>
   <p class="pay-note text-center mb-4">
     <i class="fas fa-shield-halved me-1"></i>{% trans "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you." %}
+    <br>{% trans "By paying you agree to the" %} <a href="{% url 'core:terms' %}">{% trans "Terms of Service" %}</a> {% trans "and the" %} <a href="{% url 'core:refund_policy' %}">{% trans "Refund Policy" %}</a>.
   </p>
   {% endif %}
 

@@ -5978,3 +5978,15 @@ msgstr ""
 
 msgid "No photo"
 msgstr ""
+
+msgid "Please accept the Terms of Service and Privacy Policy to create an account."
+msgstr ""
+
+msgid "I agree to the"
+msgstr ""
+
+msgid "and the"
+msgstr ""
+
+msgid "By paying you agree to the"
+msgstr ""

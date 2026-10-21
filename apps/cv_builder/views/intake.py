@@ -166,7 +166,7 @@ def intake_upload(request):
 
     # ── picture path: screen for passports locally, then read with AI vision ──
     screen = extract.ocr_quick(images[0])
-    if looks_like_passport(screen):
+    if looks_like_passport(screen, from_image=True):
         return _passport_response(request, batch, screen, name, mime, size)
 
     if vision.is_enabled():

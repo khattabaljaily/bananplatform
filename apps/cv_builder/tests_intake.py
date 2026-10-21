@@ -48,9 +48,11 @@ class PassportTests(TestCase):
 
     def test_detection(self):
         self.assertTrue(looks_like_passport(ICAO_MRZ))
-        self.assertTrue(looks_like_passport('REPUBLIC PASSPORT SURNAME GIVEN NAMES'))
+        self.assertTrue(looks_like_passport('REPUBLIC PASSPORT SURNAME GIVEN NAMES', from_image=True))
+        self.assertFalse(looks_like_passport('REPUBLIC PASSPORT SURNAME GIVEN NAMES'))        # a text file is not a passport photo
         long_cv = 'Senior engineer with 10 years of experience. ' * 60 + 'Passport no. 12345'
         self.assertFalse(looks_like_passport(long_cv))
+        self.assertFalse(looks_like_passport(long_cv, from_image=True))
 
 
 class MergeTests(TestCase):
@@ -213,6 +215,12 @@ class ApplyTests(TestCase):
         self.assertIsNone(foreign.resume_id)
 
 
+def _jpeg():
+    import io
+    from PIL import Image
+    buf = io.BytesIO(); Image.new('RGB', (400, 300), (230, 230, 230)).save(buf, 'JPEG'); return buf.getvalue()
+
+
 class IntakeViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='iv', email='iv@example.com', password=PW)
@@ -297,9 +305,11 @@ class IntakeViewTests(TestCase):
         self.assertNotIn('L898902C3', json.dumps(doc.extracted_data))
         self.assertEqual(AIUsage.objects.count(), 0)
 
-    def test_unreadable_passport_is_not_sent_to_llm(self):
-        with mock.patch('apps.cv_builder.views.intake.services.extract_document') as llm:
-            body = self._post(text='REPUBLIC PASSPORT SURNAME GIVEN NAMES blurry').json()
+    def test_unreadable_passport_photo_is_not_sent_to_llm(self):
+        """A photo showing a passport marker but no readable MRZ is refused locally, never sent to any AI."""
+        with mock.patch('apps.cv_builder.views.intake.services.extract_document') as llm, \
+             mock.patch('apps.cv_builder.views.intake.extract.ocr_quick', return_value='REPUBLIC PASSPORT SURNAME GIVEN NAMES blurry'):
+            body = self._post(file=SimpleUploadedFile('p.jpg', _jpeg(), content_type='image/jpeg')).json()
         llm.assert_not_called()
         self.assertFalse(body['ok'])
         self.assertEqual(self._balance(), 50)

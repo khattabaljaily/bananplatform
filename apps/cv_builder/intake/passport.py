@@ -59,27 +59,36 @@ def _date_from_mrz(yymmdd: str) -> str | None:
         return None
 
 
-def _mrz_like(text: str) -> bool:
-    """A line that looks like a passport MRZ even when OCR garbled it (filler '<' read as K/C/(...)."""
-    for raw in text.splitlines():
-        line = _normalise_line(raw)
-        if len(line) < 30:
+_MRZ_LINE = re.compile(r'[A-Z0-9<«‹]+')
+
+
+def _mrz_pair_like(text: str, from_image: bool) -> bool:
+    """
+    Two consecutive lines shaped like a passport MRZ: ≥40 characters of only A-Z, 0-9 and '<' (no punctuation,
+    no lowercase – a resume line such as "PYTHON, DJANGO…" never qualifies), the first starting with 'P', the second
+    carrying many digits (document number and dates). In photos OCR often turns '<' into K/C, so for images the
+    filler symbols are not required; for text files they are.
+    """
+    lines = [raw.strip().replace(' ', '') for raw in text.splitlines()]
+    for first, second in zip(lines, lines[1:]):
+        if not (len(first) >= 40 and len(second) >= 40 and _MRZ_LINE.fullmatch(first) and _MRZ_LINE.fullmatch(second)):
             continue
-        if line.count('<') >= 8:
-            return True
-        if re.match(r'^P[<KC(]?[<KC(]?[A-Z]{3}[A-Z<KC(0-9]{25,}$', line):
+        if not first.startswith('P') or sum(ch.isdigit() for ch in second) < 12:
+            continue
+        if from_image or (first + second).count('<') >= 3:
             return True
     return False
 
 
-def looks_like_passport(text: str) -> bool:
+def looks_like_passport(text: str, from_image: bool = False) -> bool:
     """
-    True for a passport photo page: an MRZ pair is present (even garbled), or the text carries an explicit
-    passport marker and is short (a CV that merely lists "Passport no." is long, so it is not caught).
+    True for a passport photo page. Text files (DOCX, PDFs with a text layer, pasted text) can only be a passport
+    if they contain a real MRZ pair. For OCR text of a picture (`from_image=True`) a garbled MRZ pair, or an explicit
+    passport marker in a short text, also counts.
     """
-    if parse_mrz(text) or _mrz_like(text):
+    if parse_mrz(text) or _mrz_pair_like(text, from_image):
         return True
-    return len(text) < 1200 and bool(re.search(r'\bPASSPORT\b|جواز\s*سفر|\bPASSEPORT\b', text.upper()))
+    return from_image and len(text) < 1200 and bool(re.search(r'\bPASSPORT\b|جواز\s*سفر|\bPASSEPORT\b', text.upper()))
 
 
 def parse_mrz(text: str) -> dict | None:

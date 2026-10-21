@@ -89,11 +89,32 @@ class ExtractHelpersTests(TestCase):
         self.assertGreaterEqual(len(extract.pdf_text_layer(doc.tobytes())), extract.MIN_TEXT_LAYER_CHARS)
         self.assertLess(len(extract.pdf_text_layer(scanned_pdf())), extract.MIN_TEXT_LAYER_CHARS)
 
-    def test_garbled_mrz_still_looks_like_a_passport(self):
+    def test_garbled_mrz_pair_in_a_photo_still_looks_like_a_passport(self):
         garbled = "x\nPCUTOERIKSSONCCANNAKMARIAKKKKKKKKKKKKKKKKKKK\nL898902C36UTO7408122F1204159ZE184226BKKKKK10\ny"
-        self.assertTrue(looks_like_passport(garbled))
-        self.assertTrue(looks_like_passport('lots of <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< filler'))
-        self.assertFalse(looks_like_passport('Led a team of 6 engineers and shipped the payments platform in 2021. ' * 30))
+        self.assertTrue(looks_like_passport(garbled, from_image=True))
+        self.assertFalse(looks_like_passport(garbled))                      # in a text file the filler '<' is required
+
+    def test_resume_text_is_never_taken_for_a_passport(self):
+        """Regression: an uppercase skills line starting with 'P' made a user's own CV look like a passport."""
+        cv = (
+            "KHATTAB ALJAILY\nProfessional programmer, 7 years of experience\nSKILLS\n"
+            "PYTHON DJANGO REST API SQLSERVER MYSQL HTML CSS JAVASCRIPT FRAMEWORK\n"
+            "PROFESSIONALPROGRAMMER7YEARSOFEXPERIENCEINWEBSYSTEMS\n"
+            "PROGRAMMINGFOREVERYBODYGETTINGSTARTEDWITHPYTHON2024\n"
+            "UI & GRAPHICS DESIGN | SYSTEM ANALYSIS | DATABASE MANAGING AND DESIGN\n"
+            "+97466623126  khattabaljaily@gmail.com\nCreated on enjazplatform.com"
+        )
+        for from_image in (False, True):
+            self.assertFalse(looks_like_passport(cv, from_image=from_image), from_image)
+
+    def test_even_two_uppercase_lines_with_digits_need_the_mrz_filler_in_text_files(self):
+        two = "PYTHONDJANGOSQLSERVERMYSQLHTMLCSSJAVASCRIPT\n20262025202420232022202120202019201820172016"
+        self.assertFalse(looks_like_passport(two))
+
+    def test_real_mrz_is_still_detected_in_text_and_images(self):
+        self.assertTrue(looks_like_passport(MRZ))
+        self.assertTrue(looks_like_passport(MRZ, from_image=True))
+        self.assertTrue(looks_like_passport("PASSPORT\n" + MRZ.replace('\n', '\n ')))
 
 
 @override_settings(**KEY_EXAGGERATED_PRICES)

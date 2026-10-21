@@ -239,6 +239,17 @@ html[dir="rtl"] .dropdown-menu[data-bs-popper] {
   color: var(--text);
 }
 
+/* Buttons: centre the label vertically (and horizontally) even when something gives the button extra height
+   (min-height, stretched flex rows). Bootstrap's inline-block buttons keep the text at the top in that case. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.btn.text-start { justify-content: flex-start; text-align: start; }
+.btn.text-end   { justify-content: flex-end;   text-align: end; }
+
 .btn-primary {
   background: var(--primary);
   border: none;

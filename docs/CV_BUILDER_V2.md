@@ -96,6 +96,9 @@ success, so the junk was sent to DeepSeek and points were charged for nothing (t
 - Prices: Haiku 5.5 is $0.10 / $0.50 per 1M tokens (prompts ≤100K) – verify; a page is roughly $0.001, i.e. ~95%+ margin at 15 pts.
 - Not covered by live tests (no API key during development): the SDK path is exercised against a fake Messages-API server and mocks.
 
+## Pricing, cost guarantee, payments
+See `docs/PRICING_AND_PAYMENTS.md`.
+
 ## Deploy checklist (production)
 1. DB backup, then `migrate` (credits 0003–0004, cv_builder 0006–0009 – all additive).
 2. `collectstatic` (new fonts + static) – required, the storage is manifest-based.

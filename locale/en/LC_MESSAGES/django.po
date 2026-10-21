@@ -5693,3 +5693,66 @@ msgstr ""
 
 msgid "Voice note: %(v)s."
 msgstr ""
+
+msgid "Add funds"
+msgstr ""
+
+msgid "Online top-up is not available yet."
+msgstr ""
+
+msgid "Please choose one of the available amounts."
+msgstr ""
+
+msgid "Too many unfinished payments. Please wait a little and try again."
+msgstr ""
+
+msgid "We could not start the payment. Please try again."
+msgstr ""
+
+msgid "Payment cancelled. You have not been charged."
+msgstr ""
+
+msgid "Top up your balance to use the platform's AI services. Prices are in US dollars."
+msgstr ""
+
+msgid "Current balance"
+msgstr ""
+
+msgid "Please contact support to add balance to your account."
+msgstr ""
+
+msgid "Pay by card"
+msgstr ""
+
+msgid "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you."
+msgstr ""
+
+msgid "Recent payments"
+msgstr ""
+
+msgid "added to your balance"
+msgstr ""
+
+msgid "Payment"
+msgstr ""
+
+msgid "Payment received"
+msgstr ""
+
+msgid "Confirming your payment…"
+msgstr ""
+
+msgid "This usually takes a few seconds. Your balance will update automatically once the payment is confirmed."
+msgstr ""
+
+msgid "Check my balance"
+msgstr ""
+
+msgid "The payment did not complete"
+msgstr ""
+
+msgid "You have not been charged. Please try again."
+msgstr ""
+
+msgid "$%(amount)s was added to your balance."
+msgstr ""

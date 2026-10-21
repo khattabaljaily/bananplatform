@@ -259,3 +259,41 @@ class AIUsage(models.Model):
     @property
     def total_tokens(self):
         return self.prompt_tokens + self.completion_tokens
+
+
+class TopUp(models.Model):
+    """One online balance purchase (Stripe Checkout). Credited exactly once, only after a verified payment."""
+    STATUS_PENDING   = 'pending'
+    STATUS_PAID      = 'paid'
+    STATUS_FAILED    = 'failed'
+    STATUS_EXPIRED   = 'expired'
+    STATUS_PARTIAL   = 'partially_refunded'
+    STATUS_REFUNDED  = 'refunded'
+    STATUS_DISPUTED  = 'disputed'
+    STATUS_CHOICES = [
+        (STATUS_PENDING, 'Pending'), (STATUS_PAID, 'Paid'), (STATUS_FAILED, 'Failed'), (STATUS_EXPIRED, 'Expired'),
+        (STATUS_PARTIAL, 'Partially refunded'), (STATUS_REFUNDED, 'Refunded'), (STATUS_DISPUTED, 'Disputed'),
+    ]
+
+    user              = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='topups')
+    stripe_session_id = models.CharField(max_length=255, unique=True)
+    payment_intent    = models.CharField(max_length=255, blank=True, db_index=True)
+    amount_cents      = models.PositiveIntegerField()
+    currency          = models.CharField(max_length=3, default='usd')
+    points            = models.PositiveIntegerField(help_text='Balance added when paid (1 point = $0.001)')
+    refunded_cents    = models.PositiveIntegerField(default=0)
+    points_taken_back = models.PositiveIntegerField(default=0, help_text='Points removed because of refunds/disputes')
+    status            = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING, db_index=True)
+    note              = models.TextField(blank=True)
+    created_at        = models.DateTimeField(auto_now_add=True)
+    paid_at           = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.user} ${self.amount_cents / 100:.2f} {self.status}'
+
+    @property
+    def amount_usd(self):
+        return self.amount_cents / 100

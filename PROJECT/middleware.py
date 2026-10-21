@@ -22,6 +22,7 @@ class LoginRequiredMiddleware:
             '/static/',
             '/media/',
             '/cv/public/',
+            '/credits/stripe/webhook/',      # Stripe is not logged in; the view authenticates by signature
         )
         if any(path.startswith(p) for p in _exempt):
             return self.get_response(request)

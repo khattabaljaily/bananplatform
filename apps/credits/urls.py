@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import payment_views, views
 
 app_name = 'credits'
 
@@ -7,6 +7,13 @@ urlpatterns = [
     # User-facing
     path('my/',             views.user_credits_history, name='my_credits'),
     path('api/info/',       views.user_credits_info,    name='credits_info'),
+
+    # Online top-up (Stripe)
+    path('add-funds/',          payment_views.add_funds,         name='add_funds'),
+    path('checkout/',           payment_views.start_checkout,    name='start_checkout'),
+    path('checkout/success/',   payment_views.checkout_success,  name='checkout_success'),
+    path('checkout/cancel/',    payment_views.checkout_cancel,   name='checkout_cancel'),
+    path('stripe/webhook/',     payment_views.stripe_webhook,    name='stripe_webhook'),
 
     # Admin
     path('admin/',                      views.admin_credits,              name='admin_credits'),

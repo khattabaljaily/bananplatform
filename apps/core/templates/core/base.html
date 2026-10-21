@@ -639,7 +639,7 @@
   }
 
   // Intercept fetch calls to AI endpoints: show pre-notice & handle insufficient credits
-  const _creditsUrl = "{% url 'credits:my_credits' %}";
+  const _creditsUrl = "{% url 'credits:add_funds' %}";
 
   // Global helper: show a proper "insufficient credits" toast or a generic AI error.
   // Usage: showAiError(data, fallbackMsg)

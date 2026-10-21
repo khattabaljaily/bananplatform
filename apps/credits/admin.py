@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import AIUsage, PointsConfig, UserCredits, PointsTransaction, ServiceCost
+from .models import TopUp, AIUsage, PointsConfig, UserCredits, PointsTransaction, ServiceCost
 
 
 @admin.register(PointsConfig)
@@ -53,4 +53,18 @@ class AIUsageAdmin(admin.ModelAdmin):
         return False
 
     def has_change_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(TopUp)
+class TopUpAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'user', 'amount_cents', 'currency', 'points', 'status', 'refunded_cents', 'paid_at')
+    list_filter = ('status', 'currency')
+    search_fields = ('user__username', 'user__email', 'stripe_session_id', 'payment_intent')
+    readonly_fields = [f.name for f in TopUp._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
         return False

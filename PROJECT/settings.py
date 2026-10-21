@@ -207,6 +207,19 @@ STT_PROVIDERS = {
 # USD per audio minute, for internal margin tracking only. VERIFY against the provider's billing page.
 STT_PRICING_USD_PER_MIN = {'whisper-1': 0.006, 'whisper-large-v3': 0.002}
 
+# ── Stripe (balance top-ups, apps/credits/payments.py) ─────────
+# Add "STRIPE_SECRET_KEY" (sk_...) and "STRIPE_WEBHOOK_SECRET" (whsec_...) to secrets.json to enable online top-ups.
+# Webhook endpoint to register in the Stripe dashboard: https://<your-domain>/credits/stripe/webhook/
+#   events: checkout.session.completed, checkout.session.async_payment_succeeded,
+#           checkout.session.async_payment_failed, checkout.session.expired, charge.refunded,
+#           charge.dispute.created, charge.dispute.closed
+STRIPE_SECRET_KEY     = get_secret('STRIPE_SECRET_KEY', '')
+STRIPE_WEBHOOK_SECRET = get_secret('STRIPE_WEBHOOK_SECRET', '')
+STRIPE_AUTOMATIC_TAX  = False                 # enable only after setting up Stripe Tax
+TOPUP_PACKS_USD       = [10, 25, 50, 100]     # fixed packs; a $10 minimum keeps card fees (≈8%) inside the pricing fee allowance
+TOPUP_CURRENCY        = 'usd'
+TOPUP_MAX_PENDING_PER_HOUR = 5
+
 # ── Pricing policy (apps/credits/pricing.py) ───────────────────
 # A service's price can never be lower than:  worst-case provider cost
 #   × (1 + FAILURE_ALLOWANCE)  – failed/retried calls we pay for but do not charge

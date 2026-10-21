@@ -5,8 +5,8 @@ from django.core.management.base import BaseCommand
 from django.db.models import Avg, Count
 from django.utils import timezone
 
-from apps.credits import limits, pricing
-from apps.credits.models import SERVICE_COST_DEFAULTS, AIUsage, ServiceCost
+from apps.credits import pricing
+from apps.credits.models import AIUsage, ServiceCost
 
 
 class Command(BaseCommand):

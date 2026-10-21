@@ -19,11 +19,12 @@ SERVICE_COST_DEFAULTS = {
     'cover_letter':        (_('Cover Letter'),               10),
     'skills_gap':          (_('Skills Gap Analysis'),        15),
     'interview_questions': (_('Interview Questions'),        15),
-    'translate':           (_('Translate Resume'),           30),
+    'translate':           (_('Translate Document'),         30),   # per ~1500-word chunk (see limits.py)
+    'translate_resume':    (_('Translate Resume'),           30),
     'upload_cv':           (_('Upload & Parse CV'),          10),
     'design_ai':           (_('AI design pick'),                  3),
     'coach_polish':        (_('Resume coach – write from your answers'), 5),
-    'intake_voice':        (_('Voice note – build from speech'), 25),
+    'intake_voice':        (_('Voice note – build from speech'), 35),
     'intake_vision':       (_('Read a photo or scan with AI'),   15),
     'intake_doc':          (_('Read a document (smart start)'), 10),
     'generate_contract':   (_('Generate Contract'),          20),
@@ -179,7 +180,7 @@ class ServiceCost(models.Model):
         verbose_name_plural = _('Service Costs')
 
     def __str__(self):
-        return f'{self.service_name}: {self.base_cost} pts'
+        return f'{self.service_name}: {self.base_cost} pts (floor {self.floor_cost})'
 
     @classmethod
     def ensure_defaults(cls):
@@ -190,9 +191,26 @@ class ServiceCost(models.Model):
                 defaults={'service_name': name, 'base_cost': cost},
             )
 
+    @property
+    def floor_cost(self):
+        """Minimum price (points) that covers the worst case + failures + fees + margin, or None if unlimited-risk."""
+        from . import pricing
+        return pricing.floor_points(self.service_key)
+
+    @property
+    def effective_cost(self) -> int:
+        """What users are really charged per unit: the configured price, never below the floor."""
+        from . import pricing
+        return pricing.effective_points(self.service_key, self.base_cost)
+
     @classmethod
-    def get_cost(cls, service_key: str) -> int:
-        """Return the configured cost, falling back to defaults."""
+    def get_cost(cls, service_key: str, units: int = 1) -> int:
+        """
+        Price in points for `units` of the service (never below the guaranteed floor).
+        Multi-unit services (limits.Limit.max_units > 1, e.g. translation chunks) cost the larger of the
+        configured price and units × the per-unit floor, so a big job can never be undercharged.
+        """
+        from . import limits, pricing
         defaults = SERVICE_COST_DEFAULTS.get(service_key)
         default_cost = defaults[1] if defaults else 5
         if defaults:
@@ -201,9 +219,16 @@ class ServiceCost(models.Model):
                 defaults={'service_name': defaults[0], 'base_cost': default_cost},
             )
         try:
-            return cls.objects.get(service_key=service_key).base_cost
+            base = cls.objects.get(service_key=service_key).base_cost
         except cls.DoesNotExist:
-            return default_cost
+            base = default_cost
+        limit = limits.for_service(service_key)
+        floor = pricing.floor_points(service_key)
+        if floor is None:
+            return base
+        if limit.max_units > 1:
+            return max(base, floor * max(1, units))
+        return max(base, floor)
 
 
 class AIUsage(models.Model):

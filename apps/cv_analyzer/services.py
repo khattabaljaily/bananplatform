@@ -4,17 +4,10 @@ Extracts text from .docx / .pdf and analyzes via DeepSeek.
 """
 import logging
 
-import requests
-from django.conf import settings
+from apps.credits import llm
 
 logger = logging.getLogger(__name__)
 
-_API_URL = settings.DEEPSEEK_API_URL
-_MODEL   = settings.DEEPSEEK_MODEL
-_HEADERS = {
-    'Authorization': f'Bearer {settings.DEEPSEEK_API_KEY}',
-    'Content-Type':  'application/json',
-}
 _TIMEOUT = 90
 
 
@@ -94,21 +87,7 @@ def analyze_cv(cv_text: str, job_title: str = '', output_lang: str = 'ar') -> di
 
     user_msg = f'Analyze the following CV{" " + job_context if job_context else ""}:\n\n{cv_text}'
 
-    payload = {
-        'model': _MODEL,
-        'messages': [
-            {'role': 'system', 'content': system_prompt},
-            {'role': 'user',   'content': user_msg},
-        ],
-        'temperature': 0.4,
-        'max_tokens':  2000,
-    }
-
-    try:
-        resp = requests.post(_API_URL, json=payload, headers=_HEADERS, timeout=_TIMEOUT)
-        resp.raise_for_status()
-        content = resp.json()['choices'][0]['message']['content'].strip()
-        return {'ok': True, 'content': content}
-    except Exception as exc:
-        logger.exception('DeepSeek cv_analyze failed')
-        return {'ok': False, 'error': str(exc)}
+    result = llm.chat(system_prompt, user_msg, temperature=0.4, max_tokens=2000, timeout=_TIMEOUT)
+    if result['ok']:
+        return {'ok': True, 'content': result['content']}
+    return {'ok': False, 'error': result['error']}

@@ -6,16 +6,10 @@ from urllib.parse import unquote
 from typing import Optional
 
 import requests
-from django.conf import settings
+from apps.credits import llm
 
 logger = logging.getLogger(__name__)
 
-_API_URL = settings.DEEPSEEK_API_URL
-_MODEL = settings.DEEPSEEK_MODEL
-_HEADERS = {
-    'Authorization': f'Bearer {settings.DEEPSEEK_API_KEY}',
-    'Content-Type': 'application/json',
-}
 _TIMEOUT = 60
 _WIKI_API_URL = 'https://en.wikipedia.org/w/api.php'
 _COMMONS_API_URL = 'https://commons.wikimedia.org/w/api.php'
@@ -363,21 +357,7 @@ Provide a side-by-side table for: Engine, Horsepower, Transmission, Drivetrain, 
 {h['verdict']}
 Pick a clear winner and mention who each car suits best."""
 
-    payload = {
-        'model': _MODEL,
-        'messages': [
-            {'role': 'system', 'content': system_prompt},
-            {'role': 'user', 'content': f'Compare these two cars: {car_a} vs {car_b}'},
-        ],
-        'temperature': 0.35,
-        'max_tokens': 2200,
-    }
-
-    try:
-        response = requests.post(_API_URL, json=payload, headers=_HEADERS, timeout=_TIMEOUT)
-        response.raise_for_status()
-        content = response.json()['choices'][0]['message']['content'].strip()
-        return {'ok': True, 'content': content}
-    except Exception as exc:
-        logger.exception('DeepSeek compare_cars failed')
-        return {'ok': False, 'error': str(exc)}
+    result = llm.chat(system_prompt, f'Compare these two cars: {car_a} vs {car_b}', temperature=0.35, max_tokens=2200, timeout=_TIMEOUT)
+    if result['ok']:
+        return {'ok': True, 'content': result['content']}
+    return {'ok': False, 'error': result['error']}

@@ -1,5 +1,6 @@
 {% extends 'core/base.html' %}
 {% load i18n %}
+{% load credits_tags %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}{% trans "PDF to Word Result" %}{% endblock %}
 
@@ -30,7 +31,7 @@
     </div>
 
     <div style="color:var(--text-muted);font-size:.85rem;line-height:1.8">
-      <div><i class="fas fa-coins me-1"></i>{{ job.credits_used }} {% trans "pts" %}</div>
+      <div><i class="fas fa-coins me-1"></i>{{ job.credits_used|usd }}</div>
       <div><i class="fas fa-font me-1"></i>{{ job.extracted_chars }} {% trans "characters extracted" %}</div>
       <div><i class="fas fa-calendar me-1"></i>{{ job.created_at|date:"Y-m-d H:i" }}</div>
     </div>

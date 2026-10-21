@@ -4,6 +4,7 @@ import re
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from apps.credits.charging import job_run
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -112,7 +113,10 @@ def summarize_view(request):
 def do_summarize(request, pk):
     job = get_object_or_404(Summary, pk=pk, user=request.user, status=Summary.STATUS_PENDING)
 
-    result = services.summarize_document(job.original_text, job.length, job.output_lang)
+    with job_run(request.user, 'summarize', paid=job.credits_used) as run:
+        result = services.summarize_document(job.original_text, job.length, job.output_lang)
+        if result['ok']:
+            run.success()
 
     if result['ok']:
         job.summary_text = result['content']

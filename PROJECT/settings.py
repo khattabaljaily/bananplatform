@@ -207,6 +207,17 @@ STT_PROVIDERS = {
 # USD per audio minute, for internal margin tracking only. VERIFY against the provider's billing page.
 STT_PRICING_USD_PER_MIN = {'whisper-1': 0.006, 'whisper-large-v3': 0.002}
 
+# ── Pricing policy (apps/credits/pricing.py) ───────────────────
+# A service's price can never be lower than:  worst-case provider cost
+#   × (1 + FAILURE_ALLOWANCE)  – failed/retried calls we pay for but do not charge
+#   × (1 + FEE_ALLOWANCE)      – payment-processor fees on top-ups
+#   × (1 + MARGIN)             – profit
+PRICING_FAILURE_ALLOWANCE = 0.10
+PRICING_FEE_ALLOWANCE     = 0.10
+PRICING_MARGIN            = 0.30
+LLM_DEFAULT_MAX_TOKENS    = 2000          # output cap for any LLM call made outside a priced service
+ESTIMATE_CHARS_PER_TOKEN  = 2.5           # conservative (Arabic text); used to cap inputs before sending
+
 # USD per 1M tokens, used only for internal cost/margin tracking (credits.AIUsage).
 # VERIFY against the DeepSeek billing page and update when their pricing changes.
 # 'cache_hit' applies to prompt tokens served from DeepSeek's context cache.

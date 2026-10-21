@@ -5,24 +5,13 @@ All public functions return a dict: {'ok': bool, 'data': ..., 'error': str|None}
 
 import json
 import logging
-import time
 import requests
-from django.conf import settings
 
-from apps.credits.usage import record_usage
+from apps.credits import llm
 
 logger = logging.getLogger(__name__)
 
 _TIMEOUT = 30   # seconds
-_RETRIES = 2    # extra attempts on timeouts / 429 / 5xx
-
-
-def _headers() -> dict:
-    # Read at call time so settings overrides (and tests) take effect.
-    return {
-        'Authorization': f'Bearer {settings.DEEPSEEK_API_KEY}',
-        'Content-Type': 'application/json',
-    }
 
 
 def _normalize_lang_code(language: str | None) -> str:
@@ -43,49 +32,10 @@ def _language_instruction(language: str | None, json_mode: bool = False) -> str:
 # ─────────────────────────────────────────────────────
 #  Internal helper
 # ─────────────────────────────────────────────────────
-def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.7, timeout: int = _TIMEOUT) -> dict:
-    if not settings.DEEPSEEK_API_KEY:
-        logger.error('DEEPSEEK_API_KEY is not configured')
-        return {'ok': False, 'content': '', 'tokens': 0, 'error': 'AI service is not configured.'}
-
-    payload = {
-        'model': settings.DEEPSEEK_MODEL,
-        'temperature': temperature,
-        'messages': [
-            {'role': 'system', 'content': system_prompt},
-            {'role': 'user',   'content': user_prompt},
-        ],
-    }
-    error = 'Unknown error'
-    for attempt in range(_RETRIES + 1):
-        try:
-            resp = requests.post(settings.DEEPSEEK_API_URL, headers=_headers(), json=payload, timeout=timeout)
-            if resp.status_code in (429, 500, 502, 503, 504) and attempt < _RETRIES:
-                logger.warning('DeepSeek transient HTTP %s (attempt %s)', resp.status_code, attempt + 1)
-                time.sleep(1.5 * (attempt + 1))
-                continue
-            resp.raise_for_status()
-            data = resp.json()
-            content = data['choices'][0]['message']['content'].strip()
-            usage   = data.get('usage', {})
-            tokens  = usage.get('total_tokens', 0)
-            record_usage(settings.DEEPSEEK_MODEL, usage, success=True)
-            return {'ok': True, 'content': content, 'tokens': tokens, 'error': None}
-        except requests.Timeout:
-            logger.error('DeepSeek API timeout (attempt %s)', attempt + 1)
-            error = 'Request timed out. Please try again.'
-            if attempt < _RETRIES:
-                continue
-        except requests.HTTPError as e:
-            logger.error('DeepSeek API HTTP error: %s', e)
-            record_usage(settings.DEEPSEEK_MODEL, None, success=False)
-            return {'ok': False, 'content': '', 'tokens': 0, 'error': f'API error: {e.response.status_code}'}
-        except Exception as e:
-            logger.exception('DeepSeek unexpected error')
-            record_usage(settings.DEEPSEEK_MODEL, None, success=False)
-            return {'ok': False, 'content': '', 'tokens': 0, 'error': str(e)}
-    record_usage(settings.DEEPSEEK_MODEL, None, success=False)
-    return {'ok': False, 'content': '', 'tokens': 0, 'error': error}
+def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.7, timeout: int = _TIMEOUT,
+          max_tokens: int | None = None) -> dict:
+    """Delegates to the platform LLM client (measured, capped, retried). Caps come from credits/limits.py."""
+    return llm.chat(system_prompt, user_prompt, temperature=temperature, timeout=timeout, max_tokens=max_tokens)
 
 
 # ─────────────────────────────────────────────────────
@@ -320,7 +270,7 @@ def parse_uploaded_cv(text: str) -> dict:
         "}\n"
         "Return ONLY valid JSON. No markdown, no explanation."
     )
-    result = _chat(system, f"CV TEXT:\n\n{text[:12000]}", temperature=0.1, timeout=120)
+    result = _chat(system, f"CV TEXT:\n\n{text[:12000]}", temperature=0.1, timeout=120, max_tokens=4096)
     if result['ok']:
         try:
             content = result['content']
@@ -409,7 +359,7 @@ def extract_document(text: str, filename: str = '', source: str = 'document') ->
     Returns {'ok', 'doc_type', 'data', 'error', 'tokens'}. Never used for passports.
     """
     result = _chat(extraction_system_prompt(source), f"FILE NAME: {filename}\n\nDOCUMENT TEXT:\n\n{text[:12000]}",
-                   temperature=0.1, timeout=120)
+                   temperature=0.1, timeout=120, max_tokens=4096)
     result['data'] = {}
     result['doc_type'] = 'other'
     if not result['ok']:
@@ -609,7 +559,7 @@ def translate_resume_content(resume_json: dict, target_language: str) -> dict:
         f"{json.dumps(resume_json, ensure_ascii=False)[:8000]}\n\n"
         "Return ONLY the translated JSON object."
     )
-    result = _chat(system, user, temperature=0.2, timeout=120)
+    result = _chat(system, user, temperature=0.2, timeout=120, max_tokens=8000)
     if result['ok']:
         try:
             text  = result['content']

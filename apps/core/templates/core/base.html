@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n credits_tags %}
 {% get_current_language as LANGUAGE_CODE %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 <!DOCTYPE html>
@@ -147,8 +147,8 @@
           {% if user_credits and request.resolver_match.url_name != 'admin_dashboard' and request.resolver_match.url_name != 'admin_users_points' %}
             <a href="{% url 'credits:my_credits' %}" class="btn btn-outline-secondary btn-sm rounded d-flex align-items-center gap-1 text-decoration-none" title="{% trans 'My Credits' %}" data-no-loader>
               <i class="fas fa-coins" style="font-size:.75rem;color:var(--primary)"></i>
-              {% trans "My Points" %}
-              <span id="navBalanceBadge" class="badge rounded-pill ms-1" style="background:var(--primary);color:#fff;font-size:.72rem">{{ user_credits.balance }}</span>
+              {% trans "My Balance" %}
+              <span id="navBalanceBadge" class="badge rounded-pill ms-1" style="background:var(--primary);color:#fff;font-size:.72rem">{{ user_credits.balance|usd }}</span>
             </a>
           {% endif %}
           <a href="{% url 'accounts:logout' %}" class="btn btn-outline-secondary btn-sm rounded" data-no-ajax>{% trans "Logout" %}</a>
@@ -604,6 +604,11 @@
   window._USER_BALANCE  = {{ user_credits.balance|default:0 }};
   window._USER_IS_FREE  = {{ user_credits.is_free_now|yesno:'true,false' }};
   window._AI_COSTS      = {{ ai_service_costs_json|default:'{}'|safe }};
+  // Balances and prices are stored in points (1 point = $0.001) and always shown in US dollars.
+  window.fmtUsd = function(points) {
+    const v = (Number(points) || 0) / 1000;
+    return '$' + (v >= 1 ? (Math.floor(v * 100) / 100).toFixed(2) : v.toFixed(3));
+  };
   // Map AI endpoint paths → service key
   window._AI_URL_MAP = {
     "{% url 'cv_builder:ai_generate_summary' %}": 'summary',
@@ -622,7 +627,15 @@
   function _updateBalanceBadge(newBal) {
     window._USER_BALANCE = newBal;
     const badge = document.getElementById('navBalanceBadge');
-    if (badge) badge.textContent = newBal;
+    if (badge) badge.textContent = fmtUsd(newBal);
+  }
+  // The server is the source of truth (a failed AI call is refunded), so re-read the balance after each call.
+  async function _refreshBalance() {
+    try {
+      const r = await _origFetch("{% url 'credits:credits_info' %}", {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+      const d = await r.json();
+      if (typeof d.balance === 'number') _updateBalanceBadge(d.balance);
+    } catch (_) {}
   }
 
   // Intercept fetch calls to AI endpoints: show pre-notice & handle insufficient credits
@@ -636,8 +649,8 @@
       const bal  = data.balance !== undefined ? data.balance : window._USER_BALANCE;
       showStatusHtml(
         '<strong>{% trans "Insufficient credits" %}</strong> &mdash; ' +
-        '{% trans "need" %} <strong>' + cost + '</strong> {% trans "pts" %}, ' +
-        '{% trans "have" %} <strong>' + bal + '</strong> {% trans "pts" %}. ' +
+        '{% trans "need" %} <strong>' + fmtUsd(cost) + '</strong>, ' +
+        '{% trans "have" %} <strong>' + fmtUsd(bal) + '</strong>. ' +
         '<a href="' + _creditsUrl + '" class="alert-link">{% trans "Top up your balance" %}</a>',
         true
       );
@@ -660,7 +673,7 @@
           return new Response(JSON.stringify({ok:false, error_code:'insufficient_credits', cost, balance:window._USER_BALANCE}), {status:402, headers:{'Content-Type':'application/json'}});
         }
         // Brief pre-notice toast
-        showStatusHtml('<i class="fas fa-coins me-1"></i>{% trans "AI service" %}: \u2212' + cost + ' {% trans "pts" %} ({% trans "balance" %}: ' + window._USER_BALANCE + ')', false);
+        showStatusHtml('<i class="fas fa-coins me-1"></i>{% trans "AI service" %}: \u2212' + fmtUsd(cost) + ' ({% trans "balance" %}: ' + fmtUsd(window._USER_BALANCE) + ')', false);
       }
     }
     const response = await _origFetch(url, options);
@@ -670,12 +683,7 @@
       try {
         const clone = response.clone();
         clone.json().then(data => {
-          if (data && typeof data.new_balance === 'number') {
-            _updateBalanceBadge(data.new_balance);
-          } else if (data && data.ok !== false) {
-            const cost = (window._AI_COSTS && window._AI_COSTS[svcKey]) || 0;
-            _updateBalanceBadge(Math.max(0, window._USER_BALANCE - cost));
-          }
+          _refreshBalance();
           // If server returns 402 / insufficient_credits, show the error
           if (data && data.error_code === 'insufficient_credits') {
             window.showAiError(data, '');

@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
-{% load i18n %}
-{% block title %}{% trans "My Credits" %}{% endblock %}
+{% load i18n credits_tags %}
+{% block title %}{% trans "My Balance" %}{% endblock %}
 
 {% block content %}
 <section class="py-4">
@@ -9,8 +9,8 @@
   {# Page header #}
   <div class="d-lg-flex align-items-center justify-content-between mb-4">
     <div>
-      <h2 class="fw-bold mb-1" style="color:var(--text)">{% trans "My Credits" %}</h2>
-      <p style="color:var(--text-muted);font-size:.9rem">{% trans "Manage your points balance and view AI service pricing." %}</p>
+      <h2 class="fw-bold mb-1" style="color:var(--text)">{% trans "My Balance" %}</h2>
+      <p style="color:var(--text-muted);font-size:.9rem">{% trans "Manage your balance and view service prices." %}</p>
     </div>
   </div>
 
@@ -18,10 +18,9 @@
   <div class="p-3 mb-4 rounded-3 d-flex align-items-start gap-2" style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
     <i class="fas fa-circle-info mt-1" style="color:var(--primary);flex-shrink:0"></i>
     <span style="color:var(--text);line-height:1.7">
-      {% blocktrans %}
-        <strong>Points</strong> are the virtual currency of the platform — you use them to access AI-powered services.
-        Each service has a fixed point cost, which you can find in the <strong>Pricing</strong> section below.
-        You can top up your balance at any time by purchasing a points package.
+      {% blocktrans trimmed %}
+        Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed in the <strong>Pricing</strong> section below,
+        and it is deducted only when the work succeeds – a failed request is refunded automatically.
       {% endblocktrans %}
     </span>
   </div>
@@ -31,8 +30,8 @@
       <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
         <div class="card-body py-3">
           <div class="small mb-1" style="color:var(--text-muted)"><i class="fas fa-coins me-1" style="color:var(--primary)"></i>{% trans "Balance" %}</div>
-          <div class="fw-bold" style="font-size:1.6rem;color:var(--text);letter-spacing:-.02em;line-height:1.1">{{ credits.balance }}</div>
-          <div class="small mt-1" style="color:var(--text-muted)">{% trans "pts" %}</div>
+          <div class="fw-bold" style="font-size:1.6rem;color:var(--text);letter-spacing:-.02em;line-height:1.1">{{ credits.balance|usd }}</div>
+          <div class="small mt-1" style="color:var(--text-muted)">USD</div>
         </div>
       </div>
     </div>
@@ -50,9 +49,9 @@
     <div class="col-6 col-md-3">
       <div class="card h-100" style="border:1px solid var(--border);background:var(--card)">
         <div class="card-body py-3">
-          <div class="small mb-1" style="color:var(--text-muted)"><i class="fas fa-dollar-sign me-1" style="color:var(--primary)"></i>{% trans "Exchange Rate" %}</div>
-          <div class="fw-bold" style="font-size:1.6rem;color:var(--text);letter-spacing:-.02em;line-height:1.1">{{ config.points_per_dollar }}</div>
-          <div class="small mt-1" style="color:var(--text-muted)">{% trans "pts per $1" %}</div>
+          <div class="small mb-1" style="color:var(--text-muted)"><i class="fas fa-dollar-sign me-1" style="color:var(--primary)"></i>{% trans "Currency" %}</div>
+          <div class="fw-bold" style="font-size:1.6rem;color:var(--text);letter-spacing:-.02em;line-height:1.1">USD</div>
+          <div class="small mt-1" style="color:var(--text-muted)">$</div>
         </div>
       </div>
     </div>
@@ -165,11 +164,11 @@
                 {% elif key == 'cover_letter' %}{% trans "Cover Letter" %}
                 {% elif key == 'skills_gap' %}{% trans "Skills Gap Analysis" %}
                 {% elif key == 'interview_questions' %}{% trans "Interview Questions" %}
-                {% elif key == 'translate' %}{% trans "Translate Resume" %}
+                {% elif key == 'translate' %}{% trans "Translate Document" %}{% elif key == 'translate_resume' %}{% trans "Translate Resume" %}
                 {% elif key == 'upload_cv' %}{% trans "Upload & Parse CV" %}
                 {% else %}{{ sc.service_name }}{% endif %}
               </span>
-              <span class="svc-cost">{{ sc.base_cost }} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">{% trans "pts" %}</small></span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -185,7 +184,7 @@
             <div class="svc-row">
               <div class="svc-ico"><i class="{% if key == 'generate_contract' %}fas fa-magic{% else %}fas fa-cog{% endif %}"></i></div>
               <span class="svc-name">{% if key == 'generate_contract' %}{% trans "Generate Contract" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.base_cost }} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">{% trans "pts" %}</small></span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -201,7 +200,7 @@
             <div class="svc-row">
               <div class="svc-ico"><i class="fas fa-microscope"></i></div>
               <span class="svc-name">{% if key == 'cv_analyze' %}{% trans "Full CV Analysis" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.base_cost }} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">{% trans "pts" %}</small></span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -217,7 +216,7 @@
             <div class="svc-row">
               <div class="svc-ico"><i class="fas fa-compress-alt"></i></div>
               <span class="svc-name">{% if key == 'summarize' %}{% trans "Summarize Document" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.base_cost }} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">{% trans "pts" %}</small></span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -241,7 +240,7 @@
                 {% elif key == 'pdf_to_word_cleaner' %}{% trans "PDF to Word Cleaner" %}
                 {% else %}{{ sc.service_name }}{% endif %}
               </span>
-              <span class="svc-cost">{{ sc.base_cost }} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">{% trans "pts" %}</small></span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -257,7 +256,7 @@
             <div class="svc-row">
               <div class="svc-ico"><i class="{% if key == 'car_compare' %}fas fa-car-side{% else %}fas fa-code-compare{% endif %}"></i></div>
               <span class="svc-name">{% if key == 'compare' %}{% trans "Compare Devices" %}{% elif key == 'car_compare' %}{% trans "Compare Cars" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.base_cost }} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">{% trans "pts" %}</small></span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -291,8 +290,7 @@
           <span style="opacity:.55">{{ txn.created_at|date:"H:i" }}</span>
         </div>
         <div class="txn-pts {% if txn.delta >= 0 %}pos{% else %}neg{% endif %}">
-          {% if txn.delta >= 0 %}+{% endif %}{{ txn.delta }}
-          <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem"> pts</small>
+          {{ txn.delta|usd_signed }}
         </div>
       </div>
       {% endfor %}

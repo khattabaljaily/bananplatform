@@ -6073,3 +6073,66 @@ msgstr "تعذّرت قراءة هذا المستند بواسطة خدمة ال
 
 msgid "This document is too long to read in one go. Upload fewer pages."
 msgstr "هذا المستند طويل جداً للقراءة دفعة واحدة. ارفع عدداً أقل من الصفحات."
+
+msgid "The recording is too long (maximum 3 minutes)."
+msgstr "التسجيل طويل جداً (الحد الأقصى 3 دقائق)."
+
+msgid "Could not read this recording. Please record again."
+msgstr "تعذّرت قراءة هذا التسجيل. سجّل مرة أخرى."
+
+msgid "This document is too long to translate in one go (maximum about %(words)s words). Please split it."
+msgstr "هذا المستند طويل جداً للترجمة دفعة واحدة (الحد الأقصى حوالي %(words)s كلمة). يرجى تقسيمه."
+
+msgid "The input is too long for this service. Please shorten it and try again."
+msgstr "المدخلات أطول من المسموح لهذه الخدمة. اختصرها وحاول مرة أخرى."
+
+msgid "This request needs more AI calls than it was charged for."
+msgstr "يحتاج هذا الطلب إلى عدد مكالمات ذكاء اصطناعي أكبر مما دُفع له."
+
+msgid "This file is a photo or a scan. Use Smart Start, which reads photos with AI."
+msgstr "هذا الملف صورة أو مسح ضوئي. استخدم «البدء الذكي» الذي يقرأ الصور بالذكاء الاصطناعي."
+
+msgid "Translate Document"
+msgstr "ترجمة مستند"
+
+msgid "Insufficient credits. This service costs %(cost)s (you have %(bal)s)."
+msgstr "الرصيد غير كافٍ. تكلفة هذه الخدمة %(cost)s (رصيدك %(bal)s)."
+
+msgid "My Balance"
+msgstr "رصيدي"
+
+msgid "Manage your balance and view service prices."
+msgstr "أدِر رصيدك واطّلع على أسعار الخدمات."
+
+msgid "Currency"
+msgstr "العملة"
+
+msgid "~1500 words"
+msgstr "~1500 كلمة"
+
+msgid "per ~1500 words"
+msgstr "لكل ~1500 كلمة"
+
+msgid "Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed in the <strong>Pricing</strong> section below, and it is deducted only when the work succeeds – a failed request is refunded automatically."
+msgstr "رصيدك بـ<strong>الدولار الأمريكي</strong>. لكل خدمة سعر ثابت مذكور في قسم <strong>الأسعار</strong> أدناه، ولا يُخصم إلا عند نجاح العمل – أي طلب يفشل يُرَدّ تلقائياً."
+
+msgid "Not enough balance for this."
+msgstr "الرصيد غير كافٍ لهذه الخدمة."
+
+msgid "Not enough balance to read this document."
+msgstr "الرصيد غير كافٍ لقراءة هذا المستند."
+
+msgid "from"
+msgstr "من"
+
+msgid "charged"
+msgstr "خُصم"
+
+msgid "Cost: %(doc)s per document, %(photo)s for photos and scans (read with AI)."
+msgstr "التكلفة: %(doc)s لكل مستند، و%(photo)s للصور والمسح الضوئي (تُقرأ بالذكاء الاصطناعي)."
+
+msgid "Cost: %(doc)s per document."
+msgstr "التكلفة: %(doc)s لكل مستند."
+
+msgid "Voice note: %(v)s."
+msgstr "الملاحظة الصوتية: %(v)s."

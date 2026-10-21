@@ -5,17 +5,10 @@ Extracts text from .docx / .pdf and summarizes via DeepSeek.
 import io
 import logging
 
-import requests
-from django.conf import settings
+from apps.credits import llm
 
 logger = logging.getLogger(__name__)
 
-_API_URL  = settings.DEEPSEEK_API_URL
-_MODEL    = settings.DEEPSEEK_MODEL
-_HEADERS  = {
-    'Authorization': f'Bearer {settings.DEEPSEEK_API_KEY}',
-    'Content-Type':  'application/json',
-}
 _TIMEOUT = 90
 
 
@@ -88,24 +81,11 @@ def summarize_document(text: str, length: str = 'medium', output_lang: str = 'ar
         'Do not add any preamble like "Here is the summary" — go straight to the content.'
     )
 
-    payload = {
-        'model': _MODEL,
-        'messages': [
-            {'role': 'system', 'content': system_prompt},
-            {'role': 'user',   'content': f'Summarize the following document:\n\n{text}'},
-        ],
-        'temperature': 0.3,
-        'max_tokens': 2000,
-    }
-
-    try:
-        resp = requests.post(_API_URL, json=payload, headers=_HEADERS, timeout=_TIMEOUT)
-        resp.raise_for_status()
-        content = resp.json()['choices'][0]['message']['content'].strip()
-        return {'ok': True, 'content': content}
-    except Exception as exc:
-        logger.exception('DeepSeek summarize failed')
-        return {'ok': False, 'error': str(exc)}
+    result = llm.chat(system_prompt, f'Summarize the following document:\n\n{text}',
+                      temperature=0.3, max_tokens=2000, timeout=_TIMEOUT)
+    if result['ok']:
+        return {'ok': True, 'content': result['content']}
+    return {'ok': False, 'error': result['error']}
 
 
 # ─────────────────────────────────────────────────────

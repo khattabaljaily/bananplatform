@@ -1,5 +1,6 @@
 {% extends 'core/base.html' %}
 {% load i18n %}
+{% load credits_tags %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}{% trans "OCR Result" %}{% endblock %}
 
@@ -22,7 +23,7 @@
   <div class="mb-3 p-3 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-2"
        style="background:var(--surface);border:1px solid var(--border)">
     <div style="color:var(--text-muted);font-size:.82rem">
-      <span><i class="fas fa-coins me-1"></i>{{ job.credits_used }} {% trans "pts" %}</span>
+      <span><i class="fas fa-coins me-1"></i>{{ job.credits_used|usd }}</span>
       <span class="mx-2">•</span>
       <span>{{ job.created_at|date:"Y-m-d H:i" }}</span>
     </div>

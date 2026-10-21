@@ -31,7 +31,14 @@ class PointsTransactionAdmin(admin.ModelAdmin):
 
 @admin.register(ServiceCost)
 class ServiceCostAdmin(admin.ModelAdmin):
-    list_display = ('service_key', 'service_name', 'base_cost')
+    list_display = ('service_key', 'service_name', 'base_cost', 'floor_cost', 'effective_cost', 'status')
+    readonly_fields = ('floor_cost', 'effective_cost')
+
+    @admin.display(description='Status')
+    def status(self, obj):
+        if obj.floor_cost is None:
+            return 'NO LIMITS DECLARED'
+        return 'OK' if obj.base_cost >= obj.floor_cost else f'BELOW FLOOR (charged {obj.effective_cost})'
 
 
 @admin.register(AIUsage)

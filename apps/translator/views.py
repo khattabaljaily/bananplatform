@@ -2,6 +2,7 @@ import logging
 import os
 
 from django.contrib.auth.decorators import login_required
+from apps.credits.charging import job_run
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -68,9 +69,15 @@ def translate_view(request):
 
             filename = file.name
 
-        # Credits check & deduction
+        # Credits check & deduction: one unit per ~1500-word chunk (= one AI call), capped so cost stays bounded
+        from apps.credits import limits
         from apps.credits.utils import check_and_deduct
-        cr = check_and_deduct(request.user, 'translate')
+        units = services.count_chunks(text)
+        if units > limits.for_service('translate').max_units:
+            return JsonResponse({'ok': False, 'error': _(
+                'This document is too long to translate in one go (maximum about %(words)s words). Please split it.'
+            ) % {'words': limits.for_service('translate').max_units * 1500}})
+        cr = check_and_deduct(request.user, 'translate', units)
         if not cr['ok']:
             return JsonResponse({
                 'ok':         False,
@@ -110,7 +117,10 @@ def do_translate(request, pk):
     """AJAX: run the actual AI translation for a pending job."""
     job = get_object_or_404(Translation, pk=pk, user=request.user, status=Translation.STATUS_PENDING)
 
-    result = services.translate_document(job.original_text, job.source_lang, job.target_lang)
+    with job_run(request.user, 'translate', paid=job.credits_used, units=services.count_chunks(job.original_text)) as run:
+        result = services.translate_document(job.original_text, job.source_lang, job.target_lang)
+        if result['ok']:
+            run.success()
 
     if result['ok']:
         job.translated_text = result['content']

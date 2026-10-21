@@ -18,9 +18,11 @@ _current = contextvars.ContextVar('ai_usage_context', default=None)
 
 
 class UsageContext:
-    def __init__(self, user, service_key):
+    def __init__(self, user, service_key, units=1):
         self.user = user
         self.service_key = service_key
+        self.units = max(1, int(units))      # e.g. translation chunks covered by this charge
+        self.calls = 0                       # LLM calls made so far (enforced against limits.Limit.calls × units)
         self.row_ids = []
 
     def attach_points(self, points: int):
@@ -29,9 +31,13 @@ class UsageContext:
             AIUsage.objects.filter(pk=self.row_ids[0]).update(points_charged=max(points, 0))
 
 
+def current():
+    return _current.get()
+
+
 @contextmanager
-def usage_context(user, service_key):
-    ctx = UsageContext(user, service_key)
+def usage_context(user, service_key, units=1):
+    ctx = UsageContext(user, service_key, units)
     token = _current.set(ctx)
     try:
         yield ctx

@@ -195,8 +195,8 @@ def admin_update_config(request):
         config            = PointsConfig.get()
         ppd = int(body.get('points_per_dollar', config.points_per_dollar))
         nug = int(body.get('new_user_gift',    config.new_user_gift))
-        if ppd < 1 or nug < 0:
-            raise ValueError('Invalid values')
+        if ppd != 1000 or nug < 0:
+            raise ValueError('Points per dollar is fixed at 1000 (1 point = $0.001); prices and floors rely on it.')
         config.points_per_dollar = ppd
         config.new_user_gift     = nug
         config.save()
@@ -218,6 +218,10 @@ def admin_update_service_cost(request):
         obj = ServiceCost.objects.filter(service_key=svc_key).first()
         if not obj:
             return JsonResponse({'ok': False, 'error': 'Unknown service key'}, status=404)
+        floor = obj.floor_cost
+        if floor is not None and new_cost < floor:
+            return JsonResponse({'ok': False, 'error': f'Below the guaranteed minimum price ({floor} pts): '
+                                 'it would not cover the worst-case cost + fees + margin.'}, status=400)
         obj.base_cost = new_cost
         obj.save(update_fields=['base_cost'])
         return JsonResponse({'ok': True, 'cost': new_cost})
@@ -241,13 +245,14 @@ CV_BUILDER_KEYS = {
     'summary', 'headline', 'exp_description', 'proj_description',
     'skill_suggestions', 'ats_score', 'ats_improve', 'jd_match',
     'rewrite', 'cover_letter', 'skills_gap', 'interview_questions',
-    'translate', 'upload_cv',
+    'translate_resume', 'upload_cv',
+    'intake_doc', 'intake_vision', 'intake_voice', 'coach_polish', 'design_ai',
 }
 CONTRACT_KEYS    = {'generate_contract'}
 CV_ANALYZER_KEYS = {'cv_analyze'}
 SUMMARIZER_KEYS  = {'summarize'}
 COMPARATOR_KEYS  = {'compare', 'car_compare'}
-DOCUMENT_TOOLS_KEYS = {'ocr_extract', 'pdf_to_word_cleaner'}
+DOCUMENT_TOOLS_KEYS = {'ocr_extract', 'pdf_to_word_cleaner', 'translate'}
 
 
 @login_required

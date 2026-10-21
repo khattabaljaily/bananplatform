@@ -4,45 +4,15 @@ All public functions return a dict: {'ok': bool, 'content': str, 'error': str|No
 """
 
 import logging
-import requests
-from django.conf import settings
+from apps.credits import llm
 
 logger = logging.getLogger(__name__)
 
-_API_URL = settings.DEEPSEEK_API_URL
-_MODEL   = settings.DEEPSEEK_MODEL
-_HEADERS = {
-    'Authorization': f'Bearer {settings.DEEPSEEK_API_KEY}',
-    'Content-Type': 'application/json',
-}
 _TIMEOUT = 60
 
 
 def _chat(system_prompt: str, user_prompt: str, temperature: float = 0.3) -> dict:
-    payload = {
-        'model':       _MODEL,
-        'temperature': temperature,
-        'messages': [
-            {'role': 'system', 'content': system_prompt},
-            {'role': 'user',   'content': user_prompt},
-        ],
-    }
-    try:
-        resp = requests.post(_API_URL, headers=_HEADERS, json=payload, timeout=_TIMEOUT)
-        resp.raise_for_status()
-        data    = resp.json()
-        content = data['choices'][0]['message']['content'].strip()
-        tokens  = data.get('usage', {}).get('total_tokens', 0)
-        return {'ok': True, 'content': content, 'tokens': tokens, 'error': None}
-    except requests.Timeout:
-        logger.error('DeepSeek API timeout (contracts)')
-        return {'ok': False, 'content': '', 'tokens': 0, 'error': 'Request timed out. Please try again.'}
-    except requests.HTTPError as e:
-        logger.error('DeepSeek HTTP error (contracts): %s', e)
-        return {'ok': False, 'content': '', 'tokens': 0, 'error': f'API error: {e.response.status_code}'}
-    except Exception as e:
-        logger.exception('DeepSeek unexpected error (contracts)')
-        return {'ok': False, 'content': '', 'tokens': 0, 'error': str(e)}
+    return llm.chat(system_prompt, user_prompt, temperature=temperature, max_tokens=6000, timeout=_TIMEOUT)
 
 
 def generate_contract(contract) -> dict:

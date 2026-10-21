@@ -6,17 +6,10 @@ All public functions return {'ok': bool, 'content': str, 'error': str|None}
 import io
 import logging
 
-import requests
-from django.conf import settings
+from apps.credits import llm
 
 logger = logging.getLogger(__name__)
 
-_API_URL  = settings.DEEPSEEK_API_URL
-_MODEL    = settings.DEEPSEEK_MODEL
-_HEADERS  = {
-    'Authorization': f'Bearer {settings.DEEPSEEK_API_KEY}',
-    'Content-Type':  'application/json',
-}
 _TIMEOUT       = 90          # seconds per DeepSeek call
 _MAX_CHUNK_WORDS = 1500      # ~2 000 tokens per chunk
 
@@ -42,13 +35,26 @@ def extract_text_from_pdf(file_obj) -> str:
     return '\n\n'.join(pages)
 
 
+def count_chunks(text: str) -> int:
+    """How many AI calls (= billing units) translating `text` takes."""
+    return len(_chunk_text(text))
+
+
 # ─────────────────────────────────────────────────────
 #  Chunking
 # ─────────────────────────────────────────────────────
 
+def _split_long_paragraph(para: str, max_words: int) -> list:
+    """A paragraph longer than max_words (e.g. PDF text without blank lines) is cut at word boundaries."""
+    words = para.split()
+    return [' '.join(words[i:i + max_words]) for i in range(0, len(words), max_words)] or [para]
+
+
 def _chunk_text(text: str, max_words: int = _MAX_CHUNK_WORDS) -> list:
-    """Split text into chunks by paragraphs so each chunk ≤ max_words."""
-    paragraphs = text.split('\n\n')
+    """Split text into chunks of at most max_words, on paragraph boundaries where possible."""
+    paragraphs = []
+    for para in text.split('\n\n'):
+        paragraphs += _split_long_paragraph(para, max_words) if len(para.split()) > max_words else [para]
     chunks, current, count = [], [], 0
 
     for para in paragraphs:
@@ -90,28 +96,11 @@ def translate_document(text: str, source_lang: str, target_lang: str) -> dict:
             f"Do NOT add any explanations, footnotes, or commentary. "
             f"Output ONLY the translated text."
         )
-        payload = {
-            'model':       _MODEL,
-            'temperature': 0.1,
-            'messages': [
-                {'role': 'system', 'content': system},
-                {'role': 'user',   'content': chunk},
-            ],
-        }
-        try:
-            resp = requests.post(_API_URL, headers=_HEADERS, json=payload, timeout=_TIMEOUT)
-            resp.raise_for_status()
-            data = resp.json()
-            translated_chunks.append(data['choices'][0]['message']['content'].strip())
-        except requests.Timeout:
-            logger.error('DeepSeek timeout on chunk %d/%d', i + 1, len(chunks))
-            return {'ok': False, 'content': '', 'error': 'Request timed out. Try with a smaller file.'}
-        except requests.HTTPError as e:
-            logger.error('DeepSeek HTTP error: %s', e)
-            return {'ok': False, 'content': '', 'error': f'API error: {e.response.status_code}'}
-        except Exception as e:
-            logger.exception('DeepSeek unexpected error on chunk %d', i)
-            return {'ok': False, 'content': '', 'error': str(e)}
+        res = llm.chat(system, chunk, temperature=0.1, max_tokens=6000, timeout=_TIMEOUT)
+        if not res['ok']:
+            logger.error('Translation failed on chunk %d/%d: %s', i + 1, len(chunks), res['error'])
+            return {'ok': False, 'content': '', 'error': res['error']}
+        translated_chunks.append(res['content'])
 
     return {'ok': True, 'content': '\n\n'.join(translated_chunks), 'error': None}
 

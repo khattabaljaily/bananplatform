@@ -1,6 +1,7 @@
 import os
 
 from django.contrib.auth.decorators import login_required
+from apps.credits.charging import job_run
 from django.core.files.base import ContentFile
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -56,7 +57,10 @@ def do_clean_view(request, pk):
     job.input_file.open('rb')
     pdf_bytes = job.input_file.read()
 
-    result = clean_pdf_to_docx(pdf_bytes)
+    with job_run(request.user, 'pdf_to_word_cleaner', paid=job.credits_used) as run:
+        result = clean_pdf_to_docx(pdf_bytes)
+        if result['ok']:
+            run.success()
     if result['ok']:
         output_name = f'{os.path.splitext(os.path.basename(job.input_file.name))[0]}_cleaned.docx'
         job.output_docx.save(output_name, ContentFile(result['docx_bytes']), save=False)
@@ -92,5 +96,5 @@ def clear_history_view(request):
     if request.method != 'POST':
         return JsonResponse({'ok': False, 'error': _('Method not allowed.')}, status=405)
 
-    deleted_count, _ = PDFCleanerJob.objects.filter(user=request.user).delete()
+    deleted_count, __ = PDFCleanerJob.objects.filter(user=request.user).delete()
     return JsonResponse({'ok': True, 'deleted': deleted_count})

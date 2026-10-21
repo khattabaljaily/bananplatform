@@ -1,5 +1,6 @@
 {% extends 'core/base.html' %}
 {% load i18n %}
+{% load credits_tags %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}{{ job.device_a }} vs {{ job.device_b }}{% endblock %}
 
@@ -66,7 +67,7 @@
          style="border-top:1px solid rgba(108,63,197,.1)">
       <div class="d-flex flex-wrap gap-3" style="font-size:.78rem;color:var(--text-muted)">
         <span><i class="fas fa-globe me-1"></i>{{ job.output_lang|upper }}</span>
-        <span><i class="fas fa-coins me-1"></i>{{ job.credits_used }} {% trans "pts" %}</span>
+        <span><i class="fas fa-coins me-1"></i>{{ job.credits_used|usd }}</span>
         <span><i class="fas fa-calendar me-1"></i>{{ job.created_at|date:"Y-m-d H:i" }}</span>
       </div>
       <a href="{% url 'comparator:pdf' job.pk %}" class="btn btn-sm px-3 compare-hero-btn"

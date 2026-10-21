@@ -282,7 +282,7 @@ class IntakeViewTests(TestCase):
 
     def test_passport_is_local_free_and_never_reaches_llm(self):
         with mock.patch('apps.cv_builder.views.intake.services.extract_document') as llm, \
-             mock.patch('apps.cv_builder.services.requests.post') as http:
+             mock.patch('apps.credits.llm.requests.post') as http:
             body = self._post(text="PASSPORT\n" + ICAO_MRZ).json()
         llm.assert_not_called()
         http.assert_not_called()

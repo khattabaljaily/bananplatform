@@ -1,5 +1,6 @@
 {% extends 'core/base.html' %}
 {% load i18n %}
+{% load credits_tags %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}{% trans "Edit Contract" %} – {{ contract.title }}{% endblock %}
 
@@ -62,8 +63,8 @@
        style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
     <i class="fas fa-coins" style="color:var(--primary)"></i>
     <span style="color:var(--text)">
-      {% trans "This service costs" %} <strong>20 {% trans "pts" %}</strong>.
-      {% trans "Your balance:" %} <strong>{{ user_credits.balance }} {% trans "pts" %}</strong>
+      {% trans "This service costs" %} <strong>{% price 'generate_contract' %}</strong>.
+      {% trans "Your balance:" %} <strong>{{ user_credits.balance|usd }}</strong>
     </span>
   </div>
 
@@ -361,8 +362,8 @@ document.getElementById('generateBtn').addEventListener('click', async function 
       window.location.href = '{% url "contracts:preview" contract.pk %}';
     } else if (data.error_code === 'insufficient_credits') {
       resetBtn();
-      var credMsg = '{% trans "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)." %}';
-      credMsg = credMsg.replace('%(cost)s', data.cost).replace('%(bal)s', data.balance);
+      var credMsg = '{% trans "Insufficient credits. This service costs %(cost)s (you have %(bal)s)." %}';
+      credMsg = credMsg.replace('%(cost)s', fmtUsd(data.cost)).replace('%(bal)s', fmtUsd(data.balance));
       alert(credMsg);
     } else {
       resetBtn();

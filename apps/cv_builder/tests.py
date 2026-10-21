@@ -38,31 +38,31 @@ class ResumeModelTests(TestCase):
 class ChatServiceTests(TestCase):
     @override_settings(DEEPSEEK_API_KEY='')
     def test_missing_key_fails_cleanly(self):
-        with mock.patch('apps.cv_builder.services.requests.post') as post:
+        with mock.patch('apps.credits.llm.requests.post') as post:
             r = services._chat('s', 'u')
         self.assertFalse(r['ok'])
         post.assert_not_called()
 
     @override_settings(DEEPSEEK_API_KEY='k')
-    @mock.patch('apps.cv_builder.services.time.sleep')
+    @mock.patch('apps.credits.llm.time.sleep')
     def test_retries_transient_then_succeeds(self, _sleep):
         bad = mock.Mock(status_code=503)
         good = mock.Mock(status_code=200)
         good.raise_for_status.return_value = None
         good.json.return_value = {'choices': [{'message': {'content': ' hi '}}], 'usage': {'total_tokens': 7}}
-        with mock.patch('apps.cv_builder.services.requests.post', side_effect=[bad, good]) as post:
+        with mock.patch('apps.credits.llm.requests.post', side_effect=[bad, good]) as post:
             r = services._chat('s', 'u')
         self.assertTrue(r['ok'])
         self.assertEqual(r['content'], 'hi')
         self.assertEqual(post.call_count, 2)
 
     @override_settings(DEEPSEEK_API_KEY='k')
-    @mock.patch('apps.cv_builder.services.time.sleep')
+    @mock.patch('apps.credits.llm.time.sleep')
     def test_timeout_exhausts_retries(self, _sleep):
-        with mock.patch('apps.cv_builder.services.requests.post', side_effect=requests.Timeout) as post:
+        with mock.patch('apps.credits.llm.requests.post', side_effect=requests.Timeout) as post:
             r = services._chat('s', 'u')
         self.assertFalse(r['ok'])
-        self.assertEqual(post.call_count, services._RETRIES + 1)
+        self.assertEqual(post.call_count, 2)          # one retry
 
 
 class AIEndpointTests(TestCase):
@@ -277,7 +277,7 @@ class UsageTrackingTests(TestCase):
         AI_PRICING_USD_PER_M={'m': {'input': 1.0, 'cache_hit': 0.1, 'output': 2.0}},
     )
     def test_call_is_recorded_with_cost_and_points(self):
-        with mock.patch('apps.cv_builder.services.requests.post', return_value=self._provider_response()):
+        with mock.patch('apps.credits.llm.requests.post', return_value=self._provider_response()):
             r = self._post()
         self.assertTrue(r.json()['ok'])
         row = self.AIUsage.objects.get()
@@ -291,7 +291,7 @@ class UsageTrackingTests(TestCase):
 
     @override_settings(DEEPSEEK_API_KEY='k', DEEPSEEK_MODEL='m', AI_PRICING_USD_PER_M={'m': {'input': 1, 'output': 1}})
     def test_failed_call_is_recorded_and_not_charged(self):
-        with mock.patch('apps.cv_builder.services.requests.post',
+        with mock.patch('apps.credits.llm.requests.post',
                         side_effect=requests.ConnectionError('down')):
             r = self._post()
         self.assertFalse(r.json()['ok'])

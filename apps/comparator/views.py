@@ -4,6 +4,7 @@ import re
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from apps.credits.charging import job_run
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
@@ -78,7 +79,10 @@ def compare_view(request):
 def do_compare(request, pk):
     job = get_object_or_404(Comparison, pk=pk, user=request.user, status=Comparison.STATUS_PENDING)
 
-    result = services.compare_devices(job.device_a, job.device_b, job.output_lang)
+    with job_run(request.user, 'compare', paid=job.credits_used) as run:
+        result = services.compare_devices(job.device_a, job.device_b, job.output_lang)
+        if result['ok']:
+            run.success()
 
     if result['ok']:
         job.result_text = result['content']
@@ -127,7 +131,7 @@ def clear_history_view(request):
     if request.method != 'POST':
         return JsonResponse({'ok': False, 'error': _('Method not allowed.')}, status=405)
 
-    deleted_count, _ = Comparison.objects.filter(user=request.user).delete()
+    deleted_count, __ = Comparison.objects.filter(user=request.user).delete()
     return JsonResponse({'ok': True, 'deleted': deleted_count})
 
 

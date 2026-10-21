@@ -4,6 +4,8 @@ import re
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from apps.credits.utils import format_usd
+from apps.credits.charging import InsufficientCredits, charged
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -21,21 +23,10 @@ from .models import Contract
 logger = logging.getLogger(__name__)
 
 
-def _deduct_credits(request):
-    """Check & deduct credits for contract generation. Returns None on success, 402 JsonResponse on failure."""
-    try:
-        from apps.credits.utils import check_and_deduct
-        r = check_and_deduct(request.user, 'generate_contract')
-        if not r['ok']:
-            return JsonResponse({
-                'ok': False,
-                'error_code': 'insufficient_credits',
-                'cost': r['cost'],
-                'balance': r['balance'],
-            }, status=402)
-        return None
-    except Exception:
-        return None
+def _insufficient(exc):
+    return JsonResponse({
+        'ok': False, 'error_code': 'insufficient_credits', 'cost': exc.cost, 'balance': exc.balance,
+    }, status=402)
 
 
 # ─────────────────────────────────────────────────────
@@ -98,14 +89,15 @@ def edit_contract(request, pk):
             contract.save()
 
             if request.POST.get('generate') == '1':
-                # Credits check
-                from apps.credits.utils import check_and_deduct
-                cr = check_and_deduct(request.user, 'generate_contract')
-                if not cr['ok']:
-                    messages.error(request, _('Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts).') % {'cost': cr['cost'], 'bal': cr['balance']})
-                    step = request.POST.get('step', '3')
+                step = request.POST.get('step', '3')
+                try:
+                    with charged(request.user, 'generate_contract') as ch:
+                        result = services.generate_contract(contract)
+                        if result['ok']:
+                            ch.success()
+                except InsufficientCredits as exc:
+                    messages.error(request, _('Insufficient credits. This service costs %(cost)s (you have %(bal)s).') % {'cost': format_usd(exc.cost), 'bal': format_usd(exc.balance)})
                     return redirect('{}?step={}'.format(reverse('contracts:edit', args=[contract.pk]), step))
-                result = services.generate_contract(contract)
                 if result['ok']:
                     contract.generated_content = result['content']
                     contract.status = Contract.STATUS_COMPLETE
@@ -142,10 +134,13 @@ def generate_contract(request, pk):
     if not contract.party_a_name or not contract.party_b_name or not contract.contract_date:
         return JsonResponse({'ok': False, 'error': _('Please fill in all required fields first.')})
 
-    # Credits check
-    if (cr_err := _deduct_credits(request)): return cr_err
-
-    result = services.generate_contract(contract)
+    try:
+        with charged(request.user, 'generate_contract') as ch:
+            result = services.generate_contract(contract)
+            if result['ok']:
+                ch.success()
+    except InsufficientCredits as exc:
+        return _insufficient(exc)
     if result['ok']:
         contract.generated_content = result['content']
         contract.status = Contract.STATUS_COMPLETE

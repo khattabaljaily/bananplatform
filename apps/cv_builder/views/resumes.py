@@ -1,17 +1,26 @@
-import logging
-import io
 import json
+import logging
+import uuid
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.files.base import ContentFile
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.translation import get_language, gettext as _
 from django.views.decorators.http import require_POST
+from apps.credits.utils import format_usd
+from apps.credits.charging import InsufficientCredits, charged
+
 from .. import services
 from ..forms import ResumeCreateForm
-from ..models import AILog, Certification, Education, Language, PersonalInfo, Project, Resume, ResumeTemplate, Skill, SocialLink, WorkExperience
+from ..intake import extract as intake_extract
+from ..models import (
+    AILog, Certification, Education, Language, PersonalInfo, Project, Resume, ResumeTemplate,
+    Skill, SocialLink, SourceDocument, WorkExperience,
+)
 from .helpers import (
     _active_resume_templates,
     _is_ajax_request,
@@ -71,191 +80,52 @@ def create_resume(request, template_id=None):
 @login_required
 @require_POST
 def upload_cv(request):
-    """Accept a PDF or DOCX file, parse it with AI, and create a fully populated resume."""
-    # Credits check
-    from apps.credits.utils import check_and_deduct
-    cr = check_and_deduct(request.user, 'upload_cv')
-    if not cr['ok']:
-        messages.error(request, _('Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts).') % {'cost': cr['cost'], 'bal': cr['balance']})
-        return redirect('cv_builder:dashboard')
+    """
+    "Import CV" button: reads a PDF/Word file and sends the user to the review screen of the smart start
+    (nothing is created until they confirm; dates are never invented). Photos and scans go through Smart Start.
+    """
     uploaded = request.FILES.get('cv_file')
     if not uploaded:
         messages.error(request, _('No file uploaded.'))
         return redirect('cv_builder:dashboard')
-
-    ext = uploaded.name.rsplit('.', 1)[-1].lower()
-    if ext not in ('pdf', 'doc', 'docx'):
-        messages.error(request, _('Only PDF and Word (.doc/.docx) files are accepted.'))
+    err = intake_extract.validate_upload(uploaded.name, uploaded.size)
+    if err:
+        messages.error(request, _(err))
         return redirect('cv_builder:dashboard')
 
-    # ── Extract raw text ──────────────────────────────────────
-    raw_text = ''
+    name, raw = uploaded.name[:255], uploaded.read()
+    kind = intake_extract.kind_of(name)
+    if kind == 'docx':
+        res = intake_extract.extract_text(name, raw)
+        text = res.get('text', '')
+    elif kind == 'pdf':
+        text = intake_extract.pdf_text_layer(raw)
+    else:
+        text = ''
+    if len(text) < intake_extract.MIN_TEXT_LAYER_CHARS:
+        messages.info(request, _('This file is a photo or a scan. Use Smart Start, which reads photos with AI.'))
+        return redirect('cv_builder:start')
+
+    batch = uuid.uuid4()
     try:
-        if ext == 'pdf':
-            from pypdf import PdfReader
-            reader = PdfReader(io.BytesIO(uploaded.read()))
-            raw_text = '\n'.join(
-                page.extract_text() or '' for page in reader.pages
-            )
-        else:  # docx / doc
-            import docx
-            doc = docx.Document(io.BytesIO(uploaded.read()))
-            raw_text = '\n'.join(p.text for p in doc.paragraphs)
-    except Exception as e:
-        logger.error('CV file extraction error: %s', e)
-        messages.error(request, _('Could not read the file. Make sure it is a valid PDF or Word document.'))
+        with charged(request.user, 'intake_doc') as ch:
+            result = services.extract_document(text[:intake_extract.MAX_TEXT_CHARS], name)
+            if result['ok']:
+                doc = SourceDocument(
+                    user=request.user, batch=batch, original_name=name, mime_type=uploaded.content_type or '',
+                    size=len(raw), doc_type=result['doc_type'], status=SourceDocument.STATUS_EXTRACTED,
+                    extracted_text=text[:intake_extract.MAX_TEXT_CHARS], extracted_data=result['data'],
+                )
+                doc.file.save(name, ContentFile(raw), save=False)
+                doc.save()
+                ch.success()
+    except InsufficientCredits as exc:
+        messages.error(request, _('Insufficient credits. This service costs %(cost)s (you have %(bal)s).') % {'cost': format_usd(exc.cost), 'bal': format_usd(exc.balance)})
         return redirect('cv_builder:dashboard')
-
-    if not raw_text.strip():
-        messages.error(request, _('The uploaded file appears to be empty or image-only (scanned PDF). Please use a text-based PDF or Word file.'))
-        return redirect('cv_builder:dashboard')
-
-    # ── Call AI parser ────────────────────────────────────────
-    result = services.parse_uploaded_cv(raw_text)
     if not result['ok']:
-        messages.error(request, _('AI parsing failed: %(error)s') % {'error': result.get('error', _('Unknown error'))})
+        messages.error(request, _('AI parsing failed: %(error)s') % {'error': result.get('error') or _('Unknown error')})
         return redirect('cv_builder:dashboard')
-
-    data = result['data']
-
-    # ── Helper: safe date parse ───────────────────────────────
-    from datetime import date
-    def _date(val):
-        if not val or val in ('null', 'None', ''):
-            return None
-        try:
-            from datetime import datetime
-            return datetime.strptime(str(val)[:10], '%Y-%m-%d').date()
-        except Exception:
-            return None
-
-    # ── Create Resume ─────────────────────────────────────────
-    title = (data.get('title') or uploaded.name.rsplit('.', 1)[0])[:120]
-    resume = Resume.objects.create(
-        user=request.user,
-        title=title,
-        target_job_title=(data.get('target_job_title') or '')[:120],
-    )
-
-    # Personal info
-    p = data.get('personal') or {}
-    if any(p.values()):
-        PersonalInfo.objects.create(
-            resume=resume,
-            full_name=(p.get('full_name') or '')[:120],
-            headline=(p.get('headline') or '')[:160],
-            summary=p.get('summary') or '',
-            email=(p.get('email') or '')[:254],
-            phone=(p.get('phone') or '')[:30],
-            location=(p.get('location') or '')[:120],
-            website=(p.get('website') or '')[:200],
-        )
-
-    # Experiences
-    for i, exp in enumerate(data.get('experiences') or []):
-        sd = _date(exp.get('start_date')) or date(2020, 1, 1)
-        WorkExperience.objects.create(
-            resume=resume,
-            company=(exp.get('company') or '')[:120],
-            position=(exp.get('position') or '')[:120],
-            location=(exp.get('location') or '')[:100],
-            start_date=sd,
-            end_date=_date(exp.get('end_date')),
-            is_current=bool(exp.get('is_current', False)),
-            description=exp.get('description') or '',
-            order=i,
-        )
-
-    # Educations
-    for i, edu in enumerate(data.get('educations') or []):
-        sd = _date(edu.get('start_date')) or date(2015, 1, 1)
-        Education.objects.create(
-            resume=resume,
-            institution=(edu.get('institution') or '')[:150],
-            degree=(edu.get('degree') or '')[:100],
-            field=(edu.get('field') or '')[:100],
-            start_date=sd,
-            end_date=_date(edu.get('end_date')),
-            grade=(edu.get('grade') or '')[:30],
-            description=edu.get('description') or '',
-            order=i,
-        )
-
-    # Skills
-    valid_cats = {'technical', 'soft', 'other'}
-    for i, sk in enumerate(data.get('skills') or []):
-        cat = sk.get('category', 'technical')
-        if cat not in valid_cats:
-            cat = 'technical'
-        level = sk.get('level', 3)
-        try:
-            level = max(1, min(5, int(level)))
-        except Exception:
-            level = 3
-        Skill.objects.create(
-            resume=resume,
-            name=(sk.get('name') or '')[:80],
-            category=cat,
-            level=level,
-            order=i,
-        )
-
-    # Languages
-    valid_levels = {'basic', 'conversational', 'professional', 'native'}
-    for i, lang in enumerate(data.get('languages') or []):
-        lvl = lang.get('level', 'professional')
-        if lvl not in valid_levels:
-            lvl = 'professional'
-        Language.objects.create(
-            resume=resume,
-            name=(lang.get('name') or '')[:60],
-            level=lvl,
-            order=i,
-        )
-
-    # Certifications
-    for i, cert in enumerate(data.get('certifications') or []):
-        issue = _date(cert.get('issue_date')) or date(2020, 1, 1)
-        Certification.objects.create(
-            resume=resume,
-            name=(cert.get('name') or '')[:150],
-            issuer=(cert.get('issuer') or '')[:120],
-            issue_date=issue,
-            expiry_date=_date(cert.get('expiry_date')),
-            credential_url=(cert.get('credential_url') or '')[:200],
-            order=i,
-        )
-
-    # Projects
-    for i, proj in enumerate(data.get('projects') or []):
-        Project.objects.create(
-            resume=resume,
-            name=(proj.get('name') or '')[:120],
-            role=(proj.get('role') or '')[:100],
-            url=(proj.get('url') or '')[:200],
-            start_date=_date(proj.get('start_date')),
-            end_date=_date(proj.get('end_date')),
-            description=proj.get('description') or '',
-            order=i,
-        )
-
-    # Social links
-    valid_platforms = {'linkedin', 'github', 'twitter', 'portfolio', 'behance', 'dribbble', 'other'}
-    for i, link in enumerate(data.get('social_links') or []):
-        plat = link.get('platform', 'other')
-        if plat not in valid_platforms:
-            plat = 'other'
-        url = (link.get('url') or '').strip()
-        if url:
-            SocialLink.objects.create(
-                resume=resume,
-                platform=plat,
-                url=url[:200],
-                order=i,
-            )
-
-    messages.success(request, _('"%(title)s" imported successfully! Review and choose a template.') % {'title': resume.title})
-    return redirect('cv_builder:choose_template', pk=resume.pk)
+    return redirect('cv_builder:intake_review', batch=batch)
 
 
 @login_required
@@ -428,12 +298,6 @@ def translate_resume(request, pk):
     if lang not in ('ar', 'en'):
         messages.error(request, _('Please select a target language.'))
         return redirect('cv_builder:preview_resume', pk=pk)
-    # Credits check
-    from apps.credits.utils import check_and_deduct
-    cr = check_and_deduct(request.user, 'translate')
-    if not cr['ok']:
-        messages.error(request, _('Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts).') % {'cost': cr['cost'], 'bal': cr['balance']})
-        return redirect('cv_builder:preview_resume', pk=pk)
     lang_display = 'Arabic' if lang == 'ar' else 'English'
 
     # Build resume_json from current data
@@ -478,7 +342,14 @@ def translate_resume(request, pk):
         'social_links': [{'platform': l.platform, 'url': l.url} for l in resume.social_links.all()],
     }
 
-    result = services.translate_resume_content(resume_json, lang_display)
+    try:
+        with charged(request.user, 'translate_resume') as ch:
+            result = services.translate_resume_content(resume_json, lang_display)
+            if result['ok']:
+                ch.success()
+    except InsufficientCredits as exc:
+        messages.error(request, _('Insufficient credits. This service costs %(cost)s (you have %(bal)s).') % {'cost': format_usd(exc.cost), 'bal': format_usd(exc.balance)})
+        return redirect('cv_builder:preview_resume', pk=pk)
     if not result['ok']:
         messages.error(request, _('Translation failed: %(error)s') % {'error': result['error']})
         return redirect('cv_builder:preview_resume', pk=pk)
@@ -590,27 +461,36 @@ def _create_resume_from_data(user, data, template=None, language=None):
 @login_required
 @require_POST
 def import_linkedin(request):
-    """Import CV from a public LinkedIn profile URL."""
+    """Import from a public LinkedIn profile URL: read it, then review before anything is created."""
     url = request.POST.get('linkedin_url', '').strip()
     if not url:
         messages.error(request, _('Please provide a LinkedIn profile URL.'))
         return redirect('cv_builder:dashboard')
 
-    # Fetch page text
-    scrape_result = services.scrape_linkedin_profile(url)
+    scrape_result = services.scrape_linkedin_profile(url)        # no AI involved, nothing charged
     if not scrape_result['ok']:
         messages.error(request, scrape_result['error'])
         return redirect('cv_builder:dashboard')
 
-    # Parse with AI (same as uploaded CV)
-    parse_result = services.parse_uploaded_cv(scrape_result['text'])
-    if not parse_result['ok']:
-        messages.error(request, _('Could not parse LinkedIn profile: %(error)s') % {'error': parse_result['error']})
+    batch = uuid.uuid4()
+    text = scrape_result['text'][:intake_extract.MAX_TEXT_CHARS]
+    try:
+        with charged(request.user, 'intake_doc') as ch:
+            result = services.extract_document(text, 'linkedin-profile')
+            if result['ok']:
+                SourceDocument.objects.create(
+                    user=request.user, batch=batch, original_name='LinkedIn', size=len(text),
+                    doc_type=SourceDocument.TYPE_LINKEDIN, status=SourceDocument.STATUS_EXTRACTED,
+                    extracted_text=text, extracted_data=result['data'],
+                )
+                ch.success()
+    except InsufficientCredits as exc:
+        messages.error(request, _('Insufficient credits. This service costs %(cost)s (you have %(bal)s).') % {'cost': format_usd(exc.cost), 'bal': format_usd(exc.balance)})
         return redirect('cv_builder:dashboard')
-
-    new_pk = _create_resume_from_data(request.user, parse_result['data'])
-    messages.success(request, _('LinkedIn profile imported successfully! Review and complete your resume.'))
-    return redirect('cv_builder:choose_template', pk=new_pk)
+    if not result['ok']:
+        messages.error(request, _('Could not parse LinkedIn profile: %(error)s') % {'error': result.get('error')})
+        return redirect('cv_builder:dashboard')
+    return redirect('cv_builder:intake_review', batch=batch)
 
 
 def public_resume_qr(request, slug):

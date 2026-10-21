@@ -1,4 +1,6 @@
+import io
 import uuid
+import wave
 from decimal import Decimal
 from unittest import mock
 
@@ -27,6 +29,15 @@ VOICE_DATA = {'personal': {'full_name': 'ليلى حسن'}, 'experiences': [
     {'company': 'شركة الخليج للتجزئة', 'position': 'مديرة تسويق', 'start_date': '2021', 'is_current': True}]}
 
 
+def wav_bytes(seconds: float) -> bytes:
+    """A real (silent) WAV file of the given length – small because it is 8 kHz, 8-bit mono."""
+    buf = io.BytesIO()
+    with wave.open(buf, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(1); w.setframerate(8000)
+        w.writeframes(b'\x80' * int(8000 * seconds))
+    return buf.getvalue()
+
+
 def stt_ok(text=SPEECH, duration=30.0):
     r = mock.Mock(status_code=200)
     r.raise_for_status.return_value = None
@@ -38,7 +49,7 @@ class VoiceModuleTests(TestCase):
     @override_settings(STT_PROVIDER='', STT_API_KEY='')
     def test_disabled_without_configuration(self):
         self.assertFalse(voice.is_enabled())
-        self.assertFalse(voice.transcribe(b'x', 'a.webm')['ok'])
+        self.assertFalse(voice.transcribe(wav_bytes(1), 'a.wav')['ok'])
 
     @override_settings(STT_PROVIDER='groq', STT_API_KEY='')
     def test_disabled_without_key(self):
@@ -53,7 +64,7 @@ class VoiceModuleTests(TestCase):
     @override_settings(**STT)
     def test_request_shape_and_cost(self):
         with mock.patch('apps.cv_builder.intake.voice.requests.post', return_value=stt_ok(duration=90)) as post:
-            res = voice.transcribe(b'audio', 'voice.webm', 'ar')
+            res = voice.transcribe(wav_bytes(3), 'voice.wav', 'ar')
         self.assertTrue(res['ok'])
         args, kw = post.call_args
         self.assertEqual(args[0], 'https://stt.example/v1/audio/transcriptions')
@@ -66,24 +77,49 @@ class VoiceModuleTests(TestCase):
     @override_settings(**STT)
     def test_auto_language_when_no_hint(self):
         with mock.patch('apps.cv_builder.intake.voice.requests.post', return_value=stt_ok()) as post:
-            voice.transcribe(b'a', 'v.webm', '')
+            voice.transcribe(wav_bytes(1), 'v.wav', '')
         self.assertNotIn('language', post.call_args.kwargs['data'])
 
     @override_settings(**STT)
     def test_failures_are_recorded_and_reported(self):
         with mock.patch('apps.cv_builder.intake.voice.requests.post', side_effect=requests.Timeout):
-            self.assertFalse(voice.transcribe(b'a', 'v.webm')['ok'])
+            self.assertFalse(voice.transcribe(wav_bytes(1), 'v.wav')['ok'])
         with mock.patch('apps.cv_builder.intake.voice.requests.post', side_effect=requests.ConnectionError('x')):
-            self.assertFalse(voice.transcribe(b'a', 'v.webm')['ok'])
+            self.assertFalse(voice.transcribe(wav_bytes(1), 'v.wav')['ok'])
         self.assertEqual(AIUsage.objects.filter(success=False).count(), 2)
+
+    @override_settings(**STT)
+    def test_audio_longer_than_the_limit_is_refused_before_any_money_is_spent(self):
+        with mock.patch('apps.cv_builder.intake.voice.requests.post') as post:
+            res = voice.transcribe(wav_bytes(voice.MAX_SECONDS + voice.DURATION_TOLERANCE + 10), 'long.wav')
+        self.assertFalse(res['ok'])
+        self.assertIn('3 minutes', res['error'])
+        post.assert_not_called()
+        self.assertEqual(AIUsage.objects.count(), 0)
+
+    @override_settings(**STT)
+    def test_audio_just_under_the_limit_is_accepted(self):
+        with mock.patch('apps.cv_builder.intake.voice.requests.post', return_value=stt_ok(duration=170)):
+            self.assertTrue(voice.transcribe(wav_bytes(voice.MAX_SECONDS - 10), 'ok.wav')['ok'])
+
+    @override_settings(**STT)
+    def test_unreadable_audio_is_refused_fail_closed(self):
+        with mock.patch('apps.cv_builder.intake.voice.requests.post') as post:
+            res = voice.transcribe(b'definitely not audio', 'x.webm')
+        self.assertFalse(res['ok'])
+        post.assert_not_called()
+
+    def test_measured_duration_is_accurate(self):
+        self.assertAlmostEqual(voice.measure_seconds(wav_bytes(12)), 12, delta=0.5)
+        self.assertIsNone(voice.measure_seconds(b'garbage'))
 
     @override_settings(**STT)
     def test_over_long_audio_is_rejected(self):
         with mock.patch('apps.cv_builder.intake.voice.requests.post', return_value=stt_ok(duration=voice.MAX_SECONDS + 5)):
-            self.assertFalse(voice.transcribe(b'a', 'v.webm')['ok'])
+            self.assertFalse(voice.transcribe(wav_bytes(1), 'v.wav')['ok'])
 
 
-@override_settings(**STT)
+@override_settings(**{**STT, 'STT_PRICING_USD_PER_MIN': {'whisper-large-v3': 0.002}})
 class VoiceViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='vv', email='vv@example.com', password=PW)
@@ -98,7 +134,8 @@ class VoiceViewTests(TestCase):
     def _balance(self):
         return UserCredits.objects.get(user=self.user).balance
 
-    def _post(self, name='voice.webm', content=b'\x1aE\xdf\xa3' + b'0' * 100, **extra):
+    def _post(self, name='voice.wav', content=None, **extra):
+        content = content if content is not None else wav_bytes(5)
         data = {'batch': str(self.batch), 'consent': '1', 'audio': SimpleUploadedFile(name, content, content_type='audio/webm'), **extra}
         return self.client.post(self.url, data)
 

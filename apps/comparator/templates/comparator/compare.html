@@ -1,5 +1,6 @@
 {% extends 'core/base.html' %}
 {% load i18n %}
+{% load credits_tags %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}{% trans "Device Comparator" %}{% endblock %}
 
@@ -19,8 +20,8 @@
        style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
     <i class="fas fa-coins" style="color:var(--primary)"></i>
     <span style="color:var(--text)">
-      {% trans "This service costs" %} <strong>10 {% trans "pts" %}</strong>.
-      {% trans "Your balance:" %} <strong>{{ user_credits.balance }} {% trans "pts" %}</strong>
+      {% trans "This service costs" %} <strong>{% price 'compare' %}</strong>.
+      {% trans "Your balance:" %} <strong>{{ user_credits.balance|usd }}</strong>
     </span>
   </div>
 
@@ -151,8 +152,8 @@ compareBtn.addEventListener('click', async function () {
 
     if (!d1.ok) {
       if (d1.error_code === 'insufficient_credits') {
-        showError('{% trans "Insufficient credits. This service costs %(cost)s pts (you have %(bal)s pts)." %}'
-          .replace('%(cost)s', d1.cost).replace('%(bal)s', d1.balance));
+        showError('{% trans "Insufficient credits. This service costs %(cost)s (you have %(bal)s)." %}'
+          .replace('%(cost)s', fmtUsd(d1.cost)).replace('%(bal)s', fmtUsd(d1.balance)));
       } else {
         showError(d1.error || '{% trans "An error occurred. Please try again." %}');
       }

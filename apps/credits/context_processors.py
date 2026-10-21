@@ -12,7 +12,7 @@ def credits_context(request):
         from .models import ServiceCost
         creds = get_or_create_credits(request.user)
         ServiceCost.ensure_defaults()
-        costs = {sc.service_key: sc.base_cost for sc in ServiceCost.objects.all()}
+        costs = {sc.service_key: sc.effective_cost for sc in ServiceCost.objects.all()}
         return {
             'user_credits': creds,
             'ai_service_costs_json': json.dumps(costs),

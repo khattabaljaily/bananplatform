@@ -23,8 +23,8 @@ from .models import SourceDocument
 
 User = get_user_model()
 PW = 'StrongPass123!456'
-KEY = dict(ANTHROPIC_API_KEY='sk-test', VISION_MODEL='claude-haiku-5-5',
-           AI_PRICING_USD_PER_M={'claude-haiku-5-5': {'input': 1.0, 'cache_hit': 0.1, 'output': 2.0}})
+KEY = dict(ANTHROPIC_API_KEY='sk-test', VISION_MODEL='claude-haiku-5-5')
+KEY_EXAGGERATED_PRICES = dict(KEY, AI_PRICING_USD_PER_M={'claude-haiku-5-5': {'input': 1.0, 'cache_hit': 0.1, 'output': 2.0}})
 MRZ = ("P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<\nL898902C36UTO7408122F1204159ZE184226B<<<<<10")
 CERT = {'educations': [{'institution': 'جامعة الخرطوم', 'degree': 'بكالوريوس', 'end_date': '2018-07'}]}
 
@@ -96,7 +96,7 @@ class ExtractHelpersTests(TestCase):
         self.assertFalse(looks_like_passport('Led a team of 6 engineers and shipped the payments platform in 2021. ' * 30))
 
 
-@override_settings(**KEY)
+@override_settings(**KEY_EXAGGERATED_PRICES)
 class ReadDocumentTests(TestCase):
     def _run(self, reply=None, error=None):
         client = mock.Mock()

@@ -15,7 +15,8 @@ logger = logging.getLogger(__name__)
 
 ALLOWED_EXTENSIONS = {'.webm', '.ogg', '.oga', '.mp4', '.m4a', '.mp3', '.wav', '.mpeg', '.mpga'}
 MAX_BYTES = 8 * 1024 * 1024
-MAX_SECONDS = 300           # hard ceiling on what we agree to pay for per recording
+MAX_SECONDS = 180           # hard ceiling on what we agree to pay for per recording (see credits/limits.py)
+DURATION_TOLERANCE = 5      # seconds of slack for container rounding
 MIN_TEXT_CHARS = 25
 _TIMEOUT = 90
 
@@ -42,6 +43,29 @@ def validate_upload(name: str, size: int) -> str | None:
     return None
 
 
+def measure_seconds(audio: bytes) -> float | None:
+    """
+    Duration of an audio file, measured locally from its packets (no decoding, no network).
+    Browser recordings (MediaRecorder webm) carry no duration header, so packets are summed.
+    Returns None when the file cannot be parsed – callers must refuse it (fail closed).
+    """
+    try:
+        import io
+        import av
+        with av.open(io.BytesIO(audio)) as container:
+            stream = container.streams.audio[0]
+            total = 0.0
+            for packet in container.demux(stream):
+                if packet.duration and packet.time_base:
+                    total += float(packet.duration * packet.time_base)
+            if total <= 0 and container.duration:
+                total = container.duration / 1_000_000
+            return total or None
+    except Exception:
+        logger.warning('Could not measure audio duration', exc_info=True)
+        return None
+
+
 def transcribe(audio: bytes, filename: str, language: str = '') -> dict:
     """
     Returns {'ok': True, 'text': str, 'seconds': float} or {'ok': False, 'error': str}.
@@ -51,6 +75,11 @@ def transcribe(audio: bytes, filename: str, language: str = '') -> dict:
     if not cfg:
         return {'ok': False, 'error': 'Voice input is not available right now.'}
     url, model = cfg
+    seconds_local = measure_seconds(audio)
+    if seconds_local is None:
+        return {'ok': False, 'error': 'Could not read this recording. Please record again.'}
+    if seconds_local > MAX_SECONDS + DURATION_TOLERANCE:
+        return {'ok': False, 'error': 'The recording is too long (maximum 3 minutes).'}
     data = {'model': model, 'response_format': 'verbose_json', 'temperature': '0'}
     if language in ('ar', 'en'):
         data['language'] = language
@@ -72,5 +101,5 @@ def transcribe(audio: bytes, filename: str, language: str = '') -> dict:
         return {'ok': False, 'error': 'Could not process the recording. Please try again.'}
     record_usage(model, None, success=True, audio_seconds=seconds)
     if seconds > MAX_SECONDS:
-        return {'ok': False, 'error': 'The recording is too long (maximum 5 minutes).'}
+        return {'ok': False, 'error': 'The recording is too long (maximum 3 minutes).'}
     return {'ok': True, 'text': text, 'seconds': seconds}

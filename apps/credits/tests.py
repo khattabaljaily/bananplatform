@@ -1,0 +1,449 @@
+import json
+from decimal import Decimal
+from unittest import mock
+
+import requests
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from . import limits, llm, pricing
+from .charging import InsufficientCredits, charged, job_run
+from .models import SERVICE_COST_DEFAULTS, AIUsage, ServiceCost, UserCredits
+from .usage import usage_context
+from .utils import check_and_deduct, get_service_cost
+
+User = get_user_model()
+PW = 'StrongPass123!456'
+
+
+def reply(content='ok', tokens=100):
+    r = mock.Mock(status_code=200)
+    r.raise_for_status.return_value = None
+    r.json.return_value = {'choices': [{'message': {'content': content}}],
+                           'usage': {'prompt_tokens': 60, 'completion_tokens': 40, 'total_tokens': tokens}}
+    return r
+
+
+def make_user(name, balance=100, **extra):
+    user = User.objects.create_user(username=name, email=f'{name}@example.com', password=PW, **extra)
+    credits, _ = UserCredits.objects.get_or_create(user=user)
+    credits.balance = balance
+    credits.save()
+    return user
+
+
+def balance(user):
+    return UserCredits.objects.get(user=user).balance
+
+
+# ───────────────────────── unified LLM client ─────────────────────────
+@override_settings(DEEPSEEK_API_KEY='k', DEEPSEEK_MODEL='deepseek-chat')
+class LLMClientTests(TestCase):
+    def setUp(self):
+        self.user = make_user('llm')
+
+    def _call(self, *a, **kw):
+        with mock.patch('apps.credits.llm.requests.post', return_value=reply()) as post:
+            res = llm.chat(*a, **kw)
+        return res, post
+
+    def test_output_cap_comes_from_the_service_limit(self):
+        with usage_context(self.user, 'headline'):
+            res, post = self._call('s', 'u', max_tokens=99999)
+        self.assertTrue(res['ok'])
+        self.assertEqual(post.call_args.kwargs['json']['max_tokens'], limits.LIMITS['headline'].out_tokens)
+
+    def test_smaller_explicit_cap_is_respected_and_default_applies_outside_services(self):
+        with usage_context(self.user, 'headline'):
+            _, post = self._call('s', 'u', max_tokens=50)
+        self.assertEqual(post.call_args.kwargs['json']['max_tokens'], 50)
+        _, post = self._call('s', 'u')
+        self.assertEqual(post.call_args.kwargs['json']['max_tokens'], 2000)       # LLM_DEFAULT_MAX_TOKENS
+
+    def test_oversized_input_is_refused_without_calling_the_provider(self):
+        big = 'x' * int(limits.LIMITS['headline'].in_tokens * 2.5 + 100)
+        with usage_context(self.user, 'headline'):
+            res, post = self._call('s', big)
+        self.assertFalse(res['ok'])
+        post.assert_not_called()
+        self.assertEqual(AIUsage.objects.count(), 0)
+
+    def test_call_limit_per_charge_and_per_unit(self):
+        with usage_context(self.user, 'headline'):                    # calls=1
+            self.assertTrue(self._call('s', 'u')[0]['ok'])
+            second, post = self._call('s', 'u')
+        self.assertFalse(second['ok'])
+        post.assert_not_called()
+        with usage_context(self.user, 'translate', units=3):          # 1 call per unit
+            results = [self._call('s', 'u')[0]['ok'] for _ in range(4)]
+        self.assertEqual(results, [True, True, True, False])
+
+    def test_usage_is_recorded_with_service_and_user(self):
+        with usage_context(self.user, 'headline'):
+            self._call('s', 'u')
+        row = AIUsage.objects.get()
+        self.assertEqual((row.user, row.service_key, row.prompt_tokens, row.completion_tokens), (self.user, 'headline', 60, 40))
+        self.assertGreater(row.cost_usd, 0)
+
+    def test_retry_once_on_transient_error_then_succeed(self):
+        bad = mock.Mock(status_code=503)
+        with mock.patch('apps.credits.llm.requests.post', side_effect=[bad, reply()]) as post, \
+             mock.patch('apps.credits.llm.time.sleep'):
+            res = llm.chat('s', 'u')
+        self.assertTrue(res['ok'])
+        self.assertEqual(post.call_count, 2)
+
+    def test_timeout_and_http_error_are_reported_and_recorded(self):
+        with mock.patch('apps.credits.llm.requests.post', side_effect=requests.Timeout), mock.patch('apps.credits.llm.time.sleep'):
+            self.assertFalse(llm.chat('s', 'u')['ok'])
+        err = mock.Mock(status_code=400)
+        err.raise_for_status.side_effect = requests.HTTPError(response=err)
+        with mock.patch('apps.credits.llm.requests.post', return_value=err):
+            self.assertIn('400', llm.chat('s', 'u')['error'])
+        self.assertEqual(AIUsage.objects.filter(success=False).count(), 2)
+
+    @override_settings(DEEPSEEK_API_KEY='')
+    def test_no_key_means_no_request(self):
+        with mock.patch('apps.credits.llm.requests.post') as post:
+            self.assertFalse(llm.chat('s', 'u')['ok'])
+        post.assert_not_called()
+
+
+# ───────────────────────── pricing floors ─────────────────────────
+class PricingTests(TestCase):
+    def test_every_priced_service_declares_limits(self):
+        self.assertEqual([k for k in SERVICE_COST_DEFAULTS if k not in limits.LIMITS], [])
+
+    def test_floor_formula(self):
+        cost = pricing.max_cost_usd('headline')
+        # 600 in + 150 out tokens at DeepSeek prices
+        self.assertEqual(cost, (Decimal(600) * Decimal('0.28') + Decimal(150) * Decimal('0.42')) / 1_000_000)
+        self.assertEqual(pricing.multiplier(), Decimal('1.1') * Decimal('1.1') * Decimal('1.3'))
+        self.assertEqual(pricing.floor_usd('headline'), cost * pricing.multiplier())
+        self.assertGreaterEqual(pricing.floor_points('headline'), 1)
+
+    def test_floor_covers_the_worst_case_with_margin_for_every_service(self):
+        for key in limits.LIMITS:
+            floor_usd = Decimal(pricing.floor_points(key)) / pricing.POINTS_PER_DOLLAR
+            self.assertGreaterEqual(floor_usd, pricing.max_cost_usd(key) * Decimal('1.30'), key)   # at least the 30% profit
+
+    def test_floor_follows_provider_price_changes(self):
+        before = pricing.floor_points('ats_score')
+        with override_settings(AI_PRICING_USD_PER_M={'deepseek-chat': {'input': 2.8, 'cache_hit': 0.28, 'output': 4.2}}):
+            after = pricing.floor_points('ats_score')
+        self.assertGreater(after, before * 5)
+
+    def test_unknown_model_is_priced_conservatively(self):
+        with override_settings(AI_PRICING_USD_PER_M={}):
+            self.assertGreater(pricing.max_cost_usd('ats_score'), Decimal('0.01'))
+
+    def test_local_services_only_need_the_minimum_point(self):
+        self.assertEqual(pricing.floor_points('ocr_extract'), 1)
+
+    def test_voice_floor_includes_the_audio_cost(self):
+        with override_settings(STT_PROVIDER='', STT_PRICING_USD_PER_MIN={'a': 0.006, 'b': 0.002}):
+            with_audio = pricing.max_cost_usd('intake_voice')
+        self.assertGreater(with_audio, Decimal('0.018'))                # 3 min at the most expensive known rate
+
+    def test_get_cost_never_goes_below_the_floor(self):
+        ServiceCost.objects.update_or_create(service_key='ats_score', defaults={'service_name': 'x', 'base_cost': 1})
+        self.assertEqual(get_service_cost('ats_score'), pricing.floor_points('ats_score'))
+        ServiceCost.objects.filter(service_key='ats_score').update(base_cost=500)
+        self.assertEqual(get_service_cost('ats_score'), 500)         # a higher configured price wins
+
+    def test_multi_unit_service_scales_with_units(self):
+        ServiceCost.objects.update_or_create(service_key='translate', defaults={'service_name': 'x', 'base_cost': 30})
+        floor = pricing.floor_points('translate')
+        self.assertEqual(get_service_cost('translate', 1), max(30, floor))
+        self.assertEqual(get_service_cost('translate', 20), max(30, floor * 20))
+        self.assertGreater(get_service_cost('translate', 20), get_service_cost('translate', 1))
+
+    def test_single_unit_services_ignore_units(self):
+        self.assertEqual(get_service_cost('headline', 7), get_service_cost('headline', 1))
+
+    def test_check_and_deduct_charges_the_floor_price(self):
+        user = make_user('fl', balance=1000)
+        ServiceCost.objects.update_or_create(service_key='ats_score', defaults={'service_name': 'x', 'base_cost': 1})
+        r = check_and_deduct(user, 'ats_score')
+        self.assertEqual(r['cost'], pricing.floor_points('ats_score'))
+        self.assertEqual(balance(user), 1000 - r['cost'])
+
+    def test_admin_cannot_save_a_price_below_the_floor(self):
+        admin = User.objects.create_superuser(username='adm', email='adm@example.com', password=PW)
+        self.client.force_login(admin)
+        ServiceCost.objects.update_or_create(service_key='ats_score', defaults={'service_name': 'x', 'base_cost': 50})
+        url = reverse('credits:admin_update_service_cost')
+        floor = pricing.floor_points('ats_score')
+        post = lambda cost: self.client.post(url, json.dumps({'service_key': 'ats_score', 'cost': cost}), content_type='application/json')
+        self.assertEqual(post(floor - 1).status_code, 400)
+        self.assertEqual(ServiceCost.objects.get(service_key='ats_score').base_cost, 50)
+        self.assertEqual(post(floor).status_code, 200)
+
+    def test_points_per_dollar_is_fixed(self):
+        admin = User.objects.create_superuser(username='adm2', email='adm2@example.com', password=PW)
+        self.client.force_login(admin)
+        r = self.client.post(reverse('credits:admin_update_config'), json.dumps({'points_per_dollar': 500, 'new_user_gift': 50}),
+                             content_type='application/json')
+        self.assertEqual(r.status_code, 400)
+
+
+# ───────────────────────── charge / refund helpers ─────────────────────────
+class ChargingTests(TestCase):
+    def setUp(self):
+        self.user = make_user('chg', balance=100)
+        ServiceCost.objects.update_or_create(service_key='summary', defaults={'service_name': 's', 'base_cost': 10})
+
+    def test_success_keeps_the_charge_and_links_usage(self):
+        with charged(self.user, 'summary') as ch:
+            with mock.patch('apps.credits.llm.requests.post', return_value=reply()), override_settings(DEEPSEEK_API_KEY='k'):
+                llm.chat('s', 'u')
+            ch.success()
+        self.assertEqual(balance(self.user), 90)
+        row = AIUsage.objects.get()
+        self.assertEqual((row.service_key, row.points_charged), ('summary', 10))
+
+    def test_not_declaring_success_refunds(self):
+        with charged(self.user, 'summary'):
+            pass
+        self.assertEqual(balance(self.user), 100)
+
+    def test_exception_refunds_and_propagates(self):
+        with self.assertRaises(ValueError):
+            with charged(self.user, 'summary'):
+                raise ValueError('boom')
+        self.assertEqual(balance(self.user), 100)
+
+    def test_insufficient_balance_raises_and_charges_nothing(self):
+        UserCredits.objects.filter(user=self.user).update(balance=5)
+        with self.assertRaises(InsufficientCredits) as cm:
+            with charged(self.user, 'summary'):
+                self.fail('must not run')
+        self.assertEqual((cm.exception.cost, cm.exception.balance), (10, 5))
+        self.assertEqual(balance(self.user), 5)
+
+    def test_free_period_users_are_never_charged_or_refunded(self):
+        UserCredits.objects.filter(user=self.user).update(free_until=timezone.now() + timezone.timedelta(days=1))
+        with charged(self.user, 'summary') as ch:
+            ch.success()
+        with charged(self.user, 'summary'):
+            pass
+        self.assertEqual(balance(self.user), 100)
+
+    def test_superuser_is_never_charged_or_refunded(self):
+        root = make_user('root', balance=100, is_superuser=True)
+        with charged(root, 'summary'):
+            pass
+        self.assertEqual(balance(root), 100)
+
+    def test_job_run_refunds_what_was_paid_earlier_unless_successful(self):
+        UserCredits.objects.filter(user=self.user).update(balance=50)
+        with job_run(self.user, 'summary', paid=10):
+            pass
+        self.assertEqual(balance(self.user), 60)
+        with job_run(self.user, 'summary', paid=10) as run:
+            run.success()
+        self.assertEqual(balance(self.user), 60)
+        with self.assertRaises(RuntimeError):
+            with job_run(self.user, 'summary', paid=10):
+                raise RuntimeError
+        self.assertEqual(balance(self.user), 70)
+
+    def test_refund_is_recorded_as_a_refund_transaction(self):
+        with charged(self.user, 'summary'):
+            pass
+        from .models import PointsTransaction
+        rows = PointsTransaction.objects.filter(user=self.user).exclude(action='gift').values_list('action', 'delta')
+        self.assertEqual(list(rows), [('refund', 10), ('ai_service', -10)])
+
+
+# ───────────────────────── every app refunds when the AI fails ─────────────────────────
+@override_settings(DEEPSEEK_API_KEY='k')
+class AppRefundTests(TestCase):
+    """Step 1 charges and creates a job; step 2 runs the AI. A failed run must give the points back."""
+
+    FLOWS = [
+        # name, step-1 url, step-1 data, service key, patched service call, do-url name, model attr
+        ('summarizer', 'summarizer:summarize', {'input_type': 'paste', 'paste_text': 'word ' * 60, 'length': 'short', 'output_lang': 'en'},
+         'summarize', 'apps.summarizer.views.services.summarize_document', 'summarizer:do_summarize'),
+        ('translator', 'translator:translate', {'input_type': 'paste', 'paste_text': 'hello world ' * 20, 'source_lang': 'en', 'target_lang': 'ar'},
+         'translate', 'apps.translator.views.services.translate_document', 'translator:do_translate'),
+        ('cv_analyzer', 'cv_analyzer:analyze', {'pasted_text': 'Experienced engineer ' * 10, 'job_title': 'Dev'},
+         'cv_analyze', 'apps.cv_analyzer.views.services.analyze_cv', 'cv_analyzer:do_analyze'),
+        ('comparator', 'comparator:compare', {'device_a': 'iPhone 15', 'device_b': 'Galaxy S24'},
+         'compare', 'apps.comparator.views.services.compare_devices', 'comparator:do_compare'),
+        ('car_comparator', 'car_comparator:compare', {'car_a': 'Toyota Camry', 'car_b': 'Honda Accord'},
+         'car_compare', 'apps.car_comparator.views.services.compare_cars', 'car_comparator:do_compare'),
+    ]
+
+    def setUp(self):
+        self.user = make_user('app', balance=1000)
+        self.client.force_login(self.user)
+
+    def _step1(self, url_name, data):
+        r = self.client.post(reverse(url_name), data)
+        self.assertEqual(r.status_code, 200, r.content[:200])
+        body = r.json()
+        self.assertTrue(body['ok'], body)
+        return body
+
+    def test_failed_run_refunds_and_successful_run_does_not(self):
+        for app, url, data, key, target, do_name in self.FLOWS:
+            with self.subTest(app=app):
+                UserCredits.objects.filter(user=self.user).update(balance=1000)
+                price = get_service_cost(key)
+                body = self._step1(url, data)
+                self.assertEqual(balance(self.user), 1000 - price)
+                do_url = reverse(do_name, args=[body['pk']])
+                with mock.patch(target, return_value={'ok': False, 'error': 'boom', 'content': ''}):
+                    r = self.client.post(do_url)
+                self.assertFalse(r.json()['ok'])
+                self.assertEqual(balance(self.user), 1000, f'{app}: failed run must be refunded')
+                # a second run of the failed job is impossible (it is no longer pending) → no double refund
+                self.assertEqual(self.client.post(do_url).status_code, 404)
+                self.assertEqual(balance(self.user), 1000)
+                # now a successful one
+                body = self._step1(url, data)
+                with mock.patch(target, return_value={'ok': True, 'content': 'done', 'error': None}):
+                    r = self.client.post(reverse(do_name, args=[body['pk']]))
+                self.assertTrue(r.json()['ok'], (app, r.content[:200]))
+                self.assertEqual(balance(self.user), 1000 - price)
+
+    def test_exception_in_the_service_also_refunds(self):
+        _, url, data, key, target, do_name = self.FLOWS[0]
+        body = self._step1(url, data)
+        with mock.patch(target, side_effect=RuntimeError('crash')):
+            with self.assertRaises(RuntimeError):
+                self.client.post(reverse(do_name, args=[body['pk']]))
+        self.assertEqual(balance(self.user), 1000)
+
+    def test_translator_bills_per_chunk_and_caps_document_size(self):
+        small = 'hello world ' * 20
+        big = '\n\n'.join(['ab ' * 1100] * 3)                 # 3 paragraphs of 1100 words → 3 chunks (~10K characters)
+        UserCredits.objects.filter(user=self.user).update(balance=100000)
+        self._step1('translator:translate', {'input_type': 'paste', 'paste_text': small, 'source_lang': 'en', 'target_lang': 'ar'})
+        one = 100000 - balance(self.user)
+        UserCredits.objects.filter(user=self.user).update(balance=100000)
+        self._step1('translator:translate', {'input_type': 'paste', 'paste_text': big, 'source_lang': 'en', 'target_lang': 'ar'})
+        many = 100000 - balance(self.user)
+        self.assertEqual(many, get_service_cost('translate', 3))       # small docs share the base price (covers ~4 chunks)
+        # bigger jobs are charged per chunk, so the price always covers the calls they make
+        UserCredits.objects.filter(user=self.user).update(balance=100000)
+        with mock.patch('apps.translator.views.services.count_chunks', return_value=10):
+            self._step1('translator:translate', {'input_type': 'paste', 'paste_text': small, 'source_lang': 'en', 'target_lang': 'ar'})
+        ten = 100000 - balance(self.user)
+        self.assertEqual(ten, get_service_cost('translate', 10))
+        self.assertGreater(ten, one)
+        # a document that would need more AI calls than allowed is refused before anything is charged
+        UserCredits.objects.filter(user=self.user).update(balance=100000)
+        with mock.patch('apps.translator.views.services.count_chunks', return_value=limits.LIMITS['translate'].max_units + 1):
+            r = self.client.post(reverse('translator:translate'), {'input_type': 'paste', 'paste_text': small, 'source_lang': 'en', 'target_lang': 'ar'})
+        self.assertFalse(r.json()['ok'])
+        self.assertEqual(balance(self.user), 100000)
+
+    def test_translation_runs_one_call_per_chunk_within_the_charged_units(self):
+        big = '\n\n'.join(['ab ' * 1100] * 3)
+        body = self._step1('translator:translate', {'input_type': 'paste', 'paste_text': big, 'source_lang': 'en', 'target_lang': 'ar'})
+        with mock.patch('apps.credits.llm.requests.post', return_value=reply('translated')) as post:
+            r = self.client.post(reverse('translator:do_translate', args=[body['pk']]))
+        self.assertTrue(r.json()['ok'], r.content[:200])
+        self.assertEqual(post.call_count, 3)
+        self.assertEqual(post.call_args.kwargs['json']['max_tokens'], limits.LIMITS['translate'].out_tokens)
+
+    def test_one_huge_paragraph_is_split_instead_of_blowing_the_input_cap(self):
+        from apps.translator import services
+        chunks = services._chunk_text('word ' * 5000)           # a single 5000-word paragraph
+        self.assertEqual(len(chunks), 4)
+        self.assertTrue(all(len(c.split()) <= 1500 for c in chunks))
+        self.assertEqual(sum(len(c.split()) for c in chunks), 5000)
+
+    def test_summarizer_service_call_goes_through_the_unified_client(self):
+        from apps.summarizer import services
+        with mock.patch('apps.credits.llm.requests.post', return_value=reply('## Summary')) as post:
+            res = services.summarize_document('some text ' * 30, 'short', 'en')
+        self.assertTrue(res['ok'])
+        self.assertEqual(post.call_args.kwargs['json']['max_tokens'], 2000)
+        self.assertEqual(AIUsage.objects.count(), 1)
+
+
+@override_settings(DEEPSEEK_API_KEY='k')
+class ContractsAndLegacyCvTests(TestCase):
+    def setUp(self):
+        self.user = make_user('ct', balance=1000)
+        self.client.force_login(self.user)
+
+    def test_contract_generation_refunds_on_failure(self):
+        from apps.contracts.models import Contract
+        contract = Contract.objects.create(user=self.user, contract_type='service', language='en', party_a_name='A',
+                                           party_b_name='B', contract_date='2026-01-01')
+        price = get_service_cost('generate_contract')
+        url = reverse('contracts:generate', args=[contract.pk])
+        with mock.patch('apps.contracts.views.services.generate_contract', return_value={'ok': False, 'error': 'x', 'content': ''}):
+            self.assertFalse(self.client.post(url).json()['ok'])
+        self.assertEqual(balance(self.user), 1000)
+        with mock.patch('apps.contracts.views.services.generate_contract', return_value={'ok': True, 'content': 'text', 'error': None}):
+            self.assertTrue(self.client.post(url).json()['ok'])
+        self.assertEqual(balance(self.user), 1000 - price)
+
+    def test_contract_generation_with_low_balance_returns_402(self):
+        from apps.contracts.models import Contract
+        UserCredits.objects.filter(user=self.user).update(balance=1)
+        contract = Contract.objects.create(user=self.user, contract_type='service', language='en', party_a_name='A',
+                                           party_b_name='B', contract_date='2026-01-01')
+        r = self.client.post(reverse('contracts:generate', args=[contract.pk]))
+        self.assertEqual(r.status_code, 402)
+        self.assertEqual(balance(self.user), 1)
+
+    def test_linkedin_import_is_now_charged_and_goes_to_review(self):
+        ok = {'ok': True, 'text': 'Layla Hassan, Marketing Manager at Gulf Retail ' * 5}
+        extracted = {'ok': True, 'doc_type': 'linkedin', 'data': {'personal': {'full_name': 'Layla'}}, 'content': '', 'tokens': 1, 'error': None}
+        price = get_service_cost('intake_doc')
+        with mock.patch('apps.cv_builder.views.resumes.services.scrape_linkedin_profile', return_value=ok), \
+             mock.patch('apps.cv_builder.views.resumes.services.extract_document', return_value=extracted):
+            r = self.client.post(reverse('cv_builder:import_linkedin'), {'linkedin_url': 'https://linkedin.com/in/x'})
+        self.assertEqual(r.status_code, 302)
+        self.assertIn('/review/', r['Location'])
+        self.assertEqual(balance(self.user), 1000 - price)
+        from apps.cv_builder.models import Resume
+        self.assertEqual(Resume.objects.count(), 0)          # nothing is created until the user confirms
+
+    def test_linkedin_import_failure_refunds_and_creates_nothing(self):
+        ok = {'ok': True, 'text': 'x' * 100}
+        bad = {'ok': False, 'doc_type': 'other', 'data': {}, 'content': '', 'tokens': 0, 'error': 'down'}
+        with mock.patch('apps.cv_builder.views.resumes.services.scrape_linkedin_profile', return_value=ok), \
+             mock.patch('apps.cv_builder.views.resumes.services.extract_document', return_value=bad):
+            r = self.client.post(reverse('cv_builder:import_linkedin'), {'linkedin_url': 'https://linkedin.com/in/x'})
+        self.assertEqual(r.status_code, 302)
+        self.assertNotIn('/review/', r['Location'])
+        self.assertEqual(balance(self.user), 1000)
+
+    def test_cv_file_import_with_a_text_pdf_goes_to_review_and_scans_go_to_smart_start(self):
+        import fitz
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        doc = fitz.open(); doc.new_page().insert_text((72, 72), 'Layla Hassan Marketing Manager ' * 10)
+        good = SimpleUploadedFile('cv.pdf', doc.tobytes(), content_type='application/pdf')
+        extracted = {'ok': True, 'doc_type': 'cv', 'data': {'personal': {'full_name': 'Layla'}}, 'content': '', 'tokens': 1, 'error': None}
+        with mock.patch('apps.cv_builder.views.resumes.services.extract_document', return_value=extracted):
+            r = self.client.post(reverse('cv_builder:upload_cv'), {'cv_file': good})
+        self.assertIn('/review/', r['Location'])
+        scan = fitz.open(); scan.new_page()
+        r = self.client.post(reverse('cv_builder:upload_cv'), {'cv_file': SimpleUploadedFile('scan.pdf', scan.tobytes(), content_type='application/pdf')})
+        self.assertIn('/start/', r['Location'])
+        self.assertEqual(balance(self.user), 1000 - get_service_cost('intake_doc'))   # the scan cost nothing
+        from apps.cv_builder.models import SourceDocument
+        for d in SourceDocument.objects.all():
+            d.purge_file()
+
+    def test_resume_translation_uses_its_own_key_and_refunds_on_failure(self):
+        from apps.cv_builder.models import PersonalInfo, Resume
+        resume = Resume.objects.create(user=self.user, title='CV')
+        PersonalInfo.objects.create(resume=resume, full_name='A')
+        url = reverse('cv_builder:translate_resume', args=[resume.pk])
+        with mock.patch('apps.cv_builder.views.resumes.services.translate_resume_content',
+                        return_value={'ok': False, 'error': 'x', 'content': '', 'tokens': 0}):
+            self.client.post(url, {'language': 'ar'})
+        self.assertEqual(balance(self.user), 1000)
+        from .models import PointsTransaction
+        self.assertFalse(PointsTransaction.objects.filter(user=self.user, service_key='translate').exists())
+        self.assertTrue(PointsTransaction.objects.filter(user=self.user, service_key='translate_resume').exists())

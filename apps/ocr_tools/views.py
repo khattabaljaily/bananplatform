@@ -1,6 +1,7 @@
 import os
 
 from django.contrib.auth.decorators import login_required
+from apps.credits.charging import job_run
 from django.core.files.base import ContentFile
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -64,7 +65,10 @@ def do_extract_view(request, pk):
     file_bytes = job.input_file.read()
     file_name = os.path.basename(job.input_file.name)
 
-    result = extract_text_from_document(file_name, file_bytes, job.language_hint)
+    with job_run(request.user, 'ocr_extract', paid=job.credits_used) as run:
+        result = extract_text_from_document(file_name, file_bytes, job.language_hint)
+        if result['ok']:
+            run.success()
     if result['ok']:
         extracted_text = result['text']
         txt_name = f'ocr_{job.pk}.txt'
@@ -101,7 +105,7 @@ def clear_history_view(request):
     if request.method != 'POST':
         return JsonResponse({'ok': False, 'error': _('Method not allowed.')}, status=405)
 
-    deleted_count, _ = OCRJob.objects.filter(user=request.user).delete()
+    deleted_count, __ = OCRJob.objects.filter(user=request.user).delete()
     return JsonResponse({'ok': True, 'deleted': deleted_count})
 
 

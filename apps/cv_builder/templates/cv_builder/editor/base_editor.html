@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load i18n cv_builder_tags %}
+{% load i18n cv_builder_tags credits_tags %}
 
 {% block content %}
 <div class="container-fluid py-4">
@@ -44,8 +44,8 @@
              style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.75rem">
           <i class="fas fa-coins flex-shrink-0" style="color:var(--primary)"></i>
           <span style="color:var(--text)">
-            {% trans "AI features cost" %} <strong>3–30 {% trans "pts" %}</strong>.
-            {% trans "Balance:" %} <strong>{{ user_credits.balance }} {% trans "pts" %}</strong>
+            {% trans "AI features cost" %} <strong>{% trans "from" %} {% price 'headline' %}</strong>.
+            {% trans "Balance:" %} <strong>{{ user_credits.balance|usd }}</strong>
           </span>
         </div>
       </div>
@@ -142,8 +142,8 @@
                  style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.75rem">
               <i class="fas fa-coins mt-1 flex-shrink-0" style="color:var(--primary)"></i>
               <span style="color:var(--text)">
-                {% trans "AI features cost" %} <strong>3–30 {% trans "pts" %}</strong>.<br>
-                {% trans "Balance:" %} <strong>{{ user_credits.balance }} {% trans "pts" %}</strong>
+                {% trans "AI features cost" %} <strong>{% trans "from" %} {% price 'headline' %}</strong>.<br>
+                {% trans "Balance:" %} <strong>{{ user_credits.balance|usd }}</strong>
               </span>
             </div>
 

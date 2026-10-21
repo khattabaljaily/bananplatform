@@ -5630,3 +5630,66 @@ msgstr ""
 
 msgid "This document is too long to read in one go. Upload fewer pages."
 msgstr ""
+
+msgid "The recording is too long (maximum 3 minutes)."
+msgstr ""
+
+msgid "Could not read this recording. Please record again."
+msgstr ""
+
+msgid "This document is too long to translate in one go (maximum about %(words)s words). Please split it."
+msgstr ""
+
+msgid "The input is too long for this service. Please shorten it and try again."
+msgstr ""
+
+msgid "This request needs more AI calls than it was charged for."
+msgstr ""
+
+msgid "This file is a photo or a scan. Use Smart Start, which reads photos with AI."
+msgstr ""
+
+msgid "Translate Document"
+msgstr ""
+
+msgid "Insufficient credits. This service costs %(cost)s (you have %(bal)s)."
+msgstr ""
+
+msgid "My Balance"
+msgstr ""
+
+msgid "Manage your balance and view service prices."
+msgstr ""
+
+msgid "Currency"
+msgstr ""
+
+msgid "~1500 words"
+msgstr ""
+
+msgid "per ~1500 words"
+msgstr ""
+
+msgid "Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed in the <strong>Pricing</strong> section below, and it is deducted only when the work succeeds – a failed request is refunded automatically."
+msgstr ""
+
+msgid "Not enough balance for this."
+msgstr ""
+
+msgid "Not enough balance to read this document."
+msgstr ""
+
+msgid "from"
+msgstr ""
+
+msgid "charged"
+msgstr ""
+
+msgid "Cost: %(doc)s per document, %(photo)s for photos and scans (read with AI)."
+msgstr ""
+
+msgid "Cost: %(doc)s per document."
+msgstr ""
+
+msgid "Voice note: %(v)s."
+msgstr ""

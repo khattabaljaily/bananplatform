@@ -5777,3 +5777,39 @@ msgstr ""
 
 msgid "This identity document could not be read. Upload a clearer photo of the photo page, or enter the details manually."
 msgstr ""
+
+msgid "POST required"
+msgstr ""
+
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+msgid "Could not parse AI response as JSON."
+msgstr ""
+
+msgid "Could not parse translated JSON."
+msgstr ""
+
+msgid "LinkedIn blocked the request. Please export your LinkedIn PDF and use \"Import CV\" instead."
+msgstr ""
+
+msgid "Could not fetch profile (HTTP %(code)s). Try exporting your LinkedIn PDF and using Import CV."
+msgstr ""
+
+msgid "LinkedIn requires login to view this profile. Export your LinkedIn PDF and use \"Import CV\" instead."
+msgstr ""
+
+msgid "Request timed out."
+msgstr ""
+
+msgid "Unknown service key"
+msgstr ""
+
+msgid "AI service is not configured."
+msgstr ""
+
+msgid "Too many images for this service."
+msgstr ""
+
+msgid "Request timed out. Please try again."
+msgstr ""

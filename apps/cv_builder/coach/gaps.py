@@ -40,9 +40,12 @@ def _questions(kind: str, lang: str, missing: bool) -> list[dict]:
     ]
 
 
-def analyze(resume) -> list[dict]:
-    """Return the open gaps, most valuable first."""
-    lang = resume.language
+def analyze(resume, lang: str | None = None) -> list[dict]:
+    """
+    Return the open gaps, most valuable first. `lang` is the language the user reads the questions in (the interface
+    language); it defaults to the resume's language. The written answers still become resume text in the resume's language.
+    """
+    lang = lang or resume.language
     gaps = []
     info = PersonalInfo.objects.filter(resume=resume).first()
 

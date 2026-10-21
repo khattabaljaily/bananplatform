@@ -3,6 +3,7 @@ Speech-to-text for the smart start (voice notes). Provider-agnostic: any OpenAI-
 /audio/transcriptions endpoint (OpenAI Whisper, Groq Whisper…), chosen with settings.STT_PROVIDER.
 Audio is processed in memory only – it is never written to disk or kept.
 """
+from django.utils.translation import gettext
 import logging
 from pathlib import Path
 
@@ -73,13 +74,13 @@ def transcribe(audio: bytes, filename: str, language: str = '') -> dict:
     """
     cfg = provider()
     if not cfg:
-        return {'ok': False, 'error': 'Voice input is not available right now.'}
+        return {'ok': False, 'error': gettext('Voice input is not available right now.')}
     url, model = cfg
     seconds_local = measure_seconds(audio)
     if seconds_local is None:
-        return {'ok': False, 'error': 'Could not read this recording. Please record again.'}
+        return {'ok': False, 'error': gettext('Could not read this recording. Please record again.')}
     if seconds_local > MAX_SECONDS + DURATION_TOLERANCE:
-        return {'ok': False, 'error': 'The recording is too long (maximum 3 minutes).'}
+        return {'ok': False, 'error': gettext('The recording is too long (maximum 3 minutes).')}
     data = {'model': model, 'response_format': 'verbose_json', 'temperature': '0'}
     if language in ('ar', 'en'):
         data['language'] = language
@@ -94,12 +95,12 @@ def transcribe(audio: bytes, filename: str, language: str = '') -> dict:
         seconds = float(body.get('duration') or 0)
     except requests.Timeout:
         record_usage(model, None, success=False)
-        return {'ok': False, 'error': 'The speech service timed out. Please try again.'}
+        return {'ok': False, 'error': gettext('The speech service timed out. Please try again.')}
     except Exception:
         logger.exception('Speech-to-text call failed')
         record_usage(model, None, success=False)
-        return {'ok': False, 'error': 'Could not process the recording. Please try again.'}
+        return {'ok': False, 'error': gettext('Could not process the recording. Please try again.')}
     record_usage(model, None, success=True, audio_seconds=seconds)
     if seconds > MAX_SECONDS:
-        return {'ok': False, 'error': 'The recording is too long (maximum 3 minutes).'}
+        return {'ok': False, 'error': gettext('The recording is too long (maximum 3 minutes).')}
     return {'ok': True, 'text': text, 'seconds': seconds}

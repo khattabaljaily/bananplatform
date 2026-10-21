@@ -70,6 +70,14 @@ class GapTests(TestCase):
         self.assertEqual(coach_gaps.strength([]), 100)
         self.assertGreaterEqual(coach_gaps.strength([{'weight': 90}]), 20)
 
+    def test_questions_follow_the_interface_language_not_the_resume_language(self):
+        """Regression: an English resume showed English questions inside the Arabic interface."""
+        self._exp('')                                         # the resume itself is English
+        ar = [g for g in coach_gaps.analyze(self.resume, 'ar') if g['type'] == 'experience'][0]
+        self.assertIn('ما', ar['questions'][0]['q'])
+        en = [g for g in coach_gaps.analyze(self.resume, 'en') if g['type'] == 'experience'][0]
+        self.assertTrue(en['questions'][0]['q'].startswith('What were'))
+
     def test_questions_follow_resume_language(self):
         self._exp('')
         en = [g for g in coach_gaps.analyze(self.resume) if g['type'] == 'experience'][0]

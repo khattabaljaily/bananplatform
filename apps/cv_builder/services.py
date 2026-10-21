@@ -3,6 +3,7 @@ DeepSeek AI service for CV Builder.
 All public functions return a dict: {'ok': bool, 'data': ..., 'error': str|None}
 """
 
+from django.utils.translation import gettext
 import json
 import re
 import logging
@@ -282,7 +283,7 @@ def parse_uploaded_cv(text: str) -> dict:
             logger.error('CV parse JSON decode error: %s', e)
             result['ok']   = False
             result['data'] = {}
-            result['error'] = 'Could not parse AI response as JSON.'
+            result['error'] = gettext('Could not parse AI response as JSON.')
     else:
         result['data'] = {}
     return result
@@ -587,7 +588,7 @@ def translate_resume_content(resume_json: dict, target_language: str) -> dict:
         except Exception:
             result['translated'] = {}
             result['ok'] = False
-            result['error'] = 'Could not parse translated JSON.'
+            result['error'] = gettext('Could not parse translated JSON.')
     return result
 
 
@@ -614,9 +615,9 @@ def scrape_linkedin_profile(url: str) -> dict:
     try:
         resp = requests.get(url, headers=headers, timeout=15, allow_redirects=True)
         if resp.status_code == 999:
-            return {'ok': False, 'text': '', 'error': 'LinkedIn blocked the request. Please export your LinkedIn PDF and use "Import CV" instead.'}
+            return {'ok': False, 'text': '', 'error': gettext('LinkedIn blocked the request. Please export your LinkedIn PDF and use "Import CV" instead.')}
         if resp.status_code != 200:
-            return {'ok': False, 'text': '', 'error': f'Could not fetch profile (HTTP {resp.status_code}). Try exporting your LinkedIn PDF and using Import CV.'}
+            return {'ok': False, 'text': '', 'error': gettext('Could not fetch profile (HTTP %(code)s). Try exporting your LinkedIn PDF and using Import CV.') % {'code': resp.status_code}}
 
         soup = BeautifulSoup(resp.text, 'html.parser')
         # Remove scripts and styles
@@ -632,12 +633,12 @@ def scrape_linkedin_profile(url: str) -> dict:
 
         raw_text = '\n'.join(dict.fromkeys(text_parts))  # deduplicate
         if len(raw_text) < 200:
-            return {'ok': False, 'text': '', 'error': 'LinkedIn requires login to view this profile. Export your LinkedIn PDF and use "Import CV" instead.'}
+            return {'ok': False, 'text': '', 'error': gettext('LinkedIn requires login to view this profile. Export your LinkedIn PDF and use "Import CV" instead.')}
 
         return {'ok': True, 'text': raw_text[:12000], 'error': None}
 
     except requests.Timeout:
-        return {'ok': False, 'text': '', 'error': 'Request timed out.'}
+        return {'ok': False, 'text': '', 'error': gettext('Request timed out.')}
     except Exception as e:
         logger.exception('LinkedIn scrape error')
-        return {'ok': False, 'text': '', 'error': str(e)}
+        return {'ok': False, 'text': '', 'error': gettext('Something went wrong. Please try again.')}

@@ -217,7 +217,7 @@ def admin_update_service_cost(request):
             raise ValueError('Cost must be ≥ 0')
         obj = ServiceCost.objects.filter(service_key=svc_key).first()
         if not obj:
-            return JsonResponse({'ok': False, 'error': 'Unknown service key'}, status=404)
+            return JsonResponse({'ok': False, 'error': gettext('Unknown service key')}, status=404)
         floor = obj.floor_cost
         if floor is not None and new_cost < floor:
             return JsonResponse({'ok': False, 'error': f'Below the guaranteed minimum price ({floor} pts): '

@@ -78,16 +78,7 @@ def read_document(images: list[bytes], filename: str) -> dict:
         return {'ok': False, 'doc_type': 'other', 'data': {}, 'error': msg}
 
     if not res['ok']:
-        err = res['error'] or ''
-        if 'not configured' in err:
-            return fail('AI reading is not available right now.')
-        if 'timed out' in err:
-            return fail('The AI service timed out. Please try again.')
-        if err.startswith('API error: 400'):
-            return fail('This image could not be processed. Try a clearer photo or a PDF.')
-        if err.startswith('API error: 429'):
-            return fail('The AI service is busy. Please try again in a minute.')
-        return fail('The AI service had a problem. Please try again.')
+        return fail(res['error'])
     if res['finish'] == 'length':
         return fail('This document is too long to read in one go. Upload fewer pages.')
     try:

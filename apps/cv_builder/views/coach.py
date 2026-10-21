@@ -2,6 +2,7 @@
 import json
 from datetime import date
 
+from django.utils import translation
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import render
@@ -61,7 +62,7 @@ def _summary_facts(resume) -> str:
 
 
 def _payload(resume):
-    gaps = coach_gaps.analyze(resume)
+    gaps = coach_gaps.analyze(resume, translation.get_language())
     return {'gaps': gaps, 'strength': coach_gaps.strength(gaps)}
 
 

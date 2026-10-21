@@ -1,4 +1,5 @@
 """Read text out of uploaded files (PDF, DOCX, images via OCR) for the intake pipeline."""
+from django.utils.translation import gettext
 import io
 from pathlib import Path
 
@@ -45,10 +46,10 @@ def extract_text(name: str, data: bytes, language_hint: str = 'auto') -> dict:
                 return {'ok': False, 'error': res['error']}
             text = res['text']
     except Exception:
-        return {'ok': False, 'error': 'Could not read this file. Make sure it is not corrupted or password-protected.'}
+        return {'ok': False, 'error': gettext('Could not read this file. Make sure it is not corrupted or password-protected.')}
     text = (text or '').strip()
     if not text:
-        return {'ok': False, 'error': 'No readable text was found in this file.'}
+        return {'ok': False, 'error': gettext('No readable text was found in this file.')}
     return {'ok': True, 'text': text[:MAX_TEXT_CHARS]}
 
 

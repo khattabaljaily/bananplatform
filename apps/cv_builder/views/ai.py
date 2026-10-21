@@ -1,3 +1,4 @@
+from django.utils.translation import gettext
 import functools
 import json
 import logging
@@ -33,7 +34,7 @@ def ai_endpoint(service_key):
         @login_required
         def wrapper(request, *args, **kwargs):
             if request.method != 'POST':
-                return JsonResponse({'error': 'POST required'}, status=405)
+                return JsonResponse({'error': gettext('POST required')}, status=405)
             service_key_ = service_key(request) if callable(service_key) else service_key
             if (cr_err := _deduct_credits(request, service_key_)):
                 return cr_err
@@ -42,11 +43,11 @@ def ai_endpoint(service_key):
                     response = view(request, *args, **kwargs)
                 except Http404:
                     _refund_credits(request, service_key_)
-                    return JsonResponse({'ok': False, 'error': 'Not found.'}, status=404)
+                    return JsonResponse({'ok': False, 'error': gettext('Not found.')}, status=404)
                 except Exception:
                     logger.exception('AI endpoint %s failed', service_key_)
                     _refund_credits(request, service_key_)
-                    return JsonResponse({'ok': False, 'error': 'Something went wrong. Please try again.'}, status=500)
+                    return JsonResponse({'ok': False, 'error': gettext('Something went wrong. Please try again.')}, status=500)
                 try:
                     ok = json.loads(response.content).get('ok', False)
                 except Exception:

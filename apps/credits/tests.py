@@ -101,7 +101,7 @@ class LLMClientTests(TestCase):
         err = mock.Mock(status_code=400)
         err.raise_for_status.side_effect = requests.HTTPError(response=err)
         with mock.patch('apps.credits.llm.requests.post', return_value=err):
-            self.assertIn('400', llm.chat('s', 'u')['error'])
+            self.assertEqual(llm.chat('s', 'u')['code'], 'http_400')
         self.assertEqual(AIUsage.objects.filter(success=False).count(), 2)
 
     @override_settings(DEEPSEEK_API_KEY='')
@@ -487,3 +487,14 @@ class PeakPricingTests(TestCase):
     def test_thinking_is_disabled_in_requests(self):
         from . import llm
         self.assertEqual(llm._thinking(), {'thinking': {'type': 'disabled'}})
+
+
+class LLMErrorTranslationTests(TestCase):
+    @override_settings(DEEPSEEK_API_KEY='')
+    def test_errors_are_shown_in_the_interface_language_with_a_stable_code(self):
+        from django.utils import translation
+        from . import llm
+        with translation.override('ar'):
+            res = llm.chat('s', 'u')
+        self.assertEqual(res['code'], 'config')
+        self.assertNotIn('not configured', res['error'])          # Arabic text, not the English msgid

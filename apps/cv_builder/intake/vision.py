@@ -71,6 +71,7 @@ def read_document(images: list[bytes], filename: str) -> dict:
         services.extraction_system_prompt('image'),
         f'FILE NAME: {filename}\nRead the document in the image(s) above and return the JSON.',
         temperature=0.1, max_tokens=MAX_OUTPUT_TOKENS, timeout=90, images=images,
+        service_key='intake_vision',     # a scanned PDF is first charged as intake_doc; limits must still be the vision ones
     )
 
     def fail(msg):

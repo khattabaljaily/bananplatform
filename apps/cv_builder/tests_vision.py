@@ -170,6 +170,16 @@ class ReadDocumentTests(TestCase):
             self.assertFalse(res['ok'])
             self.assertIn(fragment, res['error'])
 
+    def test_scanned_pdf_charged_as_text_document_still_gets_vision_limits(self):
+        """Regression: inside an `intake_doc` charge the image limit was 0, so every scanned PDF failed before sending."""
+        from apps.credits.usage import usage_context
+        user = User.objects.create_user(username='ctx', email='c@example.com', password=PW)
+        with usage_context(user, 'intake_doc'):
+            res, post = self._run(api_reply(json.dumps({'doc_type': 'academic', **CERT})))
+        self.assertTrue(res['ok'], res)
+        post.assert_called_once()
+        self.assertEqual(AIUsage.objects.get().service_key, 'intake_doc')
+
     @override_settings(DEEPSEEK_API_KEY='')
     def test_disabled_without_key(self):
         self.assertFalse(vision.is_enabled())

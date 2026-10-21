@@ -305,14 +305,32 @@ class IntakeViewTests(TestCase):
         self.assertNotIn('L898902C3', json.dumps(doc.extracted_data))
         self.assertEqual(AIUsage.objects.count(), 0)
 
-    def test_unreadable_passport_photo_is_not_sent_to_llm(self):
-        """A photo showing a passport marker but no readable MRZ is refused locally, never sent to any AI."""
-        with mock.patch('apps.cv_builder.views.intake.services.extract_document') as llm, \
-             mock.patch('apps.cv_builder.views.intake.extract.ocr_quick', return_value='REPUBLIC PASSPORT SURNAME GIVEN NAMES blurry'):
+    def test_unreadable_mrz_falls_back_to_ai_which_keeps_only_general_details(self):
+        """A passport whose MRZ cannot be parsed locally is read by the AI; only name/nationality/birth/gender are kept."""
+        ai = {'ok': True, 'doc_type': 'passport', 'error': None, 'data': {'identity': {
+            'full_name': 'KHATTAB ALJAILY', 'nationality': 'Sudanese', 'birth_date': '1990-05-17', 'gender': 'male',
+            'passport_number': 'P1234567', 'expiry_date': '2030-01-01'}}}
+        with mock.patch('apps.cv_builder.views.intake.extract.ocr_quick', return_value='REPUBLIC PASSPORT blurry'), \
+             mock.patch('apps.cv_builder.views.intake.vision.is_enabled', return_value=True), \
+             mock.patch('apps.cv_builder.views.intake.vision.read_document', return_value=ai):
             body = self._post(file=SimpleUploadedFile('p.jpg', _jpeg(), content_type='image/jpeg')).json()
-        llm.assert_not_called()
-        self.assertFalse(body['ok'])
-        self.assertEqual(self._balance(), 50)
+        self.assertTrue(body['ok'], body)
+        self.assertFalse(body['free'])
+        doc = SourceDocument.objects.get()
+        self.assertEqual(doc.doc_type, 'passport')
+        self.assertFalse(doc.file)
+        identity = doc.extracted_data['identity']
+        self.assertEqual((identity['full_name'], identity['gender'], identity['birth_date']), ('KHATTAB ALJAILY', 'male', '1990-05-17'))
+        self.assertIsInstance(identity['age'], int)
+        self.assertNotIn('P1234567', json.dumps(doc.extracted_data))
+        self.assertNotIn('expiry_date', identity)
+        self.assertLess(self._balance(), 50)                     # an AI read is charged
+
+    def test_sanitize_identity_whitelists_and_normalises(self):
+        from apps.cv_builder.services import sanitize_identity
+        out = sanitize_identity({'full_name': ' A B ', 'gender': 'F', 'birth_date': '12/05/1990', 'id_number': '1', 'extra': 'x'})
+        self.assertEqual(out, {'full_name': 'A B', 'gender': 'female'})
+        self.assertEqual(sanitize_identity(None), {})
 
     def test_batch_limit(self):
         for i in range(8):

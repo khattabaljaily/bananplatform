@@ -168,8 +168,8 @@ class ReadDocumentTests(TestCase):
         self.assertEqual(row.cost_usd, Decimal('0.004800'))     # 3000*1 + 900*2 per million
 
     def test_model_flags_identity_document(self):
-        res, _ = self._run(api_reply('{"doc_type": "passport"}'))
-        self.assertEqual((res['ok'], res['doc_type'], res['data']), (True, 'passport', {}))
+        res, _ = self._run(api_reply('{"doc_type": "passport", "identity": {"full_name": "A B", "gender": "male", "passport_number": "X1"}}'))
+        self.assertEqual((res['ok'], res['doc_type'], res['data']), (True, 'passport', {'identity': {'full_name': 'A B', 'gender': 'male'}}))
 
     def test_json_wrapped_in_text_is_parsed(self):
         res, _ = self._run(api_reply('Here you go:\n```json\n' + json.dumps({'doc_type': 'cv', 'skills': []}) + '\n```'))

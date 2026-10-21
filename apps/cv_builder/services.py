@@ -4,6 +4,7 @@ All public functions return a dict: {'ok': bool, 'data': ..., 'error': str|None}
 """
 
 import json
+import re
 import logging
 import requests
 
@@ -290,7 +291,7 @@ def parse_uploaded_cv(text: str) -> dict:
 # ─────────────────────────────────────────────────────
 #  Intake: classify + extract one uploaded document
 # ─────────────────────────────────────────────────────
-DOC_TYPES = ('cv', 'academic', 'course', 'linkedin', 'other')
+DOC_TYPES = ('cv', 'academic', 'course', 'linkedin', 'passport', 'other')
 
 
 def extraction_system_prompt(source: str = 'document') -> str:
@@ -301,7 +302,8 @@ def extraction_system_prompt(source: str = 'document') -> str:
     system = (
         "You read documents that a person uploads to build their resume and extract facts from them.\n"
         "First classify the document: cv (a resume/CV), academic (degree, diploma, transcript), "
-        "course (course/training certificate), linkedin (LinkedIn profile export), other.\n"
+        "course (course/training certificate), linkedin (LinkedIn profile export), passport (passport, national ID card, "
+        "residence permit or driving licence), other.\n"
         "Then extract ONLY what the document actually states. Never invent, guess or embellish. "
         "Use null or an empty string for anything not stated. Keep the document's own language.\n"
         "Place items like this: a degree/diploma goes to educations; a course or training certificate "
@@ -309,7 +311,7 @@ def extraction_system_prompt(source: str = 'document') -> str:
         "Dates: use YYYY-MM-DD, or YYYY-MM, or YYYY exactly as precise as the document is. Never add a month or day that is not written.\n"
         "Return ONE JSON object:\n"
         "{\n"
-        '  "doc_type": "cv|academic|course|linkedin|other",\n'
+        '  "doc_type": "cv|academic|course|linkedin|passport|other",\n'
         '  "title": "", "target_job_title": "",\n'
         '  "personal": {"full_name": "", "headline": "", "summary": "", "email": "", "phone": "", "location": "", "website": ""},\n'
         '  "experiences": [{"company": "", "position": "", "location": "", "start_date": "", "end_date": "", "is_current": false, "description": ""}],\n'
@@ -320,6 +322,10 @@ def extraction_system_prompt(source: str = 'document') -> str:
         '  "projects": [{"name": "", "role": "", "url": "", "start_date": "", "end_date": "", "description": ""}],\n'
         '  "social_links": [{"platform": "linkedin|github|twitter|portfolio|behance|dribbble|other", "url": ""}]\n'
         "}\n"
+        "IDENTITY DOCUMENTS: if the document is a passport, ID card, residence permit or driving licence, return ONLY "
+        '{"doc_type": "passport", "identity": {"full_name": "", "nationality": "", "birth_date": "YYYY-MM-DD", '
+        '"gender": "male|female", "place_of_birth": ""}} with the holder\'s general personal details exactly as printed. '
+        "NEVER output document or ID numbers, issue/expiry dates, address, parents' names, fingerprints or the MRZ lines.\n"
         "Return ONLY valid JSON. No markdown, no explanation."
     )
     if source == 'voice':
@@ -335,11 +341,23 @@ def extraction_system_prompt(source: str = 'document') -> str:
             "\nTHE DOCUMENT IS GIVEN AS IMAGE(S): a photo or a scan that may be rotated, skewed, shadowed, low resolution, "
             "right-to-left Arabic, or contain stamps and handwriting. Read it carefully and copy names, institutions, "
             "degrees, grades and dates exactly as printed (do not translate or normalise names). If something is illegible, "
-            "leave it empty rather than guessing. Several images are consecutive pages of ONE document.\n"
-            "PRIVACY: if the image is a passport, national ID card or residence permit, do NOT read it: return exactly "
-            '{"doc_type": "passport"} and nothing else.'
+            "leave it empty rather than guessing. Several images are consecutive pages of ONE document."
         )
     return system
+
+
+IDENTITY_KEYS = ('full_name', 'nationality', 'birth_date', 'gender', 'place_of_birth')
+
+
+def sanitize_identity(raw) -> dict:
+    """Keep only the general personal details of an identity document; anything else the model returned is dropped."""
+    raw = raw if isinstance(raw, dict) else {}
+    out = {k: str(raw.get(k) or '').strip()[:120] for k in IDENTITY_KEYS}
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', out['birth_date']):
+        out['birth_date'] = ''
+    g = out['gender'].lower()
+    out['gender'] = 'male' if g.startswith(('m', 'ذ')) else 'female' if g.startswith(('f', 'أ', 'ا')) else ''
+    return {k: v for k, v in out.items() if v}
 
 
 def parse_extraction(content: str) -> tuple[str, dict]:
@@ -349,7 +367,7 @@ def parse_extraction(content: str) -> tuple[str, dict]:
         raise ValueError('not an object')
     doc_type = str(data.pop('doc_type', 'other')).lower()
     if doc_type == 'passport':
-        return 'passport', {}
+        return 'passport', {'identity': sanitize_identity(data.get('identity'))}
     return (doc_type if doc_type in DOC_TYPES else 'other'), data
 
 

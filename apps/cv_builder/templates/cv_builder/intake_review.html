@@ -37,7 +37,9 @@
     <i class="fas fa-passport me-2" style="color:#198754"></i>
     <strong>{{ merged.identity.full_name }}</strong>
     {% if merged.identity.nationality %}· {{ merged.identity.nationality }}{% endif %}
-    <span style="color:var(--text-muted);font-size:.85rem">— {% trans "read from your passport on our server only, used to check your name spelling." %}</span>
+    {% if merged.identity.birth_date %}· {{ merged.identity.birth_date }}{% if merged.identity.age %} ({{ merged.identity.age }} {% trans "years" %}){% endif %}{% endif %}
+    {% if merged.identity.gender == 'male' %}· {% trans "Male" %}{% elif merged.identity.gender == 'female' %}· {% trans "Female" %}{% endif %}
+    <span style="color:var(--text-muted);font-size:.85rem">— {% trans "read from your identity document; the file is not kept and document numbers are never stored. Used to check your name spelling." %}</span>
   </div>
   {% endif %}
 

@@ -5510,8 +5510,8 @@ msgstr "الشهادات الجامعية والمدرسية"
 msgid "Course and training certificates"
 msgstr "شهادات الدورات والتدريب"
 
-msgid "Passport photo page (read on our server only, to check your name spelling)"
-msgstr "صفحة الصورة في جواز السفر (تُقرأ على خادمنا فقط، للتحقق من كتابة اسمك)"
+msgid "Passport or ID card (we read only your name, birth date, nationality and gender)"
+msgstr "جواز سفر أو بطاقة هوية (نقرأ فقط اسمك وتاريخ ميلادك وجنسيتك وجنسك)"
 
 msgid "Drop files here or click to choose"
 msgstr "أفلت الملفات هنا أو اضغط للاختيار"
@@ -5585,8 +5585,8 @@ msgstr "راجع سيرتك الذاتية"
 msgid "This is what we found in your documents. Fix anything that is wrong, fill in what is missing, and remove what you do not want. Nothing is added that is not in your documents."
 msgstr "هذا ما وجدناه في مستنداتك. صحّح أي خطأ، وأكمل الناقص، وأزل ما لا تريده. لا نضيف شيئاً غير موجود في مستنداتك."
 
-msgid "read from your passport on our server only, used to check your name spelling."
-msgstr "قُرئ من جواز سفرك على خادمنا فقط، ويُستخدم للتحقق من كتابة اسمك."
+msgid "read from your identity document; the file is not kept and document numbers are never stored. Used to check your name spelling."
+msgstr "قُرئ من وثيقة هويتك؛ لا يُحتفظ بالملف ولا تُخزَّن أرقام الوثائق أبداً. يُستخدم للتحقق من كتابة اسمك."
 
 msgid "Resume title"
 msgstr "عنوان السيرة الذاتية"
@@ -6029,8 +6029,8 @@ msgstr "التسجيل طويل جداً (الحد الأقصى 5 دقائق)."
 msgid "Voice note – build from speech"
 msgstr "ملاحظة صوتية – بناء السيرة من الكلام"
 
-msgid "I understand that my documents (including photos and scans) are processed by external AI services to build my resume, and that voice recordings are converted to text by a speech service and not stored. Passport pages are detected on our server and are not sent. Uploaded files are deleted after 30 days."
-msgstr "أفهم أن مستنداتي (بما فيها الصور والمسح الضوئي) تعالجها خدمات ذكاء اصطناعي خارجية لبناء سيرتي الذاتية، وأن التسجيلات الصوتية تُحوَّل إلى نص بواسطة خدمة تفريغ صوتي ولا تُخزَّن. تُكتشف صفحات جواز السفر على خادمنا ولا تُرسل. تُحذف الملفات المرفوعة بعد 30 يوماً."
+msgid "I understand that my documents (including photos and scans) are processed by external AI services to build my resume, and that voice recordings are converted to text by a speech service and not stored. From passports and ID cards only the general personal details (name, birth date, nationality, gender) are kept; document numbers are never stored and the file itself is not kept. Other uploaded files are deleted after 30 days."
+msgstr "أفهم أن مستنداتي (بما فيها الصور والمسح الضوئي) تعالجها خدمات ذكاء اصطناعي خارجية لبناء سيرتي الذاتية، وأن التسجيلات الصوتية تُحوَّل إلى نص بواسطة خدمة تفريغ صوتي ولا تُخزَّن. من جوازات السفر وبطاقات الهوية يُحتفظ فقط بالبيانات الشخصية العامة (الاسم وتاريخ الميلاد والجنسية والجنس)، ولا تُخزَّن أرقام الوثائق ولا يُحتفظ بالملف نفسه. تُحذف بقية الملفات المرفوعة بعد 30 يوماً."
 
 msgid "Cost: %(doc)s points per document, %(photo)s points for photos and scans (read with AI)."
 msgstr "التكلفة: %(doc)s نقاط لكل مستند، و%(photo)s نقطة للصور والمسح الضوئي (تُقرأ بالذكاء الاصطناعي)."
@@ -6208,3 +6208,15 @@ msgstr "خدمة الذكاء الاصطناعي غير متاحة مؤقتاً.
 
 msgid "Too many requests. Please wait a little and try again."
 msgstr "طلبات كثيرة. انتظر قليلاً وحاول مرة أخرى."
+
+msgid "years"
+msgstr "سنة"
+
+msgid "Male"
+msgstr "ذكر"
+
+msgid "Female"
+msgstr "أنثى"
+
+msgid "This identity document could not be read. Upload a clearer photo of the photo page, or enter the details manually."
+msgstr "تعذّرت قراءة وثيقة الهوية. ارفع صورة أوضح لصفحة الصورة، أو أدخل البيانات يدوياً."

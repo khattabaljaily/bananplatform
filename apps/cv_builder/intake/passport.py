@@ -143,6 +143,7 @@ def parse_mrz(text: str, lenient: bool = False) -> dict | None:
             'nationality_code': nat,
             'nationality': NATIONALITIES.get(nat, nat),
             'birth_date': birth,
+            'gender': {'M': 'male', 'F': 'female'}.get(l2[20], ''),
             'checks_ok': checks_ok,
         }
         # several OCR passes may be concatenated: prefer a pair whose check digits verify, then the cleanest name
@@ -154,3 +155,13 @@ def parse_mrz(text: str, lenient: bool = False) -> dict | None:
             best = (score, cand)
     return best[1] if best else None
 
+
+
+def age_from(birth_iso: str) -> int | None:
+    """Whole years since an ISO birth date, or None."""
+    try:
+        born = date.fromisoformat(birth_iso)
+    except (TypeError, ValueError):
+        return None
+    today = date.today()
+    return today.year - born.year - ((today.month, today.day) < (born.month, born.day))

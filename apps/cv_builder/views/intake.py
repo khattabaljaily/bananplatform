@@ -18,7 +18,7 @@ from ..intake import vision, voice
 from ..intake import extract
 from ..intake.extract import MAX_TEXT_CHARS, extract_text, validate_upload
 from ..intake.merge import merge_documents
-from ..intake.passport import looks_like_passport, parse_mrz
+from ..intake.passport import age_from, looks_like_passport, parse_mrz
 from ..models import Resume, SourceDocument
 from .ai import ai_endpoint
 from apps.credits.utils import get_service_cost
@@ -79,23 +79,38 @@ def _failed(request, batch, name, mime, size, message, reason) -> JsonResponse:
     return JsonResponse({'ok': False, 'error': message})
 
 
-def _passport_response(request, batch, text, name, mime, size) -> JsonResponse:
-    """Passports never leave the server: parsed locally from the MRZ; no file, no text, and nothing is charged."""
-    _refund_credits(request, 'intake_doc')
-    mrz = parse_mrz(text, lenient=True)
-    if not mrz:
-        return JsonResponse({'ok': False, 'error': _(
-            'This looks like a passport but its two bottom lines could not be read. '
-            'Upload a clearer photo of the photo page, or enter the details manually.')})
+def _save_identity(request, batch, name, mime, size, identity, free) -> JsonResponse:
+    """An identity document (passport, ID, residence permit): only the general personal details are kept, never the file."""
+    identity = services.sanitize_identity(identity)
+    if not (identity.get('full_name') or identity.get('birth_date')):
+        return _failed(request, batch, name, mime, size,
+                       _('This identity document could not be read. Upload a clearer photo of the photo page, or enter the details manually.'),
+                       'identity document unreadable')
+    age = age_from(identity.get('birth_date', ''))
+    if age is not None:
+        identity['age'] = age
     doc = SourceDocument.objects.create(
         user=request.user, batch=batch, original_name=name, mime_type=mime,
         size=size, doc_type=SourceDocument.TYPE_PASSPORT,
-        status=SourceDocument.STATUS_EXTRACTED,
-        extracted_data={'identity': {
-            'full_name': mrz['full_name'], 'nationality': mrz['nationality'], 'birth_date': mrz['birth_date'],
-        }},
+        status=SourceDocument.STATUS_EXTRACTED, extracted_data={'identity': identity},
     )
-    return JsonResponse({'ok': True, 'doc': _summary(doc), 'free': True})
+    return JsonResponse({'ok': True, 'doc': _summary(doc), 'free': free})
+
+
+def _local_identity(request, batch, text, name, mime, size) -> JsonResponse | None:
+    """
+    Free path: parse the MRZ of a passport on this server (no AI, nothing charged). Returns None when the MRZ
+    cannot be read, so the document goes to AI reading instead.
+    """
+    mrz = parse_mrz(text, lenient=True)
+    if not mrz:
+        return None
+    _refund_credits(request, 'intake_doc')
+    identity = {k: v for k, v in {
+        'full_name': mrz['full_name'], 'nationality': mrz['nationality'],
+        'birth_date': mrz['birth_date'], 'gender': mrz['gender'],
+    }.items() if v}
+    return _save_identity(request, batch, name, mime, size, identity, free=True)
 
 
 def _save_document(request, batch, name, mime, size, raw, doc_type, data, text='') -> JsonResponse:
@@ -115,7 +130,7 @@ def intake_upload(request):
     One file (or pasted text) per request so the page can show progress per document.
 
     Paths: text (DOCX, PDF with a text layer, pasted text) → DeepSeek; photo / scanned PDF → DeepSeek vision
-    (priced as `intake_vision`); passports → local MRZ only. Without a vision key, photos fall back to local OCR
+    (priced as `intake_vision`); passports/IDs → free local MRZ parse first, else the AI reads the general personal details. Without a vision key, photos fall back to local OCR
     behind a confidence gate (poor OCR is refused, not charged).
     """
     batch = _batch_or_none(request.POST.get('batch'))
@@ -157,18 +172,20 @@ def intake_upload(request):
     size = len(raw) if raw is not None else len(text)
 
     if images is None:                                       # ── text path ──
-        if looks_like_passport(text):
-            return _passport_response(request, batch, text, name, mime, size)
+        if looks_like_passport(text) and (local := _local_identity(request, batch, text, name, mime, size)):
+            return local
         result = services.extract_document(text, name)
         if not result['ok']:
             return JsonResponse({'ok': False, 'error': result.get('error') or _('Could not read this document.')})
+        if result['doc_type'] == 'passport':
+            return _save_identity(request, batch, name, mime, size, result['data'].get('identity') or {}, free=False)
         return _save_document(request, batch, name, mime, size, raw, result['doc_type'], result['data'], text)
 
     # ── picture path: screen for passports locally, then read with AI vision ──
     screen = '\n'.join(extract.ocr_quick(img) for img in images)        # every page, not only the first
     screen += '\n' + extract.mrz_text(name, raw)                        # high-resolution pass over the MRZ area
-    if looks_like_passport(screen, from_image=True):
-        return _passport_response(request, batch, screen, name, mime, size)
+    if looks_like_passport(screen, from_image=True) and (local := _local_identity(request, batch, screen, name, mime, size)):
+        return local
 
     if vision.is_enabled():
         if (low := _topup_credits(request, 'intake_vision')):   # scanned PDF was charged as a text document
@@ -176,8 +193,8 @@ def intake_upload(request):
         result = vision.read_document(images, name)
         if not result['ok']:
             return _failed(request, batch, name, mime, size, _(result['error']), result['error'])
-        if result['doc_type'] == 'passport':                  # the model recognised an identity document
-            return _passport_response(request, batch, screen, name, mime, size)
+        if result['doc_type'] == 'passport':                  # identity document: keep the personal details, not the file
+            return _save_identity(request, batch, name, mime, size, result['data'].get('identity') or {}, free=False)
         return _save_document(request, batch, name, mime, size, raw, result['doc_type'], result['data'])
 
     # no vision key: local OCR, but only when it is trustworthy

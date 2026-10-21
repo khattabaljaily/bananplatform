@@ -27,7 +27,7 @@ def _smart_template():
 def _public(resume) -> dict:
     """The resolved design in a form the page can use (option names only)."""
     resolved = D.resolve(resume, PersonalInfo.objects.filter(resume=resume).first())
-    return {k: resolved[k] for k in D.OPTIONS} | {'category': resolved['category']}
+    return {k: resolved[k] for k in D.OPTIONS} | resolved.get('custom', {}) | {'category': resolved['category']}
 
 
 def count_pages(request, resume, density: str) -> int:
@@ -65,13 +65,16 @@ def design_update(request, pk):
         return JsonResponse({'ok': False, 'error': _('Invalid request.')}, status=400)
     if not changes:
         return JsonResponse({'ok': False, 'error': _('Invalid request.')}, status=400)
-    _save(resume, {**_public_saved(resume), **changes})
+    merged = {**_public_saved(resume), **changes}
+    if 'palette' in changes and not any(k in changes for k in D.CUSTOM_KEYS):
+        merged = {k: v for k, v in merged.items() if k not in D.CUSTOM_KEYS}      # picking a swatch drops the custom colours
+    _save(resume, merged)
     return JsonResponse({'ok': True, 'design': _public(resume)})
 
 
 def _public_saved(resume) -> dict:
     """Current effective choices, so a partial change keeps the rest of the look stable."""
-    return {k: v for k, v in _public(resume).items() if k in D.OPTIONS}
+    return {k: v for k, v in _public(resume).items() if k in D.OPTIONS or k in D.CUSTOM_KEYS}
 
 
 @login_required

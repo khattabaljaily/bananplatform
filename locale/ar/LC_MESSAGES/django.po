@@ -6373,3 +6373,51 @@ msgstr "قانوني"
 
 msgid "Illustrative image (closest model)"
 msgstr "صورة توضيحية (أقرب طراز)"
+
+msgid "Surprise me"
+msgstr "فاجئني"
+
+msgid "Colors"
+msgstr "الألوان"
+
+msgid "Your own colors"
+msgstr "ألوانك الخاصة"
+
+msgid "Main"
+msgstr "الأساسي"
+
+msgid "Accent"
+msgstr "المميز"
+
+msgid "Too light colors are darkened automatically so the text stays readable."
+msgstr "الألوان الفاتحة جداً تُغمَّق تلقائياً ليبقى النص مقروءاً."
+
+msgid "Split"
+msgstr "مقسوم"
+
+msgid "Dot"
+msgstr "نقطة"
+
+msgid "Tinted"
+msgstr "مظلَّل"
+
+msgid "Outlined"
+msgstr "بإطار"
+
+msgid "Two columns"
+msgstr "عمودان"
+
+msgid "Friendly"
+msgstr "ودّي"
+
+msgid "Circle"
+msgstr "دائرة"
+
+msgid "Rounded"
+msgstr "مستدير"
+
+msgid "Square"
+msgstr "مربع"
+
+msgid "No photo"
+msgstr "بدون صورة"

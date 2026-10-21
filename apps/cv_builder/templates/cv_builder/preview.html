@@ -28,10 +28,9 @@
   /* ----- Toolbar (modern glass card) ----- */
   .preview-toolbar {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1.5rem;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
     padding: 1.6rem;
     border-radius: 32px;
     background: var(--card-bg);
@@ -49,8 +48,7 @@
   }
 
   .preview-toolbar-copy {
-    flex: 2;
-    min-width: 240px;
+    min-width: 0;
   }
 
   .preview-kicker {
@@ -129,8 +127,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
-    min-width: 280px;
-    flex: 1;
+    min-width: 0;
   }
 
   @media (max-width: 768px) {
@@ -139,22 +136,23 @@
     }
   }
 
+  /* one row right under the name; on narrow screens it scrolls sideways instead of wrapping */
   .preview-action-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.8rem;
-  }
-
-  @media (max-width: 480px) {
-    .preview-action-grid {
-      grid-template-columns: 1fr;
-    }
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin: 0.8rem 0 0.2rem;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
 
   .preview-action-grid .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
     border-radius: 60px;
     font-weight: 600;
-    padding: 0.55rem 0.5rem;
+    padding: 0.45rem 0.95rem;
     backdrop-filter: blur(4px);
     transition: var(--transition-smooth);
     font-size: 0.85rem;
@@ -570,13 +568,6 @@
       <div class="preview-toolbar-copy">
         <div class="preview-kicker"><i class="fas fa-eye"></i> {% trans "Live Preview" %}</div>
         <h1 class="preview-title">{{ resume.title }}</h1>
-        <div class="preview-meta-list">
-          <span class="preview-chip"><i class="fas fa-palette"></i> {{ selected_template.translated_name }}</span>
-          <span class="preview-chip muted"><i class="far fa-calendar-alt"></i> {{ resume.created_at|date:"M d, Y" }}</span>
-          <span class="preview-chip muted"><i class="fas fa-bolt"></i> {% if resume.status %}{{ resume.get_status_display }}{% else %}{% trans "Draft" %}{% endif %}</span>
-        </div>
-      </div>
-      <div class="preview-toolbar-actions">
         <div class="preview-action-grid">
           <a href="{% url 'cv_builder:edit_personal' resume.pk %}" class="btn btn-outline-light btn-sm py-2">
             <i class="fas fa-pen me-1"></i> {% trans "Edit" %}
@@ -597,6 +588,13 @@
             <i class="fas fa-language me-1"></i> {% trans "Translate" %}
           </button>
         </div>
+        <div class="preview-meta-list">
+          <span class="preview-chip"><i class="fas fa-palette"></i> {{ selected_template.translated_name }}</span>
+          <span class="preview-chip muted"><i class="far fa-calendar-alt"></i> {{ resume.created_at|date:"M d, Y" }}</span>
+          <span class="preview-chip muted"><i class="fas fa-bolt"></i> {% if resume.status %}{{ resume.get_status_display }}{% else %}{% trans "Draft" %}{% endif %}</span>
+        </div>
+      </div>
+      <div class="preview-toolbar-actions">
         <div class="preview-visibility">
           <div>
             <div class="preview-visibility-title"><i class="fas fa-globe me-1"></i> {% trans "Public link" %}</div>
@@ -620,29 +618,40 @@
       <div class="dp-top">
         <div class="dp-title"><i class="fas fa-wand-magic-sparkles me-1"></i>{% trans "Design" %}</div>
         <div class="d-flex flex-wrap gap-2">
-          <button type="button" class="btn btn-sm dp-btn" data-dp-action="shuffle"><i class="fas fa-shuffle me-1"></i>{% trans "Shuffle design" %}</button>
+          <button type="button" class="btn btn-sm dp-btn" data-dp-action="shuffle"><i class="fas fa-shuffle me-1"></i>{% trans "Surprise me" %}</button>
           <button type="button" class="btn btn-sm dp-btn" data-dp-action="ai"><i class="fas fa-robot me-1"></i>{% trans "AI pick" %} <small class="opacity-75">({% price 'design_ai' %})</small></button>
           <button type="button" class="btn btn-sm dp-btn" data-dp-action="fit"><i class="fas fa-compress me-1"></i>{% trans "Fit to one page" %}</button>
         </div>
       </div>
+
+      <div class="dp-lbl">{% trans "Colors" %}</div>
       <div class="dp-sw-row" role="radiogroup" aria-label="{% trans 'Color' %}">
         {% for name, primary, accent in design_panel.palettes %}
         <button type="button" class="dp-sw{% if design_panel.current.palette == name %} on{% endif %}" data-dp-key="palette" data-dp-value="{{ name }}" title="{{ name|capfirst }}" aria-label="{{ name|capfirst }}" style="background:linear-gradient(135deg,{{ primary }} 55%,{{ accent }} 55%)"></button>
         {% endfor %}
       </div>
-      <div class="dp-selects">
-        <label>{% trans "Layout" %}<select data-dp-key="layout" class="form-select form-select-sm">
-          <option value="sidebar-start">{% trans "Sidebar (start)" %}</option><option value="sidebar-end">{% trans "Sidebar (end)" %}</option><option value="single">{% trans "Single column" %}</option></select></label>
-        <label>{% trans "Header" %}<select data-dp-key="header" class="form-select form-select-sm">
-          <option value="band">{% trans "Colored band" %}</option><option value="plain">{% trans "Plain" %}</option><option value="centered">{% trans "Centered" %}</option><option value="boxed">{% trans "Boxed" %}</option></select></label>
-        <label>{% trans "Headings" %}<select data-dp-key="headings" class="form-select form-select-sm">
-          <option value="underline">{% trans "Underline" %}</option><option value="caps">{% trans "Small caps" %}</option><option value="pill">{% trans "Pill" %}</option><option value="bar">{% trans "Side bar" %}</option></select></label>
-        <label>{% trans "Skills" %}<select data-dp-key="skills" class="form-select form-select-sm">
-          <option value="chips">{% trans "Tags" %}</option><option value="dots">{% trans "Dots" %}</option><option value="bars">{% trans "Bars" %}</option><option value="plain">{% trans "Plain list" %}</option></select></label>
-        <label>{% trans "Font" %}<select data-dp-key="font" class="form-select form-select-sm">
-          <option value="sans">{% trans "Modern" %}</option><option value="geo">{% trans "Geometric" %}</option><option value="serif">{% trans "Classic serif" %}</option></select></label>
-        <label>{% trans "Spacing" %}<select data-dp-key="density" class="form-select form-select-sm">
-          <option value="airy">{% trans "Airy" %}</option><option value="normal">{% trans "Normal" %}</option><option value="compact">{% trans "Compact" %}</option><option value="tight">{% trans "Tight" %}</option></select></label>
+      <div class="dp-custom">
+        <span class="dp-lbl m-0">{% trans "Your own colors" %}</span>
+        <label class="dp-pick"><input type="color" id="dp-c1" value="{{ design_panel.colors.primary }}"><span>{% trans "Main" %}</span></label>
+        <label class="dp-pick"><input type="color" id="dp-c2" value="{{ design_panel.colors.accent }}"><span>{% trans "Accent" %}</span></label>
+        <small class="dp-hint">{% trans "Too light colors are darkened automatically so the text stays readable." %}</small>
+      </div>
+
+      <div class="dp-groups">
+        <div class="dp-group" data-dp-key="layout"><div class="dp-lbl">{% trans "Layout" %}</div><div class="dp-seg">
+          <button type="button" data-dp-value="sidebar-start">{% trans "Sidebar (start)" %}</button><button type="button" data-dp-value="sidebar-end">{% trans "Sidebar (end)" %}</button><button type="button" data-dp-value="single">{% trans "Single column" %}</button></div></div>
+        <div class="dp-group" data-dp-key="header"><div class="dp-lbl">{% trans "Header" %}</div><div class="dp-seg">
+          <button type="button" data-dp-value="band">{% trans "Colored band" %}</button><button type="button" data-dp-value="plain">{% trans "Plain" %}</button><button type="button" data-dp-value="centered">{% trans "Centered" %}</button><button type="button" data-dp-value="boxed">{% trans "Boxed" %}</button><button type="button" data-dp-value="split">{% trans "Split" %}</button></div></div>
+        <div class="dp-group" data-dp-key="headings"><div class="dp-lbl">{% trans "Headings" %}</div><div class="dp-seg">
+          <button type="button" data-dp-value="underline">{% trans "Underline" %}</button><button type="button" data-dp-value="caps">{% trans "Small caps" %}</button><button type="button" data-dp-value="pill">{% trans "Pill" %}</button><button type="button" data-dp-value="bar">{% trans "Side bar" %}</button><button type="button" data-dp-value="dot">{% trans "Dot" %}</button><button type="button" data-dp-value="tint">{% trans "Tinted" %}</button></div></div>
+        <div class="dp-group" data-dp-key="skills"><div class="dp-lbl">{% trans "Skills" %}</div><div class="dp-seg">
+          <button type="button" data-dp-value="chips">{% trans "Tags" %}</button><button type="button" data-dp-value="outline">{% trans "Outlined" %}</button><button type="button" data-dp-value="dots">{% trans "Dots" %}</button><button type="button" data-dp-value="bars">{% trans "Bars" %}</button><button type="button" data-dp-value="columns">{% trans "Two columns" %}</button><button type="button" data-dp-value="plain">{% trans "Plain list" %}</button></div></div>
+        <div class="dp-group" data-dp-key="font"><div class="dp-lbl">{% trans "Font" %}</div><div class="dp-seg">
+          <button type="button" data-dp-value="sans">{% trans "Modern" %}</button><button type="button" data-dp-value="geo">{% trans "Geometric" %}</button><button type="button" data-dp-value="plex">{% trans "Technical" %}</button><button type="button" data-dp-value="almarai">{% trans "Friendly" %}</button><button type="button" data-dp-value="serif">{% trans "Classic serif" %}</button></div></div>
+        <div class="dp-group" data-dp-key="photo"><div class="dp-lbl">{% trans "Photo" %}</div><div class="dp-seg">
+          <button type="button" data-dp-value="circle">{% trans "Circle" %}</button><button type="button" data-dp-value="rounded">{% trans "Rounded" %}</button><button type="button" data-dp-value="square">{% trans "Square" %}</button><button type="button" data-dp-value="none">{% trans "No photo" %}</button></div></div>
+        <div class="dp-group" data-dp-key="density"><div class="dp-lbl">{% trans "Spacing" %}</div><div class="dp-seg">
+          <button type="button" data-dp-value="airy">{% trans "Airy" %}</button><button type="button" data-dp-value="normal">{% trans "Normal" %}</button><button type="button" data-dp-value="compact">{% trans "Compact" %}</button><button type="button" data-dp-value="tight">{% trans "Tight" %}</button></div></div>
       </div>
     </div>
     {% endif %}
@@ -664,11 +673,19 @@
 .dp-title{font-weight:700;color:var(--text)}
 .dp-btn{background:var(--surface);border:1px solid var(--border);color:var(--text)}
 .dp-btn:hover,.dp-btn:focus{border-color:var(--primary);color:var(--primary)}
-.dp-sw-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.7rem}
+.dp-lbl{font-size:.74rem;font-weight:700;letter-spacing:.03em;color:var(--text-muted);margin:.2rem 0 .35rem}
+.dp-sw-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.6rem}
 .dp-sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;outline:1px solid var(--border);cursor:pointer;padding:0}
 .dp-sw.on{border-color:var(--surface);outline:2px solid var(--primary)}
-.dp-selects{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
-.dp-selects label{font-size:.75rem;color:var(--text-muted)}
+.dp-custom{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .9rem;margin-bottom:.8rem;padding:.5rem .7rem;border:1px dashed var(--border);border-radius:12px}
+.dp-pick{display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--text);margin:0;cursor:pointer}
+.dp-pick input{width:34px;height:28px;padding:0;border:1px solid var(--border);border-radius:8px;background:none;cursor:pointer}
+.dp-hint{color:var(--text-muted);font-size:.72rem}
+.dp-groups{display:grid;gap:.5rem}
+.dp-seg{display:flex;flex-wrap:wrap;gap:.35rem}
+.dp-seg button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:.28rem .8rem;font-size:.8rem;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.dp-seg button:hover{border-color:var(--primary)}
+.dp-seg button.on{background:var(--primary);border-color:var(--primary);color:#fff}
 </style>
 <script>
 (function(){
@@ -684,11 +701,16 @@
     fits: "{% filter escapejs %}{% trans 'Fitted to one page.' %}{% endfilter %}",
     noFit: "{% filter escapejs %}{% trans 'Your resume is too long for one page even with tight spacing. Shorten some descriptions.' %}{% endfilter %}",
   };
+  const c1 = document.getElementById('dp-c1'), c2 = document.getElementById('dp-c2');
   const csrf = () => document.querySelector('[name=csrfmiddlewaretoken]').value;
   function reload() { if (frame) frame.src = baseSrc + '?t=' + Date.now(); }
   function sync(design) {
-    panel.querySelectorAll('select[data-dp-key]').forEach(s => { if (design[s.dataset.dpKey]) s.value = design[s.dataset.dpKey]; });
-    panel.querySelectorAll('.dp-sw').forEach(b => b.classList.toggle('on', b.dataset.dpValue === design.palette));
+    panel.querySelectorAll('.dp-group').forEach(g => g.querySelectorAll('button').forEach(b =>
+      b.classList.toggle('on', b.dataset.dpValue === design[g.dataset.dpKey])));
+    const custom = !!(design.custom_primary || design.custom_accent);
+    panel.querySelectorAll('.dp-sw').forEach(b => b.classList.toggle('on', !custom && b.dataset.dpValue === design.palette));
+    if (design.custom_primary) c1.value = design.custom_primary;
+    if (design.custom_accent) c2.value = design.custom_accent;
   }
   async function post(url, body) {
     const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf()}, body: JSON.stringify(body || {})});
@@ -706,8 +728,10 @@
     panel.style.opacity = '';
   }
   sync(CURRENT);
-  panel.querySelectorAll('select[data-dp-key]').forEach(s => s.addEventListener('change', () => run(URLS.update, {changes: {[s.dataset.dpKey]: s.value}})));
+  panel.querySelectorAll('.dp-group').forEach(g => g.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => run(URLS.update, {changes: {[g.dataset.dpKey]: b.dataset.dpValue}}))));
   panel.querySelectorAll('.dp-sw').forEach(b => b.addEventListener('click', () => run(URLS.update, {changes: {palette: b.dataset.dpValue}})));
+  [c1, c2].forEach(inp => inp.addEventListener('change', () => run(URLS.update, {changes: {custom_primary: c1.value, custom_accent: c2.value}})));
   panel.querySelector('[data-dp-action=shuffle]').addEventListener('click', () => run(URLS.shuffle));
   panel.querySelector('[data-dp-action=ai]').addEventListener('click', () => run(URLS.ai));
   panel.querySelector('[data-dp-action=fit]').addEventListener('click', () => run(URLS.fit, {}, d => showStatus(d.fits ? L.fits : L.noFit, !d.fits)));

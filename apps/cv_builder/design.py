@@ -27,21 +27,29 @@ PALETTES = {
     'teal':       {'primary': '#115e59', 'accent': '#14b8a6', 'tint': '#f0fdfa', 'soft': '#99f6e4'},
     'rose':       {'primary': '#831843', 'accent': '#db2777', 'tint': '#fdf2f8', 'soft': '#fbcfe8'},
     'graphite':   {'primary': '#27272a', 'accent': '#71717a', 'tint': '#fafafa', 'soft': '#d4d4d8'},
+    'midnight':   {'primary': '#0f172a', 'accent': '#0ea5e9', 'tint': '#f1f5f9', 'soft': '#bae6fd'},
+    'emerald':    {'primary': '#064e3b', 'accent': '#10b981', 'tint': '#ecfdf5', 'soft': '#a7f3d0'},
+    'indigo':     {'primary': '#312e81', 'accent': '#6366f1', 'tint': '#eef2ff', 'soft': '#c7d2fe'},
+    'burgundy':   {'primary': '#4c0519', 'accent': '#e11d48', 'tint': '#fff1f2', 'soft': '#fecdd3'},
+    'olive':      {'primary': '#365314', 'accent': '#65a30d', 'tint': '#f7fee7', 'soft': '#d9f99d'},
+    'bronze':     {'primary': '#451a03', 'accent': '#d97706', 'tint': '#fffbeb', 'soft': '#fde68a'},
+    'steel':      {'primary': '#1e293b', 'accent': '#64748b', 'tint': '#f8fafc', 'soft': '#cbd5e1'},
+    'coral':      {'primary': '#7c2d12', 'accent': '#f43f5e', 'tint': '#fff1f2', 'soft': '#fecdd3'},
 }
 TEXT_COLOR = '#1f2937'
 MUTED_COLOR = '#5b6472'
 
 # font key -> CSS family (bundled in static/fonts; all cover Arabic + Latin)
-FONTS = {'sans': 'Cairo', 'geo': 'Tajawal', 'serif': 'Amiri'}
+FONTS = {'sans': 'Cairo', 'geo': 'Tajawal', 'serif': 'Amiri', 'plex': 'IBM Plex Sans Arabic', 'almarai': 'Almarai'}
 
 OPTIONS = {
     'palette': tuple(PALETTES),
     'font': tuple(FONTS),
     'layout': ('sidebar-start', 'sidebar-end', 'single'),   # start/end = left/right in English, mirrored in Arabic
-    'header': ('band', 'plain', 'centered', 'boxed'),
-    'headings': ('underline', 'caps', 'pill', 'bar'),
-    'skills': ('chips', 'dots', 'bars', 'plain'),
-    'photo': ('circle', 'rounded', 'none'),
+    'header': ('band', 'plain', 'centered', 'boxed', 'split'),
+    'headings': ('underline', 'caps', 'pill', 'bar', 'dot', 'tint'),
+    'skills': ('chips', 'dots', 'bars', 'plain', 'outline', 'columns'),
+    'photo': ('circle', 'rounded', 'square', 'none'),
     'density': ('airy', 'normal', 'compact', 'tight'),
 }
 DEFAULTS = {
@@ -55,16 +63,16 @@ CATEGORIES = {
     'tech': {
         'keywords': ('software', 'developer', 'programmer', 'engineer', 'devops', 'data', 'it ', 'cyber', 'network',
                      'مبرمج', 'مطور', 'تقني', 'بيانات', 'برمجة', 'شبكات', 'أمن المعلومات', 'نظم'),
-        'palette': ('ocean', 'slate', 'ink', 'teal', 'navy'), 'font': ('sans', 'geo'),
-        'layout': ('sidebar-start', 'single', 'sidebar-end'), 'header': ('band', 'plain'),
-        'headings': ('caps', 'bar', 'underline'), 'skills': ('chips', 'bars'),
+        'palette': ('ocean', 'slate', 'ink', 'teal', 'navy', 'midnight', 'indigo'), 'font': ('sans', 'geo', 'plex'),
+        'layout': ('sidebar-start', 'single', 'sidebar-end'), 'header': ('band', 'plain', 'split'),
+        'headings': ('caps', 'bar', 'underline', 'dot'), 'skills': ('chips', 'bars', 'outline'),
     },
     'creative': {
         'keywords': ('design', 'creative', 'marketing', 'brand', 'media', 'content', 'art', 'photograph', 'video',
                      'تصميم', 'مصمم', 'تسويق', 'إعلام', 'محتوى', 'فني', 'تصوير', 'إبداع'),
-        'palette': ('plum', 'terracotta', 'rose', 'teal', 'crimson'), 'font': ('geo', 'sans'),
-        'layout': ('sidebar-start', 'sidebar-end'), 'header': ('band', 'boxed', 'centered'),
-        'headings': ('pill', 'bar'), 'skills': ('dots', 'chips'),
+        'palette': ('plum', 'terracotta', 'rose', 'teal', 'crimson', 'coral', 'indigo', 'burgundy'), 'font': ('geo', 'sans', 'almarai'),
+        'layout': ('sidebar-start', 'sidebar-end'), 'header': ('band', 'boxed', 'centered', 'split'),
+        'headings': ('pill', 'bar', 'tint', 'dot'), 'skills': ('dots', 'chips', 'outline'),
     },
     'professional': {
         'keywords': ('lawyer', 'legal', 'attorney', 'account', 'audit', 'financ', 'bank', 'tax', 'consult', 'advis',
@@ -132,11 +140,48 @@ def random_design(seed, category: str = 'default', keep: dict | None = None) -> 
     return design
 
 
+HEX_RE = re.compile(r'^#[0-9a-fA-F]{6}$')
+CUSTOM_KEYS = ('custom_primary', 'custom_accent')      # free colour pickers; validated, then made readable in resolve()
+
+
 def clean(raw) -> dict:
-    """Keep only whitelisted keys/values."""
+    """Keep only whitelisted keys/values (option names, plus well-formed #rrggbb custom colours)."""
     if not isinstance(raw, dict):
         return {}
-    return {k: v for k, v in raw.items() if k in OPTIONS and v in OPTIONS[k]}
+    out = {k: v for k, v in raw.items() if k in OPTIONS and v in OPTIONS[k]}
+    for k in CUSTOM_KEYS:
+        if isinstance(raw.get(k), str) and HEX_RE.match(raw[k]):
+            out[k] = raw[k].lower()
+    return out
+
+
+def _rgb(hex_color: str):
+    return tuple(int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _hex(rgb) -> str:
+    return '#%02x%02x%02x' % tuple(max(0, min(255, round(v))) for v in rgb)
+
+
+def mix(a: str, b: str, t: float) -> str:
+    """Blend a towards b by t (0..1)."""
+    return _hex([x + (y - x) * t for x, y in zip(_rgb(a), _rgb(b))])
+
+
+def readable_on_white(color: str, minimum: float) -> str:
+    """Darken `color` step by step until white text on it (or it on white) reaches the contrast `minimum`."""
+    for _ in range(40):
+        if contrast('#ffffff', color) >= minimum:
+            return color
+        color = mix(color, '#000000', 0.08)
+    return color
+
+
+def custom_palette(primary: str | None, accent: str | None, base: dict) -> dict:
+    """A palette from the user's own colours, always readable: dark enough for white text, soft tints derived."""
+    p = readable_on_white(primary or base['primary'], 7)
+    a = readable_on_white(accent or (base['accent'] if not primary else mix(primary, '#ffffff', 0.15)), 3)
+    return {'primary': p, 'accent': a, 'tint': mix(p, '#ffffff', 0.94), 'soft': mix(p, '#ffffff', 0.78)}
 
 
 def resolve(resume, personal=None) -> dict:
@@ -146,18 +191,24 @@ def resolve(resume, personal=None) -> dict:
     """
     category = profession_category(
         resume.target_job_title, getattr(personal, 'headline', '') if personal else '', resume.title)
-    design = {**random_design(resume.pk or 0, category), **clean(getattr(resume, 'design', None))}
-    # Level bars/dots are meaningless when every skill has the same (default) level.
+    saved = clean(getattr(resume, 'design', None))
+    design = {**random_design(resume.pk or 0, category), **{k: v for k, v in saved.items() if k in OPTIONS}}
+    # Level bars/dots are meaningless when every skill has the same level - but only the *automatic* design is
+    # corrected; whatever the user picks explicitly is respected (it used to snap back to tags).
     levels = {s.level for s in resume.skills.all()} if resume.pk else set()
-    if design['skills'] in ('dots', 'bars') and len(levels) <= 1:
+    if 'skills' not in saved and design['skills'] in ('dots', 'bars') and len(levels) <= 1:
         design['skills'] = 'chips'
     palette = PALETTES[design['palette']]
+    custom = {k: saved[k] for k in CUSTOM_KEYS if k in saved}
+    if custom:
+        palette = custom_palette(custom.get('custom_primary'), custom.get('custom_accent'), palette)
     return {
         **design,
         'category': category,
         'colors': {**palette, 'text': TEXT_COLOR, 'muted': MUTED_COLOR},
         'font_family': FONTS[design['font']],
         'font_dir': design['font'],
+        'custom': custom,
     }
 
 

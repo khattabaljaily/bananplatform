@@ -110,11 +110,16 @@ class RenderTests(TestCase):
                 pdf = HTML(string=html, base_url='http://testserver/', url_fetcher=_make_url_fetcher()).write_pdf()
                 self.assertTrue(pdf.startswith(b'%PDF'), (cat, lang))
 
-    def test_levels_hidden_when_all_skills_share_a_level(self):
+    def test_automatic_design_avoids_level_bars_when_every_skill_has_the_same_level(self):
         Skill.objects.filter(resume=self.resume).update(level=3)
-        html = self._html({'skills': 'bars'})
-        self.assertNotIn('bar-fill"', html)
-        self.assertIn('class="chip"', html)
+        d = D.resolve(self.resume)                                          # no saved choice: the automatic design is corrected
+        self.assertNotIn(d['skills'], ('dots', 'bars'))
+
+    def test_an_explicit_skills_choice_is_respected_even_with_equal_levels(self):
+        """Regression: picking Dots/Bars snapped back to Tags whenever all skills shared a level."""
+        Skill.objects.filter(resume=self.resume).update(level=3)
+        for style, marker in (('bars', 'bar-fill'), ('dots', 'class="dot'), ('outline', 'chip-o'), ('columns', 'sk-cols')):
+            self.assertIn(marker, self._html({'skills': style}), style)
 
     def test_levels_shown_when_user_set_different_levels(self):
         html = self._html({'skills': 'bars'})
@@ -123,6 +128,13 @@ class RenderTests(TestCase):
     def test_arabic_caps_heading_has_no_letter_spacing_rule_for_arabic(self):
         html = self._html({'headings': 'caps'}, 'ar')
         self.assertIn('html[dir="rtl"] .hd-caps .sh { text-transform: none; letter-spacing: 0', html)
+
+    def test_new_fonts_header_and_headings_render(self):
+        self.assertIn("'Almarai'", self._html({'font': 'almarai'}).split('body.eng, body.eng *')[1][:80])
+        self.assertIn("'IBM Plex Sans Arabic'", self._html({'font': 'plex'}).split('body.eng, body.eng *')[1][:80])
+        html = self._html({'header': 'split', 'headings': 'tint', 'photo': 'square'})
+        self.assertIn('class="hdr-contact"', html)
+        self.assertEqual(html.count('class="contact"'), 0)               # contact lives in the right cell, not under the name
 
     def test_font_follows_design(self):
         self.assertIn("'Amiri'", self._html({'font': 'serif'}).split('body.eng, body.eng *')[1][:80])
@@ -135,6 +147,20 @@ class RenderTests(TestCase):
         other = Resume.objects.create(user=self.user, title='Other', target_job_title='Marketing Manager')
         self.assertNotEqual(D.resolve(other)['palette'] + D.resolve(other)['layout'] + D.resolve(other)['header'],
                             D.resolve(self.resume)['palette'] + D.resolve(self.resume)['layout'] + D.resolve(self.resume)['header'])
+
+
+class CustomColourTests(TestCase):
+    def test_clean_accepts_only_well_formed_hex_colours(self):
+        self.assertEqual(D.clean({'custom_primary': '#ABCDEF', 'custom_accent': 'red', 'palette': 'plum'}),
+                         {'palette': 'plum', 'custom_primary': '#abcdef'})
+        self.assertEqual(D.clean({'custom_primary': 'url(javascript:1)'}), {})
+
+    def test_custom_palette_is_always_readable(self):
+        for hexc in ('#ffff00', '#ffffff', '#00ffcc', '#000000', '#ff69b4', '#808080'):
+            p = D.custom_palette(hexc, hexc, D.PALETTES['ocean'])
+            self.assertGreaterEqual(D.contrast('#ffffff', p['primary']), 7, hexc)
+            self.assertGreaterEqual(D.contrast('#ffffff', p['accent']), 3, hexc)
+            self.assertGreaterEqual(D.contrast(p['tint'], D.TEXT_COLOR), 7, hexc)
 
 
 class DesignEndpointTests(TestCase):
@@ -167,6 +193,21 @@ class DesignEndpointTests(TestCase):
         self.assertEqual(after['palette'], 'plum')
         for k in ('font', 'header', 'headings', 'layout'):
             self.assertEqual(after[k], before[k], k)
+
+    def test_custom_colours_persist_across_other_changes_and_a_swatch_clears_them(self):
+        r = self._post('update', {'changes': {'custom_primary': '#ffcc00', 'custom_accent': '#00aa88'}}).json()
+        self.assertTrue(r['ok'])
+        self.assertEqual((r['design']['custom_primary'], r['design']['custom_accent']), ('#ffcc00', '#00aa88'))
+        r = self._post('update', {'changes': {'layout': 'single'}}).json()                 # an unrelated change keeps them
+        self.assertEqual(r['design']['custom_primary'], '#ffcc00')
+        self.resume.refresh_from_db()
+        self.assertGreaterEqual(D.contrast('#ffffff', D.resolve(self.resume)['colors']['primary']), 7)   # darkened to stay readable
+        r = self._post('update', {'changes': {'palette': 'plum'}}).json()                  # choosing a swatch drops them
+        self.assertNotIn('custom_primary', r['design'])
+
+    def test_skills_style_choice_sticks(self):
+        for style in ('dots', 'bars', 'outline', 'columns', 'chips'):
+            self.assertEqual(self._post('update', {'changes': {'skills': style}}).json()['design']['skills'], style)
 
     def test_update_rejects_garbage(self):
         self.assertEqual(self._post('update', {'changes': {'palette': 'neon'}}).status_code, 400)

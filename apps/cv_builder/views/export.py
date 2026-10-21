@@ -59,7 +59,8 @@ def preview_resume(request, pk, template_id=None):
     if selected_template.template_file == 'engine.html':
         from .. import design as D
         context['design_panel'] = {
-            'current': {k: context['design'][k] for k in D.OPTIONS},
+            'current': {k: context['design'][k] for k in D.OPTIONS} | context['design'].get('custom', {}),
+            'colors': {'primary': context['design']['colors']['primary'], 'accent': context['design']['colors']['accent']},
             'palettes': [(name, p['primary'], p['accent']) for name, p in D.PALETTES.items()],
             'urls': {
                 'update': reverse('cv_builder:design_update', args=[pk]),

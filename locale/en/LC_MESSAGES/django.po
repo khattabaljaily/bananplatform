@@ -5930,3 +5930,51 @@ msgstr ""
 
 msgid "Illustrative image (closest model)"
 msgstr ""
+
+msgid "Surprise me"
+msgstr ""
+
+msgid "Colors"
+msgstr ""
+
+msgid "Your own colors"
+msgstr ""
+
+msgid "Main"
+msgstr ""
+
+msgid "Accent"
+msgstr ""
+
+msgid "Too light colors are darkened automatically so the text stays readable."
+msgstr ""
+
+msgid "Split"
+msgstr ""
+
+msgid "Dot"
+msgstr ""
+
+msgid "Tinted"
+msgstr ""
+
+msgid "Outlined"
+msgstr ""
+
+msgid "Two columns"
+msgstr ""
+
+msgid "Friendly"
+msgstr ""
+
+msgid "Circle"
+msgstr ""
+
+msgid "Rounded"
+msgstr ""
+
+msgid "Square"
+msgstr ""
+
+msgid "No photo"
+msgstr ""

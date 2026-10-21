@@ -447,3 +447,20 @@ class ContractsAndLegacyCvTests(TestCase):
         from .models import PointsTransaction
         self.assertFalse(PointsTransaction.objects.filter(user=self.user, service_key='translate').exists())
         self.assertTrue(PointsTransaction.objects.filter(user=self.user, service_key='translate_resume').exists())
+
+
+class SignupGiftTests(TestCase):
+    """New accounts get exactly the configured welcome gift (PointsConfig.new_user_gift) – no hidden extra credit."""
+
+    def test_registration_grants_only_the_configured_gift(self):
+        from .models import PointsConfig, PointsTransaction
+        cfg = PointsConfig.get()
+        cfg.new_user_gift = 50
+        cfg.save()
+        r = self.client.post(reverse('accounts:register'), {
+            'email': 'newbie@example.com', 'password': PW, 'confirm_password': PW, 'password_confirm': PW, 'password2': PW,
+        })
+        user = User.objects.filter(email='newbie@example.com').first()
+        self.assertIsNotNone(user, r.content[:300])
+        self.assertEqual(balance(user), 50)
+        self.assertEqual(list(PointsTransaction.objects.filter(user=user).values_list('action', 'delta')), [('gift', 50)])

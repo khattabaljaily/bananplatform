@@ -44,12 +44,8 @@ def compare_view(request):
         from apps.credits.utils import check_and_deduct
         cr = check_and_deduct(request.user, 'compare')
         if not cr['ok']:
-            return JsonResponse({
-                'ok':         False,
-                'error_code': 'insufficient_credits',
-                'cost':       cr['cost'],
-                'balance':    cr['balance'],
-            }, status=402)
+            from apps.credits.utils import credit_error_response
+            return credit_error_response(cr)
 
         job = Comparison.objects.create(
             user        = request.user,

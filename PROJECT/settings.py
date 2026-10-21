@@ -220,6 +220,13 @@ TOPUP_PACKS_USD       = [10, 25, 50, 100]     # fixed packs; a $10 minimum keeps
 TOPUP_CURRENCY        = 'usd'
 TOPUP_MAX_PENDING_PER_HOUR = 5
 
+# ── Spend guards (apps/credits/guards.py) ──────────────────────
+# Hard stop for what the platform can pay providers per calendar month. When reached, new AI work is refused
+# with a friendly message until next month (raise it in secrets.json: "AI_MONTHLY_BUDGET_USD": 30).
+AI_MONTHLY_BUDGET_USD  = float(get_secret('AI_MONTHLY_BUDGET_USD', 10))
+AI_MAX_CALLS_PER_HOUR  = 120      # provider calls per user per hour
+AI_MAX_REFUNDS_PER_DAY = 30       # refunded (failed) AI requests per user per day – refunds cost us the provider bill
+
 # ── Pricing policy (apps/credits/pricing.py) ───────────────────
 # A service's price can never be lower than:  worst-case provider cost
 #   × (1 + FAILURE_ALLOWANCE)  – failed/retried calls we pay for but do not charge

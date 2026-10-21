@@ -2,6 +2,7 @@ import base64
 import io
 import logging
 import mimetypes
+from django.utils.translation import gettext as _
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from .. import design as resume_design
@@ -26,19 +27,15 @@ def _deduct_credits(request, service_key: str):
         free = request.user.is_superuser or get_or_create_credits(request.user).is_free_now
         r = check_and_deduct(request.user, service_key)
         if not r['ok']:
-            return JsonResponse({
-                'ok': False,
-                'error_code': 'insufficient_credits',
-                'cost': r['cost'],
-                'balance': r['balance'],
-            }, status=402)
+            from apps.credits.utils import credit_error_response
+            return credit_error_response(r)
         if not free:
             request._credits_charged = r['cost']
         return None
     except Exception:
-        # If credits system is unavailable, allow the call to proceed
-        logger.exception('Credits check failed; allowing AI call')
-        return None
+        # Fail CLOSED: if the credits system is broken we must not hand out free AI calls.
+        logger.exception('Credits check failed; refusing the AI call')
+        return JsonResponse({'ok': False, 'error': _('Something went wrong. Please try again.')}, status=503)
 
 
 def _topup_credits(request, service_key: str):
@@ -62,7 +59,8 @@ def _topup_credits(request, service_key: str):
         credits.deduct(diff, service_key=service_key, description=f'AI service: {service_key} (upgrade)')
         request._credits_charged = charged + diff
     except Exception:
-        logger.exception('Credits top-up failed; continuing')
+        logger.exception('Credits top-up failed; refusing')
+        return JsonResponse({'ok': False, 'error': _('Something went wrong. Please try again.')}, status=503)
     return None
 
 

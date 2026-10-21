@@ -4,7 +4,7 @@ import re
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from apps.credits.utils import format_usd
+from apps.credits.utils import credit_message
 from apps.credits.charging import InsufficientCredits, charged
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -24,9 +24,8 @@ logger = logging.getLogger(__name__)
 
 
 def _insufficient(exc):
-    return JsonResponse({
-        'ok': False, 'error_code': 'insufficient_credits', 'cost': exc.cost, 'balance': exc.balance,
-    }, status=402)
+    from apps.credits.utils import credit_error_response
+    return credit_error_response({'error_code': exc.code, 'cost': exc.cost, 'balance': exc.balance})
 
 
 # ─────────────────────────────────────────────────────
@@ -96,7 +95,7 @@ def edit_contract(request, pk):
                         if result['ok']:
                             ch.success()
                 except InsufficientCredits as exc:
-                    messages.error(request, _('Insufficient credits. This service costs %(cost)s (you have %(bal)s).') % {'cost': format_usd(exc.cost), 'bal': format_usd(exc.balance)})
+                    messages.error(request, credit_message(exc.code, exc.cost, exc.balance))
                     return redirect('{}?step={}'.format(reverse('contracts:edit', args=[contract.pk]), step))
                 if result['ok']:
                     contract.generated_content = result['content']

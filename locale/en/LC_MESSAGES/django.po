@@ -5756,3 +5756,12 @@ msgstr ""
 
 msgid "$%(amount)s was added to your balance."
 msgstr ""
+
+msgid "Too many AI requests in a short time. Please wait a while and try again."
+msgstr ""
+
+msgid "The AI service is temporarily unavailable. Please try again later."
+msgstr ""
+
+msgid "Too many requests. Please wait a little and try again."
+msgstr ""

@@ -11,7 +11,7 @@ from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils.translation import get_language, gettext as _
 from django.views.decorators.http import require_POST
-from apps.credits.utils import format_usd
+from apps.credits.utils import credit_message
 from apps.credits.charging import InsufficientCredits, charged
 
 from .. import services
@@ -120,7 +120,7 @@ def upload_cv(request):
                 doc.save()
                 ch.success()
     except InsufficientCredits as exc:
-        messages.error(request, _('Insufficient credits. This service costs %(cost)s (you have %(bal)s).') % {'cost': format_usd(exc.cost), 'bal': format_usd(exc.balance)})
+        messages.error(request, credit_message(exc.code, exc.cost, exc.balance))
         return redirect('cv_builder:dashboard')
     if not result['ok']:
         messages.error(request, _('AI parsing failed: %(error)s') % {'error': result.get('error') or _('Unknown error')})
@@ -348,7 +348,7 @@ def translate_resume(request, pk):
             if result['ok']:
                 ch.success()
     except InsufficientCredits as exc:
-        messages.error(request, _('Insufficient credits. This service costs %(cost)s (you have %(bal)s).') % {'cost': format_usd(exc.cost), 'bal': format_usd(exc.balance)})
+        messages.error(request, credit_message(exc.code, exc.cost, exc.balance))
         return redirect('cv_builder:preview_resume', pk=pk)
     if not result['ok']:
         messages.error(request, _('Translation failed: %(error)s') % {'error': result['error']})
@@ -485,7 +485,7 @@ def import_linkedin(request):
                 )
                 ch.success()
     except InsufficientCredits as exc:
-        messages.error(request, _('Insufficient credits. This service costs %(cost)s (you have %(bal)s).') % {'cost': format_usd(exc.cost), 'bal': format_usd(exc.balance)})
+        messages.error(request, credit_message(exc.code, exc.cost, exc.balance))
         return redirect('cv_builder:dashboard')
     if not result['ok']:
         messages.error(request, _('Could not parse LinkedIn profile: %(error)s') % {'error': result.get('error')})

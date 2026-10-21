@@ -13,6 +13,7 @@ from django.utils.translation import override as translation_override, gettext a
 from django.views.decorators.clickjacking import xframe_options_exempt
 from urllib.parse import urlparse
 from weasyprint import HTML
+from .. import ratelimit
 from ..models import ResumeTemplate
 from .helpers import (
     _SITE_QR_B64,
@@ -187,6 +188,8 @@ def export_pdf(request, pk, template_id=None):
             return redirect('cv_builder:choose_template', pk=pk)
         return redirect('cv_builder:export_pdf_with_template', pk=pk, template_id=template.pk)
     selected_template = get_object_or_404(ResumeTemplate, pk=template_id, is_active=True)
+    if not ratelimit.allowed(request.user, 'pdf', 60):
+        return ratelimit.too_many_http()
 
     tpl = 'cv_builder/pdf_templates/modern.html'
     if selected_template:

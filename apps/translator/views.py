@@ -79,12 +79,8 @@ def translate_view(request):
             ) % {'words': limits.for_service('translate').max_units * 1500}})
         cr = check_and_deduct(request.user, 'translate', units)
         if not cr['ok']:
-            return JsonResponse({
-                'ok':         False,
-                'error_code': 'insufficient_credits',
-                'cost':       cr['cost'],
-                'balance':    cr['balance'],
-            }, status=402)
+            from apps.credits.utils import credit_error_response
+            return credit_error_response(cr)
 
         # Save pending job
         job = Translation.objects.create(

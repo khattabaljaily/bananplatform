@@ -6,6 +6,7 @@ from django.template.loader import render_to_string
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.decorators.http import require_POST
 
+from .. import ratelimit
 from ..forms import (
     CertificationForm, EducationForm, LanguageForm, PersonalInfoForm,
     ProjectForm, SkillForm, SocialLinkForm, WorkExperienceForm,
@@ -54,6 +55,8 @@ def preview_live(request, pk):
     The preview therefore matches exactly what saving would produce, including ordering.
     """
     resume = _owned_resume(request, pk)
+    if not ratelimit.allowed(request.user, 'live', 1500):
+        return ratelimit.too_many_json()
     spec = LIVE_SECTIONS.get(request.POST.get('section', ''))
     template = preview_template_for(resume)
     if not spec or not template:

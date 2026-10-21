@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 from weasyprint import HTML
 
 from .. import design as D
+from .. import ratelimit
 from .. import services
 from ..models import PersonalInfo
 from .ai import ai_endpoint
@@ -121,6 +122,8 @@ def design_fit(request, pk):
     resume = _owned_resume(request, pk)
     if not _smart_template():
         return JsonResponse({'ok': False}, status=400)
+    if not ratelimit.allowed(request.user, 'fit', 20):
+        return ratelimit.too_many_json()
     pages = None
     for density in D.DENSITY_ORDER:
         pages = count_pages(request, resume, density)

@@ -21,10 +21,12 @@ from .utils import check_and_deduct, get_or_create_credits, refund_service
 
 
 class InsufficientCredits(Exception):
-    def __init__(self, cost: int, balance: int):
-        super().__init__(f'needs {cost} points, balance {balance}')
+    """The charge was refused: not enough balance (default), or a spend guard (`code`)."""
+    def __init__(self, cost: int, balance: int, code: str = 'insufficient_credits'):
+        super().__init__(f'{code}: needs {cost} points, balance {balance}')
         self.cost = cost
         self.balance = balance
+        self.code = code
 
 
 class Run:
@@ -52,7 +54,7 @@ def _finish(run: Run, ctx):
 def charged(user, service_key: str, units: int = 1):
     result = check_and_deduct(user, service_key, units)
     if not result['ok']:
-        raise InsufficientCredits(result['cost'], result['balance'])
+        raise InsufficientCredits(result['cost'], result['balance'], result.get('error_code', 'insufficient_credits'))
     paying = not (user.is_superuser or get_or_create_credits(user).is_free_now)
     run = Run(user, service_key, deducted=result['cost'] if paying else 0, cost=result['cost'])
     with usage_context(user, service_key, units) as ctx:

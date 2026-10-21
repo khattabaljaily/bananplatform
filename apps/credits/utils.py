@@ -2,6 +2,7 @@
 Helper functions for the credits system.
 Import these from cv_builder views to check / deduct points.
 """
+from . import guards
 from .models import UserCredits, ServiceCost
 
 
@@ -24,6 +25,9 @@ def check_and_deduct(user, service_key: str, units: int = 1) -> dict:
     """
     cost    = get_service_cost(service_key, units)
     credits = get_or_create_credits(user)
+
+    if (reason := guards.blocked_reason(user)):
+        return {'ok': False, 'error_code': reason, 'cost': cost, 'balance': credits.balance}
 
     if user.is_superuser:
         return {'ok': True, 'cost': 0, 'balance': credits.balance}
@@ -58,3 +62,23 @@ def format_usd(points) -> str:
     if value >= 1:
         return f'${value.quantize(Decimal("0.01"), rounding=ROUND_DOWN)}'
     return f'${value.quantize(Decimal("0.001"))}'
+
+
+def credit_message(code: str, cost: int = 0, balance: int = 0) -> str:
+    """User-facing text for a refused charge."""
+    from django.utils.translation import gettext as _
+    if code == 'rate_limited':
+        return _('Too many AI requests in a short time. Please wait a while and try again.')
+    if code == 'budget_exhausted':
+        return _('The AI service is temporarily unavailable. Please try again later.')
+    return _('Insufficient credits. This service costs %(cost)s (you have %(bal)s).') % {
+        'cost': format_usd(cost), 'bal': format_usd(balance)}
+
+
+def credit_error_response(cr: dict):
+    """JSON response for a failed check_and_deduct (402 insufficient balance, 429 rate limit, 503 budget)."""
+    from django.http import JsonResponse
+    code = cr.get('error_code', 'insufficient_credits')
+    status = {'rate_limited': 429, 'budget_exhausted': 503}.get(code, 402)
+    return JsonResponse({'ok': False, 'error_code': code, 'error': credit_message(code, cr.get('cost', 0), cr.get('balance', 0)),
+                         'cost': cr.get('cost', 0), 'balance': cr.get('balance', 0)}, status=status)

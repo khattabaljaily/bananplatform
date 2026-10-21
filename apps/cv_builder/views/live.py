@@ -15,7 +15,7 @@ from ..models import (
     Certification, Education, Language, PersonalInfo, Project, ResumeTemplate,
     Skill, SocialLink, WorkExperience,
 )
-from .helpers import _SITE_QR_B64, _active_resume_templates, _owned_resume, _resume_render_context
+from .helpers import _SITE_QR_B64, _active_resume_templates, _owned_resume, _resume_render_context, with_screen_page_margins
 
 # section -> (form class, model)
 LIVE_SECTIONS = {
@@ -36,7 +36,8 @@ def render_document_html(request, resume, template: ResumeTemplate) -> str:
         'resume': resume, 'selected_template': template,
         'for_pdf': False, 'site_qr': _SITE_QR_B64,
     })
-    return render_to_string(f'cv_builder/pdf_templates/{template.template_file}', context, request=request)
+    return with_screen_page_margins(
+        render_to_string(f'cv_builder/pdf_templates/{template.template_file}', context, request=request))
 
 
 def preview_template_for(resume) -> ResumeTemplate | None:

@@ -1,3 +1,4 @@
+import re
 import base64
 import io
 import logging
@@ -242,3 +243,22 @@ def _resume_text(resume):
     for cert in resume.certifications.all():
         parts.append(f"{cert.name} - {cert.issuer} ({cert.issue_date})")
     return '\n'.join(parts)
+
+
+_PAGE_MARGIN_RE = re.compile(r'@page[^{}]*\{[^}]*?\bmargin:\s*([^;}]+)', re.S)
+
+
+def with_screen_page_margins(html: str) -> str:
+    """
+    The resume templates get their white space from `@page { margin: ... }`, which only exists in print/PDF. When the
+    same document is shown on screen (live preview, template preview) the content touched the frame edges, so apply the
+    template's own page margin as padding for screen only. The PDF is unaffected.
+    """
+    m = _PAGE_MARGIN_RE.search(html)
+    if not m:
+        return html
+    margin = ' '.join(m.group(1).split())
+    if not margin or not re.search(r'[1-9]', margin):          # "0" / "0 0" means a full-bleed design
+        return html
+    css = f'<style>@media screen{{body{{box-sizing:border-box;padding:{margin}}}}}</style>'
+    return html.replace('</head>', css + '</head>', 1) if '</head>' in html else css + html

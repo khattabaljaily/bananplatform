@@ -356,3 +356,28 @@ class SourceDocumentTests(TestCase):
         exp = WorkExperience.objects.create(resume=resume, company='X', position='Y', start_date='2020-01-01')
         self.assertEqual(exp.origin, 'manual')
         self.assertIsNone(exp.source)
+
+
+class ScreenPageMarginTests(TestCase):
+    """The on-screen preview gets the template's page margin as padding; the PDF render does not."""
+
+    def test_margin_is_applied_for_screen_only(self):
+        from .views.helpers import with_screen_page_margins
+        html = '<html><head><style>@page { size: A4; margin: 8mm 10mm; }</style></head><body>x</body></html>'
+        out = with_screen_page_margins(html)
+        self.assertIn('@media screen{body{box-sizing:border-box;padding:8mm 10mm}}', out)
+        self.assertIn('@page { size: A4; margin: 8mm 10mm; }', out)       # print rule untouched
+
+    def test_full_bleed_or_unknown_templates_are_left_alone(self):
+        from .views.helpers import with_screen_page_margins
+        for html in ('<head><style>@page { margin: 0; }</style></head>', '<head></head>', '<head><style>@page { margin: 0 0; }</style></head>'):
+            self.assertEqual(with_screen_page_margins(html), html)
+
+    def test_every_real_template_has_a_margin_to_apply(self):
+        import glob
+        from django.template.loader import render_to_string  # noqa: F401
+        from .views.helpers import _PAGE_MARGIN_RE
+        for path in glob.glob('apps/cv_builder/templates/cv_builder/pdf_templates/*.html'):
+            if path.endswith('_branding.html'):
+                continue
+            self.assertTrue(_PAGE_MARGIN_RE.search(open(path).read()), path)

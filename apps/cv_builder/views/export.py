@@ -20,6 +20,7 @@ from .helpers import (
     _owned_resume,
     _resume_photo_src_for_pdf,
     _resume_render_context,
+    with_screen_page_margins,
 )
 
 
@@ -87,7 +88,7 @@ def preview_resume_document(request, pk, template_id):
     })
 
     tpl = f'cv_builder/pdf_templates/{selected_template.template_file}'
-    return render(request, tpl, context)
+    return HttpResponse(with_screen_page_margins(render_to_string(tpl, context, request=request)))
 
 
 def _local_resource(url):

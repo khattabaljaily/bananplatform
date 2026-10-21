@@ -40,6 +40,7 @@
           {% endif %}
         </div>
         <div class="compare-device-name">{{ job.device_a }}</div>
+        {% if device_a_approx %}<div class="small" style="color:var(--text-muted)">{% trans "Illustrative image (closest model)" %}</div>{% endif %}
       </div>
 
       <!-- VS badge -->
@@ -59,6 +60,7 @@
           {% endif %}
         </div>
         <div class="compare-device-name">{{ job.device_b }}</div>
+        {% if device_b_approx %}<div class="small" style="color:var(--text-muted)">{% trans "Illustrative image (closest model)" %}</div>{% endif %}
       </div>
     </div>
 

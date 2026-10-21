@@ -6370,3 +6370,6 @@ msgstr "أسئلة حول هذه الصفحة؟"
 
 msgid "Legal"
 msgstr "قانوني"
+
+msgid "Illustrative image (closest model)"
+msgstr "صورة توضيحية (أقرب طراز)"

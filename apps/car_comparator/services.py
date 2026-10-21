@@ -308,6 +308,25 @@ def get_car_image_url(car_name: str) -> Optional[str]:
     return None
 
 
+def resolve_car_image(car_name: str) -> tuple[Optional[str], bool]:
+    """(image URL, approximate?) - see comparator.services.resolve_device_image."""
+    from apps.core.imagenames import canonical_names, has_arabic
+    if not has_arabic(car_name):
+        url = get_car_image_url(car_name)
+        if url:
+            return url, False
+    names = canonical_names(car_name, 'car')
+    if names['name']:
+        url = get_car_image_url(names['name'])
+        if url:
+            return url, False
+    for alt in names['fallbacks']:
+        url = get_car_image_url(alt)
+        if url:
+            return url, True
+    return None, False
+
+
 def compare_cars(car_a: str, car_b: str, output_lang: str = 'ar') -> dict:
     if output_lang == 'ar':
         lang_instruction = 'اكتب المقارنة كاملةً باللغة العربية. لا تستخدم أي كلمات إنجليزية داخل العناوين.'

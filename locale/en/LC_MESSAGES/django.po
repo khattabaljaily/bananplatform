@@ -5927,3 +5927,6 @@ msgstr ""
 
 msgid "Legal"
 msgstr ""
+
+msgid "Illustrative image (closest model)"
+msgstr ""

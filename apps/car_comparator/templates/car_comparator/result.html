@@ -35,6 +35,7 @@
           {% endif %}
         </div>
         <div class="compare-car-name">{{ job.car_a }}</div>
+        {% if car_a_approx %}<div class="small" style="color:var(--text-muted)">{% trans "Illustrative image (closest model)" %}</div>{% endif %}
       </div>
 
       <div class="compare-vs"><span>VS</span></div>
@@ -50,6 +51,7 @@
           {% endif %}
         </div>
         <div class="compare-car-name">{{ job.car_b }}</div>
+        {% if car_b_approx %}<div class="small" style="color:var(--text-muted)">{% trans "Illustrative image (closest model)" %}</div>{% endif %}
       </div>
     </div>
 

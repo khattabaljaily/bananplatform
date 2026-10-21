@@ -370,6 +370,28 @@ def get_device_image_url(device_name: str) -> Optional[str]:
     return None
 
 
+def resolve_device_image(device_name: str) -> tuple[Optional[str], bool]:
+    """
+    (image URL, approximate?). Tries the name as typed (unless Arabic: that matches unrelated pages), then the official
+    English name the AI recognises, then close alternatives (marked approximate: same family, maybe another generation).
+    """
+    from apps.core.imagenames import canonical_names, has_arabic
+    if not has_arabic(device_name):
+        url = get_device_image_url(device_name)
+        if url:
+            return url, False
+    names = canonical_names(device_name, 'phone')
+    if names['name']:
+        url = get_device_image_url(names['name'])
+        if url:
+            return url, False
+    for alt in names['fallbacks']:
+        url = get_device_image_url(alt)
+        if url:
+            return url, True
+    return None, False
+
+
 def compare_devices(device_a: str, device_b: str, output_lang: str = 'ar') -> dict:
     """
     Compare two devices using DeepSeek.

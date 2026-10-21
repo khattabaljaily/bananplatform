@@ -84,11 +84,26 @@ def do_compare(request, pk):
         job.result_text = result['content']
         job.status      = Comparison.STATUS_COMPLETE
         job.save(update_fields=['result_text', 'status'])
+        try:
+            ensure_images(job)            # looked up now, while the user waits for the result, so the report opens instantly
+        except Exception:
+            logger.exception('Device image lookup failed')
         return JsonResponse({'ok': True})
     else:
         job.status = Comparison.STATUS_FAILED
         job.save(update_fields=['status'])
         return JsonResponse({'ok': False, 'error': result['error']})
+
+
+def ensure_images(job):
+    """Find the two pictures once (AI-assisted name normalisation) and keep them on the job."""
+    if job.images_fetched:
+        return
+    from apps.core.imagenames import resolve_both
+    (job.image_a, job.image_a_approx), (job.image_b, job.image_b_approx) = resolve_both(
+        services.resolve_device_image, job.device_a, job.device_b)
+    job.images_fetched = True
+    job.save(update_fields=['image_a', 'image_b', 'image_a_approx', 'image_b_approx', 'images_fetched'])
 
 
 # ─────────────────────────────────────────────────────
@@ -102,13 +117,15 @@ def result_view(request, pk):
     else:
         job = get_object_or_404(Comparison, pk=pk, user=request.user)
 
-    device_a_image = services.get_device_image_url(job.device_a)
-    device_b_image = services.get_device_image_url(job.device_b)
+    if job.status == Comparison.STATUS_COMPLETE:
+        ensure_images(job)
 
     return render(request, 'comparator/result.html', {
         'job': job,
-        'device_a_image': device_a_image,
-        'device_b_image': device_b_image,
+        'device_a_image': job.image_a,
+        'device_b_image': job.image_b,
+        'device_a_approx': job.image_a_approx,
+        'device_b_approx': job.image_b_approx,
     })
 
 
@@ -150,8 +167,7 @@ def pdf_view(request, pk):
     if job.output_lang == 'ar':
         content_html = re.sub(r'\s*\|[^<]+(?=</h[1-6]>)', '', content_html)
 
-    device_a_image = services.get_device_image_url(job.device_a)
-    device_b_image = services.get_device_image_url(job.device_b)
+    ensure_images(job)
 
     ctx = {
         'lang':     job.output_lang,
@@ -160,8 +176,8 @@ def pdf_view(request, pk):
         'date':     job.created_at.strftime('%Y-%m-%d'),
         'device_a': job.device_a,
         'device_b': job.device_b,
-        'device_a_image': device_a_image,
-        'device_b_image': device_b_image,
+        'device_a_image': job.image_a,
+        'device_b_image': job.image_b,
         'content':  content_html,
         'font_dir': os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo'),
     }

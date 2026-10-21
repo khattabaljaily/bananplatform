@@ -607,7 +607,9 @@
   // Balances and prices are stored in points (1 point = $0.001) and always shown in US dollars.
   window.fmtUsd = function(points) {
     const v = (Number(points) || 0) / 1000;
-    return '$' + (v >= 1 ? (Math.floor(v * 100) / 100).toFixed(2) : v.toFixed(3));
+    if (v >= 1) return '$' + (Math.floor(v * 100) / 100).toFixed(2);
+    const t = v.toFixed(3).replace(/0+$/, '');   // at least one decimal: $0.1, $0.25, $0.015
+    return '$' + (t.endsWith('.') ? t + '0' : t);
   };
   // Map AI endpoint paths → service key
   window._AI_URL_MAP = {

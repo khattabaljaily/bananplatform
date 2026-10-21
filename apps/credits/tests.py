@@ -319,6 +319,7 @@ class AppRefundTests(TestCase):
         self.assertEqual(balance(self.user), 1000)
 
     def test_translator_bills_per_chunk_and_caps_document_size(self):
+        ServiceCost.objects.update_or_create(service_key='translate', defaults={'service_name': 'Translate', 'base_cost': 1})
         small = 'hello world ' * 20
         big = '\n\n'.join(['ab ' * 1100] * 3)                 # 3 paragraphs of 1100 words → 3 chunks (~10K characters)
         UserCredits.objects.filter(user=self.user).update(balance=100000)

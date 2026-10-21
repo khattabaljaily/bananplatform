@@ -5,35 +5,35 @@ from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 
 
-# Default cost map: service_key → (display name, base points)
+# Default cost map: service_key → (display name, base points). 1 point = $0.001; the smallest price is $0.1 (100 points).
 SERVICE_COST_DEFAULTS = {
-    'summary':             (_('Generate Summary'),            5),
-    'headline':            (_('Generate Headline'),           3),
-    'exp_description':     (_('Experience Description'),      5),
-    'proj_description':    (_('Project Description'),         5),
-    'skill_suggestions':   (_('Suggest Skills'),              5),
-    'ats_score':           (_('ATS Score'),                  15),
-    'ats_improve':         (_('ATS Improvement'),            15),
-    'jd_match':            (_('JD Match'),                   15),
-    'rewrite':             (_('Rewrite Text'),                5),
-    'cover_letter':        (_('Cover Letter'),               10),
-    'skills_gap':          (_('Skills Gap Analysis'),        15),
-    'interview_questions': (_('Interview Questions'),        15),
-    'translate':           (_('Translate Document'),         30),   # per ~1500-word chunk (see limits.py)
-    'translate_resume':    (_('Translate Resume'),           30),
-    'upload_cv':           (_('Upload & Parse CV'),          12),
-    'design_ai':           (_('AI design pick'),                  3),
-    'coach_polish':        (_('Resume coach – write from your answers'), 5),
-    'intake_voice':        (_('Voice note – build from speech'), 40),
-    'intake_vision':       (_('Read a photo or scan with AI'),   18),
-    'intake_doc':          (_('Read a document (smart start)'), 12),
-    'generate_contract':   (_('Generate Contract'),          20),
-    'cv_analyze':          (_('CV Analysis'),                15),
-    'summarize':           (_('Summarize Document'),          5),
-    'compare':             (_('Compare Devices'),            10),
-    'car_compare':         (_('Compare Cars'),               15),
-    'ocr_extract':         (_('OCR to Editable Text'),        8),
-    'pdf_to_word_cleaner': (_('PDF to Word Cleaner'),        12),
+    'summary':             (_('Generate Summary'),            100),
+    'headline':            (_('Generate Headline'),           100),
+    'exp_description':     (_('Experience Description'),      100),
+    'proj_description':    (_('Project Description'),         100),
+    'skill_suggestions':   (_('Suggest Skills'),              100),
+    'ats_score':           (_('ATS Score'),                  200),
+    'ats_improve':         (_('ATS Improvement'),            200),
+    'jd_match':            (_('JD Match'),                   200),
+    'rewrite':             (_('Rewrite Text'),                100),
+    'cover_letter':        (_('Cover Letter'),               200),
+    'skills_gap':          (_('Skills Gap Analysis'),        200),
+    'interview_questions': (_('Interview Questions'),        200),
+    'translate':           (_('Translate Document'),         300),   # per ~1500-word chunk (see limits.py)
+    'translate_resume':    (_('Translate Resume'),           300),
+    'upload_cv':           (_('Upload & Parse CV'),          200),
+    'design_ai':           (_('AI design pick'),                  100),
+    'coach_polish':        (_('Resume coach – write from your answers'), 100),
+    'intake_voice':        (_('Voice note – build from speech'), 500),
+    'intake_vision':       (_('Read a photo or scan with AI'),   300),
+    'intake_doc':          (_('Read a document (smart start)'), 200),
+    'generate_contract':   (_('Generate Contract'),          400),
+    'cv_analyze':          (_('CV Analysis'),                200),
+    'summarize':           (_('Summarize Document'),          200),
+    'compare':             (_('Compare Devices'),            200),
+    'car_compare':         (_('Compare Cars'),               200),
+    'ocr_extract':         (_('OCR to Editable Text'),        100),
+    'pdf_to_word_cleaner': (_('PDF to Word Cleaner'),        100),
 }
 
 

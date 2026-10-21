@@ -40,7 +40,7 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
 
 ## Build order
 1. ✅ Cost tracking (`credits.AIUsage`, `manage.py ai_margin_report`) + `SourceDocument` + provenance.
-2. ✅ Start page (`/cv/start/`): upload CVs/certificates/courses/pasted text → read (OCR for scans) → classify+extract (one LLM call per document, `intake_doc` = 10 pts) → merge/dedupe across files → review screen (sources, conflicts, missing/approximate dates) → resume created with provenance. Code: `apps/cv_builder/intake/`, `views/intake.py`.
+2. ✅ Start page (`/cv/start/`): upload CVs/certificates/courses/pasted text → read (OCR for scans) → classify+extract (one LLM call per document, `intake_doc` = 200 pts = $0.2) → merge/dedupe across files → review screen (sources, conflicts, missing/approximate dates) → resume created with provenance. Code: `apps/cv_builder/intake/`, `views/intake.py`.
 3. ✅ Passport done locally in step 2 (`intake/passport.py`, MRZ with check digits, never sent to the LLM). Gap chat ✅ done (see below).
 4. ✅ Live preview beside the editor (`views/live.py`): renders the *unsaved* form inside a transaction that is rolled back, so the preview is exactly what saving would produce. Wide screens: sticky right column; narrow: full-screen overlay.
 5. ✅ Smart design engine (`design.py` + `pdf_templates/engine.html`): ONE parametric template. 12 contrast-checked palettes, 3 bundled OFL fonts (Cairo/Tajawal/Amiri – all Arabic+Latin), layouts (sidebar start/end/single, mirrored in RTL), headers, heading styles, skill styles, density. Chosen automatically from the profession with a stable per-resume seed; free *Shuffle*; manual controls; *AI pick* (3 pts, whitelisted values only, never touches the photo); *Fit to one page* (tries normal→compact→tight and counts WeasyPrint pages). Arabic: no letter-spacing (it breaks joined letters). The six old templates still exist (order 1–6) – retire them when ready.
@@ -87,8 +87,8 @@ success, so the junk was sent to DeepSeek and points were charged for nothing (t
   same client as everything else (`credits/llm.py`, `images=` argument; thinking mode disabled): one call classifies + extracts with the
   same no-invention rules as the text path (`services.extraction_system_prompt('image')`).
   Images are EXIF-rotated, converted to RGB JPEG, downscaled to 1300px; scanned PDFs: first 4 pages.
-- Routing in `views/intake.py`: DOCX / PDF with a text layer / pasted text → text path (`intake_doc`, 12 pts). Photos and scanned
-  PDFs → vision (`intake_vision`, 18 pts; a PDF charged 12 up front is topped up by 6 once it turns out to be a scan).
+- Routing in `views/intake.py`: DOCX / PDF with a text layer / pasted text → text path (`intake_doc`, $0.2). Photos and scanned
+  PDFs → vision (`intake_vision`, $0.3; a PDF charged $0.2 up front is topped up by $0.1 once it turns out to be a scan).
   Passports → local MRZ only (screened with local OCR **before** anything is sent; the prompt also tells the model to return
   `{"doc_type":"passport"}` for ID documents, which is then handled locally).
 - No extra key: it uses the existing `DEEPSEEK_API_KEY`. If the key is missing, photos fall back to local OCR behind

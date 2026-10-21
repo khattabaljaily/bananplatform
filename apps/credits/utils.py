@@ -56,12 +56,16 @@ def refund_service(user, service_key: str, cost: int) -> None:
 
 
 def format_usd(points) -> str:
-    """Points → "$0.015" (1 point = $0.001). Below $1 three decimals, from $1 two decimals (rounded down)."""
+    """
+    Points → dollars (1 point = $0.001). From $1: two decimals ("$5.80", rounded down). Below $1 the shortest exact
+    form with at least one decimal: "$0.1", "$0.25", "$0.015".
+    """
     from decimal import ROUND_DOWN, Decimal
     value = Decimal(int(points or 0)) / 1000
     if value >= 1:
         return f'${value.quantize(Decimal("0.01"), rounding=ROUND_DOWN)}'
-    return f'${value.quantize(Decimal("0.001"))}'
+    text = f'{value.quantize(Decimal("0.001")):.3f}'.rstrip('0')
+    return '$' + (text + '0' if text.endswith('.') else text)
 
 
 def credit_message(code: str, cost: int = 0, balance: int = 0) -> str:

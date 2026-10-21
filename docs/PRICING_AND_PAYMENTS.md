@@ -58,3 +58,11 @@ Note: Stripe is not available for businesses registered in every country (check 
   (labelled "عملية شحن"); the `new_user_gift` setting (50 on the server) is not used there. Decide the amount and add email verification.
 * Per-CV pass / subscription pricing is not built yet (the wallet is pay-as-you-go).
 * The OCR tool (`ocr_tools`) still uses Tesseract, which is unusable for Arabic – consider vision (see CV_BUILDER_V2.md).
+
+## Price levels (since 2026-10-21)
+The smallest price is **$0.1** (100 points); prices are shown with the fewest decimals ($0.1, $0.25).
+Small AI actions (headline, summary, experience/project text, skills, rewrite, coach, design) $0.1; reading/analysis
+(document read, CV upload, ATS, JD match, skills gap, interview questions, cover letter, summarize, comparisons, CV analysis)
+$0.2; photo/scan read, translation (per chunk) $0.3; contract $0.4; voice note $0.5. These sit far above the cost floors
+(`manage.py pricing_report`), so the floors only matter if provider prices rise. Migration `credits.0007_price_levels` sets them
+on existing databases; admin can still change any price (never below its floor).

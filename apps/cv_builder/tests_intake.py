@@ -310,6 +310,7 @@ class IntakeViewTests(TestCase):
         ai = {'ok': True, 'doc_type': 'passport', 'error': None, 'data': {'identity': {
             'full_name': 'KHATTAB ALJAILY', 'nationality': 'Sudanese', 'birth_date': '1990-05-17', 'gender': 'male',
             'passport_number': 'P1234567', 'expiry_date': '2030-01-01'}}}
+        UserCredits.objects.filter(user=self.user).update(balance=5000)
         with mock.patch('apps.cv_builder.views.intake.extract.ocr_quick', return_value='REPUBLIC PASSPORT blurry'), \
              mock.patch('apps.cv_builder.views.intake.vision.is_enabled', return_value=True), \
              mock.patch('apps.cv_builder.views.intake.vision.read_document', return_value=ai):
@@ -324,7 +325,7 @@ class IntakeViewTests(TestCase):
         self.assertIsInstance(identity['age'], int)
         self.assertNotIn('P1234567', json.dumps(doc.extracted_data))
         self.assertNotIn('expiry_date', identity)
-        self.assertLess(self._balance(), 50)                     # an AI read is charged
+        self.assertLess(self._balance(), 5000)                   # an AI read is charged
 
     def test_sanitize_identity_whitelists_and_normalises(self):
         from apps.cv_builder.services import sanitize_identity

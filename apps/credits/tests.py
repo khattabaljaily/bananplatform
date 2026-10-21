@@ -500,3 +500,30 @@ class LLMErrorTranslationTests(TestCase):
             res = llm.chat('s', 'u')
         self.assertEqual(res['code'], 'config')
         self.assertNotIn('not configured', res['error'])          # Arabic text, not the English msgid
+
+
+class ResetCreditsTests(TestCase):
+    def test_dry_run_changes_nothing_and_apply_resets_balances_and_rebuilds_history(self):
+        from io import StringIO
+        from django.core.management import call_command
+        from .models import PointsTransaction
+        a, b = make_user('ra'), make_user('rb')
+        UserCredits.objects.filter(user=a).update(balance=5792)
+        UserCredits.objects.filter(user=b).update(balance=0)
+        PointsTransaction.objects.create(user=a, delta=-30, action='ai_service', service_key='summary')
+        before = PointsTransaction.objects.count()
+        call_command('reset_credits', stdout=StringIO())
+        self.assertEqual(PointsTransaction.objects.count(), before)
+        self.assertEqual(balance(a), 5792)
+        call_command('reset_credits', '--apply', stdout=StringIO())
+        self.assertEqual((balance(a), balance(b)), (1000, 1000))
+        for user in (a, b):
+            rows = PointsTransaction.objects.filter(user=user)
+            self.assertEqual([r.delta for r in rows], [1000])                # history adds up to the balance
+            self.assertEqual(sum(r.delta for r in rows), balance(user))
+
+    def test_new_users_get_one_dollar(self):
+        from .models import PointsConfig
+        self.assertEqual(PointsConfig.get().new_user_gift, 1000)
+        fresh = User.objects.create_user(username='fresh', email='fresh@example.com', password=PW)
+        self.assertEqual(balance(fresh), 1000)

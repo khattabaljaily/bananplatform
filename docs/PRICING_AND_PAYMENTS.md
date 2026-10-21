@@ -68,3 +68,8 @@ The smallest price is **$0.1** (100 points); prices are shown with the fewest de
 - $2: generate contract
 These sit far above the cost floors (`manage.py pricing_report`), so the floors only matter if provider prices rise.
 Migration `credits.0007_price_levels` sets them on existing databases; admin can still change any price (never below its floor).
+
+## Welcome balance and the 2026-10-21 reset
+New users get **$1** (`PointsConfig.new_user_gift = 1000`, set by migration `credits.0008`). `manage.py reset_credits [--apply]`
+(dry run by default) sets every balance to $1 and rebuilds the points history as one "Starting balance" row per user;
+resumes, files, jobs, Stripe top-ups and AIUsage are untouched.

@@ -179,3 +179,19 @@ class PayPalClientTests(TestCase):
             paypal.capture_order('ORDER1')
         self.assertEqual(req.call_args.kwargs['json'], {})
         self.assertEqual(req.call_args.kwargs['headers']['PayPal-Request-Id'], 'capture-ORDER1')
+
+
+@override_settings(**PAYPAL)
+class PayPalWebhookAnonymousTests(TestCase):
+    """PayPal is never logged in: the login middleware must let the webhook through to the signature check."""
+
+    def post(self):
+        return self.client.post(reverse('credits:paypal_webhook'), '{}', content_type='application/json')
+
+    def test_anonymous_post_reaches_the_view_and_is_rejected_by_signature(self):
+        with mock.patch.object(paypal, 'verify_webhook', return_value=False):
+            self.assertEqual(self.post().status_code, 400)        # not a 302 to the login page
+
+    def test_anonymous_signed_post_is_processed(self):
+        with mock.patch.object(paypal, 'verify_webhook', return_value=True):
+            self.assertEqual(self.post().status_code, 200)

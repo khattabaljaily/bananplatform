@@ -5586,7 +5586,7 @@ msgstr ""
 msgid "Voice note – build from speech"
 msgstr ""
 
-msgid "I understand that my documents (including photos and scans) are processed by external AI services to build my resume, and that voice recordings are converted to text by a speech service and not stored. From passports and ID cards only the general personal details (name, birth date, nationality, gender) are kept; document numbers are never stored and the file itself is not kept. Other uploaded files are deleted after 30 days."
+msgid "I understand that my documents (including photos and scans) are processed by external AI services to build my resume, and that voice recordings are converted to text by a speech service and not stored. From passports and ID cards only the general personal details (name, birth date, nationality, gender) are kept; document numbers are never stored and the file itself is not kept. Other uploaded files are deleted after 7 days."
 msgstr ""
 
 msgid "Cost: %(doc)s points per document, %(photo)s points for photos and scans (read with AI)."
@@ -6035,4 +6035,22 @@ msgid "Still processing... This page will update by itself."
 msgstr ""
 
 msgid "This took too long and was stopped. Your balance has been refunded."
+msgstr ""
+
+msgid "Pay only for what you use"
+msgstr ""
+
+msgid "Your files are deleted automatically after 7 days"
+msgstr ""
+
+msgid "Sign in to your account"
+msgstr ""
+
+msgid "Show password"
+msgstr ""
+
+msgid "Everything you need in one place"
+msgstr ""
+
+msgid "Password (min 8 characters)"
 msgstr ""

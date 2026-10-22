@@ -11,10 +11,7 @@
       <h2 class="fw-bold mb-1" style="color:var(--text)">{% trans "Pricing" %}</h2>
       <p class="mb-0" style="color:var(--text-muted);font-size:.9rem">{% trans "Each service has a fixed price in US dollars. It is deducted only when the work succeeds; a failed request is refunded automatically." %}</p>
     </div>
-    <div class="d-flex gap-2 mt-3 mt-lg-0 flex-shrink-0">
-      <a href="{% url 'credits:my_credits' %}" class="btn btn-outline-secondary"><i class="fas fa-wallet me-1"></i>{% trans "My Balance" %}</a>
-      <a href="{% url 'credits:add_funds' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>{% trans "Add funds" %}</a>
-    </div>
+    <a href="{% url 'credits:add_funds' %}" class="btn btn-primary mt-3 mt-lg-0 flex-shrink-0"><i class="fas fa-plus me-1"></i>{% trans "Add funds" %}</a>
   </div>
 
   <div class="card mb-4" style="border:1px solid var(--border);background:var(--card)">

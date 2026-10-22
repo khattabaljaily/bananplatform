@@ -742,6 +742,9 @@ class BalanceAndPricingPagesTests(TestCase):
             self.assertContains(page, f'id="tab-{tab}"')
         self.assertContains(page, 'svc-row')
         self.assertNotContains(page, 'Transaction History')
+        content = page.content.decode().split('id="appContent"', 1)[1]
+        self.assertNotIn(reverse('credits:my_credits'), content)            # My Balance is reached from the navbar
+        self.assertIn(reverse('credits:add_funds'), content)
 
     def test_pricing_page_needs_sign_in_and_is_translated(self):
         self.client.cookies['django_language'] = 'ar'

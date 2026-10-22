@@ -31,7 +31,7 @@ class LoginRequiredMiddleware:
             return self.get_response(request)
 
         if not request.user.is_authenticated:
-            if path == '/':                         # the homepage is public; every service behind it is not
+            if path in ('/', '/about/'):            # general pages are public; every service behind them is not
                 return self.get_response(request)
             return redirect(f"{reverse('accounts:login')}?next={path}")
 

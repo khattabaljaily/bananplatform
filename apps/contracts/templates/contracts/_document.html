@@ -1,0 +1,146 @@
+{# The contract as a document. Shared by the preview page, the public page and the PDF. Expects `doc` from contracts.document.build(). #}
+<style>
+  /* Columns use tables and clause numbers use absolute positioning: the PDF engine
+     ignores right-to-left order in grids and doesn't hold flex widths. */
+  .cdoc { --c-accent:#6c3fc5; --c-ink:#1c1733; --c-text:#2b2838; --c-muted:#6b6880; --c-line:#e4e1ee; --c-soft:#f6f4fb;
+          font-family:'Cairo','Segoe UI',Arial,sans-serif; color:var(--c-text); font-size:10.5pt; line-height:1.8; }
+  .cdoc[dir=rtl] { text-align:right; }
+  .cdoc[dir=ltr] { text-align:left; }
+  .cdoc * { box-sizing:border-box; }
+
+  .cdoc-head { border-bottom:2px solid var(--c-accent); padding-bottom:12pt; margin-bottom:18pt; }
+  .cdoc-kicker { color:var(--c-accent); font-weight:700; font-size:9pt; letter-spacing:.08em; text-transform:uppercase; margin:0; }
+  .cdoc[dir=rtl] .cdoc-kicker { letter-spacing:0; font-size:10pt; }
+  .cdoc-title { color:var(--c-ink); font-size:20pt; font-weight:800; line-height:1.3; margin:2pt 0 8pt; }
+  .cdoc-meta { font-size:9pt; color:var(--c-muted); }
+  .cdoc-meta > div { display:inline-block; }
+  .cdoc[dir=ltr] .cdoc-meta > div { margin-right:22pt; }
+  .cdoc[dir=rtl] .cdoc-meta > div { margin-left:22pt; }
+  .cdoc-meta b { color:var(--c-ink); font-weight:700; }
+
+  .cdoc-sec { color:var(--c-ink); font-size:11pt; font-weight:800; margin:20pt 0 8pt; padding-bottom:4pt;
+              border-bottom:1px solid var(--c-line); break-after:avoid; page-break-after:avoid; }
+
+  .cdoc-cols { width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; }
+  .cdoc-cols td { vertical-align:top; padding:0; }
+  .cdoc-cols td.cdoc-gap { width:10pt; }
+  .cdoc-card { border:1px solid var(--c-line); border-radius:6pt; padding:9pt 12pt !important; }
+  .cdoc-card.is-soft { background:var(--c-soft); }
+  .cdoc-party-label { font-size:8.5pt; font-weight:700; color:var(--c-accent); text-transform:uppercase; letter-spacing:.06em; }
+  .cdoc[dir=rtl] .cdoc-party-label { letter-spacing:0; font-size:9.5pt; }
+  .cdoc-party-name { font-size:12pt; font-weight:800; color:var(--c-ink); margin:1pt 0 4pt; line-height:1.4; }
+  .cdoc-party-row { font-size:9pt; color:var(--c-muted); line-height:1.6; }
+  .cdoc-party-row span { color:var(--c-text); }
+
+  .cdoc-terms td { padding:5pt 0 6pt; border-bottom:1px solid var(--c-line); }
+  .cdoc-terms td.cdoc-gap { border-bottom:0; }
+  .cdoc-term-label { font-size:8pt; color:var(--c-muted); line-height:1.4; }
+  .cdoc-term-value { font-size:10pt; font-weight:700; color:var(--c-ink); line-height:1.5; overflow-wrap:anywhere; }
+
+  .cdoc-p { margin:0 0 7pt; text-align:justify; }
+  .cdoc-art { margin-top:14pt; }
+  .cdoc-art-head { margin-bottom:5pt; }
+  .cdoc-keep { break-inside:avoid; page-break-inside:avoid; }
+  .cdoc-art-label { display:block; font-size:8.5pt; font-weight:700; color:var(--c-accent); text-transform:uppercase; letter-spacing:.07em; line-height:1.4; }
+  .cdoc[dir=rtl] .cdoc-art-label { letter-spacing:0; font-size:9.5pt; }
+  .cdoc-art-title { display:block; font-size:11.5pt; font-weight:800; color:var(--c-ink); line-height:1.5; }
+  .cdoc-row { position:relative; margin:0 0 5pt; text-align:justify; }
+  .cdoc-num { position:absolute; top:0; font-weight:700; color:var(--c-accent); }
+  .cdoc[dir=ltr] .cdoc-row { padding-left:28pt; }
+  .cdoc[dir=rtl] .cdoc-row { padding-right:28pt; }
+  .cdoc[dir=ltr] .cdoc-num { left:0; }
+  .cdoc[dir=rtl] .cdoc-num { right:0; }
+  .cdoc-row.is-item { margin-bottom:3pt; }
+  .cdoc[dir=ltr] .cdoc-row.is-item { margin-left:28pt; padding-left:24pt; }
+  .cdoc[dir=rtl] .cdoc-row.is-item { margin-right:28pt; padding-right:24pt; }
+  .cdoc-row.is-item .cdoc-num { color:var(--c-muted); font-weight:600; }
+  .cdoc-field b { color:var(--c-ink); }
+
+  .cdoc-closing { margin:18pt 0 0; font-style:italic; color:var(--c-muted); }
+  .cdoc[dir=rtl] .cdoc-closing { font-style:normal; }
+  .cdoc-sign { break-inside:avoid; page-break-inside:avoid; }
+  .cdoc-sig-line { margin-top:30pt; border-top:1px solid #8a86a0; padding-top:2pt; font-size:8.5pt; color:var(--c-muted); }
+
+  @media screen and (max-width:640px) {
+    .cdoc { font-size:15px; }
+    .cdoc-title { font-size:22px; }
+    .cdoc-cols.is-stack, .cdoc-cols.is-stack tbody, .cdoc-cols.is-stack tr, .cdoc-cols.is-stack td { display:block; width:auto; }
+    .cdoc-cols.is-stack td.cdoc-gap { height:10px; }
+    .cdoc-terms tr { display:flex; flex-wrap:wrap; }
+    .cdoc-terms td { width:50%; }
+    .cdoc-terms td.cdoc-gap, .cdoc-terms td:empty { display:none; }
+    .cdoc-row, .cdoc-p { text-align:start; }
+    .cdoc[dir=ltr] .cdoc-row.is-item { margin-left:12px; }
+    .cdoc[dir=rtl] .cdoc-row.is-item { margin-right:12px; }
+  }
+</style>
+
+<article class="cdoc" dir="{% if doc.rtl %}rtl{% else %}ltr{% endif %}" lang="{{ doc.lang }}">
+  <header class="cdoc-head">
+    <p class="cdoc-kicker">{{ doc.type_name }}</p>
+    <h1 class="cdoc-title">{{ doc.title }}</h1>
+    <div class="cdoc-meta">
+      <div>{{ doc.L.reference }}: <b>{{ doc.reference }}</b></div>
+      <div>{{ doc.L.date }}: <b>{{ doc.date }}</b></div>
+    </div>
+  </header>
+
+  <h2 class="cdoc-sec">{{ doc.L.parties }}</h2>
+  <table class="cdoc-cols is-stack"><tr>
+    {% for p in doc.parties %}
+    {% if not forloop.first %}<td class="cdoc-gap"></td>{% endif %}
+    <td class="cdoc-card is-soft">
+      <div class="cdoc-party-label">{{ p.label }}{% if p.role %} · {{ p.role }}{% endif %}</div>
+      <div class="cdoc-party-name">{{ p.name|default:"—" }}</div>
+      {% if p.id %}<div class="cdoc-party-row">{{ doc.L.id }}: <span>{{ p.id }}</span></div>{% endif %}
+      {% if p.address %}<div class="cdoc-party-row">{{ doc.L.address }}: <span>{{ p.address }}</span></div>{% endif %}
+    </td>
+    {% endfor %}
+  </tr></table>
+
+  {% if doc.key_terms %}
+  <h2 class="cdoc-sec">{{ doc.L.key_terms }}</h2>
+  <table class="cdoc-cols cdoc-terms">
+    {% for row in doc.key_term_rows %}
+    <tr>
+      {% for t in row %}
+      {% if not forloop.first %}<td class="cdoc-gap"></td>{% endif %}
+      <td>{% if t %}<div class="cdoc-term-label">{{ t.0 }}</div><div class="cdoc-term-value">{{ t.1 }}</div>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h2 class="cdoc-sec">{{ doc.L.terms }}</h2>
+  {% for b in doc.intro %}{% include "contracts/_block.html" %}{% endfor %}
+
+  {% for art in doc.articles %}
+  <section class="cdoc-art">
+    <div class="cdoc-keep">
+      <div class="cdoc-art-head">
+        {% if art.title %}<span class="cdoc-art-label">{{ art.label }}</span><span class="cdoc-art-title">{{ art.title }}</span>
+        {% else %}<span class="cdoc-art-title">{{ art.label }}</span>{% endif %}
+      </div>
+      {% with b=art.blocks.0 %}{% if b %}{% include "contracts/_block.html" %}{% endif %}{% endwith %}
+    </div>
+    {% for b in art.blocks|slice:"1:" %}{% include "contracts/_block.html" %}{% endfor %}
+  </section>
+  {% endfor %}
+
+  <div class="cdoc-sign">
+    {% for line in doc.closing %}<p class="cdoc-closing">{{ line }}</p>{% endfor %}
+    <h2 class="cdoc-sec">{{ doc.L.signatures }}</h2>
+    <table class="cdoc-cols is-stack"><tr>
+      {% for p in doc.parties %}
+      {% if not forloop.first %}<td class="cdoc-gap"></td>{% endif %}
+      <td class="cdoc-card">
+        <div class="cdoc-party-label">{{ p.label }}{% if p.role %} · {{ p.role }}{% endif %}</div>
+        <div class="cdoc-party-name">{{ p.name|default:"—" }}</div>
+        <div class="cdoc-sig-line">{{ doc.L.signature }}</div>
+        <div class="cdoc-sig-line">{{ doc.L.sign_date }}</div>
+      </td>
+      {% endfor %}
+    </tr></table>
+  </div>
+</article>

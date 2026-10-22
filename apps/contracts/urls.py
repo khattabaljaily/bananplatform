@@ -14,4 +14,6 @@ urlpatterns = [
     path('<int:pk>/delete/',          views.delete_contract,  name='delete'),
     path('<int:pk>/toggle-public/',   views.toggle_public,    name='toggle_public'),
     path('public/<uuid:slug>/',       views.public_contract,  name='public'),
+    path('public/<uuid:slug>/pdf/',   views.public_pdf,       name='public_pdf'),
+    path('public/<uuid:slug>/docx/',  views.public_docx,      name='public_docx'),
 ]

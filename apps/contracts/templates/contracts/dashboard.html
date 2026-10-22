@@ -50,23 +50,28 @@
             </p>
 
             <!-- Actions -->
-            <div class="mt-auto d-flex flex-wrap gap-2">
-              <a href="{% url 'contracts:edit' c.pk %}" class="btn btn-sm py-1" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-                <i class="fas fa-pen me-1"></i>{% trans "Edit" %}
-              </a>
-              <a href="{% url 'contracts:preview' c.pk %}" class="btn btn-sm btn-primary py-1">
+            <div class="mt-auto d-flex flex-nowrap gap-2 contract-actions">
+              <a href="{% url 'contracts:preview' c.pk %}" class="btn btn-sm btn-primary py-1 flex-grow-1">
                 <i class="fas fa-eye me-1"></i>{% trans "Preview" %}
               </a>
               {% if c.is_generated %}
-              <a href="{% url 'contracts:export_pdf' c.pk %}" class="btn btn-sm btn-success py-1">
+              <a href="{% url 'contracts:export_pdf' c.pk %}" class="btn btn-sm btn-success py-1 flex-grow-1">
                 <i class="fas fa-file-pdf me-1"></i>{% trans "PDF" %}
               </a>
+              <a href="{% url 'contracts:export_docx' c.pk %}" class="btn btn-sm py-1 flex-grow-1" style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
+                <i class="fas fa-file-word me-1"></i>{% trans "Word" %}
+              </a>
               {% endif %}
-              <button type="button" class="btn btn-sm btn-outline-danger py-1 ms-auto"
+              <a href="{% url 'contracts:edit' c.pk %}" class="btn btn-sm py-1" style="background:var(--surface);border:1px solid var(--border);color:var(--text)"
+                 title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}">
+                <i class="fas fa-pen"></i>
+              </a>
+              <button type="button" class="btn btn-sm btn-outline-danger py-1"
                 data-delete-url="{% url 'contracts:delete' c.pk %}"
                 data-contract-id="{{ c.pk }}"
                 data-contract-title="{{ c.title|escapejs }}"
-                data-bs-toggle="modal" data-bs-target="#deleteContractModal">
+                data-bs-toggle="modal" data-bs-target="#deleteContractModal"
+                title="{% trans 'Delete' %}" aria-label="{% trans 'Delete' %}">
                 <i class="fas fa-trash"></i>
               </button>
             </div>
@@ -169,4 +174,8 @@
   });
 }());
 </script>
+<style>
+  .contract-actions .btn { white-space:nowrap; padding-left:.6rem; padding-right:.6rem; min-width:0; }
+  @media (max-width:360px) { .contract-actions .btn i.me-1 { display:none; } }
+</style>
 {% endblock %}

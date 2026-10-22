@@ -1,0 +1,4 @@
+{% if b.kind == 'clause' %}<div class="cdoc-row"><span class="cdoc-num">{{ b.num }}</span><span>{{ b.text }}</span></div>
+{% elif b.kind == 'item' %}<div class="cdoc-row is-item"><span class="cdoc-num">{{ b.num }}</span><span>{{ b.text }}</span></div>
+{% elif b.kind == 'field' %}<p class="cdoc-p cdoc-field"><b>{{ b.label }}:</b> {{ b.text }}</p>
+{% else %}<p class="cdoc-p">{{ b.text }}</p>{% endif %}

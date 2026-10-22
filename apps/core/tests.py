@@ -160,15 +160,18 @@ class RetentionTests(_MediaTestCase):
 
 
 class PublicHomeTests(TestCase):
-    def test_visitor_sees_home_without_navbar(self):
-        page = self.client.get('/')
-        self.assertEqual(page.status_code, 200)
-        self.assertNotContains(page, 'id="appNavbar"')
-        self.assertContains(page, reverse('accounts:login'))
+    def test_visitor_sees_general_pages_with_navbar(self):
+        for url in ('/', '/about/', '/contact/', '/terms/', '/privacy/', '/refund-policy/'):
+            with self.subTest(url):
+                page = self.client.get(url)
+                self.assertEqual(page.status_code, 200)
+                self.assertContains(page, 'id="appNavbar"')
+                self.assertContains(page, reverse('accounts:login'))
+                self.assertContains(page, 'name="language"')
 
     def test_visitor_is_sent_to_login_for_every_service(self):
         for url in ('/cv/', '/contracts/', '/translate/', '/summarize/', '/compare/', '/car-compare/',
-                    '/ocr/', '/pdf-cleaner/', '/cv-analyze/', '/credits/', '/about/'):
+                    '/ocr/', '/pdf-cleaner/', '/cv-analyze/', '/credits/', '/dashboard/'):
             with self.subTest(url):
                 r = self.client.get(url)
                 self.assertEqual(r.status_code, 302)

@@ -6140,9 +6140,6 @@ msgstr "الملاحظة الصوتية: %(v)s."
 msgid "Add funds"
 msgstr "إضافة رصيد"
 
-msgid "Online top-up is being set up and will be available soon."
-msgstr "الشحن الإلكتروني قيد التجهيز وسيتوفر قريبًا."
-
 msgid "Being set up"
 msgstr "قيد التجهيز"
 

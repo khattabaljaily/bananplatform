@@ -50,22 +50,7 @@
     {% if job.credits_used %}<div class="small mt-1">{% trans "Your balance has been refunded." %}</div>{% endif %}
   </div>
   {% elif job.is_running %}
-  <div class="alert alert-warning mb-4 d-flex align-items-center gap-2" role="alert">
-    <span class="spinner-border spinner-border-sm flex-shrink-0"></span>
-    <span>{% trans "Translation is still processing... This page will update by itself." %}</span>
-  </div>
-  {% if job.user_id == request.user.id %}
-  <script>
-  (function poll() {
-    setTimeout(function () {
-      fetch('{% url "translator:status" job.pk %}', {headers: {'X-Requested-With': 'XMLHttpRequest'}})
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (d.done) location.reload(); else poll(); })
-        .catch(poll);
-    }, 3000);
-  }());
-  </script>
-  {% endif %}
+  {% url 'translator:status' job.pk as status_url %}{% include "core/_job_waiting.html" %}
   {% endif %}
 
   {% if job.status == 'complete' and blocks %}

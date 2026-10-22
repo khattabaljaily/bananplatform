@@ -1,0 +1,18 @@
+{% load i18n %}
+{# A job still running in the background worker: say so, poll `status_url`, reload when it is done. #}
+<div class="alert alert-warning mb-4 d-flex align-items-center gap-2" role="alert">
+  <span class="spinner-border spinner-border-sm flex-shrink-0"></span>
+  <span>{% trans "Still processing... This page will update by itself." %}</span>
+</div>
+{% if job.user_id == request.user.id %}
+<script>
+(function poll() {
+  setTimeout(function () {
+    fetch('{{ status_url }}', {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d.done) location.reload(); else poll(); })
+      .catch(poll);
+  }, 3000);
+}());
+</script>
+{% endif %}

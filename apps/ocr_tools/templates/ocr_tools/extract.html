@@ -141,6 +141,7 @@ extractBtn.addEventListener('click', async function () {
       headers: {'X-CSRFToken': _csrf, 'X-Requested-With': 'XMLHttpRequest'},
     });
     var d2 = await r2.json();
+    if (!d2.done) d2 = await followJob(d2.status_url, d1.result_url);   /* runs in the background worker */
 
     if (d2.ok) {
       window.location.href = d1.result_url;

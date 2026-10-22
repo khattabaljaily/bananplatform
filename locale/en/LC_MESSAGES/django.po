@@ -6030,3 +6030,9 @@ msgstr ""
 
 msgid "Processing"
 msgstr ""
+
+msgid "Still processing... This page will update by itself."
+msgstr ""
+
+msgid "This took too long and was stopped. Your balance has been refunded."
+msgstr ""

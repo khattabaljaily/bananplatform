@@ -1,8 +1,6 @@
 import os
 
 from django.contrib.auth.decorators import login_required
-from apps.credits.charging import job_run
-from django.core.files.base import ContentFile
 from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -11,13 +9,13 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from apps.core import textdoc
+from apps.core import background, textdoc
 from apps.core.downloads import attachment
 from apps.core.retention import delete_files
 from apps.core.textdoc_docx import build_docx
 
 from .models import OCRJob
-from .services import extract_text_from_document
+from .tasks import run_ocr
 
 
 @login_required
@@ -63,29 +61,14 @@ def extract_view(request):
 @login_required
 @require_POST
 def do_extract_view(request, pk):
-    job = get_object_or_404(OCRJob, pk=pk, user=request.user, status=OCRJob.STATUS_PENDING)
-    job.input_file.open('rb')
-    file_bytes = job.input_file.read()
-    file_name = os.path.basename(job.input_file.name)
+    """AJAX: start the job in the background worker. The page then polls `status`."""
+    return background.start(request, OCRJob, pk, run_ocr, 'ocr_tools:status', 'ocr_tools:result')
 
-    with job_run(request.user, 'ocr_extract', paid=job.credits_used) as run:
-        result = extract_text_from_document(file_name, file_bytes, job.language_hint)
-        if result['ok']:
-            run.success()
-    if result['ok']:
-        extracted_text = result['text']
-        txt_name = f'ocr_{job.pk}.txt'
-        job.output_txt.save(txt_name, ContentFile(extracted_text.encode('utf-8')), save=False)
-        job.extracted_text = extracted_text
-        job.status = OCRJob.STATUS_COMPLETE
-        job.error_message = ''
-        job.save(update_fields=['output_txt', 'extracted_text', 'status', 'error_message'])
-        return JsonResponse({'ok': True})
 
-    job.status = OCRJob.STATUS_FAILED
-    job.error_message = result['error']
-    job.save(update_fields=['status', 'error_message'])
-    return JsonResponse({'ok': False, 'error': result['error']})
+@login_required
+def status_view(request, pk):
+    """AJAX: where the job is at; polled by the page while the worker runs it."""
+    return background.status_view(request, OCRJob, pk, 'ocr_extract', 'ocr_tools:status', 'ocr_tools:result')
 
 
 @login_required

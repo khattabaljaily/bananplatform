@@ -7,10 +7,12 @@ from apps.core.uploads import display_name
 
 class OCRJob(models.Model):
     STATUS_PENDING = 'pending'
+    STATUS_PROCESSING = 'processing'     # queued or running in the background worker
     STATUS_COMPLETE = 'complete'
     STATUS_FAILED = 'failed'
     STATUS_CHOICES = [
         (STATUS_PENDING, _('Pending')),
+        (STATUS_PROCESSING, _('Processing')),
         (STATUS_COMPLETE, _('Complete')),
         (STATUS_FAILED, _('Failed')),
     ]
@@ -30,12 +32,17 @@ class OCRJob(models.Model):
     extracted_text = models.TextField(blank=True)
     output_txt = models.FileField(upload_to='ocr_outputs/%Y/%m/%d/', blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    started_at = models.DateTimeField(null=True, blank=True)
     error_message = models.TextField(blank=True)
     credits_used = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['-created_at']
+
+    @property
+    def is_running(self):
+        return self.status in (self.STATUS_PENDING, self.STATUS_PROCESSING)
 
     def __str__(self):
         return f'OCR #{self.pk} ({self.user})'

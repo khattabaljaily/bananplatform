@@ -8,6 +8,7 @@ urlpatterns = [
     path('new/',                      views.create_contract,  name='create'),
     path('<int:pk>/edit/',            views.edit_contract,    name='edit'),
     path('<int:pk>/generate/',        views.generate_contract, name='generate'),
+    path('<int:pk>/generate/status/', views.generation_status, name='generation_status'),
     path('<int:pk>/preview/',         views.preview_contract, name='preview'),
     path('<int:pk>/pdf/',             views.export_pdf,       name='export_pdf'),
     path('<int:pk>/docx/',            views.export_docx,      name='export_docx'),

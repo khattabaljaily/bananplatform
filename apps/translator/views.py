@@ -3,21 +3,20 @@ import os
 
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
-from django.http import Http404, JsonResponse
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from apps.core import jobs, textdoc
+from apps.core import background, textdoc
 from apps.core.downloads import attachment
 from apps.core.textdoc_docx import build_docx
 
 from . import services
 from .models import Translation
-from .tasks import fail_if_stale, run_translation
+from .tasks import run_translation
 
 logger = logging.getLogger(__name__)
 
@@ -115,38 +114,17 @@ def translate_view(request):
 #  Step 2 — start the translation (background worker, or inline without one)
 # ─────────────────────────────────────────────────────
 
-def _status_payload(job):
-    return {
-        'ok':         job.status != Translation.STATUS_FAILED,
-        'status':     job.status,
-        'done':       not job.is_running,
-        'error':      job.error_message or (_('Translation failed. Please try again.') if job.status == Translation.STATUS_FAILED else ''),
-        'status_url': reverse('translator:status', args=[job.pk]),
-        'result_url': reverse('translator:result', args=[job.pk]),
-    }
-
-
 @login_required
 @require_POST
 def do_translate(request, pk):
     """AJAX: start the AI translation of a pending job. The page then polls `status`."""
-    job = get_object_or_404(Translation, pk=pk, user=request.user, status=Translation.STATUS_PENDING)
-    # Atomic pending → processing, so a job can never be started twice.
-    started = Translation.objects.filter(pk=job.pk, status=Translation.STATUS_PENDING).update(
-        status=Translation.STATUS_PROCESSING, started_at=timezone.now())
-    if not started:
-        raise Http404
-    jobs.enqueue(run_translation, job.pk)
-    job.refresh_from_db()
-    return JsonResponse(_status_payload(job))
+    return background.start(request, Translation, pk, run_translation, 'translator:status', 'translator:result')
 
 
 @login_required
 def status_view(request, pk):
     """AJAX: where a translation is at; polled by the page while the worker runs it."""
-    job = get_object_or_404(Translation, pk=pk, user=request.user)
-    fail_if_stale(job)
-    return JsonResponse(_status_payload(job))
+    return background.status_view(request, Translation, pk, 'translate', 'translator:status', 'translator:result')
 
 
 # ─────────────────────────────────────────────────────

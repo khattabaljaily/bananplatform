@@ -236,20 +236,6 @@ function setStatus(msg) {
   btnStatusText.textContent = msg;
 }
 
-/* Poll a background job every 2 s. After 15 min, hand over to the result page, which keeps waiting. */
-async function followJob(statusUrl, resultUrl) {
-  var deadline = Date.now() + 15 * 60 * 1000;
-  while (Date.now() < deadline) {
-    await new Promise(function (r) { setTimeout(r, 2000); });
-    try {
-      var d = await (await fetch(statusUrl, {headers: {'X-Requested-With': 'XMLHttpRequest'}})).json();
-      if (d.done) return d;
-    } catch (e) { /* a dropped poll (e.g. phone waking up) is retried */ }
-  }
-  window.location.href = resultUrl;
-  return new Promise(function () {});
-}
-
 translateBtn.addEventListener('click', async function(){
   errorMsg.classList.add('d-none');
 

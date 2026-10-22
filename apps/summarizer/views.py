@@ -4,15 +4,17 @@ import re
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from apps.credits.charging import job_run
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from apps.core import background
+
 from . import services
 from .models import Summary
+from .tasks import run_summary
 
 logger = logging.getLogger(__name__)
 
@@ -108,22 +110,14 @@ def summarize_view(request):
 @login_required
 @require_POST
 def do_summarize(request, pk):
-    job = get_object_or_404(Summary, pk=pk, user=request.user, status=Summary.STATUS_PENDING)
+    """AJAX: start the job in the background worker. The page then polls `status`."""
+    return background.start(request, Summary, pk, run_summary, 'summarizer:status', 'summarizer:result')
 
-    with job_run(request.user, 'summarize', paid=job.credits_used) as run:
-        result = services.summarize_document(job.original_text, job.length, job.output_lang)
-        if result['ok']:
-            run.success()
 
-    if result['ok']:
-        job.summary_text = result['content']
-        job.status       = Summary.STATUS_COMPLETE
-        job.save(update_fields=['summary_text', 'status'])
-        return JsonResponse({'ok': True})
-    else:
-        job.status = Summary.STATUS_FAILED
-        job.save(update_fields=['status'])
-        return JsonResponse({'ok': False, 'error': result['error']})
+@login_required
+def status_view(request, pk):
+    """AJAX: where the job is at; polled by the page while the worker runs it."""
+    return background.status_view(request, Summary, pk, 'summarize', 'summarizer:status', 'summarizer:result')
 
 
 # ─────────────────────────────────────────────────────

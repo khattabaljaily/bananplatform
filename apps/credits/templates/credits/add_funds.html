@@ -27,12 +27,11 @@
   </div>
 
   {% if not enabled %}
-  <div class="p-4 rounded-3 text-center" style="background:var(--card);border:1px solid var(--border)">
-    <i class="fas fa-credit-card mb-2" style="font-size:1.8rem;color:var(--text-muted)"></i>
-    <div class="fw-semibold" style="color:var(--text)">{% trans "Online top-up is not available yet." %}</div>
-    <div class="pay-note mt-1">{% trans "Please contact support to add balance to your account." %}</div>
+  <div class="p-3 rounded-3 text-center mb-3" style="background:var(--card);border:1px solid var(--border)">
+    <i class="fas fa-credit-card me-1" style="color:var(--text-muted)"></i>
+    <span class="fw-semibold" style="color:var(--text)">{% trans "Online top-up is being set up and will be available soon." %}</span>
   </div>
-  {% else %}
+  {% endif %}
   <div class="row g-3 mb-4">
     {% for pack in packs %}
     <div class="col-6 col-md-3">
@@ -43,7 +42,9 @@
           <div class="amt"><bdi dir="ltr">${{ pack.usd }}</bdi></div>
           <div class="sub">{% blocktrans trimmed with amount=pack.usd %}added to your balance{% endblocktrans %}</div>
         </div>
-        {% if pack.link %}
+        {% if not enabled %}
+        <button type="button" class="btn btn-primary w-100" disabled><i class="fas fa-hourglass-half me-1"></i>{% trans "Being set up" %}</button>
+        {% elif pack.link %}
         <a href="{{ pack.link }}" class="btn btn-primary w-100" data-no-ajax><i class="fas fa-lock me-1"></i>{% trans "Pay by card" %}</a>
         {% else %}
         <button type="submit" class="btn btn-primary w-100"><i class="fas fa-lock me-1"></i>{% trans "Pay by card" %}</button>
@@ -56,7 +57,6 @@
     <i class="fas fa-shield-halved me-1"></i>{% trans "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you." %}
     <br>{% trans "By paying you agree to the" %} <a href="{% url 'core:terms' %}">{% trans "Terms of Service" %}</a> {% trans "and the" %} <a href="{% url 'core:refund_policy' %}">{% trans "Refund Policy" %}</a>.
   </p>
-  {% endif %}
 
   {% if recent %}
   <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Recent payments" %}</h5>

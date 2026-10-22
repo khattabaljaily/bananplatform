@@ -70,7 +70,10 @@ class CheckoutTests(StripeBase):
 
     @override_settings(STRIPE_SECRET_KEY='', STRIPE_WEBHOOK_SECRET='')
     def test_disabled_without_keys(self):
-        self.assertFalse(self.client.get(reverse('credits:add_funds')).context['enabled'])
+        r = self.client.get(reverse('credits:add_funds'))
+        self.assertFalse(r.context['enabled'])
+        self.assertEqual(len(r.context['packs']), 4)                 # packs stay visible, buttons disabled
+        self.assertContains(r, 'disabled')
         with mock.patch('stripe.checkout.Session.create') as create:
             r = self._post(10)
         create.assert_not_called()

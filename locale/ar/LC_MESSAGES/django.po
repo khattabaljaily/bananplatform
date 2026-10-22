@@ -6461,3 +6461,15 @@ msgstr "ملف Word هذا لم يعد متاحاً. يرجى تحويل ملف 
 
 msgid "For your privacy, documents and results are deleted automatically after %(days)s days."
 msgstr "حفاظاً على خصوصيتك، تُحذف المستندات والنتائج تلقائياً بعد %(days)s أيام."
+
+msgid "Translating in the background… you can leave this page."
+msgstr "جارٍ الترجمة في الخلفية… يمكنك مغادرة هذه الصفحة."
+
+msgid "Translation is still processing... This page will update by itself."
+msgstr "الترجمة ما زالت قيد المعالجة... ستتحدّث هذه الصفحة تلقائياً."
+
+msgid "Your balance has been refunded."
+msgstr "تمت إعادة المبلغ إلى رصيدك."
+
+msgid "Processing"
+msgstr "قيد المعالجة"

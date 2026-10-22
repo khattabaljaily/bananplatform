@@ -11,11 +11,13 @@ class Translation(models.Model):
         (LANG_AR, _('Arabic')),
     ]
 
-    STATUS_PENDING  = 'pending'
-    STATUS_COMPLETE = 'complete'
-    STATUS_FAILED   = 'failed'
+    STATUS_PENDING    = 'pending'        # charged, not started
+    STATUS_PROCESSING = 'processing'     # queued or running in the background worker
+    STATUS_COMPLETE   = 'complete'
+    STATUS_FAILED     = 'failed'
     STATUS_CHOICES  = [
-        (STATUS_PENDING,  _('Pending')),
+        (STATUS_PENDING,    _('Pending')),
+        (STATUS_PROCESSING, _('Processing')),
         (STATUS_COMPLETE, _('Complete')),
         (STATUS_FAILED,   _('Failed')),
     ]
@@ -27,6 +29,8 @@ class Translation(models.Model):
     original_text     = models.TextField()
     translated_text   = models.TextField(blank=True)
     status            = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    error_message     = models.TextField(blank=True)
+    started_at        = models.DateTimeField(null=True, blank=True)
     credits_used      = models.PositiveIntegerField(default=0)
     created_at        = models.DateTimeField(auto_now_add=True)
 
@@ -37,6 +41,10 @@ class Translation(models.Model):
 
     def __str__(self):
         return f'{self.original_filename} ({self.source_lang}→{self.target_lang})'
+
+    @property
+    def is_running(self):
+        return self.status in (self.STATUS_PENDING, self.STATUS_PROCESSING)
 
     @property
     def word_count_original(self):

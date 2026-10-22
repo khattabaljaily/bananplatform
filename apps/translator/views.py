@@ -2,21 +2,22 @@ import logging
 import os
 
 from django.contrib.auth.decorators import login_required
-from apps.credits.charging import job_run
 from django.conf import settings
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from apps.core import textdoc
+from apps.core import jobs, textdoc
 from apps.core.downloads import attachment
 from apps.core.textdoc_docx import build_docx
 
 from . import services
 from .models import Translation
+from .tasks import fail_if_stale, run_translation
 
 logger = logging.getLogger(__name__)
 
@@ -111,29 +112,41 @@ def translate_view(request):
 
 
 # ─────────────────────────────────────────────────────
-#  Step 2 — run DeepSeek translation
+#  Step 2 — start the translation (background worker, or inline without one)
 # ─────────────────────────────────────────────────────
+
+def _status_payload(job):
+    return {
+        'ok':         job.status != Translation.STATUS_FAILED,
+        'status':     job.status,
+        'done':       not job.is_running,
+        'error':      job.error_message or (_('Translation failed. Please try again.') if job.status == Translation.STATUS_FAILED else ''),
+        'status_url': reverse('translator:status', args=[job.pk]),
+        'result_url': reverse('translator:result', args=[job.pk]),
+    }
+
 
 @login_required
 @require_POST
 def do_translate(request, pk):
-    """AJAX: run the actual AI translation for a pending job."""
+    """AJAX: start the AI translation of a pending job. The page then polls `status`."""
     job = get_object_or_404(Translation, pk=pk, user=request.user, status=Translation.STATUS_PENDING)
+    # Atomic pending → processing, so a job can never be started twice.
+    started = Translation.objects.filter(pk=job.pk, status=Translation.STATUS_PENDING).update(
+        status=Translation.STATUS_PROCESSING, started_at=timezone.now())
+    if not started:
+        raise Http404
+    jobs.enqueue(run_translation, job.pk)
+    job.refresh_from_db()
+    return JsonResponse(_status_payload(job))
 
-    with job_run(request.user, 'translate', paid=job.credits_used, units=services.count_chunks(job.original_text)) as run:
-        result = services.translate_document(job.original_text, job.source_lang, job.target_lang)
-        if result['ok']:
-            run.success()
 
-    if result['ok']:
-        job.translated_text = result['content']
-        job.status          = Translation.STATUS_COMPLETE
-        job.save(update_fields=['translated_text', 'status'])
-        return JsonResponse({'ok': True})
-    else:
-        job.status = Translation.STATUS_FAILED
-        job.save(update_fields=['status'])
-        return JsonResponse({'ok': False, 'error': result['error']})
+@login_required
+def status_view(request, pk):
+    """AJAX: where a translation is at; polled by the page while the worker runs it."""
+    job = get_object_or_404(Translation, pk=pk, user=request.user)
+    fail_if_stale(job)
+    return JsonResponse(_status_payload(job))
 
 
 # ─────────────────────────────────────────────────────

@@ -593,7 +593,7 @@ class LegalPagesTests(TestCase):
         for url, needle_en, needle_ar in (
             ('/terms/', 'prepaid balance in US dollars', 'رصيد مدفوع مسبقاً بالدولار'),
             ('/privacy/', 'AI service provider', '7 أيام'),
-            ('/refund-policy/', '14 days', '14 يوماً'),
+            ('/refund-policy/', 'stays in your account until you use it', 'يبقى في حسابك إلى أن تستخدمه'),
         ):
             self.client.cookies['django_language'] = 'en'
             en = self.client.get(url)

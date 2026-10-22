@@ -10,7 +10,7 @@
   <div class="d-lg-flex align-items-center justify-content-between mb-4">
     <div>
       <h2 class="fw-bold mb-1" style="color:var(--text)">{% trans "My Balance" %}</h2>
-      <p style="color:var(--text-muted);font-size:.9rem">{% trans "Manage your balance and view service prices." %}</p>
+      <p style="color:var(--text-muted);font-size:.9rem">{% trans "Manage your balance and view your transaction history." %}</p>
     </div>
     <a href="{% url 'credits:add_funds' %}" class="btn btn-primary mt-2 mt-lg-0"><i class="fas fa-plus me-1"></i>{% trans "Add funds" %}</a>
   </div>
@@ -20,7 +20,7 @@
     <i class="fas fa-circle-info mt-1" style="color:var(--primary);flex-shrink:0"></i>
     <span style="color:var(--text);line-height:1.7">
       {% blocktrans trimmed %}
-        Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed in the <strong>Pricing</strong> section below,
+        Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed on the <strong>Pricing</strong> page,
         and it is deducted only when the work succeeds – a failed request is refunded automatically.
       {% endblocktrans %}
     </span>
@@ -79,193 +79,6 @@
 
   </div>
 
-  {# AI Services Pricing #}
-  <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "AI Services Pricing" %}</h5>
-  <div class="card mb-4" style="border:1px solid var(--border);background:var(--card)">
-    <div class="card-body p-0">
-      {# Mobile dropdown #}
-      <div class="p-select-wrap">
-        <label for="p-app-select">{% trans "Application" %}</label>
-        <div class="p-select-inner">
-          <select class="p-app-select" id="p-app-select">
-            <option value="cvbuilder">{% trans "CV Builder" %}</option>
-            <option value="contract">{% trans "Contracts" %}</option>
-            <option value="cvanalyzer">{% trans "CV Analyzer" %}</option>
-            <option value="summarizer">{% trans "Summarizer" %}</option>
-            <option value="documenttools">{% trans "Document Tools" %}</option>
-            <option value="comparator">{% trans "Comparators" %}</option>
-          </select>
-          <i class="fas fa-chevron-down p-select-caret"></i>
-        </div>
-      </div>
-      <div class="d-flex p-pricing-wrap" style="min-height:200px">
-
-        {# Sidebar #}
-        <div class="p-sidebar d-flex flex-column gap-1 py-3 px-2" style="width:220px;min-width:200px;border-inline-end:1px solid var(--border);flex-shrink:0">
-          <div class="p-sidebar-label px-2 pb-1" style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)">{% trans "Applications" %}</div>
-          <div class="p-nav-item active" data-tab="cvbuilder">
-            <i class="fas fa-file-pen fa-fw"></i>{% trans "CV Builder" %}<span class="cnt">{{ cv_builder_costs|length }}</span>
-          </div>
-          <div class="p-nav-item" data-tab="contract">
-            <i class="fas fa-file-signature fa-fw"></i>{% trans "Contracts" %}<span class="cnt">{{ contract_costs|length }}</span>
-          </div>
-          <div class="p-nav-item" data-tab="cvanalyzer">
-            <i class="fas fa-search fa-fw"></i>{% trans "CV Analyzer" %}<span class="cnt">{{ cv_analyzer_costs|length }}</span>
-          </div>
-          <div class="p-nav-item" data-tab="summarizer">
-            <i class="fas fa-align-center fa-fw"></i>{% trans "Summarizer" %}<span class="cnt">{{ summarizer_costs|length }}</span>
-          </div>
-          <div class="p-nav-item" data-tab="documenttools">
-            <i class="fas fa-file-arrow-up fa-fw"></i>{% trans "Document Tools" %}<span class="cnt">{{ document_tools_costs|length }}</span>
-          </div>
-          <div class="p-nav-item" data-tab="comparator">
-            <i class="fas fa-code-compare fa-fw"></i>{% trans "Comparators" %}<span class="cnt">{{ comparator_costs|length }}</span>
-          </div>
-        </div>
-
-        {# Panel area #}
-        <div class="flex-grow-1" style="min-width:0">
-
-          {# CV Builder #}
-          <div class="p-panel active" id="tab-cvbuilder">
-            <div class="px-3 py-2 d-flex align-items-center gap-2" style="border-bottom:1px solid var(--border);background:var(--surface)">
-              <i class="fas fa-file-pen" style="color:var(--primary);font-size:.8rem"></i>
-              <span class="fw-bold" style="font-size:.85rem;color:var(--text)">{% trans "CV Builder" %}</span>
-              <span class="ms-auto badge" style="background:rgba(108,63,197,.1);color:var(--primary);font-size:.65rem;border:1px solid rgba(108,63,197,.18)">{{ cv_builder_costs|length }} {% trans "services" %}</span>
-            </div>
-            {% for sc in cv_builder_costs %}{% with key=sc.service_key %}
-            <div class="svc-row">
-              <div class="svc-ico">
-                {% if key == 'ats_score' %}<i class="fas fa-chart-bar"></i>
-                {% elif key == 'ats_improve' %}<i class="fas fa-file-medical"></i>
-                {% elif key == 'cover_letter' %}<i class="fas fa-envelope-open-text"></i>
-                {% elif key == 'exp_description' %}<i class="fas fa-briefcase"></i>
-                {% elif key == 'headline' %}<i class="fas fa-pen-nib"></i>
-                {% elif key == 'interview_questions' %}<i class="fas fa-comments"></i>
-                {% elif key == 'jd_match' %}<i class="fas fa-crosshairs"></i>
-                {% elif key == 'proj_description' %}<i class="fas fa-diagram-project"></i>
-                {% elif key == 'rewrite' %}<i class="fas fa-pen-fancy"></i>
-                {% elif key == 'skill_suggestions' %}<i class="fas fa-lightbulb"></i>
-                {% elif key == 'skills_gap' %}<i class="fas fa-chart-line"></i>
-                {% elif key == 'summary' %}<i class="fas fa-align-left"></i>
-                {% elif key == 'translate' %}<i class="fas fa-language"></i>
-                {% elif key == 'upload_cv' %}<i class="fas fa-upload"></i>
-                {% else %}<i class="fas fa-cog"></i>{% endif %}
-              </div>
-              <span class="svc-name">
-                {% if key == 'summary' %}{% trans "Generate Summary" %}
-                {% elif key == 'headline' %}{% trans "Generate Headline" %}
-                {% elif key == 'exp_description' %}{% trans "Experience Description" %}
-                {% elif key == 'proj_description' %}{% trans "Project Description" %}
-                {% elif key == 'skill_suggestions' %}{% trans "Suggest Skills" %}
-                {% elif key == 'ats_score' %}{% trans "ATS Score" %}
-                {% elif key == 'ats_improve' %}{% trans "ATS Improvement" %}
-                {% elif key == 'jd_match' %}{% trans "JD Match" %}
-                {% elif key == 'rewrite' %}{% trans "Rewrite Text" %}
-                {% elif key == 'cover_letter' %}{% trans "Cover Letter" %}
-                {% elif key == 'skills_gap' %}{% trans "Skills Gap Analysis" %}
-                {% elif key == 'interview_questions' %}{% trans "Interview Questions" %}
-                {% elif key == 'translate' %}{% trans "Translate Document" %}{% elif key == 'translate_resume' %}{% trans "Translate Resume" %}
-                {% elif key == 'upload_cv' %}{% trans "Upload & Parse CV" %}
-                {% else %}{{ sc.service_name }}{% endif %}
-              </span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
-            </div>
-            {% endwith %}{% endfor %}
-          </div>
-
-          {# Contracts #}
-          <div class="p-panel" id="tab-contract">
-            <div class="px-3 py-2 d-flex align-items-center gap-2" style="border-bottom:1px solid var(--border);background:var(--surface)">
-              <i class="fas fa-file-signature" style="color:var(--primary);font-size:.8rem"></i>
-              <span class="fw-bold" style="font-size:.85rem;color:var(--text)">{% trans "Contract Generator" %}</span>
-              <span class="ms-auto badge" style="background:rgba(108,63,197,.1);color:var(--primary);font-size:.65rem;border:1px solid rgba(108,63,197,.18)">{{ contract_costs|length }} {% trans "services" %}</span>
-            </div>
-            {% for sc in contract_costs %}{% with key=sc.service_key %}
-            <div class="svc-row">
-              <div class="svc-ico"><i class="{% if key == 'generate_contract' %}fas fa-magic{% else %}fas fa-cog{% endif %}"></i></div>
-              <span class="svc-name">{% if key == 'generate_contract' %}{% trans "Generate Contract" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
-            </div>
-            {% endwith %}{% endfor %}
-          </div>
-
-          {# CV Analyzer #}
-          <div class="p-panel" id="tab-cvanalyzer">
-            <div class="px-3 py-2 d-flex align-items-center gap-2" style="border-bottom:1px solid var(--border);background:var(--surface)">
-              <i class="fas fa-search" style="color:var(--primary);font-size:.8rem"></i>
-              <span class="fw-bold" style="font-size:.85rem;color:var(--text)">{% trans "CV Analyzer" %}</span>
-              <span class="ms-auto badge" style="background:rgba(108,63,197,.1);color:var(--primary);font-size:.65rem;border:1px solid rgba(108,63,197,.18)">{{ cv_analyzer_costs|length }} {% trans "services" %}</span>
-            </div>
-            {% for sc in cv_analyzer_costs %}{% with key=sc.service_key %}
-            <div class="svc-row">
-              <div class="svc-ico"><i class="fas fa-microscope"></i></div>
-              <span class="svc-name">{% if key == 'cv_analyze' %}{% trans "Full CV Analysis" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
-            </div>
-            {% endwith %}{% endfor %}
-          </div>
-
-          {# Summarizer #}
-          <div class="p-panel" id="tab-summarizer">
-            <div class="px-3 py-2 d-flex align-items-center gap-2" style="border-bottom:1px solid var(--border);background:var(--surface)">
-              <i class="fas fa-align-center" style="color:var(--primary);font-size:.8rem"></i>
-              <span class="fw-bold" style="font-size:.85rem;color:var(--text)">{% trans "Document Summarizer" %}</span>
-              <span class="ms-auto badge" style="background:rgba(108,63,197,.1);color:var(--primary);font-size:.65rem;border:1px solid rgba(108,63,197,.18)">{{ summarizer_costs|length }} {% trans "services" %}</span>
-            </div>
-            {% for sc in summarizer_costs %}{% with key=sc.service_key %}
-            <div class="svc-row">
-              <div class="svc-ico"><i class="fas fa-compress-alt"></i></div>
-              <span class="svc-name">{% if key == 'summarize' %}{% trans "Summarize Document" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
-            </div>
-            {% endwith %}{% endfor %}
-          </div>
-
-          {# Document Tools #}
-          <div class="p-panel" id="tab-documenttools">
-            <div class="px-3 py-2 d-flex align-items-center gap-2" style="border-bottom:1px solid var(--border);background:var(--surface)">
-              <i class="fas fa-file-arrow-up" style="color:var(--primary);font-size:.8rem"></i>
-              <span class="fw-bold" style="font-size:.85rem;color:var(--text)">{% trans "Document Tools" %}</span>
-              <span class="ms-auto badge" style="background:rgba(108,63,197,.1);color:var(--primary);font-size:.65rem;border:1px solid rgba(108,63,197,.18)">{{ document_tools_costs|length }} {% trans "services" %}</span>
-            </div>
-            {% for sc in document_tools_costs %}{% with key=sc.service_key %}
-            <div class="svc-row">
-              <div class="svc-ico">
-                {% if key == 'ocr_extract' %}<i class="fas fa-file-lines"></i>
-                {% elif key == 'pdf_to_word_cleaner' %}<i class="fas fa-file-word"></i>
-                {% else %}<i class="fas fa-cog"></i>{% endif %}
-              </div>
-              <span class="svc-name">
-                {% if key == 'ocr_extract' %}{% trans "OCR to Editable Text" %}
-                {% elif key == 'pdf_to_word_cleaner' %}{% trans "PDF to Word Cleaner" %}
-                {% else %}{{ sc.service_name }}{% endif %}
-              </span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
-            </div>
-            {% endwith %}{% endfor %}
-          </div>
-
-          {# Comparator #}
-          <div class="p-panel" id="tab-comparator">
-            <div class="px-3 py-2 d-flex align-items-center gap-2" style="border-bottom:1px solid var(--border);background:var(--surface)">
-              <i class="fas fa-code-compare" style="color:var(--primary);font-size:.8rem"></i>
-              <span class="fw-bold" style="font-size:.85rem;color:var(--text)">{% trans "Comparators" %}</span>
-              <span class="ms-auto badge" style="background:rgba(108,63,197,.1);color:var(--primary);font-size:.65rem;border:1px solid rgba(108,63,197,.18)">{{ comparator_costs|length }} {% trans "services" %}</span>
-            </div>
-            {% for sc in comparator_costs %}{% with key=sc.service_key %}
-            <div class="svc-row">
-              <div class="svc-ico"><i class="{% if key == 'car_compare' %}fas fa-car-side{% else %}fas fa-code-compare{% endif %}"></i></div>
-              <span class="svc-name">{% if key == 'compare' %}{% trans "Compare Devices" %}{% elif key == 'car_compare' %}{% trans "Compare Cars" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
-            </div>
-            {% endwith %}{% endfor %}
-          </div>
-
-        </div>{# /panel area #}
-      </div>{# /d-flex #}
-    </div>{# /card-body #}
-  </div>{# /pricing card #}
 
   {# Transaction History #}
   <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Transaction History" %}</h5>
@@ -309,29 +122,4 @@
 </div>
 </section>
 
-<script>
-(function(){
-  const navItems = document.querySelectorAll('.p-nav-item');
-  const panels   = document.querySelectorAll('.p-panel');
-  const select   = document.getElementById('p-app-select');
-
-  function switchTab(tab) {
-    navItems.forEach(n => n.classList.remove('active'));
-    panels.forEach(p  => p.classList.remove('active'));
-    const item = document.querySelector('.p-nav-item[data-tab="' + tab + '"]');
-    if (item) item.classList.add('active');
-    const panel = document.getElementById('tab-' + tab);
-    if (panel) panel.classList.add('active');
-    if (select && select.value !== tab) select.value = tab;
-  }
-
-  navItems.forEach(item => {
-    item.addEventListener('click', () => switchTab(item.dataset.tab));
-  });
-
-  if (select) {
-    select.addEventListener('change', () => switchTab(select.value));
-  }
-})();
-</script>
 {% endblock %}

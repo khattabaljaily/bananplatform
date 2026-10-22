@@ -6054,3 +6054,15 @@ msgstr ""
 
 msgid "Password (min 8 characters)"
 msgstr ""
+
+msgid "Pricing"
+msgstr ""
+
+msgid "Manage your balance and view your transaction history."
+msgstr ""
+
+msgid "Each service has a fixed price in US dollars. It is deducted only when the work succeeds; a failed request is refunded automatically."
+msgstr ""
+
+msgid "Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed on the <strong>Pricing</strong> page, and it is deducted only when the work succeeds – a failed request is refunded automatically."
+msgstr ""

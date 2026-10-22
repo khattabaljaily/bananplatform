@@ -715,3 +715,40 @@ class NoProviderNamesInPagesTests(TestCase):
             self.client.cookies['django_language'] = lang
             for url in ('/terms/', '/privacy/', '/refund-policy/', '/contact/'):
                 self.assertNotContains(self.client.get(url), 'DeepSeek', msg_prefix=f'{lang} {url}')
+
+
+class BalanceAndPricingPagesTests(TestCase):
+    def setUp(self):
+        self.user = make_user('payer')
+        self.client.force_login(self.user)
+
+    def test_balance_page_has_balance_and_history_but_no_price_list(self):
+        page = self.client.get(reverse('credits:my_credits'))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'Transaction History')
+        self.assertContains(page, reverse('credits:add_funds'))
+        html = page.content.decode()
+        nav = html[html.index('id="appNavbar"'):html.index('</nav>')]
+        content = html[html.index('id="appContent"'):]
+        self.assertIn(f'href="{reverse("credits:pricing")}"', nav)          # Pricing lives in the navbar...
+        self.assertNotIn(reverse('credits:pricing'), content)              # ...not on the balance page
+        self.assertNotContains(page, 'p-nav-item')
+        self.assertNotContains(page, 'svc-row')
+
+    def test_pricing_page_lists_every_application_with_prices(self):
+        page = self.client.get(reverse('credits:pricing'))
+        self.assertEqual(page.status_code, 200)
+        for tab in ('cvbuilder', 'contract', 'cvanalyzer', 'summarizer', 'documenttools', 'comparator'):
+            self.assertContains(page, f'id="tab-{tab}"')
+        self.assertContains(page, 'svc-row')
+        self.assertNotContains(page, 'Transaction History')
+        content = page.content.decode().split('id="appContent"', 1)[1]
+        self.assertNotIn(reverse('credits:my_credits'), content)            # My Balance is reached from the navbar
+        self.assertIn(reverse('credits:add_funds'), content)
+
+    def test_pricing_page_needs_sign_in_and_is_translated(self):
+        self.client.cookies['django_language'] = 'ar'
+        self.assertContains(self.client.get(reverse('credits:pricing')), 'الأسعار')
+        self.assertContains(self.client.get(reverse('credits:my_credits')), 'صفحة <strong>الأسعار</strong>')
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('credits:pricing')).status_code, 302)

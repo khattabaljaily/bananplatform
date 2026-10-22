@@ -160,6 +160,10 @@
             <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Dashboard" %}</a>
           {% endif %}
           {% if user_credits and request.resolver_match.url_name != 'admin_dashboard' and request.resolver_match.url_name != 'admin_users_points' %}
+            <a href="{% url 'credits:pricing' %}" class="btn btn-outline-secondary btn-sm rounded d-flex align-items-center gap-1 text-decoration-none">
+              <i class="fas fa-tags" style="font-size:.75rem;color:var(--primary)"></i>
+              {% trans "Pricing" %}
+            </a>
             <a href="{% url 'credits:my_credits' %}" class="btn btn-outline-secondary btn-sm rounded d-flex align-items-center gap-1 text-decoration-none" title="{% trans 'My Credits' %}" data-no-loader>
               <i class="fas fa-coins" style="font-size:.75rem;color:var(--primary)"></i>
               {% trans "My Balance" %}

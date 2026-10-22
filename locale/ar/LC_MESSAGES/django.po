@@ -6497,3 +6497,15 @@ msgstr "كل ما تحتاجه في مكان واحد"
 
 msgid "Password (min 8 characters)"
 msgstr "كلمة المرور (8 أحرف على الأقل)"
+
+msgid "Pricing"
+msgstr "الأسعار"
+
+msgid "Manage your balance and view your transaction history."
+msgstr "أدِر رصيدك واطّلع على سجل معاملاتك."
+
+msgid "Each service has a fixed price in US dollars. It is deducted only when the work succeeds; a failed request is refunded automatically."
+msgstr "لكل خدمة سعر ثابت بالدولار الأمريكي، ولا يُخصم إلا عند نجاح العمل؛ أي طلب يفشل يُرَدّ تلقائياً."
+
+msgid "Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed on the <strong>Pricing</strong> page, and it is deducted only when the work succeeds – a failed request is refunded automatically."
+msgstr "رصيدك بـ<strong>الدولار الأمريكي</strong>. لكل خدمة سعر ثابت مذكور في صفحة <strong>الأسعار</strong>، ولا يُخصم إلا عند نجاح العمل – أي طلب يفشل يُرَدّ تلقائياً."

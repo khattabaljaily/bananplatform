@@ -257,15 +257,22 @@ DOCUMENT_TOOLS_KEYS = {'ocr_extract', 'pdf_to_word_cleaner', 'translate'}
 
 @login_required
 def user_credits_history(request):
-    """User's own credits / transaction history page."""
+    """User's own balance and transaction history page."""
     creds = get_or_create_credits(request.user)
     txns  = PointsTransaction.objects.filter(user=request.user).order_by('-created_at')[:100]
+    return render(request, 'credits/user_credits.html', {
+        'credits':      creds,
+        'transactions': txns,
+    })
+
+
+@login_required
+def pricing(request):
+    """Every service's price, grouped by application."""
     ServiceCost.ensure_defaults()
     all_costs = ServiceCost.objects.order_by('service_key')
     config = PointsConfig.get()
-    return render(request, 'credits/user_credits.html', {
-        'credits':            creds,
-        'transactions':       txns,
+    return render(request, 'credits/pricing.html', {
         'cv_builder_costs':   [s for s in all_costs if s.service_key in CV_BUILDER_KEYS],
         'contract_costs':     [s for s in all_costs if s.service_key in CONTRACT_KEYS],
         'cv_analyzer_costs':  [s for s in all_costs if s.service_key in CV_ANALYZER_KEYS],

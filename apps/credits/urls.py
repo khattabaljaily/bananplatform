@@ -6,6 +6,7 @@ app_name = 'credits'
 urlpatterns = [
     # User-facing
     path('my/',             views.user_credits_history, name='my_credits'),
+    path('pricing/',        views.pricing,              name='pricing'),
     path('api/info/',       views.user_credits_info,    name='credits_info'),
 
     # Online top-up (Stripe)

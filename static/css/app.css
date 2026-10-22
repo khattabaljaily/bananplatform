@@ -80,6 +80,7 @@ body {
 /* The logo PNG has ~7% transparent margin and the toggler has inner padding: pull both to the container edge. */
 .brand-logo-link { margin-inline-start: -3px; }
 .navbar-toggler { padding-inline: 0.5rem; margin-inline-end: -0.5rem; }   /* equal padding/margin: icon sits on the container edge, focus ring still fits */
+.navbar-toggler:focus, .navbar-toggler:focus-visible, .navbar-toggler:active { box-shadow: none; outline: none; }   /* no ring around the menu button after a tap */
 
 .navbar-brand {
   font-size: 1.6rem;

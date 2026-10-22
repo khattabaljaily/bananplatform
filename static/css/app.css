@@ -262,6 +262,11 @@ html[dir="rtl"] .dropdown-menu[data-bs-popper] {
   background: var(--primary-dark);
 }
 
+/* Keep Bootstrap's small size: the padding above would otherwise make .btn-sm primary buttons full size. */
+.btn-primary.btn-sm {
+  padding: 0.25rem 0.5rem;
+}
+
 .btn-outline-primary {
   border-color: var(--primary);
   color: var(--primary);

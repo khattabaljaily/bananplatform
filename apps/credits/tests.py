@@ -603,10 +603,12 @@ class LegalPagesTests(TestCase):
             ar = self.client.get(url)
             self.assertContains(ar, needle_ar)
 
-    def test_footer_links_to_every_legal_page(self):
+    def test_no_footer_the_navbar_links_to_every_legal_page(self):
         html = self.client.get('/contact/').content.decode()
+        self.assertNotIn('<footer', html)
+        nav = html[html.index('id="appNavbar"'):html.index('</nav>')]
         for url in ('/terms/', '/privacy/', '/refund-policy/', '/contact/'):
-            self.assertIn(f'href="{url}"', html)
+            self.assertIn(f'href="{url}"', nav)
 
 
 class NavbarTests(TestCase):
@@ -708,12 +710,8 @@ class TermsAcceptanceTests(TestCase):
 
 
 class NoProviderNamesInPagesTests(TestCase):
-    def test_public_pages_do_not_name_the_ai_provider_and_footer_links_use_the_brand_colour(self):
+    def test_public_pages_do_not_name_the_ai_provider(self):
         for lang in ('en', 'ar'):
             self.client.cookies['django_language'] = lang
             for url in ('/terms/', '/privacy/', '/refund-policy/', '/contact/'):
                 self.assertNotContains(self.client.get(url), 'DeepSeek', msg_prefix=f'{lang} {url}')
-        html = self.client.get('/contact/').content.decode()
-        footer = html[html.index('<footer'):html.index('</footer>')]
-        self.assertIn('color:var(--primary)', footer)
-        self.assertNotIn('var(--secondary)', footer)

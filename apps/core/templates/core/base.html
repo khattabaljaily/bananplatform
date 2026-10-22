@@ -201,16 +201,7 @@
 {% block content %}{% endblock %}
 </main>
 
-{% block footer %}
-<footer class="text-center py-2 mt-auto d-none d-md-block" style="border-top: 1px solid var(--border); color: var(--text-muted)">
-  <p class="mb-0" style="font-size:.88rem;font-weight:500">
-    <a href="{% url 'core:contact' %}" style="color:var(--primary);text-decoration:underline">{% trans "Contact us" %}</a>
-    <span class="mx-1">·</span><a href="{% url 'core:terms' %}" style="color:var(--primary);text-decoration:underline">{% trans "Terms of Service" %}</a>
-    <span class="mx-1">·</span><a href="{% url 'core:privacy' %}" style="color:var(--primary);text-decoration:underline">{% trans "Privacy Policy" %}</a>
-    <span class="mx-1">·</span><a href="{% url 'core:refund_policy' %}" style="color:var(--primary);text-decoration:underline">{% trans "Refund Policy" %}</a>
-  </p>
-</footer>
-{% endblock %}
+{% block footer %}{% endblock %}
 
 <div id="appLoader" class="app-loader">
   <div class="app-loader-box">
@@ -378,6 +369,10 @@
       const currentNavbar = document.getElementById('appNavbar');
       if (nextNavbar && currentNavbar) {
         currentNavbar.replaceWith(nextNavbar);
+      } else if (nextNavbar) {                 // e.g. login -> home: the next page has a navbar, this one did not
+        document.getElementById('flashMessageViewport').before(nextNavbar);
+      } else if (currentNavbar) {              // e.g. home -> login: the next page has none
+        currentNavbar.remove();
       }
 
       const nextViewport = doc.getElementById('flashMessageViewport');

@@ -727,7 +727,11 @@ class BalanceAndPricingPagesTests(TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, 'Transaction History')
         self.assertContains(page, reverse('credits:add_funds'))
-        self.assertContains(page, reverse('credits:pricing'))
+        html = page.content.decode()
+        nav = html[html.index('id="appNavbar"'):html.index('</nav>')]
+        content = html[html.index('id="appContent"'):]
+        self.assertIn(f'href="{reverse("credits:pricing")}"', nav)          # Pricing lives in the navbar...
+        self.assertNotIn(reverse('credits:pricing'), content)              # ...not on the balance page
         self.assertNotContains(page, 'p-nav-item')
         self.assertNotContains(page, 'svc-row')
 
@@ -742,6 +746,6 @@ class BalanceAndPricingPagesTests(TestCase):
     def test_pricing_page_needs_sign_in_and_is_translated(self):
         self.client.cookies['django_language'] = 'ar'
         self.assertContains(self.client.get(reverse('credits:pricing')), 'الأسعار')
-        self.assertContains(self.client.get(reverse('credits:my_credits')), 'صفحة <a href="/credits/pricing/">الأسعار</a>', html=False)
+        self.assertContains(self.client.get(reverse('credits:my_credits')), 'صفحة <strong>الأسعار</strong>')
         self.client.logout()
         self.assertEqual(self.client.get(reverse('credits:pricing')).status_code, 302)

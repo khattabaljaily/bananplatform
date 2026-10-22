@@ -12,19 +12,15 @@
       <h2 class="fw-bold mb-1" style="color:var(--text)">{% trans "My Balance" %}</h2>
       <p style="color:var(--text-muted);font-size:.9rem">{% trans "Manage your balance and view your transaction history." %}</p>
     </div>
-    <div class="d-flex gap-2 mt-2 mt-lg-0 flex-shrink-0">
-      <a href="{% url 'credits:pricing' %}" class="btn btn-outline-secondary"><i class="fas fa-tags me-1"></i>{% trans "Pricing" %}</a>
-      <a href="{% url 'credits:add_funds' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>{% trans "Add funds" %}</a>
-    </div>
+    <a href="{% url 'credits:add_funds' %}" class="btn btn-primary mt-2 mt-lg-0"><i class="fas fa-plus me-1"></i>{% trans "Add funds" %}</a>
   </div>
 
   {# Info banner #}
   <div class="p-3 mb-4 rounded-3 d-flex align-items-start gap-2" style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
     <i class="fas fa-circle-info mt-1" style="color:var(--primary);flex-shrink:0"></i>
     <span style="color:var(--text);line-height:1.7">
-      {% url 'credits:pricing' as pricing_url %}
       {% blocktrans trimmed %}
-        Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed on the <a href="{{ pricing_url }}">Pricing</a> page,
+        Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed on the <strong>Pricing</strong> page,
         and it is deducted only when the work succeeds – a failed request is refunded automatically.
       {% endblocktrans %}
     </span>

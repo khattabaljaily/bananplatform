@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import os
 from decimal import Decimal
 from unittest import mock
 import uuid
@@ -79,7 +80,10 @@ class MrzScreeningTests(TestCase):
         from PIL import ImageDraw, ImageFont
         im = Image.new('RGB', (width, height), (235, 235, 230))
         draw = ImageDraw.Draw(im)
-        f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', font)
+        font_path = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'      # present on the Linux servers
+        if not os.path.exists(font_path):
+            self.skipTest('DejaVu Sans Mono font is not installed')
+        f = ImageFont.truetype(font_path, font)
         y = height - int(height * 0.12)
         for i, line in enumerate(MRZ.splitlines()):
             draw.text((70, y + i * font * 1.6), line, font=f, fill=(20, 20, 20))

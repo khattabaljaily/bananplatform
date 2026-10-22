@@ -1,4 +1,5 @@
 import uuid
+from django.conf import settings
 from django.db import models
 from django.db.models import F
 from django.contrib.auth import get_user_model
@@ -156,7 +157,7 @@ class SourceDocument(models.Model):
     ]
 
     # Originals are deleted after this many days; extracted data stays with the resume.
-    RETENTION_DAYS = 30
+    RETENTION_DAYS = settings.DOCUMENT_RETENTION_DAYS
 
     user           = models.ForeignKey(User, on_delete=models.CASCADE, related_name='source_documents')
     resume         = models.ForeignKey(Resume, null=True, blank=True, on_delete=models.SET_NULL, related_name='source_documents')

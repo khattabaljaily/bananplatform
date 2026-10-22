@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.translation import gettext_lazy as _
@@ -92,6 +93,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'PROJECT.middleware.LoginRequiredMiddleware',
     'PROJECT.middleware.UserActivityMiddleware',
+    'PROJECT.middleware.DocumentRetentionMiddleware',
 ]
 
 ROOT_URLCONF = 'PROJECT.urls'
@@ -108,6 +110,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'apps.credits.context_processors.credits_context',
+                'apps.core.context_processors.retention',
             ],
         },
     },
@@ -157,6 +160,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 MEDIA_URL   = 'media/'
 MEDIA_ROOT  = BASE_DIR / 'media'
+
+# Uploaded documents, and the results made from them, are deleted after this many days
+# (apps/core/retention.py; runs on its own about hourly and via `manage.py purge_documents`).
+DOCUMENT_RETENTION_DAYS = 7
+DOCUMENT_RETENTION_AUTORUN = 'test' not in sys.argv[1:2]     # tests call the purge directly
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

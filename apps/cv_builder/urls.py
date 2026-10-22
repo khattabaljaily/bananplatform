@@ -29,6 +29,7 @@ urlpatterns = [
     # ── Editor sections ────────────────────────────────────────
     path('<int:pk>/edit/', views.edit_resume, name='edit_resume'),
     path('<int:pk>/edit/personal/', views.edit_personal, name='edit_personal'),
+    path('<int:pk>/photo/', views.resume_photo, name='resume_photo'),
     path('<int:pk>/edit/experience/', views.edit_experience, name='edit_experience'),
     path('<int:pk>/edit/education/', views.edit_education, name='edit_education'),
     path('<int:pk>/edit/skills/', views.edit_skills, name='edit_skills'),
@@ -64,6 +65,7 @@ urlpatterns = [
 
     # ── Public view ───────────────────────────────────────────
     path('public/<slug:slug>/', views.public_resume, name='public_resume'),
+    path('public/<slug:slug>/photo/', views.public_resume_photo, name='public_resume_photo'),
 
     # ── AI endpoints (AJAX) ──────────────────────────────────
     path('ai/generate-summary/', views.ai_generate_summary, name='ai_generate_summary'),

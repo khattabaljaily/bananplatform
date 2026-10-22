@@ -592,7 +592,7 @@ class LegalPagesTests(TestCase):
     def test_public_legal_pages_exist_in_both_languages_and_describe_real_behaviour(self):
         for url, needle_en, needle_ar in (
             ('/terms/', 'prepaid balance in US dollars', 'رصيد مدفوع مسبقاً بالدولار'),
-            ('/privacy/', 'AI service provider', '30 يوماً'),
+            ('/privacy/', 'AI service provider', '7 أيام'),
             ('/refund-policy/', '14 days', '14 يوماً'),
         ):
             self.client.cookies['django_language'] = 'en'
@@ -671,53 +671,21 @@ class SummarizerHeadingsTests(TestCase):
         self._prompt('ar', 'short'); self._prompt('en', 'detailed')    # the other lengths still format
 
 
-class ComparisonImagesTests(TestCase):
+class ComparisonPageTests(TestCase):
     def setUp(self):
         self.user = make_user('cmp', balance=20000)
         self.client.force_login(self.user)
 
-    def test_images_are_resolved_once_stored_and_reused(self):
-        from unittest import mock
+    def test_results_show_no_pictures(self):
+        from apps.car_comparator.models import CarComparison
         from apps.comparator.models import Comparison
-        job = Comparison.objects.create(user=self.user, device_a='هونور 600', device_b='iphone 17 promax',
-                                        output_lang='ar', result_text='## x', status=Comparison.STATUS_COMPLETE)
-        found = {'هونور 600': ('https://img.example/honor.jpg', False), 'iphone 17 promax': ('https://img.example/ip.jpg', True)}
-        with mock.patch('apps.comparator.services.resolve_device_image', side_effect=lambda n: found[n]) as res:
-            page = self.client.get(reverse('comparator:result', args=[job.pk])).content.decode()
-            self.assertIn('https://img.example/honor.jpg', page)
-            self.assertIn('https://img.example/ip.jpg', page)
-            self.assertIn('Illustrative image', page)                 # the approximate one is labelled
-            self.client.get(reverse('comparator:result', args=[job.pk]))
-        self.assertEqual(res.call_count, 2)                           # one lookup per device, never repeated
-        job.refresh_from_db()
-        self.assertTrue(job.images_fetched)
-        self.assertEqual(job.image_b_approx, True)
-
-    def test_canonical_names_fix_arabic_and_typos(self):
-        from unittest import mock
-        from apps.comparator import services
-        calls = []
-        def fake_url(name):
-            calls.append(name)
-            return 'https://img.example/m.jpg' if name == 'Huawei Mate 50 Pro' else None
-        with mock.patch('apps.core.imagenames.llm.chat', return_value={'ok': True, 'content': '{"name": "Huawei Mate 50 Pro", "fallbacks": []}'}), \
-             mock.patch.object(services, 'get_device_image_url', side_effect=fake_url):
-            self.assertEqual(services.resolve_device_image('hwawei mate 50 pro'), ('https://img.example/m.jpg', False))
-            calls.clear()
-            services.resolve_device_image('هواوي ميت 50 برو')
-        self.assertEqual(calls, ['Huawei Mate 50 Pro'])               # Arabic input is never searched as typed
-
-    def test_a_slow_lookup_does_not_block_the_report(self):
-        import time
-        from apps.core.imagenames import resolve_both
-        def slow(name):
-            if name == 'slow':
-                time.sleep(2)
-            return 'https://img.example/ok.jpg', False
-        t = time.time()
-        a, b = resolve_both(slow, 'slow', 'fast', budget=0.3)
-        self.assertEqual((a[0], b[0]), ('', 'https://img.example/ok.jpg'))
-        self.assertLess(time.time() - t, 1.5)
+        phone = Comparison.objects.create(user=self.user, device_a='Honor 600', device_b='iPhone 17 Pro Max',
+                                          output_lang='en', result_text='## x', status=Comparison.STATUS_COMPLETE)
+        car = CarComparison.objects.create(user=self.user, car_a='Camry 2024', car_b='Accord 2024',
+                                           output_lang='en', result_text='## x', status=CarComparison.STATUS_COMPLETE)
+        for url in (reverse('comparator:result', args=[phone.pk]), reverse('car_comparator:result', args=[car.pk])):
+            main = self.client.get(url).content.decode().split('<main', 1)[1].split('</main>', 1)[0]
+            self.assertNotIn('<img', main)                            # the site logo sits outside <main>
 
 
 class TermsAcceptanceTests(TestCase):

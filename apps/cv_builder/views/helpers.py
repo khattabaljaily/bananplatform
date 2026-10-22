@@ -147,6 +147,8 @@ def _resume_render_context(resume, selected_template=None):
         'languages': resume.languages.all(),
         'projects': resume.projects.all(),
         'social_links': resume.social_links.all(),
+        # Embedded, not a /media/ link: media files are not served publicly.
+        'personal_photo_src': _resume_photo_src_for_pdf(resume) if personal and personal.photo else '',
     }
 
 
@@ -164,10 +166,7 @@ def _resume_photo_src_for_pdf(resume):
         encoded = base64.b64encode(content).decode('ascii')
         return f'data:{mime};base64,{encoded}'
     except Exception:
-        try:
-            return personal.photo.url
-        except Exception:
-            return ''
+        return ''
 
 
 def _resume_text(resume):

@@ -1,11 +1,12 @@
 import json
 import logging
+import mimetypes
 import uuid
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.files.base import ContentFile
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.formats import date_format
@@ -272,6 +273,27 @@ def toggle_public(request, pk):
 def public_resume(request, slug):
     resume = get_object_or_404(Resume, slug=slug, is_public=True)
     return render(request, 'cv_builder/public_resume.html', _resume_render_context(resume, resume.template))
+
+
+def _photo_response(resume):
+    personal = PersonalInfo.objects.filter(resume=resume).only('photo').first()
+    if not personal or not personal.photo or not personal.photo.storage.exists(personal.photo.name):
+        raise Http404
+    mime = mimetypes.guess_type(personal.photo.name)[0] or 'image/jpeg'
+    response = FileResponse(personal.photo.open('rb'), content_type=mime)
+    response['Cache-Control'] = 'private, max-age=3600'
+    return response
+
+
+@login_required
+def resume_photo(request, pk):
+    """The resume photo, for its owner (media files are not served publicly)."""
+    return _photo_response(_owned_resume(request, pk))
+
+
+def public_resume_photo(request, slug):
+    """The photo of a resume its owner made public."""
+    return _photo_response(get_object_or_404(Resume, slug=slug, is_public=True))
 
 
 @login_required

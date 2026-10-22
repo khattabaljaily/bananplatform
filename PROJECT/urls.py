@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -25,5 +24,5 @@ urlpatterns = [
     path(f"{settings.SECRET_URL_PREFIX}/", admin.site.urls),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Uploaded files under MEDIA_ROOT are private: they are served only through views that check
+# who is asking (downloads, resume photos), never as a public /media/ folder.

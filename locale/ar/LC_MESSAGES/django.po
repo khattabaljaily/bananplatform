@@ -6433,3 +6433,31 @@ msgstr "و"
 
 msgid "By paying you agree to the"
 msgstr "بإتمام الدفع فإنك توافق على"
+
+msgid "Download Word"
+msgstr "تحميل Word"
+
+msgid "Word"
+msgstr "Word"
+
+msgid "Text"
+msgstr "نص"
+
+msgid "Original"
+msgstr "الأصل"
+
+msgctxt "result tab"
+msgid "Translation"
+msgstr "الترجمة"
+
+msgid "words"
+msgstr "كلمة"
+
+msgid "characters"
+msgstr "حرف"
+
+msgid "This Word file is no longer available. Please convert the PDF again."
+msgstr "ملف Word هذا لم يعد متاحاً. يرجى تحويل ملف PDF مرة أخرى."
+
+msgid "For your privacy, documents and results are deleted automatically after %(days)s days."
+msgstr "حفاظاً على خصوصيتك، تُحذف المستندات والنتائج تلقائياً بعد %(days)s أيام."

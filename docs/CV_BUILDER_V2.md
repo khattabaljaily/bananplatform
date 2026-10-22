@@ -33,7 +33,7 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
 7. **Editor**: live preview beside the forms first; click-to-edit directly on the preview second.
 
 ## Privacy rules
-- Originals are deleted after `SourceDocument.RETENTION_DAYS` (30) by `manage.py purge_source_documents`
+- Originals are deleted after `settings.DOCUMENT_RETENTION_DAYS` (7) by the document retention purge (`apps/core/retention.py`)
   (schedule it daily). Extracted structured data stays with the resume.
 - Users must be told, before upload, that text is processed by an external AI provider.
 - Passport data never reaches the LLM.
@@ -76,7 +76,7 @@ the work; the user reviews. Compete on speed, Arabic/Gulf quality, and cost – 
   level bars would show an invented level. Add a "hide level" option.
 - Education/experience/certification dates are required by the models; the review screen forces the user to enter
   them instead of the importer inventing them (the old `upload_cv` defaults to 2020-01-01 – replace it with this flow).
-- `purge_source_documents` must be scheduled daily on the server.
+- The purge runs about hourly on its own; `manage.py purge_documents` can also be scheduled (cron) as a backstop.
 - Choose-template page loads fonts via `file:///usr/share/fonts/...` in the browser preview (pre-existing console errors).
 
 ## Reading photos and scans (AI vision)
@@ -107,7 +107,7 @@ See `docs/PRICING_AND_PAYMENTS.md`.
 2. `collectstatic` (new fonts + static) – required, the storage is manifest-based.
 3. `compilemessages -l ar -l en`.
 4. Check `tesseract --list-langs` contains `ara` (OCR for scanned Arabic documents).
-5. Schedule `manage.py purge_source_documents` daily (originals are deleted after 30 days).
+5. Optionally schedule `manage.py purge_documents` daily as a backstop (documents are deleted after 7 days).
 6. Nothing to install for vision – it uses `DEEPSEEK_API_KEY` (the `anthropic` package is no longer needed).
 6b. Optional – voice: add `STT_PROVIDER` + `STT_API_KEY` to secrets.json, restart. Without them the mic is hidden.
 7. Restart the service and render one PDF on the server (production WeasyPrint is 68.1, local is 70).

@@ -31,3 +31,129 @@ class ActivityCenterTests(TestCase):
 		self.assertEqual(response.status_code, 200)
 		self.assertEqual(response.context['timeline_user'].pk, self.user_a.pk)
 		self.assertEqual(response.context['timeline_user_logs'][0].user_id, self.user_a.pk)
+
+
+# ── Private files and document retention ──────────────────────────────────
+import os
+import shutil
+import tempfile
+from datetime import timedelta
+
+from django.core.files.base import ContentFile
+from django.core.management import call_command
+from django.test import override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+
+class _MediaTestCase(TestCase):
+	def setUp(self):
+		self.media = tempfile.mkdtemp()
+		self._override = override_settings(MEDIA_ROOT=self.media)
+		self._override.enable()
+		self.user = User.objects.create_user(username='owner', email='owner@example.com', password='StrongPass123!456')
+		self.other = User.objects.create_user(username='other', email='other@example.com', password='StrongPass123!456')
+
+	def tearDown(self):
+		self._override.disable()
+		shutil.rmtree(self.media, ignore_errors=True)
+
+
+class PrivateMediaTests(_MediaTestCase):
+	def test_media_folder_is_not_served(self):
+		from apps.pdf_cleaner.models import PDFCleanerJob
+		job = PDFCleanerJob.objects.create(user=self.user, input_file=ContentFile(b'%PDF', name='a.pdf'), status='complete')
+		job.output_docx.save('a_cleaned.docx', ContentFile(b'docx'), save=True)
+		self.client.force_login(self.other)
+		self.assertNotEqual(self.client.get('/media/' + job.output_docx.name).status_code, 200)
+		self.client.logout()
+		self.assertNotEqual(self.client.get('/media/' + job.input_file.name).status_code, 200)
+
+	def test_word_download_is_for_the_owner_only(self):
+		from apps.pdf_cleaner.models import PDFCleanerJob
+		job = PDFCleanerJob.objects.create(user=self.user, input_file=ContentFile(b'%PDF', name='Report.pdf'), status='complete')
+		job.output_docx.save('Report_cleaned.docx', ContentFile(b'docx'), save=True)
+		url = reverse('pdf_cleaner:download', args=[job.pk])
+		self.client.force_login(self.other)
+		self.assertEqual(self.client.get(url).status_code, 404)
+		self.client.force_login(self.user)
+		r = self.client.get(url)
+		self.assertEqual(r.status_code, 200)
+		self.assertIn('Report.docx', r['Content-Disposition'])
+
+	def test_resume_photo_is_shown_to_the_owner_or_when_the_resume_is_public(self):
+		from apps.cv_builder.models import PersonalInfo, Resume
+		resume = Resume.objects.create(user=self.user, title='CV')
+		personal = PersonalInfo.objects.create(resume=resume, full_name='A')
+		personal.photo.save('me.jpg', ContentFile(b'\xff\xd8jpeg'), save=True)
+		own_url = reverse('cv_builder:resume_photo', args=[resume.pk])
+		public_url = reverse('cv_builder:public_resume_photo', args=[resume.slug])
+		self.client.force_login(self.other)
+		self.assertEqual(self.client.get(own_url).status_code, 404)
+		self.client.logout()
+		self.assertEqual(self.client.get(public_url).status_code, 404)            # not public yet
+		Resume.objects.filter(pk=resume.pk).update(is_public=True)
+		self.assertEqual(self.client.get(public_url).status_code, 200)
+		self.client.force_login(self.user)
+		self.assertEqual(self.client.get(own_url).status_code, 200)
+
+
+@override_settings(DOCUMENT_RETENTION_DAYS=7)
+class RetentionTests(_MediaTestCase):
+	def _age(self, obj, days):
+		type(obj).objects.filter(pk=obj.pk).update(created_at=timezone.now() - timedelta(days=days))
+
+	def test_documents_older_than_a_week_are_deleted_with_their_files(self):
+		from apps.cv_analyzer.models import CvAnalysis
+		from apps.cv_builder.models import SourceDocument
+		from apps.ocr_tools.models import OCRJob
+		from apps.summarizer.models import Summary
+		from apps.translator.models import Translation
+
+		old_ocr = OCRJob.objects.create(user=self.user, input_file=ContentFile(b'img', name='passport.png'), extracted_text='secret')
+		old_ocr.output_txt.save('ocr.txt', ContentFile(b'secret'), save=True)
+		new_ocr = OCRJob.objects.create(user=self.user, input_file=ContentFile(b'img', name='new.png'))
+		old_tr = Translation.objects.create(user=self.user, original_filename='a.docx', source_lang='en', target_lang='ar', original_text='x')
+		old_sum = Summary.objects.create(user=self.user, original_filename='a.pdf', original_text='x')
+		old_cv = CvAnalysis.objects.create(user=self.user, original_filename='cv.pdf', original_text='x')
+		src = SourceDocument.objects.create(user=self.user, original_name='id.pdf', extracted_text='raw',
+		                                    file=ContentFile(b'%PDF', name='id.pdf'))
+		for obj in (old_ocr, old_tr, old_sum, old_cv, src):
+			self._age(obj, 8)
+		self._age(new_ocr, 6)
+		ocr_files = [os.path.join(self.media, old_ocr.input_file.name), os.path.join(self.media, old_ocr.output_txt.name)]
+
+		call_command('purge_documents', stdout=open(os.devnull, 'w'))
+
+		self.assertFalse(OCRJob.objects.filter(pk=old_ocr.pk).exists())
+		self.assertTrue(OCRJob.objects.filter(pk=new_ocr.pk).exists())              # 6 days old: kept
+		self.assertFalse(any(os.path.exists(p) for p in ocr_files))
+		self.assertTrue(os.path.exists(os.path.join(self.media, new_ocr.input_file.name)))
+		for model, obj in ((Translation, old_tr), (Summary, old_sum), (CvAnalysis, old_cv)):
+			self.assertFalse(model.objects.filter(pk=obj.pk).exists(), model.__name__)
+		src.refresh_from_db()
+		self.assertIsNotNone(src.file_deleted_at)                                     # resume data kept, file gone
+		self.assertEqual(src.extracted_text, '')
+
+	def test_leftover_files_in_upload_folders_are_swept(self):
+		stray = os.path.join(self.media, 'ocr_inputs', '2026', '01', '01', 'old.png')
+		recent = os.path.join(self.media, 'ocr_inputs', '2026', '01', '02', 'recent.png')
+		photo = os.path.join(self.media, 'cv_photos', 'me.jpg')
+		for path in (stray, recent, photo):
+			os.makedirs(os.path.dirname(path), exist_ok=True)
+			open(path, 'wb').close()
+		week_ago = (timezone.now() - timedelta(days=8)).timestamp()
+		os.utime(stray, (week_ago, week_ago))
+		os.utime(photo, (week_ago, week_ago))
+		call_command('purge_documents', stdout=open(os.devnull, 'w'))
+		self.assertFalse(os.path.exists(stray))
+		self.assertTrue(os.path.exists(recent))
+		self.assertTrue(os.path.exists(photo))                                         # resume photos are not documents
+
+	def test_clearing_history_deletes_the_files(self):
+		from apps.ocr_tools.models import OCRJob
+		job = OCRJob.objects.create(user=self.user, input_file=ContentFile(b'img', name='scan.png'))
+		path = os.path.join(self.media, job.input_file.name)
+		self.client.force_login(self.user)
+		self.client.post(reverse('ocr_tools:clear_history'))
+		self.assertFalse(os.path.exists(path))

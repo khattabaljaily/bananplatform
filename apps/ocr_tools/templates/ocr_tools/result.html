@@ -2,16 +2,44 @@
 {% load i18n %}
 {% load credits_tags %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
-{% block title %}{% trans "OCR Result" %}{% endblock %}
+{% block title %}{% trans "OCR Result" %} – {{ job.display_name }}{% endblock %}
 
 {% block content %}
-<div class="container py-4" style="max-width:900px">
+{% include "core/textdoc/_content_css.html" %}
+<style>
+  .ocr-actions { display:grid; grid-template-columns:repeat(4, 1fr); gap:.5rem; }
+  .ocr-actions .btn { white-space:nowrap; font-size:.85rem; padding:.45rem .5rem; }
+  .ocr-btn-soft { background:var(--surface); border:1px solid var(--border); color:var(--text); }
+  .ocr-btn-soft:hover { border-color:var(--primary); color:var(--primary); }
+  .ocr-paper { background:var(--surface); border:1px solid var(--border); border-radius:14px; }
+  .ocr-body { color:var(--text); font-size:.95rem; padding:1.5rem 1.75rem; max-height:70vh; overflow-y:auto; }
+  .ocr-meta span + span::before { content:'·'; margin:0 .45rem; opacity:.6; }
+  @media (max-width:576px) {
+    .ocr-body { padding:1rem 1.1rem; max-height:none; }
+    .ocr-actions { gap:.4rem; }
+    .ocr-actions .btn { font-size:.8rem; padding:.45rem .25rem; }
+    .ocr-actions .btn i { margin-right:.3rem !important; margin-left:0 !important; }
+    [dir=rtl] .ocr-actions .btn i { margin-left:.3rem !important; margin-right:0 !important; }
+  }
+</style>
 
-  <a href="{% url 'ocr_tools:extract' %}" class="btn btn-sm mb-4 d-inline-flex align-items-center gap-2"
-     style="color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:.825rem">
-    <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %}"></i>
-    {% trans "New OCR" %}
+<div class="container py-4" style="max-width:860px">
+
+  <a href="{% url 'ocr_tools:extract' %}" class="btn btn-sm mb-3"
+     style="color:var(--text-muted);background:var(--surface);border:1px solid var(--border)">
+    <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %} me-1"></i>{% trans "New OCR" %}
   </a>
+
+  <!-- Header -->
+  <div class="mb-3" style="min-width:0">
+    <h5 class="fw-bold mb-1 d-flex align-items-center" style="color:var(--text);min-width:0">
+      {% if job.status == 'complete' %}<i class="fas fa-check-circle me-2 flex-shrink-0" style="color:#22c55e"></i>{% endif %}
+      <span class="text-truncate" title="{{ job.display_name }}">{{ job.display_name }}</span>
+    </h5>
+    <div class="ocr-meta" style="color:var(--text-muted);font-size:.82rem">
+      {% if job.status == 'complete' %}<span>{{ word_count }} {% trans "words" %}</span><span>{{ char_count }} {% trans "characters" %}</span>{% endif %}<span>{{ job.credits_used|usd }}</span><span>{{ job.created_at|date:"Y-m-d H:i" }}</span>
+    </div>
+  </div>
 
   {% if job.status == 'failed' %}
   <div class="alert alert-danger"><i class="fas fa-circle-xmark me-2"></i>{{ job.error_message|default:_('Extraction failed. Please try again.') }}</div>
@@ -19,30 +47,42 @@
   <div class="alert alert-warning"><i class="fas fa-clock me-2"></i>{% trans "Extraction is still processing..." %}</div>
   {% endif %}
 
-  {% if job.status == 'complete' %}
-  <div class="mb-3 p-3 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-2"
-       style="background:var(--surface);border:1px solid var(--border)">
-    <div style="color:var(--text-muted);font-size:.82rem">
-      <span><i class="fas fa-coins me-1"></i>{{ job.credits_used|usd }}</span>
-      <span class="mx-2">•</span>
-      <span>{{ job.created_at|date:"Y-m-d H:i" }}</span>
-    </div>
-    {% if job.output_txt %}
-      <a href="{% url 'ocr_tools:download' job.pk %}" class="btn btn-sm btn-primary">
-        <i class="fas fa-download me-1"></i>{% trans "Download TXT" %}
-      </a>
-    {% endif %}
-  </div>
-
-  <div class="rounded-4" style="background:var(--surface);border:1px solid var(--border);overflow:hidden">
-    <div class="px-4 py-3 d-flex align-items-center gap-2"
-         style="border-bottom:1px solid var(--border);background:rgba(108,63,197,.04)">
-      <i class="fas fa-file-lines" style="color:var(--primary);font-size:.9rem"></i>
-      <span class="fw-semibold" style="color:var(--text);font-size:.875rem">{% trans "Extracted Text" %}</span>
-    </div>
-    <pre class="mb-0 px-4 py-4" style="color:var(--text);background:transparent;white-space:pre-wrap;word-break:break-word;font-family:inherit;line-height:1.75">{{ job.extracted_text }}</pre>
+  {% if job.status == 'complete' and blocks %}
+  {% if job.user_id == request.user.id %}
+  <div class="ocr-actions mb-3">
+    <a href="{% url 'ocr_tools:download_as' job.pk 'docx' %}" class="btn btn-primary"><i class="fas fa-file-word me-1"></i>{% trans "Word" %}</a>
+    <a href="{% url 'ocr_tools:download_as' job.pk 'pdf' %}" class="btn ocr-btn-soft"><i class="fas fa-file-pdf me-1"></i>{% trans "PDF" %}</a>
+    <a href="{% url 'ocr_tools:download_as' job.pk 'txt' %}" class="btn ocr-btn-soft"><i class="fas fa-file-lines me-1"></i>{% trans "Text" %}</a>
+    <button type="button" class="btn ocr-btn-soft" id="copyBtn"><i class="fas fa-copy me-1"></i>{% trans "Copy" %}</button>
   </div>
   {% endif %}
 
+  <div class="ocr-paper">
+    <div class="px-4 py-3 d-flex align-items-center gap-2" style="border-bottom:1px solid var(--border)">
+      <i class="fas fa-file-lines" style="color:var(--primary);font-size:.9rem"></i>
+      <span class="fw-semibold" style="color:var(--text);font-size:.875rem">{% trans "Extracted Text" %}</span>
+    </div>
+    <div class="ocr-body">
+      {% include "core/textdoc/_content.html" %}
+    </div>
+  </div>
+  {{ plain_text|json_script:"plainText" }}
+  {% endif %}
+
 </div>
+
+<script>
+(function () {
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  var label = btn.innerHTML;
+  btn.addEventListener('click', function () {
+    var text = JSON.parse(document.getElementById('plainText').textContent);
+    navigator.clipboard.writeText(text).then(function () {
+      btn.innerHTML = '<i class="fas fa-check me-1"></i>{% trans "Copied!" %}';
+      setTimeout(function () { btn.innerHTML = label; }, 2000);
+    });
+  });
+}());
+</script>
 {% endblock %}

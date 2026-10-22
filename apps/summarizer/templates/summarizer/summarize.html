@@ -122,16 +122,16 @@
       <a href="{% url 'summarizer:history' %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View All" %} →</a>
     </div>
     {% for s in recent %}
-    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between"
+    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between gap-2"
          style="background:var(--surface);border:1px solid var(--border)">
-      <div>
-        <i class="fas fa-file-{% if s.original_filename == 'pasted_text.txt' %}lines text-info{% elif s.original_filename|lower|slice:'-3:' == 'pdf' %}pdf text-danger{% else %}word text-primary{% endif %} me-2"></i>
-        <span style="color:var(--text);font-size:.875rem">
-          {% if s.original_filename == 'pasted_text.txt' %}{% trans "Pasted Text" %}{% else %}{{ s.original_filename }}{% endif %}
-        </span>
-        <span class="ms-2" style="color:var(--text-muted);font-size:.8rem">{{ s.output_lang|upper }}</span>
+      <div class="d-flex align-items-center flex-grow-1" style="min-width:0">
+        <i class="fas fa-file-{% if s.original_filename == 'pasted_text.txt' %}lines text-info{% elif s.original_filename|lower|slice:'-3:' == 'pdf' %}pdf text-danger{% else %}word text-primary{% endif %} me-2 flex-shrink-0"></i>
+        <div style="min-width:0">
+          <div class="text-truncate" style="color:var(--text);font-size:.875rem">{% if s.original_filename == 'pasted_text.txt' %}{% trans "Pasted Text" %}{% else %}{{ s.original_filename }}{% endif %}</div>
+          <div class="text-truncate" style="color:var(--text-muted);font-size:.78rem">{{ s.output_lang|upper }} · {{ s.created_at|date:"Y-m-d H:i" }}</div>
+        </div>
       </div>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
         {% if s.status == 'complete' %}
           <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
           <a href="{% url 'summarizer:result' s.pk %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>

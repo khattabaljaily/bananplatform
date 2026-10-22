@@ -2,47 +2,48 @@
 {% load i18n %}
 {% load credits_tags %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
-{% block title %}{% trans "Translation Result" %} – {{ job.original_filename }}{% endblock %}
+{% block title %}{% trans "Translation Result" %} – {% if is_pasted %}{% trans "Pasted Text" %}{% else %}{{ job.original_filename }}{% endif %}{% endblock %}
 
 {% block content %}
-<div class="container py-4" style="max-width:800px">
+{% include "core/textdoc/_content_css.html" %}
+<style>
+  .tr-actions { display:grid; grid-template-columns:repeat(4, 1fr); gap:.5rem; }
+  .tr-actions .btn { white-space:nowrap; font-size:.85rem; padding:.45rem .5rem; }
+  .tr-btn-soft { background:var(--surface); border:1px solid var(--border); color:var(--text); }
+  .tr-btn-soft:hover { border-color:var(--primary); color:var(--primary); }
+  .tr-tabs { display:inline-flex; background:var(--bg, rgba(127,127,127,.08)); border:1px solid var(--border); border-radius:10px; padding:3px; }
+  .tr-tabs button { border:0; background:transparent; color:var(--text-muted); font-size:.85rem; font-weight:600; padding:.3rem .85rem; border-radius:7px; }
+  .tr-tabs button.active { background:var(--surface); color:var(--primary); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .tr-paper { background:var(--surface); border:1px solid var(--border); border-radius:14px; }
+  .tr-body { color:var(--text); font-size:.95rem; padding:1.5rem 1.75rem; max-height:70vh; overflow-y:auto; }
+  .tr-meta span + span::before { content:'·'; margin:0 .45rem; opacity:.6; }
+  @media (max-width:576px) {
+    .tr-body { padding:1rem 1.1rem; max-height:none; }
+    .tr-actions { gap:.4rem; }
+    .tr-actions .btn { font-size:.8rem; padding:.45rem .25rem; }
+    .tr-actions .btn i { margin-right:.3rem !important; margin-left:0 !important; }
+    [dir=rtl] .tr-actions .btn i { margin-left:.3rem !important; margin-right:0 !important; }
+  }
+</style>
 
-  <!-- Back + header -->
-  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
-    <div>
-      <a href="{% url 'translator:translate' %}" class="btn btn-sm mb-2"
-         style="color:var(--text-muted);background:var(--surface);border:1px solid var(--border)">
-        <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %} me-1"></i>{% trans "Translate Another" %}
-      </a>
-      <h5 class="fw-bold mb-0 mt-1" style="color:var(--text)">
-        <i class="fas fa-check-circle me-2" style="color:#22c55e"></i>{{ job.original_filename }}
-      </h5>
-      <div style="color:var(--text-muted);font-size:.85rem" class="mt-1">
-        {{ job.source_lang|upper }} → {{ job.target_lang|upper }}
-        &nbsp;·&nbsp; {{ job.word_count_original }} {% trans "words in" %}
-        &nbsp;·&nbsp; {{ job.word_count_translated }} {% trans "words out" %}
-        &nbsp;·&nbsp; {{ job.credits_used|usd }} {% trans "charged" %}
-        &nbsp;·&nbsp; {{ job.created_at|date:"Y-m-d H:i" }}
-      </div>
-    </div>
+<div class="container py-4" style="max-width:860px">
 
-    <!-- Download buttons -->
-    {% if job.status == 'complete' %}
-    <div class="d-flex gap-2">
-      <a href="{% url 'translator:download' job.pk 'docx' %}"
-         class="btn btn-primary btn-sm px-3">
-        <i class="fas fa-file-word me-1"></i>{% trans "Download .docx" %}
-      </a>
-      <a href="{% url 'translator:download' job.pk 'txt' %}"
-         class="btn btn-sm px-3"
-         style="background:var(--surface);border:1px solid var(--border);color:var(--text)">
-        <i class="fas fa-file-lines me-1"></i>{% trans "Download .txt" %}
-      </a>
+  <a href="{% url 'translator:translate' %}" class="btn btn-sm mb-3"
+     style="color:var(--text-muted);background:var(--surface);border:1px solid var(--border)">
+    <i class="fas {% if LANGUAGE_BIDI %}fa-arrow-right{% else %}fa-arrow-left{% endif %} me-1"></i>{% trans "Translate Another" %}
+  </a>
+
+  <!-- Header -->
+  <div class="mb-3" style="min-width:0">
+    <h5 class="fw-bold mb-1 d-flex align-items-center" style="color:var(--text);min-width:0">
+      {% if job.status == 'complete' %}<i class="fas fa-check-circle me-2 flex-shrink-0" style="color:#22c55e"></i>{% endif %}
+      <span class="text-truncate" title="{{ job.original_filename }}">{% if is_pasted %}{% trans "Pasted Text" %}{% else %}{{ job.original_filename }}{% endif %}</span>
+    </h5>
+    <div class="tr-meta" style="color:var(--text-muted);font-size:.82rem">
+      <span>{{ job.source_lang|upper }} → {{ job.target_lang|upper }}</span><span>{{ job.word_count_original }} {% trans "words in" %}</span><span>{{ job.word_count_translated }} {% trans "words out" %}</span><span>{{ job.credits_used|usd }} {% trans "charged" %}</span><span>{{ job.created_at|date:"Y-m-d H:i" }}</span>
     </div>
-    {% endif %}
   </div>
 
-  <!-- Status badge -->
   {% if job.status == 'failed' %}
   <div class="alert alert-danger mb-4" role="alert">
     <i class="fas fa-circle-xmark me-2"></i>{% trans "Translation failed. Please try again." %}
@@ -53,37 +54,60 @@
   </div>
   {% endif %}
 
-  <!-- Translated text -->
-  {% if job.status == 'complete' and job.translated_text %}
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
-    <div class="px-4 py-3 d-flex align-items-center justify-content-between"
-         style="border-bottom:1px solid var(--border)">
-      <span class="fw-semibold" style="color:var(--text);font-size:.9rem">{% trans "Translated Text" %}</span>
-      <button class="btn btn-sm"
-              style="color:var(--primary);font-size:.8rem"
-              onclick="copyTranslation()"
-              id="copyBtn">
-        <i class="fas fa-copy me-1"></i>{% trans "Copy" %}
-      </button>
-    </div>
-    <div id="translatedContent"
-         class="px-4 py-3"
-         style="white-space:pre-wrap;color:var(--text);font-size:.9rem;line-height:1.8;max-height:600px;overflow-y:auto;
-                direction:{% if job.target_lang == 'ar' %}rtl{% else %}ltr{% endif %};
-                text-align:{% if job.target_lang == 'ar' %}right{% else %}left{% endif %}">{{ job.translated_text }}</div>
+  {% if job.status == 'complete' and blocks %}
+  <!-- Downloads -->
+  {% if job.user_id == request.user.id %}
+  <div class="tr-actions mb-3">
+    <a href="{% url 'translator:download' job.pk 'docx' %}" class="btn btn-primary"><i class="fas fa-file-word me-1"></i>{% trans "Word" %}</a>
+    <a href="{% url 'translator:download' job.pk 'pdf' %}" class="btn tr-btn-soft"><i class="fas fa-file-pdf me-1"></i>{% trans "PDF" %}</a>
+    <a href="{% url 'translator:download' job.pk 'txt' %}" class="btn tr-btn-soft"><i class="fas fa-file-lines me-1"></i>{% trans "Text" %}</a>
+    <button type="button" class="btn tr-btn-soft" id="copyBtn"><i class="fas fa-copy me-1"></i>{% trans "Copy" %}</button>
   </div>
+  {% endif %}
+
+  <!-- Document -->
+  <div class="tr-paper">
+    <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2" style="border-bottom:1px solid var(--border)">
+      <div class="tr-tabs" role="tablist">
+        <button type="button" class="active" data-pane="translated" role="tab">{% trans "Translation" context "result tab" %}</button>
+        <button type="button" data-pane="original" role="tab">{% trans "Original" %}</button>
+      </div>
+      <span style="color:var(--text-muted);font-size:.78rem" data-label="translated">{{ job.get_target_lang_display }}</span>
+      <span style="color:var(--text-muted);font-size:.78rem" data-label="original" hidden>{{ job.get_source_lang_display }}</span>
+    </div>
+    <div class="tr-body" data-pane-body="translated">
+      {% include "core/textdoc/_content.html" with rtl=target_rtl %}
+    </div>
+    <div class="tr-body" data-pane-body="original" hidden>
+      {% include "core/textdoc/_content.html" with blocks=original_blocks rtl=source_rtl %}
+    </div>
+  </div>
+  {{ plain_text|json_script:"plainText" }}
   {% endif %}
 
 </div>
 
 <script>
-function copyTranslation() {
-  var text = document.getElementById('translatedContent').textContent;
-  navigator.clipboard.writeText(text).then(function(){
-    var btn = document.getElementById('copyBtn');
-    btn.innerHTML = '<i class="fas fa-check me-1"></i>{% trans "Copied!" %}';
-    setTimeout(function(){ btn.innerHTML = '<i class="fas fa-copy me-1"></i>{% trans "Copy" %}'; }, 2000);
+(function () {
+  document.querySelectorAll('.tr-tabs button').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var pane = tab.dataset.pane;
+      document.querySelectorAll('.tr-tabs button').forEach(function (t) { t.classList.toggle('active', t === tab); });
+      document.querySelectorAll('[data-pane-body]').forEach(function (b) { b.hidden = b.dataset.paneBody !== pane; });
+      document.querySelectorAll('[data-label]').forEach(function (l) { l.hidden = l.dataset.label !== pane; });
+    });
   });
-}
+
+  var btn = document.getElementById('copyBtn');
+  if (!btn) return;
+  var label = btn.innerHTML;
+  btn.addEventListener('click', function () {
+    var text = JSON.parse(document.getElementById('plainText').textContent);
+    navigator.clipboard.writeText(text).then(function () {
+      btn.innerHTML = '<i class="fas fa-check me-1"></i>{% trans "Copied!" %}';
+      setTimeout(function () { btn.innerHTML = label; }, 2000);
+    });
+  });
+}());
 </script>
 {% endblock %}

@@ -55,37 +55,8 @@ body {
   border: 1px solid #e0d5f5;
   border-radius: 10px;
   background: #ffffff;
-  padding: 0.2cm;
-  vertical-align: top;
-}
-.car-img-wrap {
-  width: 100%;
-  height: 4.8cm;
-  background: transparent;
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 0.18cm;
-}
-.car-img-wrap img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 0.12cm;
-}
-.car-fallback {
-  width: 100%;
-  height: 100%;
-  display: table;
-  text-align: center;
-}
-.car-fallback span {
-  display: table-cell;
+  padding: 0.3cm 0.2cm;
   vertical-align: middle;
-  color: #8f78bf;
-  font-size: 8.2pt;
-  font-weight: 600;
-  padding: 0 0.22cm;
 }
 .car-name {
   font-size: 9pt;
@@ -169,27 +140,9 @@ body {
 </div>
 <div class="car-showcase">
   <div class="car-card">
-    <div class="car-img-wrap">
-      {% if car_a_image %}
-        <img src="{{ car_a_image }}" alt="{{ car_a }}">
-      {% else %}
-        <div class="car-fallback">
-          <span>{% if dir == 'rtl' %}لا توجد صورة متاحة{% else %}Image not available{% endif %}</span>
-        </div>
-      {% endif %}
-    </div>
     <div class="car-name">{{ car_a }}</div>
   </div>
   <div class="car-card">
-    <div class="car-img-wrap">
-      {% if car_b_image %}
-        <img src="{{ car_b_image }}" alt="{{ car_b }}">
-      {% else %}
-        <div class="car-fallback">
-          <span>{% if dir == 'rtl' %}لا توجد صورة متاحة{% else %}Image not available{% endif %}</span>
-        </div>
-      {% endif %}
-    </div>
     <div class="car-name">{{ car_b }}</div>
   </div>
 </div>

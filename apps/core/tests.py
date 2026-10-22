@@ -157,3 +157,23 @@ class RetentionTests(_MediaTestCase):
 		self.client.force_login(self.user)
 		self.client.post(reverse('ocr_tools:clear_history'))
 		self.assertFalse(os.path.exists(path))
+
+
+class PublicHomeTests(TestCase):
+    def test_visitor_sees_home_without_navbar(self):
+        page = self.client.get('/')
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, 'id="appNavbar"')
+        self.assertContains(page, reverse('accounts:login'))
+
+    def test_visitor_is_sent_to_login_for_every_service(self):
+        for url in ('/cv/', '/contracts/', '/translate/', '/summarize/', '/compare/', '/car-compare/',
+                    '/ocr/', '/pdf-cleaner/', '/cv-analyze/', '/credits/', '/about/'):
+            with self.subTest(url):
+                r = self.client.get(url)
+                self.assertEqual(r.status_code, 302)
+                self.assertTrue(r['Location'].startswith(reverse('accounts:login')))
+
+    def test_member_sees_navbar(self):
+        self.client.force_login(get_user_model().objects.create_user('member', password='x'))
+        self.assertContains(self.client.get('/'), 'id="appNavbar"')

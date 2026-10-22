@@ -43,7 +43,11 @@
           <div class="amt"><bdi dir="ltr">${{ pack.usd }}</bdi></div>
           <div class="sub">{% blocktrans trimmed with amount=pack.usd %}added to your balance{% endblocktrans %}</div>
         </div>
+        {% if pack.link %}
+        <a href="{{ pack.link }}" class="btn btn-primary w-100" data-no-ajax><i class="fas fa-lock me-1"></i>{% trans "Pay by card" %}</a>
+        {% else %}
         <button type="submit" class="btn btn-primary w-100"><i class="fas fa-lock me-1"></i>{% trans "Pay by card" %}</button>
+        {% endif %}
       </form>
     </div>
     {% endfor %}

@@ -231,7 +231,11 @@ STT_PRICING_USD_PER_MIN = {'whisper-1': 0.006, 'whisper-large-v3': 0.002}
 STRIPE_SECRET_KEY     = get_secret('STRIPE_SECRET_KEY', '')
 STRIPE_WEBHOOK_SECRET = get_secret('STRIPE_WEBHOOK_SECRET', '')
 STRIPE_AUTOMATIC_TAX  = False                 # enable only after setting up Stripe Tax
-TOPUP_PACKS_USD       = [10, 25, 50, 100]     # fixed packs; a $10 minimum keeps card fees (≈8%) inside the pricing fee allowance
+TOPUP_PACKS_USD       = [5, 10, 25, 50]       # fixed packs (Stripe fixed fee makes anything below $5 not worth selling)
+# Optional ready-made Stripe Payment Links, one per pack: "STRIPE_PAYMENT_LINKS": {"5": "https://buy.stripe.com/...", ...}
+# When a pack has a link, the Add funds page sends the user there (with their id in client_reference_id) instead of
+# creating a Checkout Session; the webhook then credits the matching pack (see payments.fulfill_session).
+STRIPE_PAYMENT_LINKS  = {int(k): v for k, v in get_secret('STRIPE_PAYMENT_LINKS', {}).items()}
 TOPUP_CURRENCY        = 'usd'
 TOPUP_MAX_PENDING_PER_HOUR = 5
 

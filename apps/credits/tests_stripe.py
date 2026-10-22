@@ -309,4 +309,51 @@ class SuccessPageTests(StripeBase):
 class PacksTests(TestCase):
     def test_pack_points_follow_the_fixed_rate(self):
         with override_settings(TOPUP_PACKS_USD=[10]):
-            self.assertEqual(payments.packs(), [{'usd': 10, 'cents': 1000, 'points': 10000}])
+            self.assertEqual(payments.packs(), [{'usd': 10, 'cents': 1000, 'points': 10000, 'link': ''}])
+
+
+LINKS = {5: 'https://buy.stripe.com/test_5', 10: 'https://buy.stripe.com/test_10'}
+
+
+def link_session(session_id, user_id, cents=500, **kw):
+    obj = {'id': session_id, 'object': 'checkout.session', 'payment_status': 'paid', 'amount_total': cents,
+           'currency': 'usd', 'payment_intent': 'pi_link', 'payment_link': 'plink_1',
+           'client_reference_id': str(user_id), 'metadata': {}}
+    obj.update(kw)
+    return obj
+
+
+@override_settings(STRIPE_PAYMENT_LINKS=LINKS, TOPUP_PACKS_USD=[5, 10, 25, 50])
+class PaymentLinkTests(StripeBase):
+    def test_add_funds_page_links_to_the_payment_link_with_the_user_id(self):
+        r = self.client.get(reverse('credits:add_funds'))
+        self.assertContains(r, f'https://buy.stripe.com/test_5?client_reference_id={self.user.pk}')
+        self.assertContains(r, 'prefilled_email=buyer%40example.com')
+
+    def test_paid_link_session_credits_the_pack_once(self):
+        evt = event('checkout.session.completed', link_session('cs_l1', self.user.pk))
+        self.assertEqual(self.webhook(evt).status_code, 200)
+        self.assertEqual(self.webhook(evt).status_code, 200)       # Stripe retry
+        self.assertEqual(balance(self.user), 5000)
+        self.assertEqual(TopUp.objects.filter(stripe_session_id='cs_l1', status=TopUp.STATUS_PAID).count(), 1)
+
+    def test_link_session_with_unknown_amount_user_or_currency_credits_nothing(self):
+        for i, obj in enumerate([link_session('cs_a', self.user.pk, cents=300),
+                                 link_session('cs_b', 999999),
+                                 link_session('cs_c', ''),
+                                 link_session('cs_d', self.user.pk, currency='eur')]):
+            self.webhook(event('checkout.session.completed', obj, event_id=f'evt_{i}'))
+        self.assertEqual(balance(self.user), 0)
+        self.assertFalse(TopUp.objects.exists())
+
+    def test_unpaid_link_session_credits_nothing_and_session_without_link_is_still_unknown(self):
+        self.webhook(event('checkout.session.completed', link_session('cs_u', self.user.pk, payment_status='unpaid')))
+        plain = session_obj('cs_p', self.user.pk, cents=500)
+        self.webhook(event('checkout.session.completed', plain, event_id='evt_2'))
+        self.assertEqual(balance(self.user), 0)
+
+    def test_refund_of_a_link_payment_takes_points_back(self):
+        self.webhook(event('checkout.session.completed', link_session('cs_r', self.user.pk)))
+        charge = {'id': 'ch_1', 'payment_intent': 'pi_link', 'amount_refunded': 500}
+        self.webhook(event('charge.refunded', charge, event_id='evt_r'))
+        self.assertEqual(balance(self.user), 0)

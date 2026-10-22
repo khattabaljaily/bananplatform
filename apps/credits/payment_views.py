@@ -24,7 +24,7 @@ def add_funds(request):
     return render(request, 'credits/add_funds.html', {
         'credits': credits,
         'enabled': payments.is_enabled(),
-        'packs': payments.packs(),
+        'packs': payments.packs(request.user),
         'recent': TopUp.objects.filter(user=request.user).exclude(status=TopUp.STATUS_EXPIRED)[:5],
     })
 

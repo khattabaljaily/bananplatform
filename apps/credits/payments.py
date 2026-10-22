@@ -11,9 +11,11 @@ Money rules (do not weaken):
 import logging
 import uuid
 from datetime import timedelta
+from urllib.parse import urlencode
 
 import stripe
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import F
 from django.db.models.functions import Greatest
@@ -31,8 +33,21 @@ def is_enabled() -> bool:
     return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET)
 
 
-def packs() -> list[dict]:
-    return [{'usd': usd, 'cents': usd * 100, 'points': usd * 100 * POINTS_PER_CENT} for usd in settings.TOPUP_PACKS_USD]
+def payment_link_url(user, pack_usd: int) -> str:
+    """The Stripe Payment Link for a pack with the user's id attached (client_reference_id), or '' if none is set."""
+    base = settings.STRIPE_PAYMENT_LINKS.get(pack_usd, '')
+    if not base:
+        return ''
+    query = {'client_reference_id': str(user.pk)}
+    if user.email:
+        query['prefilled_email'] = user.email
+    return f'{base}{"&" if "?" in base else "?"}{urlencode(query)}'
+
+
+def packs(user=None) -> list[dict]:
+    return [{'usd': usd, 'cents': usd * 100, 'points': usd * 100 * POINTS_PER_CENT,
+             'link': payment_link_url(user, usd) if user is not None else ''}
+            for usd in settings.TOPUP_PACKS_USD]
 
 
 class TooManyPending(Exception):
@@ -90,6 +105,29 @@ def _get(obj, key, default=None):
         return default
 
 
+def _topup_from_payment_link(session) -> TopUp | None:
+    """
+    A session that came from a Stripe Payment Link has no TopUp row yet. Create one only when the user (from
+    client_reference_id) exists and the amount/currency is exactly one of our packs; otherwise credit nothing.
+    """
+    if not _get(session, 'payment_link'):
+        return None
+    User = get_user_model()
+    ref = str(_get(session, 'client_reference_id') or '')
+    user = User.objects.filter(pk=ref).first() if ref.isdigit() else None
+    cents = _get(session, 'amount_total')
+    if user is None or str(_get(session, 'currency', '')).lower() != settings.TOPUP_CURRENCY \
+            or cents not in [usd * 100 for usd in settings.TOPUP_PACKS_USD]:
+        logger.error('Payment Link session %s not credited: user=%r amount=%r currency=%r',
+                     session['id'], ref, cents, _get(session, 'currency'))
+        return None
+    topup, _created = TopUp.objects.get_or_create(
+        stripe_session_id=session['id'],
+        defaults=dict(user=user, amount_cents=cents, currency=settings.TOPUP_CURRENCY,
+                      points=cents * POINTS_PER_CENT, note='Payment Link'))
+    return topup
+
+
 @transaction.atomic
 def fulfill_session(session) -> TopUp | None:
     """
@@ -98,6 +136,9 @@ def fulfill_session(session) -> TopUp | None:
     """
     session_id = session['id']
     topup = TopUp.objects.select_for_update().filter(stripe_session_id=session_id).first()
+    if topup is None and _get(session, 'payment_status') == 'paid':
+        if _topup_from_payment_link(session) is not None:
+            topup = TopUp.objects.select_for_update().get(stripe_session_id=session_id)
     if topup is None:
         logger.error('Stripe session %s paid but no TopUp row exists – investigate manually', session_id)
         return None
@@ -111,7 +152,8 @@ def fulfill_session(session) -> TopUp | None:
         problems.append(f'amount {_get(session, "amount_total")} != {topup.amount_cents}')
     if str(_get(session, 'currency', '')).lower() != topup.currency:
         problems.append(f'currency {_get(session, "currency")} != {topup.currency}')
-    if str(_get(metadata, 'user_id', '')) != str(topup.user_id):
+    buyer = _get(metadata, 'user_id') or _get(session, 'client_reference_id') or ''
+    if str(buyer) != str(topup.user_id):
         problems.append('user mismatch')
     if problems:
         topup.status = TopUp.STATUS_FAILED

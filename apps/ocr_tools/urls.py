@@ -7,6 +7,7 @@ app_name = 'ocr_tools'
 urlpatterns = [
     path('', views.extract_view, name='extract'),
     path('<int:pk>/do/', views.do_extract_view, name='do_extract'),
+    path('<int:pk>/status/', views.status_view, name='status'),
     path('<int:pk>/', views.result_view, name='result'),
     path('<int:pk>/download/', views.download_view, name='download'),
     path('<int:pk>/download/<str:fmt>/', views.download_view, name='download_as'),

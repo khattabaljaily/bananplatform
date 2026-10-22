@@ -357,6 +357,7 @@ document.getElementById('generateBtn').addEventListener('click', async function 
     });
 
     var data = await genResp.json();
+    if (data.ok && !data.done) data = await followJob(data.status_url, data.result_url);   /* background worker */
 
     if (data.ok) {
       window.location.href = '{% url "contracts:preview" contract.pk %}';

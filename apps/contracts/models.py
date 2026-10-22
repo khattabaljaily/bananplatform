@@ -90,6 +90,14 @@ class Contract(models.Model):
     # ── AI-generated contract body ─────────────────────────────
     generated_content = models.TextField(blank=True)
 
+    # ── Background generation (apps/contracts/tasks.py) ──────
+    GEN_PROCESSING = 'processing'
+    GEN_FAILED     = 'failed'
+    gen_status     = models.CharField(max_length=10, blank=True)   # '' idle | processing | failed
+    gen_error      = models.TextField(blank=True)
+    gen_started_at = models.DateTimeField(null=True, blank=True)
+    gen_paid       = models.PositiveIntegerField(default=0)        # charged for the generation in progress
+
     # ── Timestamps ─────────────────────────────────────────────
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -103,3 +111,7 @@ class Contract(models.Model):
     @property
     def is_generated(self):
         return bool(self.generated_content)
+
+    @property
+    def is_generating(self):
+        return self.gen_status == self.GEN_PROCESSING

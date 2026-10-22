@@ -42,9 +42,9 @@
   </div>
 
   {% if job.status == 'failed' %}
-  <div class="alert alert-danger"><i class="fas fa-circle-xmark me-2"></i>{{ job.error_message|default:_('Extraction failed. Please try again.') }}</div>
-  {% elif job.status == 'pending' %}
-  <div class="alert alert-warning"><i class="fas fa-clock me-2"></i>{% trans "Extraction is still processing..." %}</div>
+  <div class="alert alert-danger"><i class="fas fa-circle-xmark me-2"></i>{{ job.error_message|default:_('Extraction failed. Please try again.') }}{% if job.credits_used %}<div class="small mt-1">{% trans "Your balance has been refunded." %}</div>{% endif %}</div>
+  {% elif job.is_running %}
+  {% url 'ocr_tools:status' job.pk as status_url %}{% include "core/_job_waiting.html" %}
   {% endif %}
 
   {% if job.status == 'complete' and blocks %}

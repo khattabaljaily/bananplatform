@@ -6473,3 +6473,9 @@ msgstr "تمت إعادة المبلغ إلى رصيدك."
 
 msgid "Processing"
 msgstr "قيد المعالجة"
+
+msgid "Still processing... This page will update by itself."
+msgstr "ما زالت قيد المعالجة... ستتحدّث هذه الصفحة تلقائياً."
+
+msgid "This took too long and was stopped. Your balance has been refunded."
+msgstr "استغرقت العملية وقتاً طويلاً فتم إيقافها، وأُعيد المبلغ إلى رصيدك."

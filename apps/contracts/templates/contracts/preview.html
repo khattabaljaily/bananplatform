@@ -42,6 +42,13 @@
     </div>
   </div>
 
+  {% if contract.is_generating %}
+  {% url 'contracts:generation_status' contract.pk as status_url %}{% include "core/_job_waiting.html" with job=contract %}
+  {% elif contract.gen_status == 'failed' %}
+  <div class="alert alert-danger mb-4"><i class="fas fa-circle-xmark me-2"></i>{{ contract.gen_error|default:_('Generation failed. Please try again.') }}
+    {% if contract.gen_paid %}<div class="small mt-1">{% trans "Your balance has been refunded." %}</div>{% endif %}</div>
+  {% endif %}
+
   <!-- Contract Body -->
   {% if contract.is_generated %}
   <div class="contract-paper mx-auto">

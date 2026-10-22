@@ -15,9 +15,9 @@
   </a>
 
   {% if job.status == 'failed' %}
-  <div class="alert alert-danger"><i class="fas fa-circle-xmark me-2"></i>{% trans "Analysis failed. Please try again." %}</div>
-  {% elif job.status == 'pending' %}
-  <div class="alert alert-warning"><i class="fas fa-clock me-2"></i>{% trans "Analysis is still processing..." %}</div>
+  <div class="alert alert-danger"><i class="fas fa-circle-xmark me-2"></i>{% trans "Analysis failed. Please try again." %}{% if job.credits_used %}<div class="small mt-1">{% trans "Your balance has been refunded." %}</div>{% endif %}</div>
+  {% elif job.is_running %}
+  {% url 'cv_analyzer:status' job.pk as status_url %}{% include "core/_job_waiting.html" %}
   {% endif %}
 
   {% if job.status == 'complete' and job.result_text %}

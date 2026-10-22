@@ -5,13 +5,15 @@ import re
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from apps.core.downloads import attachment
-from apps.credits.utils import credit_message
+from apps.core import jobs
+from apps.credits.utils import check_and_deduct, credit_error_response, credit_message, refund_service
 from apps.credits.charging import InsufficientCredits, charged
 from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import get_language, gettext as _
 from django.views.decorators.http import require_POST
 from weasyprint import HTML
@@ -20,13 +22,9 @@ from . import document, services
 from .docx_export import build_docx
 from .forms import ContractCreateForm, ContractPartiesForm, DETAILS_FORM_MAP
 from .models import Contract
+from .tasks import fail_if_stale, run_contract_generation
 
 logger = logging.getLogger(__name__)
-
-
-def _insufficient(exc):
-    from apps.credits.utils import credit_error_response
-    return credit_error_response({'error_code': exc.code, 'cost': exc.cost, 'balance': exc.balance})
 
 
 # ─────────────────────────────────────────────────────
@@ -126,27 +124,47 @@ def edit_contract(request, pk):
 # ─────────────────────────────────────────────────────
 #  Generate (AJAX)
 # ─────────────────────────────────────────────────────
+def _generation_payload(contract):
+    failed = contract.gen_status == Contract.GEN_FAILED
+    return JsonResponse({
+        'ok':         not failed,
+        'done':       not contract.is_generating,
+        'error':      (contract.gen_error or _('Generation failed. Please try again.')) if failed else '',
+        'status_url': reverse('contracts:generation_status', args=[contract.pk]),
+        'result_url': reverse('contracts:preview', args=[contract.pk]),
+    })
+
+
 @login_required
 @require_POST
 def generate_contract(request, pk):
+    """AJAX: charge and start generating in the background worker. The page then polls the status."""
     contract = get_object_or_404(Contract, pk=pk, user=request.user)
 
     if not contract.party_a_name or not contract.party_b_name or not contract.contract_date:
         return JsonResponse({'ok': False, 'error': _('Please fill in all required fields first.')})
+    if contract.is_generating:                       # already running: follow it, never charge twice
+        return _generation_payload(contract)
 
-    try:
-        with charged(request.user, 'generate_contract') as ch:
-            result = services.generate_contract(contract)
-            if result['ok']:
-                ch.success()
-    except InsufficientCredits as exc:
-        return _insufficient(exc)
-    if result['ok']:
-        contract.generated_content = result['content']
-        contract.status = Contract.STATUS_COMPLETE
-        contract.save(update_fields=['generated_content', 'status', 'updated_at'])
-        return JsonResponse({'ok': True})
-    return JsonResponse({'ok': False, 'error': result['error']})
+    cr = check_and_deduct(request.user, 'generate_contract')
+    if not cr['ok']:
+        return credit_error_response(cr)
+    started = Contract.objects.filter(pk=pk).exclude(gen_status=Contract.GEN_PROCESSING).update(
+        gen_status=Contract.GEN_PROCESSING, gen_error='', gen_started_at=timezone.now(), gen_paid=cr['cost'])
+    if not started:                                  # another click won the race: give this charge back
+        refund_service(request.user, 'generate_contract', cr['cost'])
+    else:
+        jobs.enqueue(run_contract_generation, pk)
+    contract.refresh_from_db()
+    return _generation_payload(contract)
+
+
+@login_required
+def generation_status(request, pk):
+    """AJAX: where the generation is at; polled by the editor while the worker runs it."""
+    contract = get_object_or_404(Contract, pk=pk, user=request.user)
+    fail_if_stale(contract)
+    return _generation_payload(contract)
 
 
 # ─────────────────────────────────────────────────────

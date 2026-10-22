@@ -4,7 +4,6 @@ import re
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from apps.credits.charging import job_run
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
@@ -12,8 +11,11 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from apps.core import background
+
 from . import services
 from .models import CvAnalysis
+from .tasks import run_analysis
 
 logger = logging.getLogger(__name__)
 
@@ -88,20 +90,14 @@ def analyze_view(request):
 @login_required
 @require_POST
 def do_analyze(request, pk):
-    job = get_object_or_404(CvAnalysis, pk=pk, user=request.user, status=CvAnalysis.STATUS_PENDING)
-    with job_run(request.user, 'cv_analyze', paid=job.credits_used) as run:
-        result = services.analyze_cv(job.original_text, job.job_title, job.output_lang)
-        if result['ok']:
-            run.success()
-    if result['ok']:
-        job.result_text = result['content']
-        job.status      = CvAnalysis.STATUS_COMPLETE
-        job.save(update_fields=['result_text', 'status'])
-        return JsonResponse({'ok': True})
-    else:
-        job.status = CvAnalysis.STATUS_FAILED
-        job.save(update_fields=['status'])
-        return JsonResponse({'ok': False, 'error': result['error']})
+    """AJAX: start the job in the background worker. The page then polls `status`."""
+    return background.start(request, CvAnalysis, pk, run_analysis, 'cv_analyzer:status', 'cv_analyzer:result')
+
+
+@login_required
+def status_view(request, pk):
+    """AJAX: where the job is at; polled by the page while the worker runs it."""
+    return background.status_view(request, CvAnalysis, pk, 'cv_analyze', 'cv_analyzer:status', 'cv_analyzer:result')
 
 
 # ─────────────────────────────────────────────────────

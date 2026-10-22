@@ -614,6 +614,21 @@
       showStatus((data && data.error) || fallback, true);
     };
   }
+  // Background AI jobs (apps/core/background.py): poll a job's status URL every 2 s until it is done.
+  // Resolves with the final status ({ok, done, error, ...}). After 15 min it hands over to the
+  // result page, which keeps waiting on its own.
+  window.followJob = async function(statusUrl, resultUrl) {
+    const deadline = Date.now() + 15 * 60 * 1000;
+    while (Date.now() < deadline) {
+      await new Promise(function (r) { setTimeout(r, 2000); });
+      try {
+        const d = await (await fetch(statusUrl, {headers: {'X-Requested-With': 'XMLHttpRequest'}})).json();
+        if (d.done) return d;
+      } catch (e) { /* a dropped poll (e.g. phone waking up) is retried */ }
+    }
+    window.location.href = resultUrl;
+    return new Promise(function () {});
+  };
   {% if user_credits %}
   window._USER_BALANCE  = {{ user_credits.balance|default:0 }};
   window._USER_IS_FREE  = {{ user_credits.is_free_now|yesno:'true,false' }};

@@ -143,7 +143,7 @@ def paypal_return(request):
         note = ''
         try:
             try:
-                result = paypal.capture_order(order_id, topup.pk)
+                result = paypal.capture_order(order_id)
             except paypal.PayPalError as exc:
                 note = f'PayPal capture failed: {exc}'
                 result = paypal.get_order(order_id)       # may already be captured (reload / earlier attempt)

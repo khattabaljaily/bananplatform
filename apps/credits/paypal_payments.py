@@ -46,6 +46,7 @@ def create_checkout(user, pack_usd: int, return_url: str, cancel_url: str) -> st
     try:
         order = paypal.create_order(
             payment_id=topup.pk,
+            request_id=topup.stripe_session_id,        # 'paypal-<uuid>': unique across databases
             amount=f'{pack_usd:.2f}',
             currency=settings.TOPUP_CURRENCY.upper(),
             description=f'Enjaz Platform balance - ${pack_usd}',

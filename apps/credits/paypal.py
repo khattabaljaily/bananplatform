@@ -49,9 +49,13 @@ def _request(method: str, path: str, *, json=None, request_id: str = '') -> dict
     return data
 
 
-def create_order(*, payment_id: int, amount: str, currency: str,
+def create_order(*, payment_id: int, request_id: str, amount: str, currency: str,
                  description: str, return_url: str, cancel_url: str) -> dict:
-    """Create an order; returns the PayPal response (contains `id` and `links`)."""
+    """
+    Create an order; returns the PayPal response (contains `id` and `links`).
+    `request_id` is PayPal's idempotency key and must be unique across every database using this PayPal
+    app (a repeated key returns the earlier order), so callers pass a UUID, never a row id.
+    """
     body = {
         'intent': 'CAPTURE',
         'purchase_units': [{
@@ -72,7 +76,7 @@ def create_order(*, payment_id: int, amount: str, currency: str,
             },
         },
     }
-    return _request('POST', '/v2/checkout/orders', json=body, request_id=f'order-{payment_id}')
+    return _request('POST', '/v2/checkout/orders', json=body, request_id=request_id)
 
 
 def approval_url(order: dict) -> str:
@@ -82,10 +86,10 @@ def approval_url(order: dict) -> str:
     raise PayPalError('No approval link in PayPal response')
 
 
-def capture_order(order_id: str, payment_id: int) -> dict:
+def capture_order(order_id: str) -> dict:
     # PayPal answers 415 unless the request has a JSON body, even an empty one.
     return _request('POST', f'/v2/checkout/orders/{order_id}/capture', json={},
-                    request_id=f'capture-{payment_id}')
+                    request_id=f'capture-{order_id}')
 
 
 def get_order(order_id: str) -> dict:

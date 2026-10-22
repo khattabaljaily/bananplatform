@@ -58,6 +58,7 @@ class PayPalTests(TestCase):
                          ('paypal', 'ORDER1', 'pending', 1000, 10000))
         self.assertEqual(create.call_args.kwargs['amount'], '10.00')
         self.assertEqual(create.call_args.kwargs['currency'], 'USD')
+        self.assertTrue(create.call_args.kwargs['request_id'].startswith('paypal-'))   # UUID-based idempotency key
 
     def test_start_rejects_unknown_pack(self):
         self.start(pack='7')
@@ -175,6 +176,6 @@ class PayPalClientTests(TestCase):
         resp.json.return_value = {}
         with mock.patch.object(paypal, 'get_access_token', return_value='tok'), \
                 mock.patch.object(paypal.requests, 'request', return_value=resp) as req:
-            paypal.capture_order('ORDER1', 7)
+            paypal.capture_order('ORDER1')
         self.assertEqual(req.call_args.kwargs['json'], {})
-        self.assertEqual(req.call_args.kwargs['headers']['PayPal-Request-Id'], 'capture-7')
+        self.assertEqual(req.call_args.kwargs['headers']['PayPal-Request-Id'], 'capture-ORDER1')

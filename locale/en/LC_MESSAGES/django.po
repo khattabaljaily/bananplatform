@@ -5990,3 +5990,31 @@ msgstr ""
 
 msgid "By paying you agree to the"
 msgstr ""
+
+msgid "Download Word"
+msgstr ""
+
+msgid "Word"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Original"
+msgstr ""
+
+msgctxt "result tab"
+msgid "Translation"
+msgstr ""
+
+msgid "words"
+msgstr ""
+
+msgid "characters"
+msgstr ""
+
+msgid "This Word file is no longer available. Please convert the PDF again."
+msgstr ""
+
+msgid "For your privacy, documents and results are deleted automatically after %(days)s days."
+msgstr ""

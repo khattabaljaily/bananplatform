@@ -20,7 +20,6 @@ class LoginRequiredMiddleware:
             '/i18n/',
             f'/{settings.SECRET_URL_PREFIX}/',
             '/static/',
-            '/media/',
             '/cv/public/',
             '/contact/',
             '/terms/',
@@ -98,3 +97,16 @@ class UserActivityMiddleware:
             status_code=getattr(response, 'status_code', None),
         )
         return response
+
+
+class DocumentRetentionMiddleware:
+    """Starts the document retention purge about once an hour (see apps/core/retention.py)."""
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.enabled = getattr(settings, 'DOCUMENT_RETENTION_AUTORUN', True)
+
+    def __call__(self, request):
+        if self.enabled:
+            from apps.core.retention import maybe_purge_in_background
+            maybe_purge_in_background()
+        return self.get_response(request)

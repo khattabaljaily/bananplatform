@@ -1,0 +1,27 @@
+<style>
+  /* Numbers and bullets are positioned per direction: the PDF engine doesn't
+     reliably honour logical (start/end) properties or flex widths. */
+  .tdoc { font-family:'Cairo','Segoe UI',Arial,sans-serif; line-height:1.85; overflow-wrap:anywhere; }
+  .tdoc[dir=rtl] { text-align:right; }
+  .tdoc[dir=ltr] { text-align:left; }
+  .tdoc-h1 { font-size:1.45em; font-weight:800; line-height:1.4; margin:1.1em 0 .45em; }
+  .tdoc-h2 { font-size:1.22em; font-weight:800; line-height:1.4; margin:1em 0 .4em; }
+  .tdoc-h3 { font-size:1.06em; font-weight:700; line-height:1.45; margin:.9em 0 .3em; }
+  .tdoc > :first-child { margin-top:0; }
+  .tdoc-h1, .tdoc-h2, .tdoc-h3 { break-after:avoid; page-break-after:avoid; }
+  .tdoc-p { margin:0 0 .75em; }
+  .tdoc-item { position:relative; margin:0 0 .3em; }
+  .tdoc[dir=ltr] .tdoc-item { padding-left:1.7em; }
+  .tdoc[dir=rtl] .tdoc-item { padding-right:1.7em; }
+  .tdoc-mark { position:absolute; top:0; opacity:.65; font-weight:700; }
+  .tdoc[dir=ltr] .tdoc-mark { left:.2em; }
+  .tdoc[dir=rtl] .tdoc-mark { right:.2em; }
+  .tdoc-item + :not(.tdoc-item) { margin-top:.75em; }
+  .tdoc-table-wrap { overflow-x:auto; margin:.4em 0 1em; }
+  .tdoc-table { width:100%; border-collapse:collapse; font-size:.92em; line-height:1.55; }
+  .tdoc-table th, .tdoc-table td { border:1px solid rgba(127,127,127,.3); padding:.4em .6em; vertical-align:top; }
+  .tdoc-table th { font-weight:700; background:rgba(127,127,127,.09); }
+  .tdoc[dir=rtl] .tdoc-table th, .tdoc[dir=rtl] .tdoc-table td { text-align:right; }
+  .tdoc[dir=ltr] .tdoc-table th, .tdoc[dir=ltr] .tdoc-table td { text-align:left; }
+  .tdoc-table tr { break-inside:avoid; page-break-inside:avoid; }
+</style>

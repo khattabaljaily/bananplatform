@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{% if rtl %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="UTF-8">
+<title>{{ title }}</title>
+<style>
+  @font-face { font-family:'Cairo'; font-weight:400; src:url('file://{{ font_dir }}/Cairo-Regular.ttf'); }
+  @font-face { font-family:'Cairo'; font-weight:600; src:url('file://{{ font_dir }}/Cairo-SemiBold.ttf'); }
+  @font-face { font-family:'Cairo'; font-weight:700; src:url('file://{{ font_dir }}/Cairo-Bold.ttf'); }
+  @font-face { font-family:'Cairo'; font-weight:800; src:url('file://{{ font_dir }}/Cairo-ExtraBold.ttf'); }
+  @page {
+    size: A4;
+    margin: 2cm 2cm 2.2cm;
+    @bottom-center { content: counter(page) " / " counter(pages); font-family:'Cairo', sans-serif; font-size:8pt; color:#8a86a0; }
+  }
+  html, body { margin:0; padding:0; }
+  body { font-size:10.5pt; color:#2b2838; }
+  .tdoc-h1, .tdoc-h2, .tdoc-h3 { color:#1c1733; }
+  .tdoc-p { text-align:justify; }
+</style>
+{% include "core/textdoc/_content_css.html" %}
+</head>
+<body>
+{% include "core/textdoc/_content.html" %}
+</body>
+</html>

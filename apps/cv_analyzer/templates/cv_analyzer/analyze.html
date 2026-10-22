@@ -92,19 +92,16 @@
       <a href="{% url 'cv_analyzer:history' %}" class="btn btn-sm" style="color:#ef4444;font-size:.8rem">{% trans "View All" %} →</a>
     </div>
     {% for a in recent %}
-    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between"
+    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between gap-2"
          style="background:var(--surface);border:1px solid var(--border)">
-      <div>
-        <i class="fas fa-file-user me-2" style="color:#ef4444;opacity:.7"></i>
-        <span style="color:var(--text);font-size:.875rem">
-          {% if a.original_filename == 'pasted_cv.txt' %}{% trans "Pasted CV" %}{% else %}{{ a.original_filename }}{% endif %}
-        </span>
-        {% if a.job_title %}
-          <span class="mx-1" style="color:var(--text-muted)">·</span>
-          <span style="color:var(--text-muted);font-size:.8rem">{{ a.job_title }}</span>
-        {% endif %}
+      <div class="d-flex align-items-center flex-grow-1" style="min-width:0">
+        <i class="fas fa-{% if a.original_filename == 'pasted_cv.txt' %}paste{% elif a.original_filename|lower|slice:'-4:' == '.pdf' %}file-pdf{% else %}file-word{% endif %} me-2 flex-shrink-0" style="color:#ef4444;opacity:.75"></i>
+        <div style="min-width:0">
+          <div class="text-truncate" style="color:var(--text);font-size:.875rem">{% if a.original_filename == 'pasted_cv.txt' %}{% trans "Pasted CV" %}{% else %}{{ a.original_filename }}{% endif %}</div>
+          <div class="text-truncate" style="color:var(--text-muted);font-size:.78rem">{% if a.job_title %}{{ a.job_title }} · {% endif %}{{ a.created_at|date:"Y-m-d H:i" }}</div>
+        </div>
       </div>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
         {% if a.status == 'complete' %}
           <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
           <a href="{% url 'cv_analyzer:result' a.pk %}" class="btn btn-sm" style="color:#ef4444;font-size:.8rem">{% trans "View" %}</a>

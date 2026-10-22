@@ -1,0 +1,13 @@
+{# Structured text as a formatted document. Expects `blocks` from apps.core.textdoc.parse() and `rtl`. #}
+<div class="tdoc" dir="{% if rtl %}rtl{% else %}ltr{% endif %}">
+  {% for b in blocks %}
+    {% if b.kind == 'heading' %}<div class="tdoc-h{{ b.level }}">{{ b.text }}</div>
+    {% elif b.kind == 'para' %}<p class="tdoc-p">{% for line in b.lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+    {% elif b.kind == 'item' %}<div class="tdoc-item"><span class="tdoc-mark">{{ b.mark }}</span>{{ b.text }}</div>
+    {% elif b.kind == 'table' %}
+      <div class="tdoc-table-wrap"><table class="tdoc-table">
+        {% for row in b.rows %}<tr>{% for cell in row %}{% if forloop.parentloop.first %}<th>{{ cell }}</th>{% else %}<td>{{ cell }}</td>{% endif %}{% endfor %}</tr>{% endfor %}
+      </table></div>
+    {% endif %}
+  {% endfor %}
+</div>

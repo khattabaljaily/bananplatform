@@ -97,13 +97,9 @@ def _ocr_image_with_tesseract(image_bytes: bytes, language_hint: str) -> str:
 
 
 def _extract_text_from_pdf(file_bytes: bytes) -> str:
-    doc = fitz.open(stream=file_bytes, filetype='pdf')
-    pages = []
-    for page in doc:
-        txt = page.get_text('text').strip()
-        if txt:
-            pages.append(txt)
-    return '\n\n'.join(pages).strip()
+    """Text layer of a PDF, rebuilt into paragraphs (see apps.core.textdoc)."""
+    from apps.core import textdoc
+    return textdoc.extract_pdf(io.BytesIO(file_bytes)).strip()
 
 
 def _ocr_scanned_pdf_with_tesseract(file_bytes: bytes, language_hint: str) -> str:
@@ -122,8 +118,11 @@ def _ocr_scanned_pdf_with_tesseract(file_bytes: bytes, language_hint: str) -> st
 
 _VISION_PROMPT = (
     "You are an OCR engine. Transcribe ALL the text visible in the image(s) exactly as written: keep the original language "
-    "and script (Arabic stays Arabic, right-to-left), the reading order, line breaks, headings, list items and numbers. "
-    "Render tables as plain text rows. Do not translate, summarise, correct, explain or add anything. "
+    "and script (Arabic stays Arabic), the reading order, paragraphs and line breaks. Do not translate, summarise, "
+    "correct, explain or add anything.\n"
+    "Mark the structure with this light markup and nothing else: '# ' before a title, '## ' before a section heading, "
+    "'- ' before a bullet item, '1. ' style numbers before numbered items, and tables as one line per row written "
+    "'| cell | cell |'. Separate paragraphs with a blank line. "
     "If several images are given they are consecutive pages: separate pages with a blank line. "
     "Return ONLY the transcribed text. If there is no readable text return an empty answer."
 )

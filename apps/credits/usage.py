@@ -47,8 +47,9 @@ def usage_context(user, service_key, units=1):
 
 def is_peak(now=None) -> bool:
     """True during DeepSeek's peak-price windows (UTC, Mon–Fri)."""
+    from datetime import timezone as dt_timezone
     from django.utils import timezone
-    now = (now or timezone.now()).astimezone(timezone.utc)
+    now = (now or timezone.now()).astimezone(dt_timezone.utc)      # django.utils.timezone.utc is gone in Django 5
     if now.weekday() > 4:
         return False
     return any(a <= now.hour < b for a, b in getattr(settings, 'DEEPSEEK_PEAK_HOURS_UTC', []))

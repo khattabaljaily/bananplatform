@@ -91,7 +91,7 @@
         {% endif %}
       </div>
       {% if personal.photo %}
-      <img src="{{ personal.photo.url }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #6c3fc5;flex-shrink:0;margin-left:16px">
+      <img src="{% url 'cv_builder:public_resume_photo' resume.slug %}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #6c3fc5;flex-shrink:0;margin-left:16px">
       {% endif %}
     </div>
     {% if personal.summary %}

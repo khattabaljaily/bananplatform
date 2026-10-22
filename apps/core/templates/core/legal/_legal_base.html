@@ -7,7 +7,7 @@
   <article class="card" style="border:1px solid var(--border);background:var(--card)">
     <div class="card-body p-4 p-lg-5 legal-doc">
       <h1 class="h3 fw-bold mb-1" style="color:var(--text)">{% block legal_heading %}{% endblock %}</h1>
-      <p class="small mb-4" style="color:var(--text-muted)">{% trans "Last updated" %}: 2026-10-21</p>
+      <p class="small mb-4" style="color:var(--text-muted)">{% trans "Last updated" %}: {% block legal_updated %}2026-10-21{% endblock %}</p>
       {% block legal_body %}{% endblock %}
       <hr class="my-4">
       <p class="mb-0 small" style="color:var(--text-muted)">

@@ -62,15 +62,16 @@
     </div>
 
     {% for c in recent %}
-    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between"
+    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between gap-2"
          style="background:var(--surface);border:1px solid var(--border)">
-      <div>
-        <i class="fas fa-car-side me-2" style="color:var(--primary);opacity:.7"></i>
-        <span style="color:var(--text);font-size:.875rem">{{ c.car_a }}</span>
-        <span class="mx-1 fw-bold" style="color:var(--primary)">VS</span>
-        <span style="color:var(--text);font-size:.875rem">{{ c.car_b }}</span>
+      <div class="d-flex align-items-center flex-grow-1" style="min-width:0">
+        <i class="fas fa-car-side me-2 flex-shrink-0" style="color:var(--primary);opacity:.7"></i>
+        <div style="min-width:0">
+          <div class="text-truncate" style="color:var(--text);font-size:.875rem">{{ c.car_a }} <span class="fw-bold" style="color:var(--primary)">VS</span> {{ c.car_b }}</div>
+          <div class="text-truncate" style="color:var(--text-muted);font-size:.78rem">{{ c.output_lang|upper }} · {{ c.created_at|date:"Y-m-d H:i" }}</div>
+        </div>
       </div>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
         {% if c.status == 'complete' %}
           <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
           <a href="{% url 'car_comparator:result' c.pk %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>

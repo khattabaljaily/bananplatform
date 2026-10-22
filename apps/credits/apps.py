@@ -13,7 +13,9 @@ class CreditsConfig(AppConfig):
 
         User = get_user_model()
 
-        @receiver(post_save, sender=User)
+        # weak=False: these handlers are local functions, so with Django's default weak reference
+        # they were garbage-collected as soon as ready() returned and never ran.
+        @receiver(post_save, sender=User, weak=False, dispatch_uid='credits.create_user_credits')
         def create_user_credits(sender, instance, created, **kwargs):
             if created:
                 from .models import UserCredits, PointsConfig, PointsTransaction
@@ -29,7 +31,7 @@ class CreditsConfig(AppConfig):
                         description='Welcome gift',
                     )
 
-        @receiver(post_migrate)
+        @receiver(post_migrate, weak=False, dispatch_uid='credits.populate_service_costs')
         def populate_service_costs(sender, **kwargs):
             if sender.name != 'apps.credits':
                 return

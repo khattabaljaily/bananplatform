@@ -71,27 +71,11 @@ def do_compare(request, pk):
         job.result_text = result['content']
         job.status = CarComparison.STATUS_COMPLETE
         job.save(update_fields=['result_text', 'status'])
-        try:
-            ensure_images(job)            # looked up now, while the user waits for the result, so the report opens instantly
-        except Exception:
-            import logging
-            logging.getLogger(__name__).exception('Car image lookup failed')
         return JsonResponse({'ok': True})
 
     job.status = CarComparison.STATUS_FAILED
     job.save(update_fields=['status'])
     return JsonResponse({'ok': False, 'error': result['error']})
-
-
-def ensure_images(job):
-    """Find the two pictures once (AI-assisted name normalisation) and keep them on the job."""
-    if job.images_fetched:
-        return
-    from apps.core.imagenames import resolve_both
-    (job.image_a, job.image_a_approx), (job.image_b, job.image_b_approx) = resolve_both(
-        services.resolve_car_image, job.car_a, job.car_b)
-    job.images_fetched = True
-    job.save(update_fields=['image_a', 'image_b', 'image_a_approx', 'image_b_approx', 'images_fetched'])
 
 
 @login_required
@@ -101,15 +85,8 @@ def result_view(request, pk):
     else:
         job = get_object_or_404(CarComparison, pk=pk, user=request.user)
 
-    if job.status == CarComparison.STATUS_COMPLETE:
-        ensure_images(job)
-
     return render(request, 'car_comparator/result.html', {
         'job': job,
-        'car_a_image': job.image_a,
-        'car_b_image': job.image_b,
-        'car_a_approx': job.image_a_approx,
-        'car_b_approx': job.image_b_approx,
     })
 
 
@@ -139,8 +116,6 @@ def pdf_view(request, pk):
     if job.output_lang == 'ar':
         content_html = re.sub(r'\s*\|[^<]+(?=</h[1-6]>)', '', content_html)
 
-    ensure_images(job)
-
     context = {
         'lang': job.output_lang,
         'dir': 'rtl' if job.output_lang == 'ar' else 'ltr',
@@ -148,8 +123,6 @@ def pdf_view(request, pk):
         'date': job.created_at.strftime('%Y-%m-%d'),
         'car_a': job.car_a,
         'car_b': job.car_b,
-        'car_a_image': job.image_a,
-        'car_b_image': job.image_b,
         'content': content_html,
         'font_dir': os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo'),
     }

@@ -202,7 +202,7 @@
 </main>
 
 {% block footer %}
-<footer class="text-center py-2 mt-auto" style="border-top: 1px solid var(--border); color: var(--text-muted)">
+<footer class="text-center py-2 mt-auto d-none d-md-block" style="border-top: 1px solid var(--border); color: var(--text-muted)">
   <p class="mb-0" style="font-size:.88rem;font-weight:500">
     <a href="{% url 'core:contact' %}" style="color:var(--primary);text-decoration:underline">{% trans "Contact us" %}</a>
     <span class="mx-1">·</span><a href="{% url 'core:terms' %}" style="color:var(--primary);text-decoration:underline">{% trans "Terms of Service" %}</a>

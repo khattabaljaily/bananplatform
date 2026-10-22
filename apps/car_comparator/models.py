@@ -28,11 +28,6 @@ class CarComparison(models.Model):
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
     credits_used = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
-    image_a = models.URLField(max_length=700, blank=True)
-    image_b = models.URLField(max_length=700, blank=True)
-    image_a_approx = models.BooleanField(default=False)
-    image_b_approx = models.BooleanField(default=False)
-    images_fetched = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['-created_at']

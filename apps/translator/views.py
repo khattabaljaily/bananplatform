@@ -3,11 +3,17 @@ import os
 
 from django.contrib.auth.decorators import login_required
 from apps.credits.charging import job_run
-from django.http import HttpResponse, JsonResponse
+from django.conf import settings
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
+
+from apps.core import textdoc
+from apps.core.downloads import attachment
+from apps.core.textdoc_docx import build_docx
 
 from . import services
 from .models import Translation
@@ -16,6 +22,7 @@ logger = logging.getLogger(__name__)
 
 MAX_FILE_MB       = 5
 ALLOWED_EXTENSIONS = {'.pdf', '.docx'}
+PASTED_FILENAME    = 'pasted_text.txt'     # stored name of pasted-text jobs
 
 
 # ─────────────────────────────────────────────────────
@@ -40,7 +47,7 @@ def translate_view(request):
                 return JsonResponse({'ok': False, 'error': _('Please enter text to translate.')})
             if len(text) > 20_000:
                 return JsonResponse({'ok': False, 'error': _('Text is too long. Maximum is 20,000 characters.')})
-            filename = 'pasted_text.txt'
+            filename = PASTED_FILENAME
 
         # ── File mode ────────────────────────────────────────
         else:
@@ -139,7 +146,16 @@ def result_view(request, pk):
         job = get_object_or_404(Translation, pk=pk)
     else:
         job = get_object_or_404(Translation, pk=pk, user=request.user)
-    return render(request, 'translator/result.html', {'job': job})
+    blocks = textdoc.parse(job.translated_text) if job.translated_text else []
+    return render(request, 'translator/result.html', {
+        'job':             job,
+        'is_pasted':       job.original_filename == PASTED_FILENAME,
+        'blocks':          blocks,
+        'original_blocks': textdoc.parse(job.original_text),
+        'plain_text':      textdoc.plain_text(blocks),
+        'target_rtl':      job.target_lang == 'ar',
+        'source_rtl':      job.source_lang == 'ar',
+    })
 
 
 # ─────────────────────────────────────────────────────
@@ -148,20 +164,34 @@ def result_view(request, pk):
 
 @login_required
 def download_view(request, pk, fmt):
-    job       = get_object_or_404(Translation, pk=pk, user=request.user, status=Translation.STATUS_COMPLETE)
-    base_name = os.path.splitext(job.original_filename)[0]
-    out_name  = f'{base_name}_translated_{job.target_lang}'
+    job = get_object_or_404(Translation, pk=pk, user=request.user, status=Translation.STATUS_COMPLETE)
+    if job.original_filename == PASTED_FILENAME:
+        base_name = 'translation'
+    else:
+        base_name = os.path.splitext(job.original_filename)[0]
+    out_name = f'{base_name}_{job.target_lang}'
 
     if fmt == 'docx':
-        content  = services.build_docx(job.translated_text)
-        response = HttpResponse(content, content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-        response['Content-Disposition'] = f'attachment; filename="{out_name}.docx"'
-        return response
+        return attachment(
+            build_docx(job.translated_text, job.target_lang == 'ar'),
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            f'{out_name}.docx',
+        )
 
-    # Plain text
-    response = HttpResponse(job.translated_text, content_type='text/plain; charset=utf-8')
-    response['Content-Disposition'] = f'attachment; filename="{out_name}.txt"'
-    return response
+    if fmt == 'pdf':
+        from weasyprint import HTML
+        html_str = render_to_string('core/textdoc/pdf.html', {
+            'title':    out_name,
+            'lang':     job.target_lang,
+            'rtl':      job.target_lang == 'ar',
+            'blocks':   textdoc.parse(job.translated_text),
+            'font_dir': os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo'),
+        })
+        return attachment(HTML(string=html_str).write_pdf(), 'application/pdf', f'{out_name}.pdf')
+
+    text = textdoc.plain_text(textdoc.parse(job.translated_text))
+    # BOM so Windows Notepad and Excel open Arabic text as UTF-8.
+    return attachment(('\ufeff' + text).encode('utf-8'), 'text/plain; charset=utf-8', f'{out_name}.txt')
 
 
 # ─────────────────────────────────────────────────────

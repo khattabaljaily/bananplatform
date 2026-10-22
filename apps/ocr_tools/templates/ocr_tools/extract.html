@@ -60,18 +60,22 @@
     </div>
 
     {% for j in recent %}
-    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between"
+    <div class="p-3 mb-2 rounded-3 d-flex align-items-center justify-content-between gap-2"
          style="background:var(--surface);border:1px solid var(--border)">
-      <div>
-        <i class="fas fa-file-lines me-2" style="color:var(--primary);opacity:.7"></i>
-        <span style="color:var(--text);font-size:.875rem">{{ j.input_file.name|cut:'ocr_inputs/'|truncatechars:60 }}</span>
+      <div class="d-flex align-items-center flex-grow-1" style="min-width:0">
+        <i class="fas fa-file-{% if j.input_file.name|lower|slice:'-4:' == '.pdf' %}pdf{% else %}image{% endif %} me-2 flex-shrink-0" style="color:var(--primary);opacity:.7"></i>
+        <div style="min-width:0">
+          <div class="text-truncate" style="color:var(--text);font-size:.875rem" title="{{ j.display_name }}">{{ j.display_name }}</div>
+          <div style="color:var(--text-muted);font-size:.78rem">{{ j.created_at|date:"Y-m-d H:i" }}</div>
+        </div>
       </div>
-      <div class="d-flex align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
         {% if j.status == 'complete' %}
           <span class="badge" style="background:rgba(34,197,94,.15);color:#16a34a;font-size:.75rem">{% trans "Done" %}</span>
           <a href="{% url 'ocr_tools:result' j.pk %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>
         {% elif j.status == 'failed' %}
           <span class="badge" style="background:rgba(239,68,68,.15);color:#dc2626;font-size:.75rem">{% trans "Failed" %}</span>
+          <a href="{% url 'ocr_tools:result' j.pk %}" class="btn btn-sm" style="color:var(--primary);font-size:.8rem">{% trans "View" %}</a>
         {% else %}
           <span class="badge" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.75rem">{% trans "Pending" %}</span>
         {% endif %}

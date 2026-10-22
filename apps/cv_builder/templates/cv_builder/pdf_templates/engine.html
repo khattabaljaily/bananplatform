@@ -150,8 +150,8 @@
 
 <div class="hdr">
   <div class="hdr-row">
-    {% if personal and personal.photo and design.photo != 'none' %}
-    <div class="hdr-photo"><img class="photo" src="{{ personal_photo_src|default:personal.photo.url }}" alt=""></div>
+    {% if personal_photo_src and design.photo != 'none' %}
+    <div class="hdr-photo"><img class="photo" src="{{ personal_photo_src }}" alt=""></div>
     {% endif %}
     <div class="hdr-text">
       <div class="name">{% if personal and personal.full_name %}{{ personal.full_name }}{% else %}{{ resume.title }}{% endif %}</div>

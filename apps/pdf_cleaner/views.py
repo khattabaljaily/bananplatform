@@ -1,13 +1,17 @@
 import os
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from apps.credits.charging import job_run
 from django.core.files.base import ContentFile
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
+
+from apps.core.downloads import attachment
+from apps.core.retention import delete_files
 
 from .models import PDFCleanerJob
 from .services import clean_pdf_to_docx
@@ -82,6 +86,19 @@ def result_view(request, pk):
 
 
 @login_required
+def download_view(request, pk):
+    """Serves the Word file to its owner. Media files are not served publicly in production."""
+    job = get_object_or_404(PDFCleanerJob, pk=pk, user=request.user, status=PDFCleanerJob.STATUS_COMPLETE)
+    if not job.output_docx or not job.output_docx.storage.exists(job.output_docx.name):
+        messages.error(request, _('This Word file is no longer available. Please convert the PDF again.'))
+        return redirect('pdf_cleaner:result', pk=pk)
+    with job.output_docx.open('rb') as f:
+        data = f.read()
+    filename = f'{os.path.splitext(job.display_name)[0]}.docx'
+    return attachment(data, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', filename)
+
+
+@login_required
 def history_view(request):
     jobs = PDFCleanerJob.objects.filter(user=request.user)
     return render(request, 'pdf_cleaner/history.html', {'jobs': jobs})
@@ -92,5 +109,8 @@ def clear_history_view(request):
     if request.method != 'POST':
         return JsonResponse({'ok': False, 'error': _('Method not allowed.')}, status=405)
 
-    deleted_count, __ = PDFCleanerJob.objects.filter(user=request.user).delete()
+    jobs = PDFCleanerJob.objects.filter(user=request.user)
+    for job in jobs:
+        delete_files(job, ('input_file', 'output_docx'))
+    deleted_count, __ = jobs.delete()
     return JsonResponse({'ok': True, 'deleted': deleted_count})

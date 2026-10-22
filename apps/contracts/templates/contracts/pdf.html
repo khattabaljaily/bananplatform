@@ -1,51 +1,34 @@
-{% load contract_tags %}
 <!DOCTYPE html>
-<html lang="{{ contract.language }}" dir="{% if contract.language == 'ar' %}rtl{% else %}ltr{% endif %}">
+<html lang="{{ doc.lang }}" dir="{% if doc.rtl %}rtl{% else %}ltr{% endif %}">
 <head>
 <meta charset="UTF-8">
+<title>{{ doc.title }}</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  @page { size: A4; margin: 2cm 2cm 2cm 2cm; }
-  body {
-    font-family: 'Cairo', 'Segoe UI', Arial, sans-serif;
-    font-size: 11pt;
-    line-height: 1.85;
-    color: #1a1a1a;
-    direction: {% if contract.language == 'ar' %}rtl{% else %}ltr{% endif %};
-    text-align: {% if contract.language == 'ar' %}right{% else %}left{% endif %};
+  @font-face { font-family:'Cairo'; font-weight:400; src:url('file://{{ font_dir }}/Cairo-Regular.ttf'); }
+  @font-face { font-family:'Cairo'; font-weight:600; src:url('file://{{ font_dir }}/Cairo-SemiBold.ttf'); }
+  @font-face { font-family:'Cairo'; font-weight:700; src:url('file://{{ font_dir }}/Cairo-Bold.ttf'); }
+  @font-face { font-family:'Cairo'; font-weight:800; src:url('file://{{ font_dir }}/Cairo-ExtraBold.ttf'); }
+
+  @page {
+    size: A4;
+    margin: 1.8cm 1.9cm 2.2cm;
+    @bottom-left {
+      content: {% if doc.rtl %}"{{ doc.L.page }} " counter(page) " {{ doc.L.of }} " counter(pages){% else %}"{{ doc.L.initials }}:  A ________    B ________"{% endif %};
+      font-family: 'Cairo', sans-serif; font-size: 8pt; color: #8a86a0;
+    }
+    @bottom-center {
+      content: "{{ doc.L.reference }} {{ doc.reference }}";
+      font-family: 'Cairo', sans-serif; font-size: 8pt; color: #8a86a0;
+    }
+    @bottom-right {
+      content: {% if doc.rtl %}"{{ doc.L.initials }}:  أ ________    ب ________"{% else %}"{{ doc.L.page }} " counter(page) " {{ doc.L.of }} " counter(pages){% endif %};
+      font-family: 'Cairo', sans-serif; font-size: 8pt; color: #8a86a0;
+    }
   }
-  h1.doc-title { font-size: 16pt; text-align: center; margin-bottom: 0.3cm; font-weight: 700; }
-  .doc-meta { text-align: center; font-size: 10pt; color: #555; margin-bottom: 0.8cm; border-bottom: 1px solid #ddd; padding-bottom: 0.5cm; }
-  .content { margin-top: 0.3cm; }
-  .contract-h2 { font-size: 13pt; font-weight: 700; margin: 0.7cm 0 0.2cm; border-bottom: 1px solid #ccc; padding-bottom: 0.15cm; }
-  .contract-h3 { font-size: 12pt; font-weight: 600; margin: 0.5cm 0 0.15cm; }
-  .contract-h4 { font-size: 11pt; font-weight: 600; margin: 0.35cm 0 0.1cm; }
-  .contract-p  { margin-bottom: 0.35cm; text-align: justify; }
-  .contract-hr { border: none; border-top: 1px solid #ccc; margin: 0.5cm 0; }
-  .signatures  { margin-top: 2cm; display: flex; justify-content: space-between; }
-  .sig-block   { width: 44%; text-align: center; }
-  .sig-line    { border-top: 1px solid #333; margin-top: 1.5cm; padding-top: 0.3cm; font-size: 10pt; }
+  html, body { margin: 0; padding: 0; }
 </style>
 </head>
 <body>
-  <h1 class="doc-title">{{ contract.get_contract_type_display }}</h1>
-  <div class="doc-meta">
-    {{ contract.title }} &nbsp;|&nbsp;
-    {% if contract.language == 'ar' %}تاريخ العقد{% else %}Contract Date{% endif %}: {{ contract.contract_date }}
-  </div>
-  <div class="content">{{ contract.generated_content|render_contract }}</div>
-  <div class="signatures">
-    <div class="sig-block">
-      <div class="sig-line">
-        {% if contract.language == 'ar' %}الطرف الأول{% else %}Party A{% endif %}<br>{{ contract.party_a_name }}
-      </div>
-    </div>
-    <div class="sig-block">
-      <div class="sig-line">
-        {% if contract.language == 'ar' %}الطرف الثاني{% else %}Party B{% endif %}<br>{{ contract.party_b_name }}
-      </div>
-    </div>
-  </div>
+{% include "contracts/_document.html" %}
 </body>
 </html>

@@ -55,37 +55,8 @@ body {
   border: 1px solid #e0d5f5;
   border-radius: 10px;
   background: #ffffff;
-  padding: 0.2cm;
-  vertical-align: top;
-}
-.device-img-wrap {
-  width: 100%;
-  height: 5.2cm;
-  background: transparent;
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 0.18cm;
-}
-.device-img-wrap img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 0.12cm;
-}
-.device-fallback {
-  width: 100%;
-  height: 100%;
-  display: table;
-  text-align: center;
-}
-.device-fallback span {
-  display: table-cell;
+  padding: 0.3cm 0.2cm;
   vertical-align: middle;
-  color: #8f78bf;
-  font-size: 8.2pt;
-  font-weight: 600;
-  padding: 0 0.22cm;
 }
 .device-name {
   font-size: 9pt;
@@ -170,27 +141,9 @@ body {
 </div>
 <div class="device-showcase">
   <div class="device-card">
-    <div class="device-img-wrap">
-      {% if device_a_image %}
-        <img src="{{ device_a_image }}" alt="{{ device_a }}">
-      {% else %}
-        <div class="device-fallback">
-          <span>{% if dir == 'rtl' %}لا توجد صورة متاحة{% else %}Image not available{% endif %}</span>
-        </div>
-      {% endif %}
-    </div>
     <div class="device-name">{{ device_a }}</div>
   </div>
   <div class="device-card">
-    <div class="device-img-wrap">
-      {% if device_b_image %}
-        <img src="{{ device_b_image }}" alt="{{ device_b }}">
-      {% else %}
-        <div class="device-fallback">
-          <span>{% if dir == 'rtl' %}لا توجد صورة متاحة{% else %}Image not available{% endif %}</span>
-        </div>
-      {% endif %}
-    </div>
     <div class="device-name">{{ device_b }}</div>
   </div>
 </div>

@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.uploads import display_name
+
 
 class PDFCleanerJob(models.Model):
     STATUS_PENDING = 'pending'
@@ -27,3 +29,7 @@ class PDFCleanerJob(models.Model):
 
     def __str__(self):
         return f'PDF Cleaner #{self.pk} ({self.user})'
+
+    @property
+    def display_name(self):
+        return display_name(self.input_file.name)

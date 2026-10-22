@@ -3,10 +3,13 @@ Document Translator — AI services.
 Extracts text from .docx / .pdf and translates via DeepSeek.
 All public functions return {'ok': bool, 'content': str, 'error': str|None}
 """
-import io
 import logging
 
 from apps.credits import llm
+
+from apps.core import textdoc
+
+from . import document
 
 logger = logging.getLogger(__name__)
 
@@ -19,20 +22,13 @@ _MAX_CHUNK_WORDS = 1500      # ~2 000 tokens per chunk
 # ─────────────────────────────────────────────────────
 
 def extract_text_from_docx(file_obj) -> str:
-    """Extract paragraphs from a .docx file object."""
-    from docx import Document
-    doc   = Document(file_obj)
-    paras = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
-    return '\n\n'.join(paras)
+    """Text of a .docx, keeping headings, lists and tables as light markup."""
+    return document.extract_docx(file_obj)
 
 
 def extract_text_from_pdf(file_obj) -> str:
-    """Extract text from a .pdf file object using PyMuPDF."""
-    import fitz  # PyMuPDF
-    data  = file_obj.read()
-    pdf   = fitz.open(stream=data, filetype='pdf')
-    pages = [page.get_text().strip() for page in pdf if page.get_text().strip()]
-    return '\n\n'.join(pages)
+    """Text of a .pdf, one paragraph per text block."""
+    return textdoc.extract_pdf(file_obj)
 
 
 def count_chunks(text: str) -> int:
@@ -90,11 +86,14 @@ def translate_document(text: str, source_lang: str, target_lang: str) -> dict:
 
     for i, chunk in enumerate(chunks):
         system = (
-            f"You are a professional translator specialising in {src_name}–{tgt_name} translation. "
-            f"Translate the following text accurately from {src_name} to {tgt_name}. "
-            f"Preserve paragraph structure and formatting exactly. "
-            f"Do NOT add any explanations, footnotes, or commentary. "
-            f"Output ONLY the translated text."
+            f"You are a professional {src_name}-to-{tgt_name} translator. Translate the user's text into natural, "
+            f"fluent {tgt_name} that reads as if it were written in {tgt_name}, keeping the exact meaning and tone.\n"
+            f"Keep the structure exactly: the same paragraphs, blank lines and line breaks, in the same order. "
+            f"Lines may start with markup that must be kept unchanged: '#', '##' or '###' (headings), '- ' (bullet), "
+            f"'1. ' (numbered item), and table rows written as '| cell | cell |' with the same number of cells. "
+            f"Translate only the text after or between those markers.\n"
+            f"Keep numbers, dates, amounts, codes, URLs and email addresses as they are; transliterate personal names. "
+            f"Do NOT add explanations, notes or commentary. Output ONLY the translation."
         )
         res = llm.chat(system, chunk, temperature=0.1, max_tokens=6000, timeout=_TIMEOUT)
         if not res['ok']:
@@ -103,29 +102,3 @@ def translate_document(text: str, source_lang: str, target_lang: str) -> dict:
         translated_chunks.append(res['content'])
 
     return {'ok': True, 'content': '\n\n'.join(translated_chunks), 'error': None}
-
-
-# ─────────────────────────────────────────────────────
-#  Output builders
-# ─────────────────────────────────────────────────────
-
-def build_docx(text: str) -> bytes:
-    """Return translated text as a .docx file (bytes)."""
-    from docx import Document
-    from docx.shared import Pt
-
-    doc = Document()
-    # Remove default empty paragraph
-    for element in doc.paragraphs:
-        element._element.getparent().remove(element._element)
-
-    for para_text in text.split('\n\n'):
-        para_text = para_text.strip()
-        if para_text:
-            p = doc.add_paragraph(para_text)
-            for run in p.runs:
-                run.font.size = Pt(12)
-
-    buf = io.BytesIO()
-    doc.save(buf)
-    return buf.getvalue()

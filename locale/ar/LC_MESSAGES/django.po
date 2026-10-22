@@ -6485,3 +6485,15 @@ msgstr "ادفع فقط مقابل ما تستخدمه"
 
 msgid "Your files are deleted automatically after 7 days"
 msgstr "تُحذف ملفاتك تلقائياً بعد 7 أيام"
+
+msgid "Sign in to your account"
+msgstr "سجّل الدخول إلى حسابك"
+
+msgid "Show password"
+msgstr "إظهار كلمة المرور"
+
+msgid "Everything you need in one place"
+msgstr "كل ما تحتاجه في مكان واحد"
+
+msgid "Password (min 8 characters)"
+msgstr "كلمة المرور (8 أحرف على الأقل)"

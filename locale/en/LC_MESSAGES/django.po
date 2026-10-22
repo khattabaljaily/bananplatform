@@ -6042,3 +6042,15 @@ msgstr ""
 
 msgid "Your files are deleted automatically after 7 days"
 msgstr ""
+
+msgid "Sign in to your account"
+msgstr ""
+
+msgid "Show password"
+msgstr ""
+
+msgid "Everything you need in one place"
+msgstr ""
+
+msgid "Password (min 8 characters)"
+msgstr ""

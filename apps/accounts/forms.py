@@ -9,7 +9,7 @@ class LoginForm(forms.Form):
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Email address',
+            'placeholder': _('Email address'),
             'autofocus': True,
             'autocomplete': 'email',
         })
@@ -17,7 +17,7 @@ class LoginForm(forms.Form):
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Password',
+            'placeholder': _('Password'),
             'autocomplete': 'current-password',
         })
     )
@@ -27,7 +27,7 @@ class RegisterForm(forms.Form):
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Email address',
+            'placeholder': _('Email address'),
             'autofocus': True,
             'autocomplete': 'email',
         })
@@ -36,14 +36,14 @@ class RegisterForm(forms.Form):
         min_length=8,
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Password (min 8 characters)',
+            'placeholder': _('Password (min 8 characters)'),
             'autocomplete': 'new-password',
         })
     )
     password_confirm = forms.CharField(
         widget=forms.PasswordInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Confirm password',
+            'placeholder': _('Confirm password'),
             'autocomplete': 'new-password',
         })
     )

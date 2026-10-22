@@ -6,119 +6,215 @@
 
 {% block extra_head %}
 <style>
-  .auth-split { min-height: 100vh; display: flex; align-items: center; padding: 2rem 0; }
-  .auth-split .container { max-width: 1100px; }
+  .auth-page { min-height: 100vh; display: flex; align-items: center; padding: 2rem 0; }
+  .auth-page .container { max-width: 1120px; }
+
+  /* One card, two halves: the form, and the platform's services */
+  .auth-shell {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+    box-shadow: 0 30px 70px rgba(30, 20, 70, .18);
+  }
+
+  .auth-form { padding: 2.75rem 3rem; display: flex; flex-direction: column; }
+  .auth-topbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 2.25rem; }
+  .auth-topbar img { height: 40px; width: auto; }
+  .auth-lang { display: inline-flex; gap: .25rem; padding: .2rem; border: 1px solid var(--border); border-radius: 999px; }
+  .auth-lang button {
+    border: 0; background: transparent; color: var(--text-muted); font-size: .8rem; font-weight: 600;
+    padding: .25rem .7rem; border-radius: 999px;
+  }
+  .auth-lang button.is-active { background: var(--primary); color: #fff; }
+  .auth-heading { font-weight: 800; font-size: 1.6rem; margin-bottom: .35rem; color: var(--text); }
+  .auth-lead { color: var(--text-muted); font-size: .92rem; margin-bottom: 1.75rem; }
+
+  .auth-field { position: relative; }
+  .auth-field > i {
+    position: absolute; inset-inline-start: .95rem; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: .9rem; pointer-events: none;
+  }
+  /* Room on both sides: email boxes stay left-to-right even in Arabic, so "start" is not always the icon's side */
+  .auth-field .form-control { padding-left: 2.8rem; padding-right: 2.8rem; height: 48px; border-radius: 12px; }
+  .auth-eye {
+    position: absolute; inset-inline-end: .45rem; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; color: var(--text-muted); width: 36px; height: 36px; border-radius: 8px;
+  }
+  .auth-eye:hover { color: var(--primary); }
+  .auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  .auth-label-row a { font-size: .82rem; }
+  .auth-submit { height: 48px; border-radius: 12px; font-size: 1rem; }
+  .auth-divider { display: flex; align-items: center; gap: .75rem; color: var(--text-muted); font-size: .8rem; margin: 1.5rem 0 1rem; }
+  .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .auth-alt { height: 46px; border-radius: 12px; font-weight: 600; }
+
   .auth-showcase {
-    height: 100%; border-radius: 18px; padding: 2.25rem; color: var(--text);
-    background: linear-gradient(150deg, rgba(101, 71, 189, .16), rgba(14, 165, 233, .08) 60%, rgba(203, 160, 62, .10));
-    border: 1px solid var(--border);
+    position: relative; overflow: hidden; color: #fff; padding: 2.75rem 2.5rem;
+    background: linear-gradient(145deg, #6547bd 0%, #4a32a0 55%, #2f2170 100%);
   }
+  .auth-showcase::before, .auth-showcase::after {
+    content: ''; position: absolute; border-radius: 50%; filter: blur(10px); pointer-events: none;
+  }
+  .auth-showcase::before { width: 320px; height: 320px; inset-inline-end: -110px; top: -120px; background: rgba(203, 160, 62, .28); }
+  .auth-showcase::after  { width: 260px; height: 260px; inset-inline-start: -90px; bottom: -110px; background: rgba(14, 165, 233, .25); }
+  .auth-showcase > * { position: relative; z-index: 1; }
   .auth-kicker {
-    display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 600;
-    color: var(--primary); background: rgba(101, 71, 189, .12); border-radius: 999px; padding: .3rem .75rem;
+    display: inline-flex; align-items: center; gap: .45rem; font-size: .78rem; font-weight: 600;
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; padding: .32rem .8rem;
   }
-  .auth-title { font-weight: 800; font-size: 1.75rem; margin: .9rem 0 .5rem; }
-  .auth-subtitle { color: var(--text-muted); font-size: .92rem; margin-bottom: 1.5rem; }
+  .auth-title { font-weight: 800; font-size: 2rem; line-height: 1.2; margin: 1rem 0 .6rem; color: #fff; }
+  .auth-subtitle { color: rgba(255, 255, 255, .78); font-size: .92rem; margin-bottom: 1.6rem; }
+  .auth-section-label { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+                        color: rgba(255, 255, 255, .65); margin-bottom: .7rem; }
+
   .auth-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
   .auth-service {
-    display: flex; align-items: center; gap: .55rem; padding: .6rem .7rem; border-radius: 12px;
-    background: var(--surface); border: 1px solid var(--border); font-size: .84rem; font-weight: 600; min-width: 0;
+    display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .7rem .75rem; border-radius: 14px;
+    background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .16);
+    font-size: .82rem; font-weight: 600; line-height: 1.25; color: #fff;
   }
   .auth-service i {
-    flex: none; width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center;
-    justify-content: center; color: var(--primary); background: rgba(101, 71, 189, .12); font-size: .85rem;
+    flex: none; width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: .85rem; color: #fff; background: rgb(var(--accent));
+    box-shadow: 0 6px 14px rgba(var(--accent), .45);
   }
   .auth-service span { overflow-wrap: anywhere; }
-  .auth-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem; margin-top: 1.5rem; }
-  .auth-fact { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--text-muted); }
-  .auth-fact i { color: #10b981; }
-  @media (max-width: 991.98px) {
-    .auth-split { padding: 1.25rem 0; }
-    .auth-showcase { padding: 1.5rem 1.25rem; }
-    .auth-title { font-size: 1.35rem; }
-    .auth-services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .auth-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1.25rem; margin-top: 1.6rem; }
+  .auth-fact { display: flex; align-items: center; gap: .6rem; font-size: .84rem; color: rgba(255, 255, 255, .88); }
+  .auth-fact i {
+    flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: .72rem; background: rgba(255, 255, 255, .15); color: #fff;
   }
-  @media (max-width: 400px) { .auth-facts { grid-template-columns: 1fr; } }
+
+  /* Tablets and phones: stacked, the form first, the services as a compact grid of icons */
+  @media (max-width: 991.98px) {
+    .auth-page { min-height: 0; display: block; padding: 1rem 0 1.5rem; }
+    .auth-shell { grid-template-columns: 1fr; border-radius: 20px; }
+    .auth-form { padding: 1.5rem 1.25rem 1.75rem; }
+    .auth-topbar { margin-bottom: 1.5rem; }
+    .auth-topbar img { height: 34px; }
+    .auth-heading { font-size: 1.35rem; }
+    .auth-lead { margin-bottom: 1.25rem; }
+    .auth-showcase { padding: 1.6rem 1.25rem 1.75rem; }
+    .auth-title { font-size: 1.35rem; margin: .8rem 0 1.1rem; }
+    .auth-subtitle { display: none; }
+    .auth-services { gap: .5rem; }
+    .auth-service { flex-direction: column; justify-content: center; text-align: center; gap: .45rem;
+                    padding: .75rem .35rem; font-size: .74rem; }
+    .auth-facts { grid-template-columns: 1fr; gap: .55rem; margin-top: 1.25rem; }
+  }
+  @media (max-width: 359.98px) { .auth-service { font-size: .68rem; } }
 </style>
 {% endblock %}
 
 {% block content %}
-<section class="auth-split">
+{% get_current_language as LANGUAGE_CODE %}
+<section class="auth-page">
   <div class="container">
-    <div class="row g-4 align-items-stretch">
+    <div class="auth-shell">
 
-      <div class="col-lg-5 d-flex">
-        <div class="card login-card p-4 p-md-5 align-self-center">
-          <div class="text-center mb-4">
-            <a href="/" class="text-decoration-none">
-              <img src="{% static 'img/logo/logo-6547bd.png' %}" alt="Enjaz Platform" style="height:46px;width:auto" />
-            </a>
-            <p class="mb-0" style="color:var(--text-muted);font-size:.9rem">{% trans "Welcome back. Sign in to continue." %}</p>
-          </div>
-
-          {% if form.non_field_errors %}
-            <div class="alert alert-danger py-2">
-              {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
-            </div>
-          {% endif %}
-
-          <form method="post" novalidate data-no-ajax>
+      <div class="auth-form">
+        <div class="auth-topbar">
+          <a href="/" aria-label="{% trans 'Enjaz Platform' %}">
+            <img class="brand-logo mark-light" src="{% static 'img/logo/logo-6547bd.png' %}" alt="{% trans 'Enjaz Platform' %}">
+            <img class="brand-logo mark-dark" src="{% static 'img/logo/logo-ffffff.png' %}" alt="{% trans 'Enjaz Platform' %}">
+          </a>
+          <form action="{% url 'set_language' %}" method="post" class="auth-lang" data-no-ajax data-no-loader aria-label="{% trans 'Language' %}">
             {% csrf_token %}
-            <input type="hidden" name="next" value="{{ next_url }}">
-
-            <div class="mb-3">
-              <label class="form-label">{% trans "Email address" %}</label>
-              {{ form.email }}
-              {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:', ' }}</div>{% endif %}
-            </div>
-
-            <div class="mb-4">
-              <label class="form-label">{% trans "Password" %}</label>
-              {{ form.password }}
-              {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:', ' }}</div>{% endif %}
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100">{% trans "Sign In" %}</button>
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" name="language" value="en" class="{% if LANGUAGE_CODE == 'en' %}is-active{% endif %}">English</button>
+            <button type="submit" name="language" value="ar" class="{% if LANGUAGE_CODE == 'ar' %}is-active{% endif %}">العربية</button>
           </form>
-
-          <p class="text-center mt-2 mb-1" style="font-size:.9rem">
-            <a href="{% url 'accounts:password_reset' %}">{% trans "Forgot your password?" %}</a>
-          </p>
-
-          <p class="text-center mt-3 mb-0" style="font-size:.9rem;color:var(--text-muted)">
-            {% trans "Don’t have an account?" %} <a href="{% url 'accounts:register' %}">{% trans "Create one" %}</a>
-          </p>
         </div>
-      </div>
 
-      <div class="col-lg-7">
-        <aside class="auth-showcase" aria-label="{% trans 'Platform Highlights' %}">
-          <span class="auth-kicker"><i class="fas fa-wand-magic-sparkles"></i> {% trans "Unified AI Workspace" %}</span>
-          <h1 class="auth-title">{% trans "Achieve More, Effort Less" %}</h1>
-          <p class="auth-subtitle">{% trans "A modern productivity hub for writing, analysis, translation, comparison, and document workflows. Start any tool instantly and keep your work moving." %}</p>
+        <h1 class="auth-heading">{% trans "Sign in to your account" %}</h1>
+        <p class="auth-lead">{% trans "Welcome back. Sign in to continue." %}</p>
 
-          <div class="auth-services">
-            <div class="auth-service"><i class="fas fa-file-pen"></i><span>{% trans "CV Builder" %}</span></div>
-            <div class="auth-service"><i class="fas fa-file-contract"></i><span>{% trans "Contract Generator" %}</span></div>
-            <div class="auth-service"><i class="fas fa-language"></i><span>{% trans "Document Translator" %}</span></div>
-            <div class="auth-service"><i class="fas fa-file-lines"></i><span>{% trans "Document Summarizer" %}</span></div>
-            <div class="auth-service"><i class="fas fa-magnifying-glass-chart"></i><span>{% trans "CV Analyzer" %}</span></div>
-            <div class="auth-service"><i class="fas fa-mobile-screen"></i><span>{% trans "Device Comparator" %}</span></div>
-            <div class="auth-service"><i class="fas fa-car-side"></i><span>{% trans "Car Comparator" %}</span></div>
-            <div class="auth-service"><i class="fas fa-expand"></i><span>{% trans "OCR to Editable Text" %}</span></div>
-            <div class="auth-service"><i class="fas fa-file-word"></i><span>{% trans "PDF to Word Cleaner" %}</span></div>
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate data-no-ajax>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.email.id_for_label }}">{% trans "Email address" %}</label>
+            <div class="auth-field">
+              <i class="fas fa-envelope"></i>
+              {{ form.email }}
+            </div>
+            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:', ' }}</div>{% endif %}
           </div>
 
-          <div class="auth-facts">
-            <div class="auth-fact"><i class="fas fa-circle-check"></i>{% trans "Arabic and English support" %}</div>
-            <div class="auth-fact"><i class="fas fa-circle-check"></i>{% trans "Pay only for what you use" %}</div>
-            <div class="auth-fact"><i class="fas fa-circle-check"></i>{% trans "Export-ready workflows" %}</div>
-            <div class="auth-fact"><i class="fas fa-circle-check"></i>{% trans "Your files are deleted automatically after 7 days" %}</div>
+          <div class="mb-4">
+            <div class="auth-label-row">
+              <label class="form-label" for="{{ form.password.id_for_label }}">{% trans "Password" %}</label>
+              <a href="{% url 'accounts:password_reset' %}">{% trans "Forgot your password?" %}</a>
+            </div>
+            <div class="auth-field">
+              <i class="fas fa-lock"></i>
+              {{ form.password }}
+              <button type="button" class="auth-eye" id="authEye" aria-label="{% trans 'Show password' %}" title="{% trans 'Show password' %}">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:', ' }}</div>{% endif %}
           </div>
-        </aside>
+
+          <button type="submit" class="btn btn-primary w-100 auth-submit">
+            {% trans "Sign In" %}
+          </button>
+        </form>
+
+        <div class="auth-divider">{% trans "Don’t have an account?" %}</div>
+        <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary w-100 auth-alt">
+          <i class="fas fa-user-plus me-2"></i>{% trans "Create Account" %}
+        </a>
       </div>
+
+      <aside class="auth-showcase" aria-label="{% trans 'Platform Highlights' %}">
+        <span class="auth-kicker"><i class="fas fa-wand-magic-sparkles"></i> {% trans "Unified AI Workspace" %}</span>
+        <h2 class="auth-title">{% trans "Achieve More, Effort Less" %}</h2>
+        <p class="auth-subtitle">{% trans "A modern productivity hub for writing, analysis, translation, comparison, and document workflows. Start any tool instantly and keep your work moving." %}</p>
+
+        <div class="auth-section-label">{% trans "Everything you need in one place" %}</div>
+        <div class="auth-services">
+          <div class="auth-service" style="--accent: 139, 108, 230"><i class="fas fa-file-pen"></i><span>{% trans "CV Builder" %}</span></div>
+          <div class="auth-service" style="--accent: 16, 185, 129"><i class="fas fa-file-contract"></i><span>{% trans "Contract Generator" %}</span></div>
+          <div class="auth-service" style="--accent: 14, 165, 233"><i class="fas fa-language"></i><span>{% trans "Document Translator" %}</span></div>
+          <div class="auth-service" style="--accent: 203, 160, 62"><i class="fas fa-file-lines"></i><span>{% trans "Document Summarizer" %}</span></div>
+          <div class="auth-service" style="--accent: 236, 72, 153"><i class="fas fa-magnifying-glass-chart"></i><span>{% trans "CV Analyzer" %}</span></div>
+          <div class="auth-service" style="--accent: 249, 115, 22"><i class="fas fa-mobile-screen"></i><span>{% trans "Device Comparator" %}</span></div>
+          <div class="auth-service" style="--accent: 20, 184, 166"><i class="fas fa-car-side"></i><span>{% trans "Car Comparator" %}</span></div>
+          <div class="auth-service" style="--accent: 99, 102, 241"><i class="fas fa-expand"></i><span>{% trans "OCR to Editable Text" %}</span></div>
+          <div class="auth-service" style="--accent: 239, 68, 68"><i class="fas fa-file-word"></i><span>{% trans "PDF to Word Cleaner" %}</span></div>
+        </div>
+
+        <div class="auth-facts">
+          <div class="auth-fact"><i class="fas fa-language"></i>{% trans "Arabic and English support" %}</div>
+          <div class="auth-fact"><i class="fas fa-coins"></i>{% trans "Pay only for what you use" %}</div>
+          <div class="auth-fact"><i class="fas fa-file-arrow-down"></i>{% trans "Export-ready workflows" %}</div>
+          <div class="auth-fact"><i class="fas fa-shield-halved"></i>{% trans "Your files are deleted automatically after 7 days" %}</div>
+        </div>
+      </aside>
 
     </div>
   </div>
 </section>
+
+<script>
+(function () {
+  const eye = document.getElementById('authEye');
+  if (!eye) return;
+  const input = eye.parentElement.querySelector('input');
+  eye.addEventListener('click', function () {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eye.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+  });
+})();
+</script>
 {% endblock %}

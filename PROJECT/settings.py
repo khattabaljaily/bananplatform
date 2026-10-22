@@ -166,6 +166,12 @@ MEDIA_ROOT  = BASE_DIR / 'media'
 DOCUMENT_RETENTION_DAYS = 7
 DOCUMENT_RETENTION_AUTORUN = 'test' not in sys.argv[1:2]     # tests call the purge directly
 
+# Background jobs (apps/core/jobs.py). Empty: long AI jobs run inside the web request.
+# Set e.g. "redis://127.0.0.1:6379/0" in secrets.json and run `manage.py run_jobs`.
+RQ_REDIS_URL = get_secret('RQ_REDIS_URL', '')
+# A job still "processing" after this long is treated as lost (worker died) and refunded.
+JOB_STALE_MINUTES = 20
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ── Authentication ─────────────────────────────────────────────

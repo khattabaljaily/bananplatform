@@ -6018,3 +6018,15 @@ msgstr ""
 
 msgid "For your privacy, documents and results are deleted automatically after %(days)s days."
 msgstr ""
+
+msgid "Translating in the background… you can leave this page."
+msgstr ""
+
+msgid "Translation is still processing... This page will update by itself."
+msgstr ""
+
+msgid "Your balance has been refunded."
+msgstr ""
+
+msgid "Processing"
+msgstr ""

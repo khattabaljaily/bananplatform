@@ -236,6 +236,20 @@ function setStatus(msg) {
   btnStatusText.textContent = msg;
 }
 
+/* Poll a background job every 2 s. After 15 min, hand over to the result page, which keeps waiting. */
+async function followJob(statusUrl, resultUrl) {
+  var deadline = Date.now() + 15 * 60 * 1000;
+  while (Date.now() < deadline) {
+    await new Promise(function (r) { setTimeout(r, 2000); });
+    try {
+      var d = await (await fetch(statusUrl, {headers: {'X-Requested-With': 'XMLHttpRequest'}})).json();
+      if (d.done) return d;
+    } catch (e) { /* a dropped poll (e.g. phone waking up) is retried */ }
+  }
+  window.location.href = resultUrl;
+  return new Promise(function () {});
+}
+
 translateBtn.addEventListener('click', async function(){
   errorMsg.classList.add('d-none');
 
@@ -283,12 +297,16 @@ translateBtn.addEventListener('click', async function(){
 
     setStatus('{% trans "Translating with AI..." %}');
 
-    /* Step 2: translate */
+    /* Step 2: start the translation, then follow it until it is done */
     var r2 = await fetch(d1.do_url, {
       method: 'POST',
       headers: {'X-CSRFToken': _csrf, 'X-Requested-With': 'XMLHttpRequest'},
     });
     var d2 = await r2.json();
+    if (!d2.done) {
+      setStatus('{% trans "Translating in the background… you can leave this page." %}');
+      d2 = await followJob(d2.status_url, d1.result_url);
+    }
 
     if (d2.ok) {
       window.location.href = d1.result_url;

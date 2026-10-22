@@ -58,9 +58,9 @@ class AIUsageAdmin(admin.ModelAdmin):
 
 @admin.register(TopUp)
 class TopUpAdmin(admin.ModelAdmin):
-    list_display = ('created_at', 'user', 'amount_cents', 'currency', 'points', 'status', 'refunded_cents', 'paid_at')
-    list_filter = ('status', 'currency')
-    search_fields = ('user__username', 'user__email', 'stripe_session_id', 'payment_intent')
+    list_display = ('created_at', 'user', 'provider', 'amount_cents', 'currency', 'points', 'status', 'refunded_cents', 'paid_at')
+    list_filter = ('provider', 'status', 'currency')
+    search_fields = ('user__username', 'user__email', 'stripe_session_id', 'payment_intent', 'paypal_order_id', 'paypal_capture_id')
     readonly_fields = [f.name for f in TopUp._meta.fields]
 
     def has_add_permission(self, request):

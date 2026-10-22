@@ -6176,6 +6176,12 @@ msgstr "ادفع بالبطاقة"
 msgid "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you."
 msgstr "تتم معالجة المدفوعات بأمان عبر Stripe. لا نرى بيانات بطاقتك ولا نخزّنها. يصلك إيصال بالبريد الإلكتروني."
 
+msgid "Payments are processed securely by Stripe or PayPal. We never see or store your card details. A receipt is emailed to you."
+msgstr "تتم معالجة المدفوعات بأمان عبر Stripe أو PayPal. لا نرى بيانات بطاقتك ولا نخزّنها. يصلك إيصال بالبريد الإلكتروني."
+
+msgid "Pay with PayPal"
+msgstr "ادفع عبر PayPal"
+
 msgid "Recent payments"
 msgstr "آخر المدفوعات"
 

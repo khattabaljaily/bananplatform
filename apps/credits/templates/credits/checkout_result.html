@@ -14,6 +14,7 @@
     <i class="fas fa-hourglass-half mb-3" style="font-size:3rem;color:#f59e0b"></i>
     <h2 class="fw-bold" style="color:var(--text)">{% trans "Confirming your payment…" %}</h2>
     <p style="color:var(--text-muted)">{% trans "This usually takes a few seconds. Your balance will update automatically once the payment is confirmed." %}</p>
+    {% if user.is_staff and topup.note %}<p class="small text-start p-2 rounded" style="background:var(--card);border:1px solid var(--border);color:var(--text-muted)"><strong>Admin:</strong> {{ topup.note }}</p>{% endif %}
     <a href="{% url 'credits:my_credits' %}" class="btn btn-outline-secondary px-4">{% trans "Check my balance" %}</a>
   {% else %}
     <i class="fas fa-circle-exclamation mb-3" style="font-size:3rem;color:#dc3545"></i>

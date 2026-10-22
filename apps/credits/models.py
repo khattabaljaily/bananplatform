@@ -275,8 +275,17 @@ class TopUp(models.Model):
         (STATUS_PARTIAL, 'Partially refunded'), (STATUS_REFUNDED, 'Refunded'), (STATUS_DISPUTED, 'Disputed'),
     ]
 
+    PROVIDER_STRIPE = 'stripe'
+    PROVIDER_PAYPAL = 'paypal'
+    PROVIDER_CHOICES = [(PROVIDER_STRIPE, 'Stripe'), (PROVIDER_PAYPAL, 'PayPal')]
+
     user              = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='topups')
+    provider          = models.CharField(max_length=10, choices=PROVIDER_CHOICES, default=PROVIDER_STRIPE)
+    # For PayPal top-ups this holds a unique placeholder ("paypal-<uuid>"); the real ids are below.
     stripe_session_id = models.CharField(max_length=255, unique=True)
+    paypal_order_id   = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    paypal_capture_id = models.CharField(max_length=64, blank=True, db_index=True)
+    paypal_refund_ids = models.TextField(blank=True, help_text='Space-separated PayPal refund ids already applied')
     payment_intent    = models.CharField(max_length=255, blank=True, db_index=True)
     amount_cents      = models.PositiveIntegerField()
     currency          = models.CharField(max_length=3, default='usd')

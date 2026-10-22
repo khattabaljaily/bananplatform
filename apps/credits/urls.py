@@ -16,6 +16,12 @@ urlpatterns = [
     path('checkout/cancel/',    payment_views.checkout_cancel,   name='checkout_cancel'),
     path('stripe/webhook/',     payment_views.stripe_webhook,    name='stripe_webhook'),
 
+    # Online top-up (PayPal)
+    path('paypal/start/',       payment_views.paypal_start,      name='paypal_start'),
+    path('paypal/return/',      payment_views.paypal_return,     name='paypal_return'),
+    path('paypal/cancel/',      payment_views.paypal_cancel,     name='paypal_cancel'),
+    path('paypal/webhook/',     payment_views.paypal_webhook,    name='paypal_webhook'),
+
     # Admin
     path('admin/',                      views.admin_credits,              name='admin_credits'),
     path('admin/add-points/',           views.admin_add_points,           name='admin_add_points'),

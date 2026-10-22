@@ -239,6 +239,18 @@ STRIPE_PAYMENT_LINKS  = {int(k): v for k, v in get_secret('STRIPE_PAYMENT_LINKS'
 TOPUP_CURRENCY        = 'usd'
 TOPUP_MAX_PENDING_PER_HOUR = 5
 
+# ── PayPal (balance top-ups, apps/credits/paypal_payments.py) ──
+# secrets.json: "PAYPAL": {"MODE": "sandbox"|"live", "CLIENT_ID": "...", "CLIENT_SECRET": "...", "WEBHOOK_ID": "..."}
+# Webhook endpoint to register in the PayPal developer dashboard: https://<your-domain>/credits/paypal/webhook/
+#   events: PAYMENT.CAPTURE.COMPLETED, PAYMENT.CAPTURE.REFUNDED, PAYMENT.CAPTURE.REVERSED
+_paypal_cfg          = get_secret('PAYPAL', {})
+PAYPAL_MODE          = _paypal_cfg.get('MODE', 'sandbox')
+PAYPAL_CLIENT_ID     = _paypal_cfg.get('CLIENT_ID', '')
+PAYPAL_CLIENT_SECRET = _paypal_cfg.get('CLIENT_SECRET', '')
+PAYPAL_WEBHOOK_ID    = _paypal_cfg.get('WEBHOOK_ID', '')
+PAYPAL_ENABLED       = bool(PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET)
+PAYPAL_API_BASE      = 'https://api-m.paypal.com' if PAYPAL_MODE == 'live' else 'https://api-m.sandbox.paypal.com'
+
 # ── Spend guards (apps/credits/guards.py) ──────────────────────
 # Hard stop for what the platform can pay providers per calendar month. When reached, new AI work is refused
 # with a friendly message until next month (raise it in secrets.json: "AI_MONTHLY_BUDGET_USD": 30).

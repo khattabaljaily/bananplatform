@@ -6161,6 +6161,9 @@ msgstr "أُلغيت عملية الدفع. لم يُخصم منك أي مبلغ
 msgid "Top up your balance to use the platform's AI services. Prices are in US dollars."
 msgstr "اشحن رصيدك لاستخدام خدمات الذكاء الاصطناعي في المنصة. الأسعار بالدولار الأمريكي."
 
+msgid "Pay as you go"
+msgstr "ادفع بقدر استخدامك"
+
 msgid "Current balance"
 msgstr "الرصيد الحالي"
 

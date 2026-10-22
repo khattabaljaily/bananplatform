@@ -369,6 +369,10 @@
       const currentNavbar = document.getElementById('appNavbar');
       if (nextNavbar && currentNavbar) {
         currentNavbar.replaceWith(nextNavbar);
+      } else if (nextNavbar) {                 // e.g. login -> home: the next page has a navbar, this one did not
+        document.getElementById('flashMessageViewport').before(nextNavbar);
+      } else if (currentNavbar) {              // e.g. home -> login: the next page has none
+        currentNavbar.remove();
       }
 
       const nextViewport = doc.getElementById('flashMessageViewport');

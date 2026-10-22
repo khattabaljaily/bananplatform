@@ -180,3 +180,16 @@ class PublicHomeTests(TestCase):
     def test_member_sees_navbar(self):
         self.client.force_login(get_user_model().objects.create_user('member', password='x'))
         self.assertContains(self.client.get('/'), 'id="appNavbar"')
+
+
+class LoginShowcaseTests(TestCase):
+    def test_login_page_shows_the_services_and_facts_in_both_languages(self):
+        for lang, service, fact in (('en', 'Contract Generator', 'deleted automatically after 7 days'),
+                                    ('ar', 'العقود', 'تُحذف ملفاتك تلقائياً بعد 7 أيام')):
+            self.client.cookies['django_language'] = lang
+            page = self.client.get(reverse('accounts:login'))
+            self.assertEqual(page.status_code, 200)
+            self.assertContains(page, 'class="auth-showcase"')
+            self.assertContains(page, service)
+            self.assertContains(page, fact)
+            self.assertContains(page, 'name="password"')

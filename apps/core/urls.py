@@ -19,6 +19,7 @@ urlpatterns = [
     path('dashboard/system/', views.admin_system_center, name='admin_system_center'),
     path('dashboard/insights/', views.admin_insights_center, name='admin_insights_center'),
     path('dashboard/users/', views.admin_users_points, name='admin_users_points'),
+    path('dashboard/payments/', views.admin_payments, name='admin_payments'),
     path('dashboard/cv/<int:pk>/preview/', views.admin_preview_resume, name='admin_preview_resume'),
     path('dashboard/cv/<int:pk>/preview/template/<int:template_id>/', views.admin_preview_resume, name='admin_preview_resume_with_template'),
     path('dashboard/cv/<int:pk>/preview/template/<int:template_id>/document/', views.admin_preview_resume_document, name='admin_preview_resume_document'),

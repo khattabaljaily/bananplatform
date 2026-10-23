@@ -620,6 +620,97 @@ def admin_users_points(request):
 	}
 	return render(request, 'core/admin_users_points.html', context)
 
+
+# Statuses of top-ups whose money was actually received (refunds and disputes happen after payment).
+PAID_STATUSES = ('paid', 'partially_refunded', 'refunded', 'disputed')
+
+
+def _payments_queryset(request):
+	"""Top-ups filtered by the page's query string: status (default: received money), paid date range, user search."""
+	from apps.credits.models import TopUp
+
+	status = request.GET.get('status', 'received')
+	qs = TopUp.objects.select_related('user')
+	if status == 'received':
+		qs = qs.filter(status__in=PAID_STATUSES)
+	elif status != 'all':
+		qs = qs.filter(status=status)
+	date_from, date_to = request.GET.get('from', ''), request.GET.get('to', '')
+	if date_from:
+		qs = qs.filter(Q(paid_at__date__gte=date_from) | Q(paid_at__isnull=True, created_at__date__gte=date_from))
+	if date_to:
+		qs = qs.filter(Q(paid_at__date__lte=date_to) | Q(paid_at__isnull=True, created_at__date__lte=date_to))
+	q = request.GET.get('q', '').strip()
+	if q:
+		qs = qs.filter(Q(user__username__icontains=q) | Q(user__email__icontains=q) |
+		               Q(user__first_name__icontains=q) | Q(user__last_name__icontains=q))
+	return qs.order_by('-paid_at', '-created_at'), {'status': status, 'from': date_from, 'to': date_to, 'q': q}
+
+
+def _payments_csv(qs):
+	"""The filtered payments as a CSV file (UTF-8 with BOM so Excel shows Arabic names correctly)."""
+	import csv
+	from django.http import HttpResponse
+
+	response = HttpResponse(content_type='text/csv; charset=utf-8')
+	response['Content-Disposition'] = f'attachment; filename="payments-{timezone.now():%Y-%m-%d}.csv"'
+	response.write('\ufeff')
+	writer = csv.writer(response)
+	writer.writerow(['Payment ID', 'Paid at (UTC)', 'Created at (UTC)', 'Username', 'Full name', 'Email', 'Amount',
+	                 'Refunded', 'Net', 'Currency', 'Status', 'Provider', 'Stripe payment', 'Stripe session'])
+	for t in qs.iterator():
+		writer.writerow([
+			t.pk, f'{t.paid_at:%Y-%m-%d %H:%M}' if t.paid_at else '', f'{t.created_at:%Y-%m-%d %H:%M}',
+			t.user.username, t.user.get_full_name(), t.user.email,
+			f'{t.amount_cents / 100:.2f}', f'{t.refunded_cents / 100:.2f}',
+			f'{(t.amount_cents - t.refunded_cents) / 100:.2f}', t.currency.upper(),
+			t.get_status_display(), t.get_provider_display(), t.payment_intent, t.stripe_session_id,
+		])
+	return response
+
+
+@login_required
+def admin_payments(request):
+	"""Every balance purchase with its user and date, totals for the filtered period and a CSV export,
+	so the platform owner can settle accounts with the payment account holder."""
+	if not request.user.is_superuser:
+		messages.error(request, 'Only superusers can access the control dashboard.')
+		return redirect('core:home')
+
+	from apps.credits.models import TopUp
+
+	qs, filters = _payments_queryset(request)
+	if request.GET.get('export') == 'csv':
+		return _payments_csv(qs)
+
+	params = request.GET.copy()          # filters kept by the pagination and CSV links
+	params.pop('page', None)
+	params.pop('export', None)
+
+	received = qs.filter(status__in=PAID_STATUSES)
+	sums = received.aggregate(gross=Sum('amount_cents'), refunded=Sum('refunded_cents'))
+	disputed = received.filter(status='disputed').aggregate(amount=Sum('amount_cents'), count=Count('id'))
+	gross, refunded = sums['gross'] or 0, sums['refunded'] or 0
+	labels = {'pending': _('Pending'), 'paid': _('Paid'), 'failed': _('Failed'), 'expired': _('Expired'),
+	          'partially_refunded': _('Partially refunded'), 'refunded': _('Refunded'), 'disputed': _('Disputed')}
+	page_obj = Paginator(qs, 50).get_page(request.GET.get('page', 1))
+	for t in page_obj:
+		t.status_label = labels.get(t.status, t.get_status_display())
+	context = {
+		'page_obj': page_obj,
+		'filters': filters,
+		'status_choices': [(value, labels.get(value, label)) for value, label in TopUp.STATUS_CHOICES],
+		'count': received.count(),
+		'gross': gross / 100,
+		'refunded': refunded / 100,
+		'disputed': (disputed['amount'] or 0) / 100,
+		'disputed_count': disputed['count'],
+		'net': (gross - refunded - (disputed['amount'] or 0)) / 100,
+		'base_qs': params.urlencode(),
+	}
+	return render(request, 'core/admin_payments.html', context)
+
+
 @login_required
 def admin_preview_resume(request, pk, template_id=None):
 	if not request.user.is_superuser:

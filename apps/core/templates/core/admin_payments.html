@@ -1,0 +1,126 @@
+{% extends 'core/base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Payments" %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block navbar_container_class %}container-fluid{% endblock %}
+
+{% block content %}
+<style>
+  .pay-stat { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 1rem 1.4rem; height: 100%; }
+  .pay-table { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+  .pay-table table { margin: 0; min-width: 820px; }
+  .pay-table th { color: var(--text-muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; background: transparent; border-color: var(--border); white-space: nowrap; }
+  .pay-table td { color: var(--text); border-color: var(--border); background: transparent; vertical-align: middle; font-size: .875rem; }
+  .pay-status { font-size: .72rem; padding: .25em .6em; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+  .pay-status-paid { background: rgba(34,197,94,.14); color: #16a34a; }
+  .pay-status-refunded, .pay-status-partially_refunded { background: rgba(245,158,11,.16); color: #b45309; }
+  .pay-status-disputed, .pay-status-failed { background: rgba(220,53,69,.14); color: #dc3545; }
+  .pay-status-pending, .pay-status-expired { background: rgba(108,117,125,.15); color: var(--text-muted); }
+  .page-link { background: var(--card); border-color: var(--border); color: var(--text); }
+  .page-item.active .page-link { background: var(--primary); border-color: var(--primary); color: #fff; }
+</style>
+
+<section class="py-3 py-lg-4">
+  <div class="container-fluid">
+    <div class="row g-3 g-lg-4">
+      {% include 'core/_admin_sidebar.html' %}
+
+      <div class="col-lg-9 col-xl-10">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+          <div>
+            <div class="small text-uppercase fw-bold" style="letter-spacing:.12em;color:var(--primary)">{% trans "Superuser Dashboard" %}</div>
+            <h2 class="h4 fw-bold mb-1" style="color:var(--text)">{% trans "Payments" %}</h2>
+            <p class="mb-0" style="color:var(--text-muted)">{% trans "Every balance purchase with its user and date. Records are never deleted." %}</p>
+          </div>
+          <a href="?{{ base_qs }}{% if base_qs %}&amp;{% endif %}export=csv" class="btn btn-primary btn-sm" data-no-ajax data-no-loader>
+            <i class="fas fa-file-csv me-1"></i>{% trans "Download CSV (Excel)" %}
+          </a>
+        </div>
+
+        {# Filters #}
+        <form method="get" class="row g-2 align-items-end mb-4">
+          <div class="col-6 col-md-3">
+            <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "Status" %}</label>
+            <select name="status" class="form-select form-select-sm">
+              <option value="received" {% if filters.status == 'received' %}selected{% endif %}>{% trans "Money received" %}</option>
+              <option value="all" {% if filters.status == 'all' %}selected{% endif %}>{% trans "All (including unfinished)" %}</option>
+              {% for value, label in status_choices %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "From" %}</label>
+            <input type="date" name="from" value="{{ filters.from }}" class="form-control form-control-sm">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "To" %}</label>
+            <input type="date" name="to" value="{{ filters.to }}" class="form-control form-control-sm">
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "User" %}</label>
+            <input type="search" name="q" value="{{ filters.q }}" placeholder="{% trans 'Username, name or email' %}" class="form-control form-control-sm">
+          </div>
+          <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm flex-fill">{% trans "Filter" %}</button>
+            <a href="{% url 'core:admin_payments' %}" class="btn btn-outline-secondary btn-sm">{% trans "Reset" %}</a>
+          </div>
+        </form>
+
+        {# Totals for the filtered period #}
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3"><div class="pay-stat">
+            <div class="small mb-1" style="color:var(--text-muted)"><i class="fas fa-receipt me-1"></i>{% trans "Payments received" %}</div>
+            <div class="fw-bold" style="font-size:1.5rem;color:var(--text)">{{ count }}</div>
+          </div></div>
+          <div class="col-6 col-md-3"><div class="pay-stat">
+            <div class="small mb-1" style="color:var(--text-muted)"><i class="fas fa-sack-dollar me-1"></i>{% trans "Total paid" %}</div>
+            <div class="fw-bold" style="font-size:1.5rem;color:var(--text)"><bdi dir="ltr">${{ gross|floatformat:2 }}</bdi></div>
+          </div></div>
+          <div class="col-6 col-md-3"><div class="pay-stat">
+            <div class="small mb-1" style="color:var(--text-muted)"><i class="fas fa-rotate-left me-1"></i>{% trans "Refunded / disputed" %}</div>
+            <div class="fw-bold" style="font-size:1.5rem;color:#b45309"><bdi dir="ltr">${{ refunded|floatformat:2 }}</bdi>{% if disputed_count %} <span class="small" style="color:#dc3545">/ <bdi dir="ltr">${{ disputed|floatformat:2 }}</bdi></span>{% endif %}</div>
+          </div></div>
+          <div class="col-6 col-md-3"><div class="pay-stat">
+            <div class="small mb-1" style="color:var(--text-muted)"><i class="fas fa-scale-balanced me-1"></i>{% trans "Net" %}</div>
+            <div class="fw-bold" style="font-size:1.5rem;color:var(--primary)"><bdi dir="ltr">${{ net|floatformat:2 }}</bdi></div>
+          </div></div>
+        </div>
+        <p class="small mb-3" style="color:var(--text-muted)">{% trans "Amounts are what customers paid, before Stripe fees. Dates are in UTC." %}</p>
+
+        {# Payments #}
+        <div class="pay-table mb-3">
+          <table class="table">
+            <thead><tr>
+              <th>#</th><th>{% trans "Date" %}</th><th>{% trans "User" %}</th><th>{% trans "Email" %}</th>
+              <th>{% trans "Amount" %}</th><th>{% trans "Refunded" %}</th><th>{% trans "Status" %}</th><th>{% trans "Stripe reference" %}</th>
+            </tr></thead>
+            <tbody>
+            {% for t in page_obj %}
+              <tr>
+                <td style="color:var(--text-muted)">{{ t.pk }}</td>
+                <td style="white-space:nowrap"><bdi dir="ltr">{% if t.paid_at %}{{ t.paid_at|date:"Y-m-d H:i" }}{% else %}{{ t.created_at|date:"Y-m-d H:i" }}{% endif %}</bdi></td>
+                <td><div class="fw-semibold">{{ t.user.username }}</div>{% if t.user.get_full_name %}<div class="small" style="color:var(--text-muted)">{{ t.user.get_full_name }}</div>{% endif %}</td>
+                <td><bdi dir="ltr">{{ t.user.email|default:"—" }}</bdi></td>
+                <td class="fw-semibold"><bdi dir="ltr">${{ t.amount_usd|floatformat:2 }}</bdi></td>
+                <td>{% if t.refunded_cents %}<bdi dir="ltr">${{ t.refunded_usd|floatformat:2 }}</bdi>{% else %}<span style="color:var(--text-muted)">—</span>{% endif %}</td>
+                <td><span class="pay-status pay-status-{{ t.status }}">{{ t.status_label }}</span>{% if t.provider != 'stripe' %} <span class="small" style="color:var(--text-muted)">{{ t.get_provider_display }}</span>{% endif %}</td>
+                <td class="small" style="color:var(--text-muted)"><bdi dir="ltr">{{ t.payment_intent|default:t.stripe_session_id|truncatechars:28 }}</bdi></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8" class="text-center py-5" style="color:var(--text-muted)">{% trans "No payments match these filters." %}</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <nav><ul class="pagination pagination-sm justify-content-center">
+          {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{{ base_qs }}{% if base_qs %}&amp;{% endif %}page={{ page_obj.previous_page_number }}">&lsaquo;</a></li>{% endif %}
+          <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+          {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{{ base_qs }}{% if base_qs %}&amp;{% endif %}page={{ page_obj.next_page_number }}">&rsaquo;</a></li>{% endif %}
+        </ul></nav>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

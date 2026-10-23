@@ -307,3 +307,7 @@ class TopUp(models.Model):
     @property
     def amount_usd(self):
         return self.amount_cents / 100
+
+    @property
+    def refunded_usd(self):
+        return self.refunded_cents / 100

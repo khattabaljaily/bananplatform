@@ -645,10 +645,8 @@ msgstr "مكتمل"
 #: apps/translator/models.py:20
 #: apps/translator/templates/translator/history.html:51
 #: apps/translator/templates/translator/translate.html:122
-#, fuzzy
-#| msgid "Failed Login"
 msgid "Failed"
-msgstr "فشل تسجيل الدخول"
+msgstr "فشل"
 
 #: apps/car_comparator/templates/car_comparator/compare.html:4
 #: apps/car_comparator/templates/car_comparator/compare.html:11
@@ -6521,3 +6519,63 @@ msgstr "رصيدك بـ<strong>الدولار الأمريكي</strong>. لكل 
 
 msgid "This platform was proudly designed and developed by <strong class=\"enjaz-name\">ENJAZ</strong> for JOVIA SAT LTD."
 msgstr "صُمِّمت هذه المنصة وطُوِّرت بفخر من <strong class=\"enjaz-name\">إنجاز</strong> لصالح JOVIA SAT LTD."
+
+msgid "Payments"
+msgstr "المدفوعات"
+
+msgid "Every balance purchase with its user and date. Records are never deleted."
+msgstr "كل عمليات شحن الرصيد مع المستخدم والتاريخ. السجلات لا تُحذف أبداً."
+
+msgid "Download CSV (Excel)"
+msgstr "تنزيل CSV (Excel)"
+
+msgid "Money received"
+msgstr "المبالغ المستلمة"
+
+msgid "All (including unfinished)"
+msgstr "الكل (يشمل غير المكتملة)"
+
+msgid "To"
+msgstr "إلى"
+
+msgid "Username, name or email"
+msgstr "اسم المستخدم أو الاسم أو البريد"
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Payments received"
+msgstr "عدد المدفوعات"
+
+msgid "Total paid"
+msgstr "إجمالي المدفوع"
+
+msgid "Refunded / disputed"
+msgstr "المسترد / المتنازع عليه"
+
+msgid "Net"
+msgstr "الصافي"
+
+msgid "Amounts are what customers paid, before Stripe fees. Dates are in UTC."
+msgstr "المبالغ هي ما دفعه العملاء قبل خصم رسوم Stripe. التواريخ بتوقيت UTC."
+
+msgid "Refunded"
+msgstr "مسترد"
+
+msgid "Stripe reference"
+msgstr "مرجع Stripe"
+
+msgid "No payments match these filters."
+msgstr "لا توجد مدفوعات تطابق هذه التصفية."
+
+msgid "Paid"
+msgstr "مدفوع"
+
+msgid "Expired"
+msgstr "منتهي"
+
+msgid "Partially refunded"
+msgstr "مسترد جزئياً"
+
+msgid "Disputed"
+msgstr "متنازع عليه"

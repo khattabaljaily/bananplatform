@@ -14,6 +14,8 @@
         <span class="icon-label"><i class="fas fa-chart-pie"></i>{% trans "Insights" %}</span>
       {% elif request.resolver_match.url_name == 'admin_users_points' %}
         <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Balances" %}</span>
+      {% elif request.resolver_match.url_name == 'admin_payments' %}
+        <span class="icon-label"><i class="fas fa-receipt"></i>{% trans "Payments" %}</span>
       {% else %}
         <span class="icon-label"><i class="fas fa-bars-staggered"></i>{% trans "Admin Menu" %}</span>
       {% endif %}
@@ -52,6 +54,9 @@
         <div class="d-grid gap-2">
           <a href="{% url 'core:admin_users_points' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_users_points' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
             <span class="icon-label"><i class="fas fa-users-gear"></i>{% trans "Users & Balances" %}</span>
+          </a>
+          <a href="{% url 'core:admin_payments' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_payments' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <span class="icon-label"><i class="fas fa-receipt"></i>{% trans "Payments" %}</span>
           </a>
           <a href="{% url 'credits:admin_credits' %}" class="btn btn-sm text-start {% if request.resolver_match.url_name == 'admin_credits' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
             <span class="icon-label"><i class="fas fa-tags"></i>{% trans "Prices & Settings" %}</span>

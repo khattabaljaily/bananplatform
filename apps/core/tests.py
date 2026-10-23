@@ -235,3 +235,55 @@ class InstallModalTests(TestCase):
             self.assertIn(needle, html)
         self.client.cookies['django_language'] = 'ar'
         self.assertContains(self.client.get('/'), 'ثبّت إنجاز على جوالك')
+
+
+class AdminUsersFilterTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from apps.credits.models import TopUp, UserCredits
+        User = get_user_model()
+        self.admin = User.objects.create_superuser('boss', 'boss@example.com', 'pw-12345-x')
+        self.a = User.objects.create_user('alice', 'a@example.com', 'pw-12345-x')
+        self.b = User.objects.create_user('bob', 'b@example.com', 'pw-12345-x')
+        self.c = User.objects.create_user('carol', 'c@example.com', 'pw-12345-x')
+        UserCredits.objects.filter(user=self.a).update(balance=5000)
+        UserCredits.objects.filter(user__in=[self.admin, self.b]).update(balance=0)
+        UserCredits.objects.filter(user=self.c).update(balance=50, is_exempt=True)
+        TopUp.objects.create(user=self.a, stripe_session_id='cs_x', amount_cents=500, points=5000, status='paid')
+        self.client.force_login(self.admin)
+
+    def names(self, **params):
+        r = self.client.get('/dashboard/users/', params)
+        self.assertEqual(r.status_code, 200)
+        return [i['user'].username for i in r.context['users_with_credits']]
+
+    def test_default_order_is_newest_user_first(self):
+        self.assertEqual(self.names()[:3], ['carol', 'bob', 'alice'])
+
+    def test_sorting_options(self):
+        self.assertEqual(self.names(sort='oldest')[:2], ['boss', 'alice'])
+        self.assertEqual(self.names(sort='balance_high')[0], 'alice')
+        self.assertEqual(self.names(sort='name')[:2], ['alice', 'bob'])
+
+    def test_balance_exempt_and_payment_filters(self):
+        self.assertEqual(self.names(balance='has'), ['alice'])
+        self.assertEqual(self.names(balance='low'), ['carol'])
+        self.assertNotIn('alice', self.names(balance='empty'))
+        self.assertIn('bob', self.names(balance='empty'))
+        self.assertEqual(self.names(exempt='yes'), ['carol'])
+        self.assertNotIn('carol', self.names(exempt='no'))
+        self.assertEqual(self.names(paid='yes'), ['alice'])
+        self.assertNotIn('alice', self.names(paid='no'))
+
+    def test_filters_combine_with_search_and_bad_dates_are_ignored(self):
+        self.assertEqual(self.names(q='a', balance='has'), ['alice'])
+        self.assertEqual(len(self.names(**{'from': 'not-a-date'})), 4)
+        self.assertEqual(self.names(**{'from': '2999-01-01'}), [])
+
+    def test_pagination_links_keep_the_filters(self):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        for i in range(30):
+            User.objects.create_user(f'u{i}', f'u{i}@example.com', 'pw-12345-x')
+        html = self.client.get('/dashboard/users/', {'sort': 'oldest'}).content.decode()
+        self.assertIn('sort=oldest&page=2', html)

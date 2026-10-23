@@ -6177,6 +6177,60 @@ msgstr "تثبيت"
 msgid "Not now"
 msgstr "ليس الآن"
 
+msgid "All"
+msgstr "الكل"
+
+msgid "Empty"
+msgstr "فارغ"
+
+msgid "Low"
+msgstr "منخفض"
+
+msgid "Has balance"
+msgstr "لديه رصيد"
+
+msgid "Exempt only"
+msgstr "المعفون فقط"
+
+msgid "Not exempt"
+msgstr "غير معفى"
+
+msgid "Has paid"
+msgstr "دفع سابقًا"
+
+msgid "Never paid"
+msgstr "لم يدفع قط"
+
+msgid "Sort by"
+msgstr "ترتيب حسب"
+
+msgid "Newest first"
+msgstr "الأحدث أولاً"
+
+msgid "Oldest first"
+msgstr "الأقدم أولاً"
+
+msgid "Highest balance"
+msgstr "الأعلى رصيدًا"
+
+msgid "Lowest balance"
+msgstr "الأقل رصيدًا"
+
+msgid "Name (A–Z)"
+msgstr "الاسم (أ–ي)"
+
+msgid "Joined from"
+msgstr "انضم من"
+
+msgid "Joined to"
+msgstr "انضم إلى"
+
+msgid "Reset filters"
+msgstr "إعادة ضبط الفلاتر"
+
+msgid "Results"
+msgstr "النتائج"
+
 msgid "Install app"
 msgstr "تثبيت التطبيق"
 

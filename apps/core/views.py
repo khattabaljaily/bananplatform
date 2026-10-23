@@ -1,6 +1,6 @@
 import json
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib import messages
@@ -582,13 +582,48 @@ def admin_users_points(request):
 
 	from apps.credits.models import UserCredits, PointsTransaction
 
-	q = request.GET.get('q', '').strip()
-	users_qs = User.objects.order_by('username')
+	from django.db.models import Exists, F, OuterRef, Q
+	from django.db.models.functions import Coalesce
+	from apps.credits.models import TopUp
+
+	get = request.GET
+	q = get.get('q', '').strip()
+	balance_f, exempt_f, paid_f = get.get('balance', ''), get.get('exempt', ''), get.get('paid', '')
+	date_from, date_to = get.get('from', ''), get.get('to', '')
+	sort = get.get('sort', 'newest')
+
+	users_qs = User.objects.annotate(
+		bal=Coalesce(F('credits__balance'), 0),
+		has_paid=Exists(TopUp.objects.filter(user=OuterRef('pk'), status__in=PAID_STATUSES)),
+	)
 	if q:
-		users_qs = (
-			User.objects.filter(username__icontains=q) |
-			User.objects.filter(email__icontains=q)
-		).order_by('username')
+		users_qs = users_qs.filter(Q(username__icontains=q) | Q(email__icontains=q))
+	# Balance buckets follow the badge colours on the cards: red = empty, yellow = under 100 points, green = the rest
+	if balance_f == 'empty':
+		users_qs = users_qs.filter(bal__lte=0)
+	elif balance_f == 'low':
+		users_qs = users_qs.filter(bal__gt=0, bal__lt=100)
+	elif balance_f == 'has':
+		users_qs = users_qs.filter(bal__gte=100)
+	if exempt_f == 'yes':
+		users_qs = users_qs.filter(credits__is_exempt=True)
+	elif exempt_f == 'no':
+		users_qs = users_qs.exclude(credits__is_exempt=True)
+	if paid_f == 'yes':
+		users_qs = users_qs.filter(has_paid=True)
+	elif paid_f == 'no':
+		users_qs = users_qs.filter(has_paid=False)
+	if date_from:
+		users_qs = users_qs.filter(date_joined__date__gte=date_from) if _valid_date(date_from) else users_qs
+	if date_to:
+		users_qs = users_qs.filter(date_joined__date__lte=date_to) if _valid_date(date_to) else users_qs
+	users_qs = users_qs.order_by(*{
+		'oldest': ('id',), 'balance_high': ('-bal', '-id'), 'balance_low': ('bal', '-id'), 'name': ('username', 'id'),
+	}.get(sort, ('-id',)))                                          # default: newest user first
+	filters_active = any([q, balance_f, exempt_f, paid_f, date_from, date_to]) or sort not in ('', 'newest')
+	query = get.copy()
+	query.pop('page', None)
+	querystring = query.urlencode()
 
 	paginator   = Paginator(users_qs, 25)
 	page_number = request.GET.get('page', 1)
@@ -615,10 +650,21 @@ def admin_users_points(request):
 		'users_with_credits': users_with_credits,
 		'page_obj': page_obj,
 		'q': q,
+		'f': {'balance': balance_f, 'exempt': exempt_f, 'paid': paid_f, 'from': date_from, 'to': date_to, 'sort': sort},
+		'filters_active': filters_active,
+		'querystring': querystring,
 		'total_registered': total_registered,
 		'total_pts': total_pts,
 	}
 	return render(request, 'core/admin_users_points.html', context)
+
+
+def _valid_date(value):
+	try:
+		datetime.strptime(value, '%Y-%m-%d')
+		return True
+	except ValueError:
+		return False
 
 
 # Statuses of top-ups whose money was actually received (refunds and disputes happen after payment).

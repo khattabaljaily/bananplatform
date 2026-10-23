@@ -71,7 +71,8 @@
               {% trans "All Users" %}
               <span class="badge rounded-pill ms-1" style="background:var(--primary);font-size:.7rem">{{ total_registered }}</span>
             </span>
-            <form method="get" class="d-flex gap-2 align-items-center">
+            <form method="get" id="userFilterForm" class="d-flex gap-2 align-items-center">
+              {% for name, value in f.items %}{% if value and name != 'q' %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}{% endfor %}
               <div class="search-wrap">
                 <i class="fas fa-search search-icon"></i>
                 <input type="text" name="q" value="{{ q }}" class="form-control search-input"
@@ -87,6 +88,61 @@
                     style="border-radius:20px;padding:5px 16px;font-size:.82rem;white-space:nowrap">
               <i class="fas fa-coins me-1" style="font-size:.75rem"></i>{% trans "Top Up All" %}
             </button>
+          </div>
+
+          {# Filters #}
+          <div class="px-4 py-3" style="border-bottom:1px solid var(--border)">
+            <form method="get" id="userFilters" class="row g-2 align-items-end">
+              <input type="hidden" name="q" value="{{ q }}">
+              <div class="col-6 col-md-3 col-xl-2">
+                <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "Balance" %}</label>
+                <select name="balance" class="form-select form-select-sm">
+                  <option value="">{% trans "All" %}</option>
+                  <option value="empty" {% if f.balance == 'empty' %}selected{% endif %}>{% trans "Empty" %}</option>
+                  <option value="low" {% if f.balance == 'low' %}selected{% endif %}>{% trans "Low" %}</option>
+                  <option value="has" {% if f.balance == 'has' %}selected{% endif %}>{% trans "Has balance" %}</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3 col-xl-2">
+                <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "Exempt" %}</label>
+                <select name="exempt" class="form-select form-select-sm">
+                  <option value="">{% trans "All" %}</option>
+                  <option value="yes" {% if f.exempt == 'yes' %}selected{% endif %}>{% trans "Exempt only" %}</option>
+                  <option value="no" {% if f.exempt == 'no' %}selected{% endif %}>{% trans "Not exempt" %}</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3 col-xl-2">
+                <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "Payments" %}</label>
+                <select name="paid" class="form-select form-select-sm">
+                  <option value="">{% trans "All" %}</option>
+                  <option value="yes" {% if f.paid == 'yes' %}selected{% endif %}>{% trans "Has paid" %}</option>
+                  <option value="no" {% if f.paid == 'no' %}selected{% endif %}>{% trans "Never paid" %}</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3 col-xl-2">
+                <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "Sort by" %}</label>
+                <select name="sort" class="form-select form-select-sm">
+                  <option value="newest" {% if f.sort != 'oldest' and f.sort != 'balance_high' and f.sort != 'balance_low' and f.sort != 'name' %}selected{% endif %}>{% trans "Newest first" %}</option>
+                  <option value="oldest" {% if f.sort == 'oldest' %}selected{% endif %}>{% trans "Oldest first" %}</option>
+                  <option value="balance_high" {% if f.sort == 'balance_high' %}selected{% endif %}>{% trans "Highest balance" %}</option>
+                  <option value="balance_low" {% if f.sort == 'balance_low' %}selected{% endif %}>{% trans "Lowest balance" %}</option>
+                  <option value="name" {% if f.sort == 'name' %}selected{% endif %}>{% trans "Name (A–Z)" %}</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3 col-xl-2">
+                <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "Joined from" %}</label>
+                <input type="date" name="from" value="{{ f.from }}" class="form-control form-control-sm">
+              </div>
+              <div class="col-6 col-md-3 col-xl-2">
+                <label class="form-label small mb-1" style="color:var(--text-muted)">{% trans "Joined to" %}</label>
+                <input type="date" name="to" value="{{ f.to }}" class="form-control form-control-sm">
+              </div>
+              <div class="col-12 d-flex align-items-center gap-3">
+                <button type="submit" class="btn btn-primary btn-sm">{% trans "Apply" %}</button>
+                {% if filters_active %}<a href="?" class="small" style="color:var(--primary)">{% trans "Reset filters" %}</a>{% endif %}
+                <span class="small ms-auto" style="color:var(--text-muted)">{% trans "Results" %}: <strong style="color:var(--text)">{{ page_obj.paginator.count }}</strong></span>
+              </div>
+            </form>
           </div>
 
           {# User cards grid #}
@@ -159,7 +215,7 @@
               <ul class="pagination pagination-sm mb-0 gap-1">
                 {% if page_obj.has_previous %}
                 <li class="page-item">
-                  <a class="page-link rounded" href="?q={{ q }}&page={{ page_obj.previous_page_number }}" style="padding:4px 10px">
+                  <a class="page-link rounded" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}" style="padding:4px 10px">
                     <i class="fas fa-chevron-{% if LANGUAGE_BIDI %}right{% else %}left{% endif %}" style="font-size:.7rem"></i>
                   </a>
                 </li>
@@ -168,12 +224,12 @@
                   {% if p == page_obj.number %}
                   <li class="page-item active"><span class="page-link rounded" style="padding:4px 10px">{{ p }}</span></li>
                   {% elif p >= page_obj.number|add:"-2" and p <= page_obj.number|add:"2" %}
-                  <li class="page-item"><a class="page-link rounded" href="?q={{ q }}&page={{ p }}" style="padding:4px 10px">{{ p }}</a></li>
+                  <li class="page-item"><a class="page-link rounded" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ p }}" style="padding:4px 10px">{{ p }}</a></li>
                   {% endif %}
                 {% endfor %}
                 {% if page_obj.has_next %}
                 <li class="page-item">
-                  <a class="page-link rounded" href="?q={{ q }}&page={{ page_obj.next_page_number }}" style="padding:4px 10px">
+                  <a class="page-link rounded" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}" style="padding:4px 10px">
                     <i class="fas fa-chevron-{% if LANGUAGE_BIDI %}left{% else %}right{% endif %}" style="font-size:.7rem"></i>
                   </a>
                 </li>

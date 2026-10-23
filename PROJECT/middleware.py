@@ -26,7 +26,6 @@ class LoginRequiredMiddleware:
             '/privacy/',
             '/refund-policy/',                      # public: people must be able to reach us before logging in
             '/credits/stripe/webhook/',      # Stripe is not logged in; the view authenticates by signature
-            '/credits/paypal/webhook/',      # same for PayPal (signature verified with PayPal in the view)
         )
         if any(path.startswith(p) for p in _exempt):
             return self.get_response(request)

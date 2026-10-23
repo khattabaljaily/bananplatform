@@ -582,7 +582,7 @@ class ContactPageTests(TestCase):
         r = self.client.get('/contact/')
         self.assertEqual(r.status_code, 200)
         html = r.content.decode()
-        self.assertIn('mailto:info@enjaztechnology.com', html)
+        self.assertIn('mailto:enjazplatform@joviasat.co.uk', html)
         self.assertIn('https://wa.me/249110100110', html)
         self.assertNotIn('Developed by', html)
         self.assertNotIn('enjaztechnology.com"', html.split('mailto:')[0])
@@ -603,9 +603,28 @@ class LegalPagesTests(TestCase):
             ar = self.client.get(url)
             self.assertContains(ar, needle_ar)
 
-    def test_no_footer_the_navbar_links_to_every_legal_page(self):
+    def test_legal_pages_identify_jovia_sat_ltd_as_the_provider(self):
+        for url in ('/terms/', '/privacy/'):
+            for lang in ('en', 'ar'):
+                with self.subTest(url=url, lang=lang):
+                    self.client.cookies['django_language'] = lang
+                    page = self.client.get(url)
+                    self.assertContains(page, 'JOVIA SAT LTD')
+                    self.assertContains(page, '16705381')                   # Companies House number
+                    self.assertContains(page, 'Ruislip, London HA4 7AE')    # registered office
+                    self.assertContains(page, 'mailto:enjazplatform@joviasat.co.uk')
+        self.client.cookies['django_language'] = 'en'
+        self.assertContains(self.client.get('/terms/'), 'laws of England and Wales')
+        self.assertContains(self.client.get('/privacy/'), 'ico.org.uk')
+        self.assertContains(self.client.get('/refund-policy/'), 'within <strong>14 days</strong>')
+
+    def test_the_navbar_links_to_every_legal_page_and_the_footer_is_one_credit_line(self):
         html = self.client.get('/contact/').content.decode()
-        self.assertNotIn('<footer', html)
+        footer = html[html.index('<footer'):html.index('</footer>')]
+        self.assertIn('This platform was proudly designed and developed by <strong class="enjaz-name">ENJAZ</strong> for JOVIA SAT LTD.', footer)
+        self.assertNotIn('href=', footer)
+        self.client.cookies['django_language'] = 'ar'
+        self.assertContains(self.client.get('/contact/'), 'من <strong class="enjaz-name">إنجاز</strong> لصالح JOVIA SAT LTD.')
         nav = html[html.index('id="appNavbar"'):html.index('</nav>')]
         for url in ('/terms/', '/privacy/', '/refund-policy/', '/contact/'):
             self.assertIn(f'href="{url}"', nav)

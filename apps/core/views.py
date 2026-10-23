@@ -438,19 +438,19 @@ def about(request):
 
 
 def terms(request):
-	return render(request, 'core/legal/terms.html')
+	return render(request, 'core/legal/terms.html', {'contact_email': settings.CONTACT_EMAIL})
 
 
 def privacy(request):
-	return render(request, 'core/legal/privacy.html')
+	return render(request, 'core/legal/privacy.html', {'contact_email': settings.CONTACT_EMAIL})
 
 
 def refund_policy(request):
-	return render(request, 'core/legal/refund.html')
+	return render(request, 'core/legal/refund.html', {'contact_email': settings.CONTACT_EMAIL})
 
 
 def contact(request):
-	"""Public contact page: Enjaz's email and WhatsApp."""
+	"""Public contact page: support email and WhatsApp."""
 	return render(request, 'core/contact.html', {
 		'contact_email': settings.CONTACT_EMAIL,
 		'contact_whatsapp': settings.CONTACT_WHATSAPP,

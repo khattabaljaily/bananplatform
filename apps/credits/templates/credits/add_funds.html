@@ -15,12 +15,8 @@
 .pack .btn-primary,.pack .btn-primary:disabled{background:var(--primary);border:none;color:#fff}
 .pack .btn-primary:disabled{opacity:.5}
 .pack .btn-primary:not(:disabled):hover{background:var(--primary-dark);color:#fff}
-.pack .btn-paypal{background:#ffc439;border:none;color:#111;font-weight:700}
-.pack .btn-paypal:hover{background:#f2b52f;color:#111}
-.pack .btn-paypal .fa-paypal{color:#003087}
 .secure-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;color:var(--text-muted);font-size:.85rem;margin-bottom:.6rem}
 .secure-row .cc{display:inline-flex;gap:.45rem;font-size:1.7rem;line-height:1}
-.secure-row .cc .fa-cc-paypal{color:#003087}
 .secure-row .cc .fa-cc-visa{color:#1a1f71}
 .secure-row .cc .fa-cc-mastercard{color:#eb001b}
 </style>
@@ -58,11 +54,8 @@
           {% else %}
           <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fas fa-credit-card me-1"></i>{% trans "Pay by card" %}</button>
           {% endif %}
-        {% elif not paypal_enabled %}
+        {% else %}
           <button type="button" class="btn btn-primary btn-sm w-100" disabled><i class="fas fa-hourglass-half me-1"></i>{% trans "Being set up" %}</button>
-        {% endif %}
-        {% if paypal_enabled %}
-          <button type="submit" formaction="{% url 'credits:paypal_start' %}" class="btn btn-paypal btn-sm w-100{% if enabled %} mt-2{% endif %}"><i class="fab fa-paypal me-1"></i>{% trans "Pay with PayPal" %}</button>
         {% endif %}
         </div>
       </form>
@@ -72,14 +65,11 @@
   <div class="secure-row">
     <span><i class="fas fa-lock me-1" style="color:#22c55e"></i>{% trans "Secure checkout" %}</span>
     <span class="cc">
-      {% if paypal_enabled %}<i class="fab fa-cc-paypal" title="PayPal"></i>{% endif %}
       {% if enabled %}<i class="fab fa-cc-visa" title="Visa"></i><i class="fab fa-cc-mastercard" title="Mastercard"></i>{% endif %}
     </span>
   </div>
   <p class="pay-note text-center mb-4">
-    {% if enabled and paypal_enabled %}{% trans "Payments are processed securely by Stripe or PayPal. We never see or store your card details. A receipt is emailed to you." %}
-    {% elif paypal_enabled %}{% trans "Payments are processed securely by PayPal. We never see or store your payment details. A receipt is emailed to you." %}
-    {% else %}{% trans "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you." %}{% endif %}
+    {% trans "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you." %}
     <br>{% trans "By paying you agree to the" %} <a href="{% url 'core:terms' %}">{% trans "Terms of Service" %}</a> {% trans "and the" %} <a href="{% url 'core:refund_policy' %}">{% trans "Refund Policy" %}</a>.
   </p>
 

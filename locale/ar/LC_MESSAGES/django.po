@@ -6176,15 +6176,6 @@ msgstr "ادفع بالبطاقة"
 msgid "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you."
 msgstr "تتم معالجة المدفوعات بأمان عبر Stripe. لا نرى بيانات بطاقتك ولا نخزّنها. يصلك إيصال بالبريد الإلكتروني."
 
-msgid "Payments are processed securely by Stripe or PayPal. We never see or store your card details. A receipt is emailed to you."
-msgstr "تتم معالجة المدفوعات بأمان عبر Stripe أو PayPal. لا نرى بيانات بطاقتك ولا نخزّنها. يصلك إيصال بالبريد الإلكتروني."
-
-msgid "Pay with PayPal"
-msgstr "ادفع عبر PayPal"
-
-msgid "Payments are processed securely by PayPal. We never see or store your payment details. A receipt is emailed to you."
-msgstr "تتم معالجة المدفوعات بأمان عبر PayPal. لا نرى بيانات الدفع الخاصة بك ولا نخزّنها. يصلك إيصال بالبريد الإلكتروني."
-
 msgid "Secure checkout"
 msgstr "دفع آمن"
 
@@ -6527,3 +6518,6 @@ msgstr "لكل خدمة سعر ثابت بالدولار الأمريكي، ول
 
 msgid "Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed on the <strong>Pricing</strong> page, and it is deducted only when the work succeeds – a failed request is refunded automatically."
 msgstr "رصيدك بـ<strong>الدولار الأمريكي</strong>. لكل خدمة سعر ثابت مذكور في صفحة <strong>الأسعار</strong>، ولا يُخصم إلا عند نجاح العمل – أي طلب يفشل يُرَدّ تلقائياً."
+
+msgid "This platform was proudly designed and developed by <strong class=\"enjaz-name\">ENJAZ</strong> for JOVIA SAT LTD."
+msgstr "صُمِّمت هذه المنصة وطُوِّرت بفخر من <strong class=\"enjaz-name\">إنجاز</strong> لصالح JOVIA SAT LTD."

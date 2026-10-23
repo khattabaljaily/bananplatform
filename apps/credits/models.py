@@ -276,6 +276,7 @@ class TopUp(models.Model):
     ]
 
     PROVIDER_STRIPE = 'stripe'
+    # PayPal was removed as a payment option; its choice and fields stay so past PayPal top-ups keep their records.
     PROVIDER_PAYPAL = 'paypal'
     PROVIDER_CHOICES = [(PROVIDER_STRIPE, 'Stripe'), (PROVIDER_PAYPAL, 'PayPal')]
 

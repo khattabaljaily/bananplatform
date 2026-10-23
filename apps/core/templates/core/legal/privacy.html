@@ -2,63 +2,87 @@
 {% load i18n %}
 {% block legal_title %}{% trans "Privacy Policy" %}{% endblock %}
 {% block legal_heading %}{% trans "Privacy Policy" %}{% endblock %}
-{% block legal_updated %}2026-10-22{% endblock %}
+{% block legal_updated %}2026-10-23{% endblock %}
 {% block legal_body %}
 {% if LANGUAGE_CODE == 'ar' %}
 <p>نحترم خصوصيتك. توضح هذه السياسة ما نجمعه من بيانات وكيف نستخدمه ومع من نشاركه.</p>
-<h2>1. البيانات التي نجمعها</h2>
+<h2>1. المسؤول عن بياناتك</h2>
+{% include 'core/legal/_company.html' %}
+<p>JOVIA SAT LTD هي الجهة المسؤولة (المتحكّمة) عن بياناتك الشخصية وفق اللائحة العامة لحماية البيانات في المملكة المتحدة (UK GDPR) وقانون حماية البيانات لعام 2018. وتطوّر «إنجاز لتقنية المعلومات» المنصة وتصونها نيابةً عنا، ولا تعالج البيانات إلا بتعليماتنا ولهذا الغرض فقط.</p>
+<h2>2. البيانات التي نجمعها</h2>
 <ul>
 <li><strong>بيانات الحساب:</strong> اسم المستخدم والبريد الإلكتروني وكلمة المرور (مخزَّنة مشفّرة بشكل لا يمكن عكسه).</li>
 <li><strong>المحتوى الذي ترفعه أو تكتبه:</strong> السير الذاتية والمستندات والنصوص والتسجيلات الصوتية التي تطلب معالجتها.</li>
 <li><strong>سجلات الاستخدام:</strong> الخدمات التي استخدمتها والرصيد والعمليات، لغرض المحاسبة ومنع إساءة الاستخدام وتحسين الخدمة.</li>
 <li><strong>بيانات الدفع:</strong> تتم عبر Stripe؛ لا نرى ولا نخزّن رقم بطاقتك، ونحتفظ فقط بمبلغ العملية وحالتها.</li>
 </ul>
-<h2>2. كيف نستخدمها ومن يعالجها</h2>
-<p>لتقديم الخدمة التي طلبتها، تُرسل نصوص مستنداتك أو صورها إلى <strong>مزوّد خدمة ذكاء اصطناعي</strong> لمعالجتها وإرجاع النتيجة. وتُحوَّل التسجيلات الصوتية إلى نص عبر خدمة تفريغ صوتي خارجية. لا نبيع بياناتك ولا نستخدمها للإعلانات.</p>
-<h2>3. وثائق الهوية</h2>
+<h2>3. لماذا نستخدمها (الأساس القانوني)</h2>
+<ul>
+<li><strong>تنفيذ العقد معك:</strong> إنشاء حسابك، وتقديم الخدمات التي تطلبها، وإدارة رصيدك ومدفوعاتك.</li>
+<li><strong>مصلحتنا المشروعة:</strong> حماية المنصة ومنع إساءة الاستخدام والاحتيال، وتحسين الخدمة.</li>
+<li><strong>الالتزام القانوني:</strong> الاحتفاظ بالسجلات المحاسبية والضريبية التي يفرضها القانون.</li>
+</ul>
+<h2>4. مع من نشاركها</h2>
+<p>لتقديم الخدمة التي طلبتها، تُرسل نصوص مستنداتك أو صورها إلى <strong>مزوّد خدمة ذكاء اصطناعي</strong> لمعالجتها وإرجاع النتيجة. وتُحوَّل التسجيلات الصوتية إلى نص عبر خدمة تفريغ صوتي خارجية. وتتم المدفوعات عبر Stripe، وتُستضاف المنصة لدى مزوّد استضافة. يعالج هؤلاء البيانات نيابةً عنا وفي حدود ما يلزم لتقديم الخدمة. لا نبيع بياناتك ولا نستخدمها للإعلانات.</p>
+<h2>5. النقل خارج المملكة المتحدة</h2>
+<p>يقع بعض هؤلاء المزوّدين خارج المملكة المتحدة. وعند نقل بياناتك إليهم نعتمد على الضمانات التي يشترطها القانون، مثل قرارات الكفاية أو البنود التعاقدية المعتمدة.</p>
+<h2>6. وثائق الهوية</h2>
 <p>إذا رفعت جواز سفر أو بطاقة هوية لإنشاء سيرتك الذاتية، نستخرج منها <strong>البيانات العامة فقط</strong> (الاسم وتاريخ الميلاد والجنسية والجنس ومكان الميلاد) للتحقق من كتابة اسمك. <strong>لا نخزّن أرقام الوثائق ولا تواريخ إصدارها أو انتهائها، ولا نحتفظ بملف الهوية نفسه.</strong></p>
-<h2>4. مدة الاحتفاظ</h2>
+<h2>7. مدة الاحتفاظ</h2>
 <ul>
 <li>المستندات التي ترفعها إلى أدواتنا (الترجمة والتلخيص واستخراج النص وتحويل PDF إلى Word وتحليل السيرة الذاتية) والنتائج المستخرجة منها تُحذف تلقائياً بعد <strong>7 أيام</strong>.</li>
 <li>الملفات الأصلية التي ترفعها لإنشاء السيرة تُحذف تلقائياً بعد <strong>7 أيام</strong>، وتبقى البيانات المأخوذة منها في سيرتك.</li>
 <li>التسجيلات الصوتية لا تُخزَّن بعد تحويلها إلى نص.</li>
 <li>سيرك الذاتية وعقودك تبقى في حسابك حتى تحذفها أنت.</li>
+<li>سجلات المدفوعات نحتفظ بها المدة التي يفرضها قانون المحاسبة (ست سنوات عادةً).</li>
 </ul>
-<h2>5. الكوكيز</h2>
+<h2>8. الكوكيز</h2>
 <p>نستخدم ملفات تعريف الارتباط الضرورية فقط (جلسة تسجيل الدخول واللغة المختارة).</p>
-<h2>6. الأمان</h2>
+<h2>9. الأمان</h2>
 <p>نستخدم اتصالاً مشفراً (HTTPS) ونقيّد الوصول إلى البيانات. ومع ذلك لا يوجد نظام آمن بالكامل، فلا ترفع ما لا ترغب بمعالجته عبر خدمات خارجية.</p>
-<h2>7. حقوقك</h2>
-<p>يمكنك في أي وقت حذف سيرك الذاتية ومستنداتك من حسابك، أو أن تطلب منا حذف حسابك وبياناتك أو الحصول على نسخة منها عبر <a href="{% url 'core:contact' %}">صفحة اتصل بنا</a>.</p>
-<h2>8. التعديلات</h2>
+<h2>10. حقوقك</h2>
+<p>يحق لك أن تطلب الاطلاع على بياناتك أو الحصول على نسخة منها، أو تصحيحها، أو حذفها، أو تقييد معالجتها، أو الاعتراض عليها، أو نقلها. يمكنك حذف سيرك الذاتية ومستنداتك من حسابك في أي وقت، ولبقية الطلبات راسلنا على <a href="mailto:{{ contact_email }}" dir="ltr">{{ contact_email }}</a>. وإن لم تكن راضياً عن طريقة تعاملنا مع بياناتك، يحق لك تقديم شكوى إلى مكتب مفوّض المعلومات في المملكة المتحدة (ICO) عبر <a href="https://ico.org.uk" target="_blank" rel="noopener" dir="ltr">ico.org.uk</a>.</p>
+<h2>11. التعديلات</h2>
 <p>قد نحدّث هذه السياسة، ويظهر تاريخ آخر تحديث أعلى الصفحة.</p>
 {% else %}
 <p>We respect your privacy. This policy explains what data we collect, how we use it and who it is shared with.</p>
-<h2>1. Data we collect</h2>
+<h2>1. Who is responsible for your data</h2>
+{% include 'core/legal/_company.html' %}
+<p>JOVIA SAT LTD is the controller of your personal data under the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act 2018. Enjaz Information Technology develops and maintains the platform on our behalf and processes data only on our instructions and for that purpose.</p>
+<h2>2. Data we collect</h2>
 <ul>
 <li><strong>Account data:</strong> username, email and password (stored hashed, not reversible).</li>
 <li><strong>Content you upload or write:</strong> resumes, documents, texts and voice recordings you ask us to process.</li>
 <li><strong>Usage records:</strong> the services you used, your balance and operations, for billing, abuse prevention and improving the service.</li>
 <li><strong>Payment data:</strong> handled by Stripe; we never see or store your card number, only the amount and status of the transaction.</li>
 </ul>
-<h2>2. How we use it and who processes it</h2>
-<p>To provide the service you asked for, the text or images of your documents are sent to an <strong>AI service provider</strong> to be processed and the result returned. Voice recordings are converted to text by an external speech-to-text service. We do not sell your data and do not use it for advertising.</p>
-<h2>3. Identity documents</h2>
+<h2>3. Why we use it (legal basis)</h2>
+<ul>
+<li><strong>Performing our contract with you:</strong> creating your account, providing the services you ask for, and managing your balance and payments.</li>
+<li><strong>Our legitimate interests:</strong> keeping the platform secure, preventing abuse and fraud, and improving the service.</li>
+<li><strong>Legal obligation:</strong> keeping the accounting and tax records the law requires.</li>
+</ul>
+<h2>4. Who we share it with</h2>
+<p>To provide the service you asked for, the text or images of your documents are sent to an <strong>AI service provider</strong> to be processed and the result returned. Voice recordings are converted to text by an external speech-to-text service. Payments are handled by Stripe, and the platform is hosted by a hosting provider. They process data on our behalf and only as needed to provide the service. We do not sell your data and do not use it for advertising.</p>
+<h2>5. Transfers outside the UK</h2>
+<p>Some of these providers are located outside the United Kingdom. When your data is transferred to them, we rely on the safeguards the law requires, such as adequacy regulations or approved contractual clauses.</p>
+<h2>6. Identity documents</h2>
 <p>If you upload a passport or ID card to build your resume, we extract <strong>only the general details</strong> (name, date of birth, nationality, gender, place of birth) to verify the spelling of your name. <strong>We do not store document numbers or issue/expiry dates, and we do not keep the ID file itself.</strong></p>
-<h2>4. Retention</h2>
+<h2>7. Retention</h2>
 <ul>
 <li>Documents you upload to our tools (translation, summarizing, text extraction, PDF to Word and CV analysis), and the results made from them, are deleted automatically after <strong>7 days</strong>.</li>
 <li>Original files you upload to build a resume are deleted automatically after <strong>7 days</strong>; the details taken from them stay in your resume.</li>
 <li>Voice recordings are not stored after they are converted to text.</li>
 <li>Your resumes and contracts stay in your account until you delete them.</li>
+<li>Payment records are kept for as long as accounting law requires (usually six years).</li>
 </ul>
-<h2>5. Cookies</h2>
+<h2>8. Cookies</h2>
 <p>We only use essential cookies (your login session and chosen language).</p>
-<h2>6. Security</h2>
+<h2>9. Security</h2>
 <p>We use encrypted connections (HTTPS) and restrict access to data. No system is perfectly secure, so please do not upload anything you are not comfortable having processed by external services.</p>
-<h2>7. Your rights</h2>
-<p>You can delete your resumes and documents from your account at any time, or ask us to delete your account and data, or send you a copy, through the <a href="{% url 'core:contact' %}">Contact us</a> page.</p>
-<h2>8. Changes</h2>
+<h2>10. Your rights</h2>
+<p>You have the right to access your data or get a copy of it, and to ask us to correct, delete, restrict or transfer it, or to object to how we use it. You can delete your resumes and documents from your account at any time; for anything else, email us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. If you are not happy with how we handle your data, you can complain to the UK Information Commissioner's Office (ICO) at <a href="https://ico.org.uk" target="_blank" rel="noopener">ico.org.uk</a>.</p>
+<h2>11. Changes</h2>
 <p>We may update this policy; the date of the latest update is shown at the top.</p>
 {% endif %}
 {% endblock %}

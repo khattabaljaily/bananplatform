@@ -123,6 +123,8 @@
       direction: ltr;
       text-align: start;
     }
+
+    #appFooter .enjaz-name { color: #f39c12; }   /* Enjaz brand orange */
   </style>
   {% block extra_head %}{% endblock %}
 </head>
@@ -211,7 +213,11 @@
 {% block content %}{% endblock %}
 </main>
 
-{% block footer %}{% endblock %}
+{% block footer %}
+<footer id="appFooter" class="text-center small py-3 mt-4" style="border-top:1px solid var(--border);color:var(--text-muted)">
+  <div class="container">{% blocktrans trimmed %}This platform was proudly designed and developed by <strong class="enjaz-name">ENJAZ</strong> for JOVIA SAT LTD.{% endblocktrans %}</div>
+</footer>
+{% endblock %}
 
 <div id="appLoader" class="app-loader">
   <div class="app-loader-box">
@@ -407,6 +413,15 @@
       }
 
       contentRoot.replaceWith(nextContent);
+
+      // Some pages (login, admin) have no footer: add or drop it to match the next page
+      const nextFooter = doc.getElementById('appFooter');
+      const currentFooter = document.getElementById('appFooter');
+      if (nextFooter && !currentFooter) {
+        nextContent.after(nextFooter);
+      } else if (!nextFooter && currentFooter) {
+        currentFooter.remove();
+      }
 
       const nextExtraJs = doc.getElementById('pageExtraJs');
       const currentExtraJs = document.getElementById('pageExtraJs');

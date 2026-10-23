@@ -53,6 +53,14 @@ the points back (never below zero, shortfall noted); a dispute takes the points 
 5. Settings → Emails: enable "Successful payments" receipts. Decide on Stripe Tax (`STRIPE_AUTOMATIC_TAX`) and your refund policy.
 Note: Stripe is not available for businesses registered in every country (check Qatar/Sudan eligibility; a supported entity may be needed).
 
+### Payment Links only (no API key)
+The Stripe account belongs to JOVIA SAT LTD, which shares Payment Links and the webhook signing secret, not an API key.
+`secrets.json`: `"STRIPE_WEBHOOK_SECRET": "whsec_…"` and `"STRIPE_PAYMENT_LINKS": {"5": "https://buy.stripe.com/…", …}`.
+Each link: one fixed price per pack (exact amount, USD, tax included), quantity 1 not adjustable, no promotion codes,
+after payment redirect to `https://<domain>/credits/checkout/success/?session_id={CHECKOUT_SESSION_ID}`.
+The signed webhook alone creates and credits the TopUp (`payments.links_enabled()`); the success page shows
+"Confirming…" and reloads until it arrives. Without the webhook secret no link is shown (we could not confirm payment).
+
 ## Open policy decisions
 * Free credit at sign-up: `accounts.register_view` currently gives a hard-coded 1000 points ($1.00) to every new account
   (labelled "عملية شحن"); the `new_user_gift` setting (50 on the server) is not used there. Decide the amount and add email verification.

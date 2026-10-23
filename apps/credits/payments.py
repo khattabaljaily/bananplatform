@@ -29,14 +29,25 @@ logger = logging.getLogger(__name__)
 POINTS_PER_CENT = 10          # 1 point = $0.001 → 1 cent = 10 points
 
 
-def is_enabled() -> bool:
+def checkout_enabled() -> bool:
+    """Checkout Sessions we create ourselves: need the API key, and the webhook secret to confirm payment."""
     return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET)
 
 
+def links_enabled() -> bool:
+    """Payment Links need no API key: the signed webhook alone confirms the payment and credits the balance."""
+    return bool(settings.STRIPE_WEBHOOK_SECRET and settings.STRIPE_PAYMENT_LINKS)
+
+
+def is_enabled() -> bool:
+    return checkout_enabled() or links_enabled()
+
+
 def payment_link_url(user, pack_usd: int) -> str:
-    """The Stripe Payment Link for a pack with the user's id attached (client_reference_id), or '' if none is set."""
+    """The Stripe Payment Link for a pack with the user's id attached (client_reference_id), or '' if none is set.
+    Without the webhook secret we could not confirm the payment, so no link is offered."""
     base = settings.STRIPE_PAYMENT_LINKS.get(pack_usd, '')
-    if not base:
+    if not base or not settings.STRIPE_WEBHOOK_SECRET:
         return ''
     query = {'client_reference_id': str(user.pk)}
     if user.email:

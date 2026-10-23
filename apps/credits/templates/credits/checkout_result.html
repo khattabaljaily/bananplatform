@@ -10,12 +10,20 @@
     <p style="color:var(--text-muted)">{% blocktrans trimmed with amount=topup.amount_usd|floatformat:2 %}${{ amount }} was added to your balance.{% endblocktrans %}</p>
     <div class="fw-bold mb-4" style="font-size:1.6rem;color:var(--text)">{{ credits.balance|usd }}</div>
     <a href="{% url 'cv_builder:dashboard' %}" class="btn btn-primary px-4">{% trans "Continue" %}</a>
-  {% elif topup.status == 'pending' %}
+  {% elif pending or topup.status == 'pending' %}
     <i class="fas fa-hourglass-half mb-3" style="font-size:3rem;color:#f59e0b"></i>
     <h2 class="fw-bold" style="color:var(--text)">{% trans "Confirming your payment…" %}</h2>
     <p style="color:var(--text-muted)">{% trans "This usually takes a few seconds. Your balance will update automatically once the payment is confirmed." %}</p>
     {% if user.is_staff and topup.note %}<p class="small text-start p-2 rounded" style="background:var(--card);border:1px solid var(--border);color:var(--text-muted)"><strong>Admin:</strong> {{ topup.note }}</p>{% endif %}
     <a href="{% url 'credits:my_credits' %}" class="btn btn-outline-secondary px-4">{% trans "Check my balance" %}</a>
+    <script>
+      // Stripe's confirmation (webhook) usually lands within seconds: look again a few times, then stop.
+      (function () {
+        const url = new URL(window.location.href);
+        const tries = parseInt(url.searchParams.get('tries') || '0', 10);
+        if (tries < 10) setTimeout(function () { url.searchParams.set('tries', tries + 1); window.location.replace(url); }, 3000);
+      })();
+    </script>
   {% else %}
     <i class="fas fa-circle-exclamation mb-3" style="font-size:3rem;color:#dc3545"></i>
     <h2 class="fw-bold" style="color:var(--text)">{% trans "The payment did not complete" %}</h2>

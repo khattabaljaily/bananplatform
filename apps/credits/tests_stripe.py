@@ -14,7 +14,8 @@ from .models import PointsTransaction, TopUp, UserCredits
 User = get_user_model()
 PW = 'StrongPass123!456'
 SECRET = 'whsec_test_secret'
-STRIPE = dict(STRIPE_SECRET_KEY='sk_test_x', STRIPE_WEBHOOK_SECRET=SECRET, TOPUP_PACKS_USD=[10, 25, 50, 100])
+STRIPE = dict(STRIPE_SECRET_KEY='sk_test_x', STRIPE_WEBHOOK_SECRET=SECRET, STRIPE_PAYMENT_LINKS={},
+              TOPUP_PACKS_USD=[10, 25, 50, 100])
 
 
 def sign(payload: dict, secret=SECRET, ts=None):
@@ -360,3 +361,34 @@ class PaymentLinkTests(StripeBase):
         charge = {'id': 'ch_1', 'payment_intent': 'pi_link', 'amount_refunded': 500}
         self.webhook(event('charge.refunded', charge, event_id='evt_r'))
         self.assertEqual(balance(self.user), 0)
+
+    def test_links_work_without_an_api_key(self):
+        with override_settings(STRIPE_SECRET_KEY=''):
+            self.assertTrue(payments.links_enabled())
+            self.assertFalse(payments.checkout_enabled())
+            page = self.client.get(reverse('credits:add_funds'))
+            self.assertContains(page, f'https://buy.stripe.com/test_5?client_reference_id={self.user.pk}')
+            self.assertContains(page, 'Being set up')                      # $25 and $50 have no link yet
+            self.assertEqual(self.client.post(reverse('credits:start_checkout'), {'pack': '25'}).status_code, 302)
+            self.assertFalse(TopUp.objects.exists())                        # no Checkout Session without the key
+            self.webhook(event('checkout.session.completed', link_session('cs_k', self.user.pk)))
+        self.assertEqual(balance(self.user), 5000)
+
+    def test_no_link_is_offered_without_the_webhook_secret(self):
+        with override_settings(STRIPE_WEBHOOK_SECRET=''):
+            self.assertFalse(payments.is_enabled())
+            self.assertNotContains(self.client.get(reverse('credits:add_funds')), 'buy.stripe.com')
+
+    def test_back_from_a_link_before_the_webhook_shows_confirming_then_paid(self):
+        url = reverse('credits:checkout_success') + '?session_id=cs_new'
+        with override_settings(STRIPE_SECRET_KEY=''):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200)
+            self.assertContains(r, 'Confirming your payment')
+            self.webhook(event('checkout.session.completed', link_session('cs_new', self.user.pk)))
+            self.assertTrue(self.client.get(url).context['paid'])
+
+    def test_back_from_a_link_with_someone_elses_or_a_fake_session_shows_nothing(self):
+        self.topup('cs_theirs', user=self.other)
+        for sid in ('cs_theirs', 'not_a_session', ''):
+            self.assertEqual(self.client.get(reverse('credits:checkout_success') + f'?session_id={sid}').status_code, 302)

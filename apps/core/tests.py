@@ -193,3 +193,36 @@ class LoginShowcaseTests(TestCase):
             self.assertContains(page, service)
             self.assertContains(page, fact)
             self.assertContains(page, 'name="password"')
+
+
+class PwaTests(TestCase):
+    """The installable-app files are public (they load before sign-in) and never cache private pages."""
+
+    def test_manifest_is_public_and_complete(self):
+        r = self.client.get('/manifest.webmanifest')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r['Content-Type'], 'application/manifest+json')
+        data = r.json()
+        self.assertEqual(data['display'], 'standalone')
+        self.assertEqual(data['start_url'], '/')
+        sizes = {(i['sizes'], i['purpose']) for i in data['icons']}
+        self.assertIn(('192x192', 'any'), sizes)
+        self.assertIn(('512x512', 'maskable'), sizes)
+
+    def test_service_worker_is_public_root_scoped_and_not_cached_by_the_browser(self):
+        r = self.client.get('/sw.js')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r['Content-Type'], 'application/javascript')
+        self.assertEqual(r['Service-Worker-Allowed'], '/')
+        self.assertIn('no-cache', r['Cache-Control'])
+        body = r.content.decode()
+        self.assertIn("req.method !== 'GET'", body)                 # forms, uploads and payments untouched
+        self.assertIn("startsWith('/static/')", body)               # only static files are stored
+
+    def test_offline_page_is_public(self):
+        self.assertContains(self.client.get('/offline/'), 'You are offline')
+
+    def test_pages_link_the_manifest_and_register_the_worker(self):
+        html = self.client.get('/').content.decode()
+        self.assertIn('rel="manifest"', html)
+        self.assertIn("register('/sw.js'", html)

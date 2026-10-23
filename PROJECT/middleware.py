@@ -20,6 +20,9 @@ class LoginRequiredMiddleware:
             '/i18n/',
             f'/{settings.SECRET_URL_PREFIX}/',
             '/static/',
+            '/manifest.webmanifest',         # PWA files must load before sign-in
+            '/sw.js',
+            '/offline/',
             '/cv/public/',
             '/contact/',
             '/terms/',

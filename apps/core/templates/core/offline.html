@@ -1,0 +1,28 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6c3fc5">
+  <title>Offline | بدون اتصال</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f5f5f8;color:#1c1c2b;text-align:center;padding:1.5rem}
+    .box{max-width:360px}
+    img{width:84px;height:84px;border-radius:20px;margin-bottom:1.2rem}
+    h1{font-size:1.3rem;margin:0 0 .4rem}
+    p{margin:.2rem 0;color:#666680;font-size:.95rem}
+    button{margin-top:1.4rem;background:#6c3fc5;color:#fff;border:0;border-radius:8px;padding:.6rem 1.6rem;font-size:1rem;font-weight:600;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <img src="{% static 'img/pwa/icon-192.png' %}" alt="">
+    <h1>لا يوجد اتصال بالإنترنت</h1>
+    <p>تحقق من اتصالك ثم أعد المحاولة.</p>
+    <h1 style="margin-top:1.2rem;direction:ltr">You are offline</h1>
+    <p style="direction:ltr">Check your connection and try again.</p>
+    <button type="button" onclick="location.reload()">إعادة المحاولة · Retry</button>
+  </div>
+</body>
+</html>

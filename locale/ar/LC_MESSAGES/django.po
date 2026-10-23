@@ -6162,6 +6162,15 @@ msgstr "اشحن رصيدك لاستخدام خدمات الذكاء الاصط�
 msgid "Pay as you go"
 msgstr "ادفع بقدر استخدامك"
 
+msgid "Install app"
+msgstr "تثبيت التطبيق"
+
+msgid "Enjaz"
+msgstr "إنجاز"
+
+msgid "AI services for documents, CVs and contracts."
+msgstr "خدمات ذكاء اصطناعي للمستندات والسير الذاتية والعقود."
+
 msgid "Current balance"
 msgstr "الرصيد الحالي"
 

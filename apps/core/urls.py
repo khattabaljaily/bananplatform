@@ -1,10 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import pwa, views
 
 app_name = 'core'
 
 urlpatterns = [
+    path('manifest.webmanifest', pwa.manifest, name='pwa_manifest'),
+    path('sw.js', pwa.service_worker, name='pwa_sw'),
+    path('offline/', pwa.offline, name='pwa_offline'),
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
     path('contact/', views.contact, name='contact'),

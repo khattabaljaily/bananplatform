@@ -226,3 +226,12 @@ class PwaTests(TestCase):
         html = self.client.get('/').content.decode()
         self.assertIn('rel="manifest"', html)
         self.assertIn("register('/sw.js'", html)
+
+
+class InstallModalTests(TestCase):
+    def test_install_modal_is_in_the_page_and_translated(self):
+        html = self.client.get('/').content.decode()
+        for needle in ('id="installModal"', 'installModalYes', 'installPromptDismissedAt'):
+            self.assertIn(needle, html)
+        self.client.cookies['django_language'] = 'ar'
+        self.assertContains(self.client.get('/'), 'ثبّت إنجاز على جوالك')

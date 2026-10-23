@@ -1355,3 +1355,17 @@ footer {
 .txn-pts   { font-size: .85rem; font-weight: 700; min-width: 62px; text-align: end; flex-shrink: 0; }
 .txn-pts.pos { color: #10b981; }
 .txn-pts.neg { color: #ef4444; }
+
+
+/* PWA install prompt: small, centred, shown once in a while (see base.html) */
+.install-modal { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(0, 0, 0, .35); align-items: center; justify-content: center; padding: 1rem; }
+.install-modal.show { display: flex; }
+.install-modal-card { width: 100%; max-width: 300px; text-align: center; padding: 1.25rem 1rem 1rem; border-radius: 16px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+.install-modal-card img { border-radius: 14px; margin-bottom: .6rem; }
+.install-modal-card h6 { font-weight: 700; color: var(--text); margin-bottom: .3rem; }
+.install-modal-card p { color: var(--text-muted); font-size: .82rem; margin-bottom: .9rem; }
+.install-modal-ios { display: none; }
+.install-modal.ios .install-modal-ios { display: block; }
+.install-modal.ios .install-modal-text, .install-modal.ios .install-yes { display: none; }
+.install-modal-actions { display: flex; flex-direction: column; gap: .15rem; }
+.install-modal-actions .btn-link { color: var(--text-muted); text-decoration: none; font-size: .8rem; }

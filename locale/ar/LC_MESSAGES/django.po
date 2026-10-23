@@ -6162,6 +6162,21 @@ msgstr "اشحن رصيدك لاستخدام خدمات الذكاء الاصط�
 msgid "Pay as you go"
 msgstr "ادفع بقدر استخدامك"
 
+msgid "Install Enjaz on your phone"
+msgstr "ثبّت إنجاز على جوالك"
+
+msgid "Open it like an app from your home screen: faster and full screen."
+msgstr "افتحه كتطبيق من شاشتك الرئيسية: أسرع وبملء الشاشة."
+
+msgid "Tap the Share button, then “Add to Home Screen”."
+msgstr "اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»."
+
+msgid "Install"
+msgstr "تثبيت"
+
+msgid "Not now"
+msgstr "ليس الآن"
+
 msgid "Install app"
 msgstr "تثبيت التطبيق"
 

@@ -51,7 +51,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="{% trans 'Enjaz' %}" />
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=12" />
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=13" />
   <style>
     /* Ensure direction propagates correctly even if Bootstrap CSS is stale */
     html[dir="rtl"] body { direction: rtl; }
@@ -228,6 +228,19 @@
 </footer>
 {% endblock %}
 
+<div id="installModal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+  <div class="install-modal-card">
+    <img src="{% static 'img/pwa/icon-192.png' %}" alt="" width="56" height="56">
+    <h6 id="installModalTitle">{% trans "Install Enjaz on your phone" %}</h6>
+    <p class="install-modal-text">{% trans "Open it like an app from your home screen: faster and full screen." %}</p>
+    <p class="install-modal-ios">{% trans "Tap the Share button, then “Add to Home Screen”." %}</p>
+    <div class="install-modal-actions">
+      <button type="button" id="installModalYes" class="btn btn-primary btn-sm install-yes">{% trans "Install" %}</button>
+      <button type="button" id="installModalNo" class="btn btn-link btn-sm">{% trans "Not now" %}</button>
+    </div>
+  </div>
+</div>
+
 <div id="appLoader" class="app-loader">
   <div class="app-loader-box">
     <div class="spinner-border text-secondary" role="status"><span class="visually-hidden">{% trans "Loading..." %}</span></div>
@@ -241,15 +254,39 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); });
   }
   (function () {
-    var deferred = null, btn = document.getElementById('installApp');
-    if (!btn) return;
-    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; btn.classList.remove('d-none'); });
-    btn.addEventListener('click', function () {
+    var deferred = null, btn = document.getElementById('installApp'), box = document.getElementById('installModal');
+    var KEY = 'installPromptDismissedAt', QUIET_DAYS = 30, DELAY_MS = 8000;
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+    if (standalone || !btn || !box) return;
+
+    function recentlyDismissed() {
+      try { var t = parseInt(localStorage.getItem(KEY) || '0', 10); return t && Date.now() - t < QUIET_DAYS * 864e5; } catch (e) { return false; }
+    }
+    function hide(remember) {
+      box.classList.remove('show');
+      if (remember) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
+    }
+    function show() { if (!recentlyDismissed()) box.classList.add('show'); }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferred = e; btn.classList.remove('d-none');
+      setTimeout(show, DELAY_MS);                          // a calm delay: never the first thing the visitor sees
+    });
+    if (isIos) {                                           // iOS has no install event: show the manual steps once
+      box.classList.add('ios'); setTimeout(show, DELAY_MS);
+    }
+    function install() {
       if (!deferred) return;
+      hide(false);
       deferred.prompt();
       deferred.userChoice.finally(function () { deferred = null; btn.classList.add('d-none'); });
-    });
-    window.addEventListener('appinstalled', function () { btn.classList.add('d-none'); });
+    }
+    btn.addEventListener('click', install);
+    document.getElementById('installModalYes').addEventListener('click', install);
+    document.getElementById('installModalNo').addEventListener('click', function () { hide(true); });
+    box.addEventListener('click', function (e) { if (e.target === box) hide(true); });
+    window.addEventListener('appinstalled', function () { btn.classList.add('d-none'); hide(false); });
   })();
 </script>
 <div id="pageExtraJs" style="display:none">{% block extra_js %}{% endblock %}</div>

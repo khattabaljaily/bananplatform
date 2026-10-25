@@ -55,7 +55,7 @@ def analyze_view(request):
             return JsonResponse({'ok': False, 'error': _('CV text is too short. Please provide more content.')})
 
         lang        = request.LANGUAGE_CODE
-        output_lang = lang if lang in ('ar', 'en') else 'ar'
+        output_lang = lang if lang in ('ar', 'en') else 'en'
 
         from apps.credits.utils import check_and_deduct
         cr = check_and_deduct(request.user, 'cv_analyze')

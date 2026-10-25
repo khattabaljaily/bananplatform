@@ -32,7 +32,7 @@ def summarize_view(request):
     if request.method == 'POST':
         input_type  = request.POST.get('input_type', 'file')
         length      = request.POST.get('length', 'medium')
-        default_lang = request.LANGUAGE_CODE if request.LANGUAGE_CODE in ('ar', 'en') else 'ar'
+        default_lang = request.LANGUAGE_CODE if request.LANGUAGE_CODE in ('ar', 'en') else 'en'
         output_lang = request.POST.get('output_lang', default_lang)
 
         if length not in ('short', 'medium', 'detailed'):

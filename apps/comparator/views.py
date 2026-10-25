@@ -29,7 +29,7 @@ def compare_view(request):
         device_a    = request.POST.get('device_a', '').strip()
         device_b    = request.POST.get('device_b', '').strip()
         lang        = request.LANGUAGE_CODE
-        output_lang = lang if lang in ('ar', 'en') else 'ar'
+        output_lang = lang if lang in ('ar', 'en') else 'en'
 
         if not device_a or not device_b:
             return JsonResponse({'ok': False, 'error': _('Please enter both device names.')})

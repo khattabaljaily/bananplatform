@@ -51,7 +51,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="{% trans 'Enjaz' %}" />
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=13" />
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=14" />
   <style>
     /* Ensure direction propagates correctly even if Bootstrap CSS is stale */
     html[dir="rtl"] body { direction: rtl; }
@@ -184,14 +184,10 @@
         {% endif %}
 
         {% if not request.user.is_superuser %}
-        <form action="{% url 'set_language' %}" method="post" class="d-flex align-items-center" data-no-ajax data-no-loader>
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <select name="language" class="form-select form-select-sm" onchange="this.form.submit()" style="min-width:110px">
-            <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>{% trans "English" %}</option>
-            <option value="ar" {% if LANGUAGE_CODE == 'ar' %}selected{% endif %}>{% trans "Arabic" %}</option>
-          </select>
-        </form>
+        {% get_language_info for LANGUAGE_CODE as current_lang %}
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded lang-btn" data-bs-toggle="modal" data-bs-target="#langModal" aria-label="{% trans 'Language' %}" data-no-loader>
+          <i class="fas fa-globe"></i><span>{{ current_lang.name_local|capfirst }}</span>
+        </button>
         {% endif %}
 
         <button id="installApp" class="btn btn-outline-secondary btn-sm rounded d-none" type="button" data-no-loader>
@@ -227,6 +223,8 @@
   <div class="container">{% blocktrans trimmed %}Developed by <strong class="enjaz-name">ENJAZ</strong> for JOVIA SAT LTD.{% endblocktrans %}</div>
 </footer>
 {% endblock %}
+
+{% if not request.user.is_superuser %}{% include 'core/partials/lang_modal.html' %}{% endif %}
 
 <div id="installModal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
   <div class="install-modal-card">

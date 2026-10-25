@@ -2,7 +2,6 @@ import json
 import sys
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
-from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRETS_FILE = BASE_DIR / 'secrets.json'
@@ -142,11 +141,31 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+# English is the default and the fallback for any string a language has not translated yet.
+# The names are the languages' own names; right-to-left languages (ar, fa) are detected by Django.
 LANGUAGE_CODE = 'en'
 LANGUAGES = [
-    ('en', _('English')),
-    ('ar', _('Arabic')),
+    ('en', 'English'),
+    ('ar', 'العربية'),
+    ('tr', 'Türkçe'),
+    ('de', 'Deutsch'),
+    ('fr', 'Français'),
+    ('es', 'Español'),
+    ('pt', 'Português'),
+    ('it', 'Italiano'),
+    ('ru', 'Русский'),
+    ('zh-hans', '简体中文'),
+    ('ja', '日本語'),
+    ('ko', '한국어'),
+    ('hi', 'हिन्दी'),
+    ('id', 'Bahasa Indonesia'),
+    ('fa', 'فارسی'),
+    ('am', 'አማርኛ'),
 ]
+# Django ships no Amharic; register it so get_language_info and the language menu know its name.
+from django.conf.locale import LANG_INFO
+LANG_INFO.setdefault('am', {'bidi': False, 'code': 'am', 'name': 'Amharic', 'name_local': 'አማርኛ'})
+LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True

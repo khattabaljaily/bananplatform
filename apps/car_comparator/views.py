@@ -21,7 +21,7 @@ def compare_view(request):
         car_a = request.POST.get('car_a', '').strip()
         car_b = request.POST.get('car_b', '').strip()
         lang = request.LANGUAGE_CODE
-        output_lang = lang if lang in ('ar', 'en') else 'ar'
+        output_lang = lang if lang in ('ar', 'en') else 'en'
 
         if not car_a or not car_b:
             return JsonResponse({'ok': False, 'error': _('Please enter both car names.')})

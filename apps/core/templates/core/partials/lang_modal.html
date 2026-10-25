@@ -1,0 +1,29 @@
+{% load i18n %}{% get_current_language as CURRENT %}{% get_available_languages as LANGS %}
+<div class="modal fade lang-modal" id="langModal" tabindex="-1" aria-labelledby="langModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <form method="post" action="{% url 'set_language' %}" class="modal-content" id="langModalForm" data-no-ajax data-no-loader>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div class="lang-modal-head">
+        <span class="lang-modal-globe"><i class="fas fa-globe"></i></span>
+        <h2 id="langModalTitle">{% trans "Language" %}</h2>
+        <button type="button" class="lang-modal-x" data-bs-dismiss="modal" aria-label="{% trans 'Close' %}"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div class="lang-grid">
+        {% for code, name in LANGS %}{% get_language_info for code as li %}
+          <button type="submit" name="language" value="{{ code }}" lang="{{ code }}" dir="{% if li.bidi %}rtl{% else %}ltr{% endif %}" class="lang-opt{% if code == CURRENT %} is-active{% endif %}"{% if code == CURRENT %} aria-current="true"{% endif %}>
+            <span class="lang-name">{{ li.name_local|capfirst }}</span>
+            <span class="lang-code">{{ code|slice:":2"|upper }}</span>
+            {% if code == CURRENT %}<i class="fas fa-check lang-check"></i>{% endif %}
+          </button>
+        {% endfor %}
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  // The navbar and content are swapped by the AJAX navigation, so "next" is set from the current address when a language is picked.
+  document.getElementById('langModalForm').addEventListener('submit', function () {
+    this.elements.next.value = window.location.pathname + window.location.search;
+  });
+</script>

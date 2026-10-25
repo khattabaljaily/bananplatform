@@ -608,7 +608,7 @@ msgstr ""
 
 #: apps/accounts/templates/accounts/login.html:197
 #: apps/core/templates/core/home.html:591
-msgid "Arabic and English support"
+msgid "Multilingual support"
 msgstr ""
 
 #: apps/accounts/templates/accounts/login.html:198
@@ -6490,4 +6490,8 @@ msgstr ""
 msgid ""
 "This document is too long to translate in one go (maximum about %(words)s "
 "words). Please split it."
+msgstr ""
+
+#: apps/core/templates/core/base.html
+msgid "Managed and operated by"
 msgstr ""

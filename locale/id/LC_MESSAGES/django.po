@@ -440,8 +440,8 @@ msgid "PDF to Word Cleaner"
 msgstr "Pembersih PDF ke Word"
 
 #: apps/accounts/templates/accounts/login.html:197 apps/core/templates/core/home.html:591
-msgid "Arabic and English support"
-msgstr "Dukungan bahasa Arab dan Inggris"
+msgid "Multilingual support"
+msgstr "Dukungan multibahasa"
 
 #: apps/accounts/templates/accounts/login.html:198
 msgid "Pay only for what you use"
@@ -5536,3 +5536,7 @@ msgstr "Bahasa sumber dan tujuan harus berbeda."
 #, python-format
 msgid "This document is too long to translate in one go (maximum about %(words)s words). Please split it."
 msgstr "Dokumen ini terlalu panjang untuk diterjemahkan sekaligus (maksimal sekitar %(words)s kata). Silakan pisahkan."
+
+#: apps/core/templates/core/base.html
+msgid "Managed and operated by"
+msgstr "Dikelola dan dioperasikan oleh"

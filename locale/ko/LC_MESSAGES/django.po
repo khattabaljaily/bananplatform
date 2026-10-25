@@ -440,8 +440,8 @@ msgid "PDF to Word Cleaner"
 msgstr "PDF를 Word로 정리"
 
 #: apps/accounts/templates/accounts/login.html:197 apps/core/templates/core/home.html:591
-msgid "Arabic and English support"
-msgstr "아랍어와 영어 지원"
+msgid "Multilingual support"
+msgstr "다국어 지원"
 
 #: apps/accounts/templates/accounts/login.html:198
 msgid "Pay only for what you use"
@@ -5536,3 +5536,7 @@ msgstr "원본 언어와 대상 언어는 달라야 합니다."
 #, python-format
 msgid "This document is too long to translate in one go (maximum about %(words)s words). Please split it."
 msgstr "이 문서는 한 번에 번역하기에는 너무 깁니다(최대 약 %(words)s단어). 나누어 주세요."
+
+#: apps/core/templates/core/base.html
+msgid "Managed and operated by"
+msgstr "관리 및 운영:"

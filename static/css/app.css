@@ -1406,3 +1406,25 @@ footer {
   .lang-name { font-size: .88rem; overflow-wrap: anywhere; }
   .lang-check { top: auto; bottom: .65rem; transform: none; inset-inline-end: .6rem; font-size: .8rem; }
 }
+
+/* Footer credit: licensed-to logos open a company card (partials/partner_modal.html) */
+.footer-credit { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; }
+.footer-partner { display: inline-flex; align-items: center; gap: .3rem; padding: 0; border: 0; background: none; color: var(--text); font-weight: 700; font-size: .75rem; cursor: pointer; }
+.footer-partner img { border-radius: 6px; vertical-align: middle; }
+.partner-modal { position: fixed; inset: 0; z-index: 2000; background: rgba(0, 0, 0, .4); display: flex; align-items: flex-end; justify-content: center; animation: partner-fade .25s ease; }
+.partner-modal[hidden] { display: none; }
+.partner-modal-card { position: relative; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; text-align: center; padding: 1.5rem 1.25rem 1rem; border-radius: 22px 22px 0 0; background: var(--card); color: var(--text); border: 1px solid var(--border); box-shadow: 0 -12px 40px rgba(0, 0, 0, .25); animation: partner-rise .3s cubic-bezier(.2, .8, .2, 1); }
+@keyframes partner-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes partner-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.partner-modal-x { position: absolute; top: .6rem; inset-inline-start: .8rem; border: 0; background: none; color: var(--text); font-size: 1.1rem; }
+.partner-logo { border-radius: 22px; border: 1px solid var(--border); margin-bottom: .6rem; }
+.partner-role { color: var(--text-muted); font-size: .85rem; }
+.partner-name { font-weight: 800; letter-spacing: .02em; margin: .2rem 0; }
+.partner-tagline { color: var(--primary); font-size: .85rem; padding-bottom: .8rem; border-bottom: 1px solid var(--border); }
+.partner-rows { margin: .8rem 0 0; text-align: start; }
+.partner-rows > div { padding: .45rem 0; }
+.partner-rows dt { font-weight: 400; font-size: .75rem; color: var(--text-muted); }
+.partner-rows dd { margin: 0; font-size: .9rem; word-break: break-word; }
+.partner-rows a { color: var(--primary); text-decoration: none; }
+.partner-copy { margin-top: .6rem; padding-top: .7rem; border-top: 1px solid var(--border); font-size: .75rem; color: var(--text-muted); }
+[dir="rtl"] .partner-rows dd[dir="ltr"] { text-align: right; }

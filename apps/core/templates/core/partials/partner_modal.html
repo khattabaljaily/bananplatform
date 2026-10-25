@@ -1,0 +1,43 @@
+{% load i18n static %}
+{# Company card opened from the footer logos (data-partner="jovia"). Arabic and English only, like the legal pages. #}
+<div id="partnerModal" class="partner-modal" role="dialog" aria-modal="true" aria-labelledby="partnerModalTitle" hidden>
+  <div class="partner-modal-card">
+    <button type="button" class="partner-modal-x" data-partner-close aria-label="{% trans 'Close' %}"><i class="fas fa-xmark"></i></button>
+
+    <section data-partner-card="jovia" hidden>
+      <img src="{% static 'img/partners/jovia.png' %}" alt="JOVIA SAT" class="partner-logo" width="96" height="96">
+      <div class="partner-role">{% if LANGUAGE_CODE == 'ar' %}يُدار ويُشغَّل بواسطة{% else %}Managed and operated by{% endif %}</div>
+      <h6 class="partner-name">JOVIA SAT LTD</h6>
+      <div class="partner-tagline">Go Far &amp; Be Secure</div>
+      <dl class="partner-rows">
+        <div><dt>{% if LANGUAGE_CODE == 'ar' %}رقم الشركة (إنجلترا وويلز){% else %}Company No. (England and Wales){% endif %}</dt><dd dir="ltr">16705381</dd></div>
+        <div><dt>{% if LANGUAGE_CODE == 'ar' %}الهاتف{% else %}Phone{% endif %}</dt><dd dir="ltr"><a href="tel:+447426423857">+44 7426 423857</a></dd></div>
+        <div><dt>{% if LANGUAGE_CODE == 'ar' %}الهاتف{% else %}Phone{% endif %}</dt><dd dir="ltr"><a href="tel:+447848102754">+44 7848 102754</a></dd></div>
+        <div><dt>{% if LANGUAGE_CODE == 'ar' %}البريد الإلكتروني{% else %}Email{% endif %}</dt><dd dir="ltr"><a href="mailto:Sales@joviasat.co.uk">Sales@joviasat.co.uk</a></dd></div>
+        <div><dt>{% if LANGUAGE_CODE == 'ar' %}الموقع الإلكتروني{% else %}Website{% endif %}</dt><dd dir="ltr"><a href="https://www.joviasat.co.uk" target="_blank" rel="noopener">www.joviasat.co.uk</a></dd></div>
+        <div><dt>LinkedIn</dt><dd dir="ltr"><a href="https://www.linkedin.com/company/joviagps" target="_blank" rel="noopener">linkedin.com/company/joviagps</a></dd></div>
+        <div><dt>{% if LANGUAGE_CODE == 'ar' %}المكتب المسجّل{% else %}Registered office{% endif %}</dt><dd>{% if LANGUAGE_CODE == 'ar' %}الطابق الثاني، كوليدج هاوس، 17 طريق كينغ إدواردز، رويسليب، لندن، المملكة المتحدة، <bdi dir="ltr">HA4 7AE</bdi>{% else %}2nd Floor, College House, 17 King Edwards Road, Ruislip, London, United Kingdom, HA4 7AE{% endif %}</dd></div>
+      </dl>
+      <div class="partner-copy" dir="ltr">&copy; 2026 JOVIA SAT LTD. {% if LANGUAGE_CODE == 'ar' %}جميع الحقوق محفوظة.{% else %}All rights reserved.{% endif %}</div>
+    </section>
+
+  </div>
+</div>
+<script>
+(function () {
+  if (window.__partnerModal) return; window.__partnerModal = true;
+  var modal = document.getElementById('partnerModal');
+  function close() { var m = document.getElementById('partnerModal'); if (m) m.hidden = true; }
+  document.addEventListener('click', function (e) {
+    var m = document.getElementById('partnerModal');
+    if (!m) return;
+    var open = e.target.closest('[data-partner]');
+    if (open) {
+      e.preventDefault();
+      m.querySelectorAll('[data-partner-card]').forEach(function (c) { c.hidden = c.dataset.partnerCard !== open.dataset.partner; });
+      m.hidden = false;
+    } else if (e.target === m || e.target.closest('[data-partner-close]')) { close(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>

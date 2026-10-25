@@ -621,10 +621,13 @@ class LegalPagesTests(TestCase):
     def test_the_navbar_links_to_every_legal_page_and_the_footer_is_one_credit_line(self):
         html = self.client.get('/contact/').content.decode()
         footer = html[html.index('<footer'):html.index('</footer>')]
-        self.assertIn('Developed by <strong class="enjaz-name">ENJAZ</strong> for JOVIA SAT LTD.', footer)
+        self.assertIn('Developed by <strong class="enjaz-name">ENJAZ</strong>', footer)
+        self.assertIn('Managed and operated by', footer)
+        self.assertIn('data-partner="jovia"', footer)
+        self.assertIn('JOVIA SAT', footer)
         self.assertNotIn('href=', footer)
         self.client.cookies['django_language'] = 'ar'
-        self.assertContains(self.client.get('/contact/'), 'تطوير <strong class="enjaz-name">إنجاز</strong> لصالح JOVIA SAT LTD.')
+        self.assertContains(self.client.get('/contact/'), 'جوفيا سات')
         nav = html[html.index('id="appNavbar"'):html.index('</nav>')]
         for url in ('/terms/', '/privacy/', '/refund-policy/', '/contact/'):
             self.assertIn(f'href="{url}"', nav)

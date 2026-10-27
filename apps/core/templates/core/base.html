@@ -129,7 +129,8 @@
       text-align: start;
     }
 
-    #appFooter .enjaz-name { color: #f39c12; }   /* Enjaz brand orange */
+    #appFooter .enjaz-name { color: #f39c12; text-decoration: none; }   /* Enjaz brand orange, links to enjaztechnology.com */
+    #appFooter a.enjaz-name:hover { text-decoration: underline; }
   </style>
   {% block extra_head %}{% endblock %}
 </head>
@@ -221,7 +222,7 @@
 {% block footer %}
 <footer id="appFooter" class="text-center py-1 mt-2" style="border-top:1px solid var(--border);color:var(--text-muted);font-size:.75rem;line-height:1.3">
   <div class="container footer-credit">
-    <span>{% trans "Developed by" %} <strong class="enjaz-name">ENJAZ</strong></span>
+    <span>{% trans "Developed by" %} <a class="enjaz-name" href="https://enjaztechnology.com" target="_blank" rel="noopener"><strong>ENJAZ</strong></a></span>
     <span class="footer-sep">·</span>
     <span>{% trans "Managed and operated by" %}</span>
     <button type="button" class="footer-partner" data-partner="jovia"><img src="{% static 'img/partners/jovia.png' %}" alt="" width="22" height="22"><span>{% if LANGUAGE_CODE == 'ar' %}جوفيا سات{% else %}JOVIA SAT{% endif %}</span></button>

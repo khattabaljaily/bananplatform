@@ -25,6 +25,48 @@ class ActivityCenterTests(TestCase):
 		self.assertEqual(response.status_code, 200)
 		self.assertGreaterEqual(len(response.context['activity_users']), 2)
 
+	def test_users_are_ordered_by_their_latest_activity_date_and_time_and_those_without_activity_come_last(self):
+		from datetime import timedelta
+		from django.utils import timezone
+		now = timezone.now()
+		a_logs = AuditLog.objects.filter(user=self.user_a)
+		a_logs.update(timestamp=now - timedelta(days=2))
+		AuditLog.objects.filter(user=self.user_b).update(timestamp=now - timedelta(minutes=5))        # newer, with fewer events
+		quiet = User.objects.create_user(username='charlie', email='charlie@example.com', password='StrongPass123!456')
+		response = self.client.get('/dashboard/activity/')
+		names = [row['username'] for row in response.context['activity_users']]
+		self.assertEqual(names[:2], ['bravo', 'alpha'])                       # not by number of events (alpha has 2, bravo 1)
+		self.assertEqual(set(names[2:]), {'admin', 'charlie'})                # no activity: last
+		# the same minute: the busier user comes first, then the name
+		AuditLog.objects.filter(user=self.user_a).update(timestamp=now - timedelta(minutes=5))
+		names = [row['username'] for row in self.client.get('/dashboard/activity/').context['activity_users']]
+		self.assertEqual([n for n in names if n in ('alpha', 'bravo')], ['alpha', 'bravo'])     # (the admin's own visit is logged, so admin is on top)
+		self.assertTrue(quiet.pk)
+
+	def test_the_list_is_paginated_like_users_and_balances_and_keeps_the_search(self):
+		from datetime import timedelta
+		from django.utils import timezone
+		now = timezone.now()
+		for i in range(30):
+			u = User.objects.create_user(username=f'zed{i:02d}', email=f'zed{i:02d}@example.com', password='StrongPass123!456')
+			log = AuditLog.objects.create(user=u, action=AuditLog.USER_ACTIVITY, details='x')
+			AuditLog.objects.filter(pk=log.pk).update(timestamp=now - timedelta(minutes=i))
+		first = self.client.get('/dashboard/activity/')
+		self.assertEqual(len(first.context['activity_users']), 25)
+		self.assertEqual(first.context['page_obj'].paginator.num_pages, 2)    # 30 + admin + alpha + bravo = 33 people
+		self.assertEqual(first.context['activity_users'][0]['username'], 'zed00')      # the newest event first
+		self.assertContains(first, 'page=2')
+		self.assertContains(first, '1–25')
+		second = self.client.get('/dashboard/activity/?page=2')
+		self.assertEqual(len(second.context['activity_users']), 8)
+		self.assertContains(second, '26–33')
+		self.assertEqual(self.client.get('/dashboard/activity/?page=99').context['page_obj'].number, 2)   # out of range: the last page
+		searched = self.client.get('/dashboard/activity/?q=zed')
+		self.assertEqual(searched.context['page_obj'].paginator.count, 30)
+		self.assertContains(searched, 'q=zed&page=2')                       # the search is kept in the page links
+		self.assertEqual(len(self.client.get('/dashboard/activity/?q=alpha').context['activity_users']), 1)
+		self.assertNotContains(self.client.get('/dashboard/activity/?q=alpha'), 'page=2')      # one page: no pager
+
 	def test_activity_timeline_shows_selected_user_logs(self):
 		response = self.client.get(f'/dashboard/activity/{self.user_a.pk}/')
 

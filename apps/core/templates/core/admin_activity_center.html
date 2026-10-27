@@ -73,6 +73,41 @@
                   </div>
                   {% endfor %}
                 </div>
+
+                {# Pagination footer: the same one as Users & Balances #}
+                {% if page_obj.paginator.num_pages > 1 %}
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3" style="border-top:1px solid var(--border)">
+                  <span class="small" style="color:var(--text-muted)">
+                    {% trans "Showing" %} <strong style="color:var(--text)">{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong>
+                    {% trans "of" %} <strong style="color:var(--text)">{{ page_obj.paginator.count }}</strong>
+                  </span>
+                  <nav>
+                    <ul class="pagination pagination-sm mb-0 gap-1">
+                      {% if page_obj.has_previous %}
+                      <li class="page-item">
+                        <a class="page-link rounded" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}" style="padding:4px 10px">
+                          <i class="fas fa-chevron-{% if LANGUAGE_BIDI %}right{% else %}left{% endif %}" style="font-size:.7rem"></i>
+                        </a>
+                      </li>
+                      {% endif %}
+                      {% for p in page_obj.paginator.page_range %}
+                        {% if p == page_obj.number %}
+                        <li class="page-item active"><span class="page-link rounded" style="padding:4px 10px">{{ p }}</span></li>
+                        {% elif p >= page_obj.number|add:"-2" and p <= page_obj.number|add:"2" %}
+                        <li class="page-item"><a class="page-link rounded" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ p }}" style="padding:4px 10px">{{ p }}</a></li>
+                        {% endif %}
+                      {% endfor %}
+                      {% if page_obj.has_next %}
+                      <li class="page-item">
+                        <a class="page-link rounded" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}" style="padding:4px 10px">
+                          <i class="fas fa-chevron-{% if LANGUAGE_BIDI %}left{% else %}right{% endif %}" style="font-size:.7rem"></i>
+                        </a>
+                      </li>
+                      {% endif %}
+                    </ul>
+                  </nav>
+                </div>
+                {% endif %}
                 {% else %}
                   <div class="text-center py-5" style="color:var(--text-muted)">
                     <i class="fas fa-inbox" style="font-size:2rem"></i>

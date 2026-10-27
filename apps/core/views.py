@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.messages import get_messages
 from django.core.paginator import Paginator
-from django.db.models import Count, Max, Q, Sum
+from django.db.models import Count, F, Max, Q, Sum
 from django.db.models.functions import TruncDate
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import NoReverseMatch, reverse
@@ -520,21 +520,28 @@ def admin_activity_center(request):
 				Q(username__icontains=user_query) | Q(email__icontains=user_query)
 			)
 
-		activity_users = list(
+		# Most recent activity (date and time) first; people with no activity at all come last
+		activity_users_qs = (
 			activity_users_qs.annotate(
 				total=Count('auditlog'),
 				last_activity=Max('auditlog__timestamp'),
 			)
 			.values('id', 'username', 'email', 'total', 'last_activity')
-			.order_by('-total', '-last_activity', 'username')
+			.order_by(F('last_activity').desc(nulls_last=True), '-total', 'username')
 		)
+
+		query = request.GET.copy()
+		query.pop('page', None)
+		page_obj = Paginator(activity_users_qs, 25).get_page(request.GET.get('page', 1))     # same page size as Users & Balances
 
 		context = _build_admin_dashboard_context()
 		context.update({
-			'activity_users': activity_users,
+			'activity_users': list(page_obj),
+			'page_obj': page_obj,
+			'querystring': query.urlencode(),
 			'activity_search_query': user_query,
 			'total_activity_events': AuditLog.objects.count(),
-			'total_activity_users': len(activity_users),
+			'total_activity_users': page_obj.paginator.count,
 			'users_with_activity_count': User.objects.filter(auditlog__isnull=False).distinct().count(),
 			'today_activity_events': AuditLog.objects.filter(timestamp__date=timezone.localdate()).count(),
 		})

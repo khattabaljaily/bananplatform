@@ -31,10 +31,22 @@ class Summary(models.Model):
         (STATUS_FAILED,   _('Failed')),
     ]
 
+    QUALITY_STANDARD  = 'standard'       # DeepSeek, text
+    QUALITY_FORMATTED = 'formatted'      # Claude Haiku, clean PDF
+    QUALITY_PREMIUM   = 'premium'        # Claude Opus (high effort), designed PDF + Word in the same design
+    QUALITY_CHOICES = [
+        (QUALITY_STANDARD,  _('Standard')),
+        (QUALITY_FORMATTED, _('Formatted PDF')),
+        (QUALITY_PREMIUM,   _('Premium')),
+    ]
+
     user              = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='summaries')
     original_filename = models.CharField(max_length=255)
     original_text     = models.TextField()
     summary_text      = models.TextField(blank=True)
+    quality           = models.CharField(max_length=10, choices=QUALITY_CHOICES, default=QUALITY_STANDARD)
+    output_pdf        = models.FileField(upload_to='summarizer_outputs/%Y/%m/', blank=True)   # formatted / premium: the PDF shown and downloaded
+    design            = models.TextField(blank=True)       # premium: JSON of the designed page (HTML + CSS), the source of the Word copy
     length            = models.CharField(max_length=10, choices=LENGTH_CHOICES, default=LENGTH_MEDIUM)
     output_lang       = models.CharField(max_length=2, choices=LANG_CHOICES, default=LANG_AR)
     status            = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
@@ -45,6 +57,15 @@ class Summary(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+    @property
+    def service_key(self):
+        """The priced service this job was charged under."""
+        return {self.QUALITY_FORMATTED: 'summarize_pdf', self.QUALITY_PREMIUM: 'summarize_premium'}.get(self.quality, 'summarize')
+
+    @property
+    def has_pdf(self):
+        return bool(self.output_pdf)
 
     @property
     def is_running(self):

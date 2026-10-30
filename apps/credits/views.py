@@ -1,10 +1,11 @@
 import json
+from functools import wraps
 from django.contrib.auth import get_user_model
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction as db_transaction
 from django.db.models import F
+from django.contrib.auth.views import redirect_to_login
 from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
@@ -17,7 +18,21 @@ from .utils import format_usd, get_or_create_credits, usd_to_points
 User = get_user_model()
 
 
-@staff_member_required
+def admin_required(view):
+    """Staff or superusers (the dashboard itself is open to superusers, so its buttons must be too).
+    A POST that is refused gets a JSON answer: a redirect to a login page would be read by the page's script as a broken reply."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        user = request.user
+        if user.is_authenticated and user.is_active and (user.is_staff or user.is_superuser):
+            return view(request, *args, **kwargs)
+        if request.method == 'POST':
+            return JsonResponse({'ok': False, 'error': _('You do not have permission for this action.')}, status=403)
+        return redirect_to_login(request.get_full_path())
+    return wrapper
+
+
+@admin_required
 def admin_credits(request):
     """Main credits management dashboard for admin."""
     q = request.GET.get('q', '').strip()
@@ -62,7 +77,7 @@ def admin_credits(request):
     })
 
 
-@staff_member_required
+@admin_required
 @require_POST
 def admin_add_points(request):
     """Add/remove points for one or multiple users — fully atomic."""
@@ -134,7 +149,7 @@ def admin_add_points(request):
         return JsonResponse({'ok': False, 'error': str(e)}, status=400)
 
 
-@staff_member_required
+@admin_required
 @require_POST
 def admin_set_exempt(request):
     """Set/clear the exempt flag for a user."""
@@ -151,7 +166,7 @@ def admin_set_exempt(request):
         return JsonResponse({'ok': False, 'error': str(e)}, status=400)
 
 
-@staff_member_required
+@admin_required
 @require_POST
 def admin_set_free_period(request):
     """Set a free-access period for one user or bulk (or clear it)."""
@@ -186,7 +201,7 @@ def admin_set_free_period(request):
         return JsonResponse({'ok': False, 'error': str(e)}, status=400)
 
 
-@staff_member_required
+@admin_required
 @require_POST
 def admin_update_config(request):
     """Update global PointsConfig (exchange rate, new user gift)."""
@@ -205,7 +220,7 @@ def admin_update_config(request):
         return JsonResponse({'ok': False, 'error': str(e)}, status=400)
 
 
-@staff_member_required
+@admin_required
 @require_POST
 def admin_update_service_cost(request):
     """Update the base cost for a single service."""
@@ -250,9 +265,9 @@ CV_BUILDER_KEYS = {
 }
 CONTRACT_KEYS    = {'generate_contract'}
 CV_ANALYZER_KEYS = {'cv_analyze'}
-SUMMARIZER_KEYS  = {'summarize'}
+SUMMARIZER_KEYS  = {'summarize', 'summarize_pdf', 'summarize_premium'}
 COMPARATOR_KEYS  = {'compare', 'car_compare'}
-DOCUMENT_TOOLS_KEYS = {'ocr_extract', 'pdf_to_word_cleaner', 'translate'}
+DOCUMENT_TOOLS_KEYS = {'ocr_extract', 'pdf_to_word_cleaner', 'translate', 'translate_pdf', 'translate_premium', 'pdf_cleaner_premium'}
 
 
 @login_required

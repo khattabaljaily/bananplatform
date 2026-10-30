@@ -15,6 +15,19 @@ from .usage import usage_context
 from .utils import check_and_deduct, get_service_cost
 
 User = get_user_model()
+
+
+def docx_upload(text, name='doc.docx'):
+    """A .docx upload whose paragraphs are the blank-line separated parts of `text`."""
+    import io
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from docx import Document
+    doc = Document()
+    for para in text.split('\n\n'):
+        doc.add_paragraph(para)
+    buf = io.BytesIO()
+    doc.save(buf)
+    return SimpleUploadedFile(name, buf.getvalue(), content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
 PW = 'StrongPass123!456'
 
 
@@ -270,7 +283,7 @@ class AppRefundTests(TestCase):
         # name, step-1 url, step-1 data, service key, patched service call, do-url name, model attr
         ('summarizer', 'summarizer:summarize', {'input_type': 'paste', 'paste_text': 'word ' * 60, 'length': 'short', 'output_lang': 'en'},
          'summarize', 'apps.summarizer.views.services.summarize_document', 'summarizer:do_summarize'),
-        ('translator', 'translator:translate', {'input_type': 'paste', 'paste_text': 'hello world ' * 20, 'source_lang': 'en', 'target_lang': 'ar'},
+        ('translator', 'translator:translate', {'document': lambda: docx_upload('hello world ' * 20), 'source_lang': 'en', 'target_lang': 'ar'},
          'translate', 'apps.translator.views.services.translate_document', 'translator:do_translate'),
         ('cv_analyzer', 'cv_analyzer:analyze', {'pasted_text': 'Experienced engineer ' * 10, 'job_title': 'Dev'},
          'cv_analyze', 'apps.cv_analyzer.views.services.analyze_cv', 'cv_analyzer:do_analyze'),
@@ -285,6 +298,7 @@ class AppRefundTests(TestCase):
         self.client.force_login(self.user)
 
     def _step1(self, url_name, data):
+        data = {k: (v() if callable(v) else v) for k, v in data.items()}      # upload files are single-use
         r = self.client.post(reverse(url_name), data)
         self.assertEqual(r.status_code, 200, r.content[:200])
         body = r.json()
@@ -326,29 +340,29 @@ class AppRefundTests(TestCase):
         small = 'hello world ' * 20
         big = '\n\n'.join(['ab ' * 1100] * 3)                 # 3 paragraphs of 1100 words → 3 chunks (~10K characters)
         UserCredits.objects.filter(user=self.user).update(balance=100000)
-        self._step1('translator:translate', {'input_type': 'paste', 'paste_text': small, 'source_lang': 'en', 'target_lang': 'ar'})
+        self._step1('translator:translate', {'document': lambda: docx_upload(small), 'source_lang': 'en', 'target_lang': 'ar'})
         one = 100000 - balance(self.user)
         UserCredits.objects.filter(user=self.user).update(balance=100000)
-        self._step1('translator:translate', {'input_type': 'paste', 'paste_text': big, 'source_lang': 'en', 'target_lang': 'ar'})
+        self._step1('translator:translate', {'document': lambda: docx_upload(big), 'source_lang': 'en', 'target_lang': 'ar'})
         many = 100000 - balance(self.user)
         self.assertEqual(many, get_service_cost('translate', 3))       # small docs share the base price (covers ~4 chunks)
         # bigger jobs are charged per chunk, so the price always covers the calls they make
         UserCredits.objects.filter(user=self.user).update(balance=100000)
         with mock.patch('apps.translator.views.services.count_chunks', return_value=10):
-            self._step1('translator:translate', {'input_type': 'paste', 'paste_text': small, 'source_lang': 'en', 'target_lang': 'ar'})
+            self._step1('translator:translate', {'document': lambda: docx_upload(small), 'source_lang': 'en', 'target_lang': 'ar'})
         ten = 100000 - balance(self.user)
         self.assertEqual(ten, get_service_cost('translate', 10))
         self.assertGreater(ten, one)
         # a document that would need more AI calls than allowed is refused before anything is charged
         UserCredits.objects.filter(user=self.user).update(balance=100000)
         with mock.patch('apps.translator.views.services.count_chunks', return_value=limits.LIMITS['translate'].max_units + 1):
-            r = self.client.post(reverse('translator:translate'), {'input_type': 'paste', 'paste_text': small, 'source_lang': 'en', 'target_lang': 'ar'})
+            r = self.client.post(reverse('translator:translate'), {'document': docx_upload(small), 'source_lang': 'en', 'target_lang': 'ar'})
         self.assertFalse(r.json()['ok'])
         self.assertEqual(balance(self.user), 100000)
 
     def test_translation_runs_one_call_per_chunk_within_the_charged_units(self):
         big = '\n\n'.join(['ab ' * 1100] * 3)
-        body = self._step1('translator:translate', {'input_type': 'paste', 'paste_text': big, 'source_lang': 'en', 'target_lang': 'ar'})
+        body = self._step1('translator:translate', {'document': lambda: docx_upload(big), 'source_lang': 'en', 'target_lang': 'ar'})
         with mock.patch('apps.credits.llm.requests.post', return_value=reply('translated')) as post:
             r = self.client.post(reverse('translator:do_translate', args=[body['pk']]))
         self.assertTrue(r.json()['ok'], r.content[:200])
@@ -774,3 +788,34 @@ class BalanceAndPricingPagesTests(TestCase):
         self.assertContains(self.client.get(reverse('credits:my_credits')), 'صفحة <strong>الأسعار</strong>')
         self.client.logout()
         self.assertEqual(self.client.get(reverse('credits:pricing')).status_code, 302)
+
+
+class AdminTopUpAccessTests(TestCase):
+    """The dashboard is for superusers, so a superuser without the `is_staff` flag must be able to use its buttons."""
+
+    def _post(self, user_ids, amount='5'):
+        return self.client.post(reverse('credits:admin_add_points'), json.dumps({'user_ids': user_ids, 'amount_usd': amount}),
+                                content_type='application/json')
+
+    def test_superuser_without_staff_flag_can_top_up(self):
+        boss = make_user('boss', balance=0, is_staff=False, is_superuser=True)
+        target = make_user('target', balance=0)
+        self.client.force_login(boss)
+        r = self._post([target.pk])
+        self.assertEqual((r.status_code, r.json()['ok']), (200, True))
+        self.assertEqual(UserCredits.objects.get(user=target).balance, 5000)
+
+    def test_staff_can_and_everyone_else_gets_a_json_refusal_not_a_login_page(self):
+        target = make_user('target2', balance=0)
+        self.client.force_login(make_user('staffer', balance=0, is_staff=True))
+        self.assertTrue(self._post([target.pk]).json()['ok'])
+        self.client.force_login(make_user('plain', balance=0))
+        r = self._post([target.pk])
+        self.assertEqual((r.status_code, r['Content-Type']), (403, 'application/json'))
+        self.assertEqual(UserCredits.objects.get(user=target).balance, 5000)            # unchanged by the refused call
+        self.client.logout()
+        self.assertEqual(self._post([target.pk]).status_code, 302)                       # the site-wide login middleware answers first
+
+    def test_dashboard_page_for_a_superuser_without_staff_flag(self):
+        self.client.force_login(make_user('boss2', balance=0, is_staff=False, is_superuser=True))
+        self.assertEqual(self.client.get(reverse('credits:admin_credits')).status_code, 200)

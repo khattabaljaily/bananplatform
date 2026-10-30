@@ -15,6 +15,8 @@
 
   {% if job.status == 'failed' %}
   <div class="alert alert-danger"><i class="fas fa-circle-xmark me-2"></i>{{ job.error_message|default:_('Conversion failed. Please try again.') }}</div>
+  {% elif job.is_running and job.quality == 'premium' %}
+  {% url 'pdf_cleaner:status' job.pk as status_url %}{% include "core/_job_waiting.html" %}
   {% elif job.status == 'pending' %}
   <div class="alert alert-warning"><i class="fas fa-clock me-2"></i>{% trans "Conversion is still processing..." %}</div>
   {% endif %}
@@ -29,6 +31,20 @@
       </a>
       {% endif %}
     </div>
+
+    {% if job.has_pdf %}
+    <div class="mb-3" style="border:1px solid var(--border);border-radius:12px;overflow:hidden">
+      <object data="{% url 'pdf_cleaner:preview' job.pk %}#view=FitH" type="application/pdf" style="width:100%;height:78vh;min-height:480px;display:block">
+        <div class="p-4 text-center" style="color:var(--text-muted)">
+          {% trans "Your browser cannot show the PDF here." %}
+          <a href="{% url 'pdf_cleaner:preview' job.pk %}" target="_blank" rel="noopener">{% trans "Open the PDF" %}</a>
+        </div>
+      </object>
+    </div>
+    <div class="alert alert-info py-2 small mb-3" role="alert">
+      <i class="fas fa-circle-info me-1"></i>{% trans "This preview shows the design the Word file follows. Stamps and signatures are intentionally left out." %}
+    </div>
+    {% endif %}
 
     <div style="color:var(--text-muted);font-size:.85rem;line-height:1.8">
       <div><i class="fas fa-coins me-1"></i>{{ job.credits_used|usd }}</div>

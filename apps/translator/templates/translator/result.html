@@ -40,7 +40,7 @@
       <span class="text-truncate" title="{{ job.original_filename }}">{% if is_pasted %}{% trans "Pasted Text" %}{% else %}{{ job.original_filename }}{% endif %}</span>
     </h5>
     <div class="tr-meta" style="color:var(--text-muted);font-size:.82rem">
-      <span>{{ job.source_lang|upper }} → {{ job.target_lang|upper }}</span><span>{{ job.word_count_original }} {% trans "words in" %}</span><span>{{ job.word_count_translated }} {% trans "words out" %}</span><span>{{ job.credits_used|usd }} {% trans "charged" %}</span><span>{{ job.created_at|date:"Y-m-d H:i" }}</span>
+      <span>{{ job.source_lang|upper }} → {{ job.target_lang|upper }}</span><span>{{ job.get_quality_display }}</span><span>{{ job.word_count_original }} {% trans "words in" %}</span><span>{{ job.word_count_translated }} {% trans "words out" %}</span><span>{{ job.credits_used|usd }} {% trans "charged" %}</span><span>{{ job.created_at|date:"Y-m-d H:i" }}</span>
     </div>
   </div>
 
@@ -53,12 +53,40 @@
   {% url 'translator:status' job.pk as status_url %}{% include "core/_job_waiting.html" %}
   {% endif %}
 
-  {% if job.status == 'complete' and blocks %}
+  {% if job.status == 'complete' and job.quality == 'premium' %}
+  <div class="alert alert-info py-2 small mb-3" role="alert">
+    <i class="fas fa-circle-info me-1"></i>{% trans "The PDF follows the original design. Stamps and signatures are intentionally left out. This is a machine translation, not a certified one." %}
+  </div>
+  {% endif %}
+
+  {% if job.status == 'complete' and job.has_pdf %}
+  <!-- The result is a PDF: show it as it will print -->
+  {% if job.user_id == request.user.id %}
+  <div class="tr-actions mb-3" style="grid-template-columns:repeat(2, 1fr)">
+    <a href="{% url 'translator:download' job.pk 'pdf' %}" class="btn btn-primary"><i class="fas fa-file-pdf me-1"></i>{% trans "Download PDF" %}</a>
+    <a href="{% url 'translator:download' job.pk 'docx' %}" class="btn tr-btn-soft"><i class="fas fa-file-word me-1"></i>{% trans "Download Word" %}</a>
+  </div>
+  {% endif %}
+  <div class="tr-paper" style="overflow:hidden">
+    <object data="{% url 'translator:preview' job.pk %}#view=FitH" type="application/pdf" style="width:100%;height:82vh;min-height:520px;display:block">
+      <div class="p-4 text-center" style="color:var(--text-muted)">
+        {% trans "Your browser cannot show the PDF here." %}
+        <a href="{% url 'translator:preview' job.pk %}" target="_blank" rel="noopener">{% trans "Open the PDF" %}</a>
+      </div>
+    </object>
+  </div>
+
+  {% elif job.status == 'complete' and blocks %}
   <!-- Downloads -->
   {% if job.user_id == request.user.id %}
   <div class="tr-actions mb-3">
+    {% if job.quality != 'standard' %}
+    <a href="{% url 'translator:download' job.pk 'pdf' %}" class="btn btn-primary"><i class="fas fa-file-pdf me-1"></i>{% trans "PDF" %}</a>
+    <a href="{% url 'translator:download' job.pk 'docx' %}" class="btn tr-btn-soft"><i class="fas fa-file-word me-1"></i>{% trans "Word" %}</a>
+    {% else %}
     <a href="{% url 'translator:download' job.pk 'docx' %}" class="btn btn-primary"><i class="fas fa-file-word me-1"></i>{% trans "Word" %}</a>
     <a href="{% url 'translator:download' job.pk 'pdf' %}" class="btn tr-btn-soft"><i class="fas fa-file-pdf me-1"></i>{% trans "PDF" %}</a>
+    {% endif %}
     <a href="{% url 'translator:download' job.pk 'txt' %}" class="btn tr-btn-soft"><i class="fas fa-file-lines me-1"></i>{% trans "Text" %}</a>
     <button type="button" class="btn tr-btn-soft" id="copyBtn"><i class="fas fa-copy me-1"></i>{% trans "Copy" %}</button>
   </div>

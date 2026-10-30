@@ -34,6 +34,7 @@
       </div>
       <div class="d-flex flex-wrap gap-3" style="font-size:.8rem;color:var(--text-muted)">
         <span><i class="fas fa-globe me-1"></i>{{ job.output_lang|upper }}</span>
+        <span>{{ job.get_quality_display }}</span>
         <span><i class="fas fa-arrow-right-to-bracket me-1"></i>{{ job.word_count_in }} {% trans "words in" %}</span>
         <span><i class="fas fa-arrow-right-from-bracket me-1"></i>{{ job.word_count_out }} {% trans "words out" %}</span>
         <span><i class="fas fa-coins me-1"></i>{{ job.credits_used|usd }}</span>
@@ -66,6 +67,17 @@
     </span>
   </div>
 
+  {% if job.has_pdf %}
+  <!-- The result is a PDF: show it as it will print -->
+  <div class="rounded-4" style="background:var(--surface);border:1px solid var(--border);overflow:hidden">
+    <object data="{% url 'summarizer:preview' job.pk %}#view=FitH" type="application/pdf" style="width:100%;height:82vh;min-height:520px;display:block">
+      <div class="p-4 text-center" style="color:var(--text-muted)">
+        {% trans "Your browser cannot show the PDF here." %}
+        <a href="{% url 'summarizer:preview' job.pk %}" target="_blank" rel="noopener">{% trans "Open the PDF" %}</a>
+      </div>
+    </object>
+  </div>
+  {% else %}
   <!-- Summary content card -->
   <div class="rounded-4" style="background:var(--surface);border:1px solid var(--border);overflow:hidden">
     <div class="px-4 py-3 d-flex align-items-center gap-2"
@@ -82,6 +94,7 @@
 
     {{ job.summary_text|json_script:"rawSummary" }}
   </div>
+  {% endif %}
   {% endif %}
 
 </div>

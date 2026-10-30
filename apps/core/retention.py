@@ -27,15 +27,15 @@ logger = logging.getLogger(__name__)
 
 # (app_label.Model, file fields deleted with the record)
 JOB_MODELS = (
-    ('translator.Translation', ()),
-    ('summarizer.Summary', ()),
+    ('translator.Translation', ('source_file', 'output_pdf')),
+    ('summarizer.Summary', ('output_pdf',)),
     ('cv_analyzer.CvAnalysis', ()),
     ('ocr_tools.OCRJob', ('input_file', 'output_txt')),
-    ('pdf_cleaner.PDFCleanerJob', ('input_file', 'output_docx')),
+    ('pdf_cleaner.PDFCleanerJob', ('input_file', 'output_docx', 'output_pdf')),
 )
 
 # Folders under MEDIA_ROOT that only ever hold uploaded documents or results made from them.
-UPLOAD_DIRS = ('ocr_inputs', 'ocr_outputs', 'pdf_cleaner', 'cv_sources')
+UPLOAD_DIRS = ('summarizer_outputs', 'translator_inputs', 'translator_outputs', 'ocr_inputs', 'ocr_outputs', 'pdf_cleaner', 'cv_sources')
 
 
 def retention_days():

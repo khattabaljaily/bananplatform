@@ -9,5 +9,6 @@ urlpatterns = [
     path('<int:pk>/status/',            views.status_view,    name='status'),
     path('<int:pk>/',                   views.result_view,    name='result'),
     path('<int:pk>/download/<str:fmt>/', views.download_view,  name='download'),
+    path('<int:pk>/preview/',           views.preview_view,   name='preview'),
     path('history/',                    views.history_view,   name='history'),
 ]

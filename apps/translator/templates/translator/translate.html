@@ -12,17 +12,13 @@
     <h4 class="fw-bold mb-1" style="color:var(--text)">
       <i class="fas fa-language me-2" style="color:var(--primary)"></i>{% trans "Document Translator" %}
     </h4>
-    <p style="color:var(--text-muted);font-size:.9rem">{% trans "Translate .docx and .pdf files between Arabic and English using AI." %}</p>
+    <p style="color:var(--text-muted);font-size:.9rem">{% trans "Upload a .docx or .pdf document and choose how you want it back." %}</p>
   </div>
 
-  <!-- Credits notice -->
   <div class="p-3 mb-4 rounded-3 d-flex align-items-center gap-2"
        style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
     <i class="fas fa-coins" style="color:var(--primary)"></i>
-    <span style="color:var(--text)">
-      {% trans "This service costs" %} <strong>{% price 'translate' %} {% trans "per ~1500 words" %}</strong>.
-      {% trans "Your balance:" %} <strong>{{ user_credits.balance|usd }}</strong>
-    </span>
+    <span style="color:var(--text)">{% trans "Your balance:" %} <strong>{{ user_credits.balance|usd }}</strong></span>
   </div>
 
   <!-- Upload card -->
@@ -45,18 +41,6 @@
       </div>
     </div>
 
-    <!-- Input type tabs -->
-    <div class="d-flex gap-2 mb-3">
-      <button type="button" id="tabFile" class="tab-btn flex-fill py-2 rounded-3 fw-semibold"
-              style="border:2px solid var(--primary);background:rgba(108,63,197,.1);color:var(--primary);font-size:.875rem;transition:.2s">
-        <i class="fas fa-file-arrow-up me-1"></i>{% trans "Upload File" %}
-      </button>
-      <button type="button" id="tabPaste" class="tab-btn flex-fill py-2 rounded-3 fw-semibold"
-              style="border:2px solid var(--border);background:transparent;color:var(--text-muted);font-size:.875rem;transition:.2s">
-        <i class="fas fa-paste me-1"></i>{% trans "Paste Text" %}
-      </button>
-    </div>
-
     <!-- File upload panel -->
     <div id="panelFile">
     <div id="dropZone"
@@ -76,15 +60,39 @@
     <input type="file" id="fileInput" accept=".docx,.pdf" class="d-none">
     </div><!-- /panelFile -->
 
-    <!-- Paste text panel -->
-    <div id="panelPaste" class="d-none mb-3">
-      <textarea id="pasteText" rows="8" class="form-control"
-                placeholder="{% trans "Paste your text here..." %}"
-                style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:12px;resize:vertical;font-size:.9rem;line-height:1.7"></textarea>
-      <div class="d-flex justify-content-between mt-1" style="font-size:.775rem;color:var(--text-muted)">
-        <span>{% trans "Max 20,000 characters" %}</span>
-        <span id="charCount">0 / 20000</span>
-      </div>
+
+    <!-- Quality tiers -->
+    <div class="mb-4">
+      <label class="fw-semibold mb-2 d-block" style="color:var(--text);font-size:.875rem">{% trans "What do you need back?" %}</label>
+      <label class="tier-card d-block p-3 rounded-3 mb-2" style="cursor:pointer;border:2px solid var(--border);transition:.2s">
+        <input type="radio" name="quality" value="standard" class="d-none tier-radio" checked>
+        <div class="d-flex justify-content-between gap-2">
+          <span class="fw-bold" style="color:var(--text)"><i class="fas fa-align-left me-2"></i>{% trans "Standard" %}</span>
+          <span class="fw-bold" style="color:var(--primary)">{{ tiers.standard.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "document" %}</small></span>
+        </div>
+        <div style="color:var(--text-muted);font-size:.8rem">{% trans "The translated text, in the page, Word, PDF or text. Fast and the most affordable." %}</div>
+      </label>
+      {% if tiers.formatted %}
+      <label class="tier-card d-block p-3 rounded-3 mb-2" style="cursor:pointer;border:2px solid var(--border);transition:.2s">
+        <input type="radio" name="quality" value="formatted" class="d-none tier-radio">
+        <div class="d-flex justify-content-between gap-2">
+          <span class="fw-bold" style="color:var(--text)"><i class="fas fa-file-pdf me-2"></i>{% trans "Formatted PDF" %}</span>
+          <span class="fw-bold" style="color:var(--primary)">{{ tiers.formatted.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "~1500 words" %}</small></span>
+        </div>
+        <div style="color:var(--text-muted);font-size:.8rem">{% trans "A clean, well-organised PDF with proper paragraphs, headings and tables." %}</div>
+      </label>
+      <label class="tier-card d-block p-3 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s" id="premiumCard">
+        <input type="radio" name="quality" value="premium" class="d-none tier-radio">
+        <div class="d-flex justify-content-between gap-2">
+          <span class="fw-bold" style="color:var(--text)"><i class="fas fa-wand-magic-sparkles me-2"></i>{% trans "Premium" %}
+            <span class="badge ms-1" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.7rem">{% trans "Original design" %}</span></span>
+          <span class="fw-bold" style="color:var(--primary)">{{ tiers.premium.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "page" %}</small></span>
+        </div>
+        <div style="color:var(--text-muted);font-size:.8rem">
+          {% blocktrans %}A PDF that looks like your original: same layout, colours, organisation and logo, built and checked page by page by Claude's most capable model. PDF files only, up to {{ premium_max_pages }} pages. Stamps and signatures are left out.{% endblocktrans %}
+        </div>
+      </label>
+      {% endif %}
     </div>
 
     <!-- Error message -->
@@ -142,40 +150,15 @@
 #dropZone:hover, #dropZone.dragover {
   border-color: var(--primary) !important;
 }
-#pasteText:focus {
+.tier-card:has(.tier-radio:checked) {
   border-color: var(--primary) !important;
-  box-shadow: 0 0 0 3px rgba(108,63,197,.15);
-  outline: none;
+  background: rgba(108,63,197,.08);
 }
-.tab-btn:hover { opacity: .85; }
+.tier-card.disabled { opacity: .5; cursor: not-allowed !important; }
 </style>
 
 <script>
 var _csrf      = '{{ csrf_token }}';
-var activeTab  = 'file';
-
-/* ── Tabs ── */
-var tabFile    = document.getElementById('tabFile');
-var tabPaste   = document.getElementById('tabPaste');
-var panelFile  = document.getElementById('panelFile');
-var panelPaste = document.getElementById('panelPaste');
-
-function switchTab(tab) {
-  activeTab = tab;
-  if (tab === 'file') {
-    tabFile.style.cssText  = 'border:2px solid var(--primary);background:rgba(108,63,197,.1);color:var(--primary);font-size:.875rem;transition:.2s';
-    tabPaste.style.cssText = 'border:2px solid var(--border);background:transparent;color:var(--text-muted);font-size:.875rem;transition:.2s';
-    panelFile.classList.remove('d-none');
-    panelPaste.classList.add('d-none');
-  } else {
-    tabPaste.style.cssText = 'border:2px solid var(--primary);background:rgba(108,63,197,.1);color:var(--primary);font-size:.875rem;transition:.2s';
-    tabFile.style.cssText  = 'border:2px solid var(--border);background:transparent;color:var(--text-muted);font-size:.875rem;transition:.2s';
-    panelPaste.classList.remove('d-none');
-    panelFile.classList.add('d-none');
-  }
-}
-tabFile.addEventListener('click', function(){ switchTab('file'); });
-tabPaste.addEventListener('click', function(){ switchTab('paste'); });
 
 /* ── Direction cards ── */
 document.querySelectorAll('.dir-radio').forEach(function(r){
@@ -205,16 +188,20 @@ dropZone.addEventListener('drop', function(e){
 function showFile(f) {
   fileText.textContent = f.name;
   fileDisplay.classList.remove('d-none');
+  syncPremium();
 }
 
-/* ── Char counter ── */
-var pasteTextArea = document.getElementById('pasteText');
-var charCount     = document.getElementById('charCount');
-pasteTextArea.addEventListener('input', function(){
-  var len = this.value.length;
-  charCount.textContent = len + ' / 20000';
-  charCount.style.color = len > 18000 ? '#ef4444' : 'var(--text-muted)';
-});
+/* Premium rebuilds PDF pages, so it is offered for PDF files only */
+function syncPremium() {
+  var card = document.getElementById('premiumCard');
+  if (!card) return;
+  var f = fileInput.files[0];
+  var isDocx = f && !/\.pdf$/i.test(f.name);
+  var radio = card.querySelector('input');
+  card.classList.toggle('disabled', !!isDocx);
+  radio.disabled = !!isDocx;
+  if (isDocx && radio.checked) document.querySelector('.tier-radio[value="standard"]').checked = true;
+}
 
 /* ── Translate ── */
 var translateBtn   = document.getElementById('translateBtn');
@@ -249,18 +236,10 @@ translateBtn.addEventListener('click', async function(){
   formData.append('target_lang', targetLang);
   formData.append('csrfmiddlewaretoken', _csrf);
 
-  if (activeTab === 'paste') {
-    var txt = pasteTextArea.value.trim();
-    if (!txt) { showError('{% trans "Please enter text to translate." %}'); return; }
-    formData.append('input_type', 'paste');
-    formData.append('paste_text', txt);
-    setStatus('{% trans "Uploading..." %}');
-  } else {
-    if (!fileInput.files[0]) { showError('{% trans "Please select a file." %}'); return; }
-    formData.append('input_type', 'file');
-    formData.append('document', fileInput.files[0]);
-    setStatus('{% trans "Uploading file..." %}');
-  }
+  if (!fileInput.files[0]) { showError('{% trans "Please select a file." %}'); return; }
+  formData.append('quality', document.querySelector('.tier-radio:checked').value);
+  formData.append('document', fileInput.files[0]);
+  setStatus('{% trans "Uploading file..." %}');
 
   btnLabel.classList.add('d-none');
   btnSpinner.classList.remove('d-none');

@@ -381,7 +381,7 @@ document.getElementById('tuSubmit').addEventListener('click', function() {
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
     body: JSON.stringify({ user_ids: [uid], amount_usd: String(amount), description: desc || undefined }),
   })
-  .then(r => r.json())
+  .then(r => r.json().catch(() => ({ ok: false, error: '{% trans "Server error" %} (' + r.status + ')' })))
   .then(data => {
     if (data.ok) {
       const btn = document.querySelector('.topup-btn[data-uid="'+uid+'"]');
@@ -402,8 +402,9 @@ document.getElementById('tuSubmit').addEventListener('click', function() {
       msgEl.style.background = 'color-mix(in srgb,#ef4444 10%,transparent)';
     }
   })
-  .catch(() => {
-    msgEl.textContent = '{% trans "Network error" %}';
+  .catch(err => {
+    console.error('Top-up failed', err);
+    msgEl.textContent = '{% trans "Network error" %}' + (err && err.message ? ': ' + err.message : '');
     msgEl.style.color = 'var(--danger,#ef4444)';
   })
   .finally(() => { this.disabled = false; });
@@ -435,7 +436,7 @@ document.getElementById('taSubmit').addEventListener('click', function() {
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
     body: JSON.stringify({ user_ids: 'all', amount_usd: String(amount), description: desc || undefined }),
   })
-  .then(r => r.json())
+  .then(r => r.json().catch(() => ({ ok: false, error: '{% trans "Server error" %} (' + r.status + ')' })))
   .then(data => {
     if (data.ok) {
       msgEl.textContent = '✓ ' + (amountPts > 0 ? '+' : '−') + window.fmtUsd(Math.abs(amountPts)) + ' {% trans "applied to" %} ' + data.count + ' {% trans "users." %}';
@@ -457,8 +458,9 @@ document.getElementById('taSubmit').addEventListener('click', function() {
       msgEl.style.background = 'color-mix(in srgb,#ef4444 10%,transparent)';
     }
   })
-  .catch(() => {
-    msgEl.textContent = '{% trans "Network error" %}';
+  .catch(err => {
+    console.error('Top-up failed', err);
+    msgEl.textContent = '{% trans "Network error" %}' + (err && err.message ? ': ' + err.message : '');
     msgEl.style.color = 'var(--danger,#ef4444)';
   })
   .finally(() => { this.disabled = false; });

@@ -1,16 +1,17 @@
 import logging
 import os
-import re
 
-from django.conf import settings
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
 from apps.core import background
+from apps.core.downloads import attachment
+from apps.credits import claude
 
 from . import services
 from .models import Summary
@@ -26,6 +27,16 @@ ALLOWED_EXTENSIONS = {'.pdf', '.docx'}
 #  Step 1 — upload / paste & extract
 # ─────────────────────────────────────────────────────
 
+def _tiers():
+    """The tiers on offer: key → {service, price}. The Claude tiers need ANTHROPIC_API_KEY."""
+    from apps.credits.utils import get_service_cost
+    tiers = {Summary.QUALITY_STANDARD: {'service': 'summarize', 'price': get_service_cost('summarize')}}
+    if claude.is_enabled():
+        tiers[Summary.QUALITY_FORMATTED] = {'service': 'summarize_pdf', 'price': get_service_cost('summarize_pdf')}
+        tiers[Summary.QUALITY_PREMIUM] = {'service': 'summarize_premium', 'price': get_service_cost('summarize_premium')}
+    return tiers
+
+
 @login_required
 def summarize_view(request):
     """GET: form.  POST (AJAX): extract text, deduct credits, create job."""
@@ -35,6 +46,9 @@ def summarize_view(request):
         default_lang = request.LANGUAGE_CODE if request.LANGUAGE_CODE in ('ar', 'en') else 'en'
         output_lang = request.POST.get('output_lang', default_lang)
 
+        quality = request.POST.get('quality', Summary.QUALITY_STANDARD)
+        if quality not in _tiers():
+            return JsonResponse({'ok': False, 'error': _('This summary option is not available.')})
         if length not in ('short', 'medium', 'detailed'):
             length = 'medium'
         if output_lang not in ('ar', 'en'):
@@ -75,7 +89,7 @@ def summarize_view(request):
 
         # ── Credits ─────────────────────────────────────────
         from apps.credits.utils import check_and_deduct
-        cr = check_and_deduct(request.user, 'summarize')
+        cr = check_and_deduct(request.user, _tiers()[quality]['service'])
         if not cr['ok']:
             from apps.credits.utils import credit_error_response
             return credit_error_response(cr)
@@ -86,6 +100,7 @@ def summarize_view(request):
             original_text     = text,
             length            = length,
             output_lang       = output_lang,
+            quality           = quality,
             status            = Summary.STATUS_PENDING,
             credits_used      = cr['cost'],
         )
@@ -100,6 +115,7 @@ def summarize_view(request):
     return render(request, 'summarizer/summarize.html', {
         'recent':        recent,
         'length_choices': Summary.LENGTH_CHOICES,
+        'tiers':          _tiers(),
     })
 
 
@@ -117,7 +133,7 @@ def do_summarize(request, pk):
 @login_required
 def status_view(request, pk):
     """AJAX: where the job is at; polled by the page while the worker runs it."""
-    return background.status_view(request, Summary, pk, 'summarize', 'summarizer:status', 'summarizer:result')
+    return background.status_view(request, Summary, pk, lambda job: job.service_key, 'summarizer:status', 'summarizer:result')
 
 
 # ─────────────────────────────────────────────────────
@@ -144,45 +160,42 @@ def download_view(request, pk, fmt):
     out_name = f'{base}_summary'
 
     if fmt == 'docx':
-        content  = services.build_docx(job.summary_text)
-        response = HttpResponse(content, content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
-        response['Content-Disposition'] = f'attachment; filename="{out_name}.docx"'
-        return response
+        return attachment(services.build_word(job) if job.quality != Summary.QUALITY_STANDARD else services.build_docx(job.summary_text),
+                          'application/vnd.openxmlformats-officedocument.wordprocessingml.document', f'{out_name}.docx')
 
     response = HttpResponse(job.summary_text, content_type='text/plain; charset=utf-8')
     response['Content-Disposition'] = f'attachment; filename="{out_name}.txt"'
     return response
 
 
+def _stored_pdf(job):
+    job.output_pdf.open('rb')
+    try:
+        return job.output_pdf.read()
+    finally:
+        job.output_pdf.close()
+
+
 @login_required
 def pdf_view(request, pk):
-    import markdown as md
-    from django.template.loader import render_to_string
-    from weasyprint import HTML
-
-    job = get_object_or_404(Summary, pk=pk, user=request.user,
-                            status=Summary.STATUS_COMPLETE)
-
-    content_html = md.markdown(
-        job.summary_text,
-        extensions=['tables', 'nl2br'],
-    )
-    if job.output_lang == 'ar':
-        content_html = re.sub(r'\s*\|[^<]+(?=</h[1-6]>)', '', content_html)
+    """Download the PDF: the stored one (formatted / premium), or the clean report made on the spot (standard)."""
+    job = get_object_or_404(Summary, pk=pk, user=request.user, status=Summary.STATUS_COMPLETE)
     base = os.path.splitext(job.original_filename)[0]
-    ctx  = {
-        'lang':     job.output_lang,
-        'dir':      'rtl' if job.output_lang == 'ar' else 'ltr',
-        'title':    base if job.original_filename != 'pasted_text.txt' else 'Summary',
-        'date':     job.created_at.strftime('%Y-%m-%d'),
-        'content':  content_html,
-        'font_dir': os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo'),
-    }
-    html_str = render_to_string('summarizer/pdf.html', ctx)
-    pdf      = HTML(string=html_str).write_pdf()
+    pdf = _stored_pdf(job) if job.output_pdf else services.render_formatted_pdf(job)
+    return attachment(pdf, 'application/pdf', f'{base}_summary.pdf')
 
-    response = HttpResponse(pdf, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="{base}_summary.pdf"'
+
+@login_required
+@xframe_options_sameorigin
+def preview_view(request, pk):
+    """The stored PDF shown inline (embedded in the result page)."""
+    job = get_object_or_404(Summary, pk=pk, status=Summary.STATUS_COMPLETE)
+    if job.user_id != request.user.id and not request.user.is_superuser:
+        raise Http404
+    if not job.output_pdf:
+        raise Http404
+    response = HttpResponse(_stored_pdf(job), content_type='application/pdf')
+    response['Content-Disposition'] = 'inline; filename="summary.pdf"'
     return response
 
 

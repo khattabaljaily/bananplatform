@@ -67,16 +67,21 @@ def payload(job, status_url_name, result_url_name):
     }
 
 
+def _key(service_key, job):
+    """A job type with several priced services passes a function of the job instead of a fixed key."""
+    return service_key(job) if callable(service_key) else service_key
+
+
 def fail_if_stale(model, job, service_key):
     """A job processing longer than JOB_STALE_MINUTES lost its worker: fail it and refund once."""
-    limit = timezone.now() - timedelta(minutes=getattr(settings, 'JOB_STALE_MINUTES', 20))
+    limit = timezone.now() - timedelta(minutes=getattr(job, 'stale_minutes', None) or getattr(settings, 'JOB_STALE_MINUTES', 20))
     if job.status != PROCESSING or not job.started_at or job.started_at > limit:
         return False
     updated = model.objects.filter(pk=job.pk, status=PROCESSING).update(
         status=FAILED, error_message=_('This took too long and was stopped. Your balance has been refunded.'))
     if updated:
         if job.credits_used:
-            refund_service(job.user, service_key, job.credits_used)
+            refund_service(job.user, _key(service_key, job), job.credits_used)
         logger.warning('%s %s was stale and has been refunded', model.__name__, job.pk)
         job.refresh_from_db()
     return bool(updated)
@@ -92,7 +97,7 @@ def run(model, pk, service_key, work, units=None):
     if job is None:                         # finished, failed or given up on already
         return
     try:
-        with job_run(job.user, service_key, paid=job.credits_used, units=units(job) if units else 1) as charge:
+        with job_run(job.user, _key(service_key, job), paid=job.credits_used, units=units(job) if units else 1) as charge:
             outcome = work(job)
             if outcome['ok']:
                 charge.success()

@@ -1,16 +1,20 @@
+import io
+import json
 import logging
 import os
+import uuid
 
+from django.core.files.base import ContentFile
 from django.contrib.auth.decorators import login_required
-from django.conf import settings
-from django.http import JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
 from apps.core import background, textdoc
+from apps.credits import claude
 from apps.core.downloads import attachment
 from apps.core.textdoc_docx import build_docx
 
@@ -22,83 +26,89 @@ logger = logging.getLogger(__name__)
 
 MAX_FILE_MB       = 5
 ALLOWED_EXTENSIONS = {'.pdf', '.docx'}
-PASTED_FILENAME    = 'pasted_text.txt'     # stored name of pasted-text jobs
+PASTED_FILENAME    = 'pasted_text.txt'     # stored name of jobs made when pasting text was still possible
 
 
 # ─────────────────────────────────────────────────────
 #  Step 1 — upload & extract
 # ─────────────────────────────────────────────────────
 
+def _tiers():
+    """The tiers on offer: key → price info. Claude tiers need ANTHROPIC_API_KEY."""
+    from apps.credits.utils import get_service_cost
+    tiers = {Translation.QUALITY_STANDARD: {'service': 'translate', 'price': get_service_cost('translate')}}
+    if claude.is_enabled():
+        tiers[Translation.QUALITY_FORMATTED] = {'service': 'translate_pdf', 'price': get_service_cost('translate_pdf')}
+        tiers[Translation.QUALITY_PREMIUM] = {'service': 'translate_premium', 'price': get_service_cost('translate_premium')}
+    return tiers
+
+
 @login_required
 def translate_view(request):
-    """GET: upload form.  POST (AJAX): extract text, deduct credits, create job."""
+    """GET: upload form.  POST (AJAX): read the file, deduct credits, create job."""
     if request.method == 'POST':
         source_lang = request.POST.get('source_lang', 'ar')
         target_lang = request.POST.get('target_lang', 'en')
-        input_type  = request.POST.get('input_type', 'file')  # 'file' or 'paste'
+        quality     = request.POST.get('quality', Translation.QUALITY_STANDARD)
 
-        if source_lang == target_lang:
+        if source_lang == target_lang or {source_lang, target_lang} - {'ar', 'en'}:
             return JsonResponse({'ok': False, 'error': _('Source and target languages must be different.')})
+        if quality not in _tiers():
+            return JsonResponse({'ok': False, 'error': _('This translation option is not available.')})
 
-        # ── Paste mode ──────────────────────────────────────
-        if input_type == 'paste':
-            text = request.POST.get('paste_text', '').strip()
-            if not text:
-                return JsonResponse({'ok': False, 'error': _('Please enter text to translate.')})
-            if len(text) > 20_000:
-                return JsonResponse({'ok': False, 'error': _('Text is too long. Maximum is 20,000 characters.')})
-            filename = PASTED_FILENAME
+        file = request.FILES.get('document')
+        if not file:
+            return JsonResponse({'ok': False, 'error': _('Please select a file.')})
 
-        # ── File mode ────────────────────────────────────────
-        else:
-            file = request.FILES.get('document')
-            if not file:
-                return JsonResponse({'ok': False, 'error': _('Please select a file.')})
+        ext = os.path.splitext(file.name)[1].lower()
+        if ext not in ALLOWED_EXTENSIONS:
+            return JsonResponse({'ok': False, 'error': _('Only .docx and .pdf files are allowed.')})
+        if quality == Translation.QUALITY_PREMIUM and ext != '.pdf':
+            return JsonResponse({'ok': False, 'error': _('Premium translation needs a PDF file. Save your document as PDF and upload it again.')})
+        if file.size > MAX_FILE_MB * 1024 * 1024:
+            return JsonResponse({'ok': False, 'error': _('File too large. Maximum size is %(mb)s MB.') % {'mb': MAX_FILE_MB}})
 
-            ext = os.path.splitext(file.name)[1].lower()
-            if ext not in ALLOWED_EXTENSIONS:
-                return JsonResponse({'ok': False, 'error': _('Only .docx and .pdf files are allowed.')})
-
-            if file.size > MAX_FILE_MB * 1024 * 1024:
-                return JsonResponse({'ok': False, 'error': _('File too large. Maximum size is %(mb)s MB.') % {'mb': MAX_FILE_MB}})
-
-            try:
-                if ext == '.pdf':
-                    text = services.extract_text_from_pdf(file)
-                else:
-                    text = services.extract_text_from_docx(file)
-            except Exception:
-                logger.exception('Text extraction failed')
-                return JsonResponse({'ok': False, 'error': _('Could not read the file. Please make sure it is not corrupted.')})
-
-            if not text.strip():
-                return JsonResponse({'ok': False, 'error': _('The file appears to be empty or contains only images.')})
-
-            filename = file.name
-
-        # Credits check & deduction: one unit per ~1500-word chunk (= one AI call), capped so cost stays bounded
         from apps.credits import limits
-        from apps.credits.utils import check_and_deduct
-        units = services.count_chunks(text)
-        if units > limits.for_service('translate').max_units:
+        from apps.credits.utils import check_and_deduct, credit_error_response
+        data = file.read()
+        text, pages = '', 0
+        try:
+            if quality == Translation.QUALITY_PREMIUM:
+                pages = services.pdf_page_count(data)
+                if pages < 1 or pages > services.PREMIUM_MAX_PAGES:
+                    return JsonResponse({'ok': False, 'error': _(
+                        'Premium translation supports up to %(n)s pages per file. Please split the document.'
+                    ) % {'n': services.PREMIUM_MAX_PAGES}})
+                units = pages
+                text = textdoc.extract_pdf(io.BytesIO(data))      # kept for the Original tab; may be empty (scans)
+            else:
+                text = (services.extract_text_from_pdf(io.BytesIO(data)) if ext == '.pdf'
+                        else services.extract_text_from_docx(io.BytesIO(data)))
+                if not text.strip():
+                    return JsonResponse({'ok': False, 'error': _('The file appears to be empty or contains only images.')})
+                units = services.count_chunks(text)
+        except Exception:
+            logger.exception('Text extraction failed')
+            return JsonResponse({'ok': False, 'error': _('Could not read the file. Please make sure it is not corrupted.')})
+
+        service = _tiers()[quality]['service']
+        max_units = limits.for_service(service).max_units
+        if units > max_units:
             return JsonResponse({'ok': False, 'error': _(
                 'This document is too long to translate in one go (maximum about %(words)s words). Please split it.'
-            ) % {'words': limits.for_service('translate').max_units * 1500}})
-        cr = check_and_deduct(request.user, 'translate', units)
+            ) % {'words': max_units * 1500}})
+        cr = check_and_deduct(request.user, service, units)
         if not cr['ok']:
-            from apps.credits.utils import credit_error_response
             return credit_error_response(cr)
 
-        # Save pending job
-        job = Translation.objects.create(
-            user              = request.user,
-            original_filename = filename,
-            source_lang       = source_lang,
-            target_lang       = target_lang,
-            original_text     = text,
-            status            = Translation.STATUS_PENDING,
-            credits_used      = cr['cost'],
+        job = Translation(
+            user=request.user, original_filename=file.name, source_lang=source_lang, target_lang=target_lang,
+            quality=quality, page_count=pages, original_text=text,
+            status=Translation.STATUS_PENDING, credits_used=cr['cost'],
         )
+        if quality == Translation.QUALITY_PREMIUM:
+            job.source_file.save(f'{uuid.uuid4().hex}.pdf', ContentFile(data), save=False)
+        job.save()
         return JsonResponse({
             'ok':        True,
             'pk':        job.pk,
@@ -107,7 +117,9 @@ def translate_view(request):
         })
 
     recent = Translation.objects.filter(user=request.user)[:5]
-    return render(request, 'translator/translate.html', {'recent': recent})
+    return render(request, 'translator/translate.html', {
+        'recent': recent, 'tiers': _tiers(), 'premium_max_pages': services.PREMIUM_MAX_PAGES,
+    })
 
 
 # ─────────────────────────────────────────────────────
@@ -124,7 +136,7 @@ def do_translate(request, pk):
 @login_required
 def status_view(request, pk):
     """AJAX: where a translation is at; polled by the page while the worker runs it."""
-    return background.status_view(request, Translation, pk, 'translate', 'translator:status', 'translator:result')
+    return background.status_view(request, Translation, pk, lambda job: job.service_key, 'translator:status', 'translator:result')
 
 
 # ─────────────────────────────────────────────────────
@@ -164,25 +176,53 @@ def download_view(request, pk, fmt):
 
     if fmt == 'docx':
         return attachment(
-            build_docx(job.translated_text, job.target_lang == 'ar'),
+            _word_bytes(job),
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             f'{out_name}.docx',
         )
 
     if fmt == 'pdf':
-        from weasyprint import HTML
-        html_str = render_to_string('core/textdoc/pdf.html', {
-            'title':    out_name,
-            'lang':     job.target_lang,
-            'rtl':      job.target_lang == 'ar',
-            'blocks':   textdoc.parse(job.translated_text),
-            'font_dir': os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo'),
-        })
-        return attachment(HTML(string=html_str).write_pdf(), 'application/pdf', f'{out_name}.pdf')
+        if job.output_pdf:
+            return attachment(_stored_pdf(job), 'application/pdf', f'{out_name}.pdf')
+        return attachment(services.render_text_pdf(job.translated_text, job.target_lang, out_name),
+                          'application/pdf', f'{out_name}.pdf')
 
     text = textdoc.plain_text(textdoc.parse(job.translated_text))
     # BOM so Windows Notepad and Excel open Arabic text as UTF-8.
     return attachment(('\ufeff' + text).encode('utf-8'), 'text/plain; charset=utf-8', f'{out_name}.txt')
+
+
+def _word_bytes(job):
+    """Premium: the Word copy follows the PDF's design. Anything else (and premium jobs from before this existed): structured text."""
+    if job.design:
+        try:
+            from . import design_docx
+            return design_docx.build(json.loads(job.design))
+        except Exception:
+            logger.exception('Design Word export failed for translation %s; falling back to structured text', job.pk)
+    return build_docx(job.translated_text, job.target_lang == 'ar')
+
+
+def _stored_pdf(job):
+    job.output_pdf.open('rb')
+    try:
+        return job.output_pdf.read()
+    finally:
+        job.output_pdf.close()
+
+
+@login_required
+@xframe_options_sameorigin
+def preview_view(request, pk):
+    """The result PDF shown inline (embedded in the result page)."""
+    job = get_object_or_404(Translation, pk=pk, status=Translation.STATUS_COMPLETE)
+    if job.user_id != request.user.id and not request.user.is_superuser:
+        raise Http404
+    if not job.output_pdf:
+        raise Http404
+    response = HttpResponse(_stored_pdf(job), content_type='application/pdf')
+    response['Content-Disposition'] = 'inline; filename="translation.pdf"'
+    return response
 
 
 # ─────────────────────────────────────────────────────

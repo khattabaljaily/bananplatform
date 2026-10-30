@@ -20,6 +20,8 @@ SERVICE_COST_DEFAULTS = {
     'skills_gap':          (_('Skills Gap Analysis'),        200),
     'interview_questions': (_('Interview Questions'),        500),
     'translate':           (_('Translate Document'),         500),   # per ~1500-word chunk (see limits.py)
+    'translate_pdf':       (_('Translate Document – formatted PDF'), 600),   # per ~1500-word chunk
+    'translate_premium':   (_('Translate Document – premium (original design)'), 1800),   # per page
     'translate_resume':    (_('Translate Resume'),           1000),
     'upload_cv':           (_('Upload & Parse CV'),          200),
     'design_ai':           (_('AI design pick'),                  100),
@@ -30,10 +32,13 @@ SERVICE_COST_DEFAULTS = {
     'generate_contract':   (_('Generate Contract'),          2000),
     'cv_analyze':          (_('CV Analysis'),                1000),
     'summarize':           (_('Summarize Document'),          1000),
+    'summarize_pdf':       (_('Summarize Document – formatted PDF'), 1250),
+    'summarize_premium':   (_('Summarize Document – premium'), 2000),
     'compare':             (_('Compare Devices'),            1000),
     'car_compare':         (_('Compare Cars'),               1000),
     'ocr_extract':         (_('OCR to Editable Text'),        100),
     'pdf_to_word_cleaner': (_('PDF to Word Cleaner'),        100),
+    'pdf_cleaner_premium': (_('PDF to Word – premium (original design)'), 1800),   # per page
 }
 
 
@@ -226,6 +231,8 @@ class ServiceCost(models.Model):
         floor = pricing.floor_points(service_key)
         if floor is None:
             return base
+        if limit.per_unit:
+            return max(base, floor) * max(1, units)
         if limit.max_units > 1:
             return max(base, floor * max(1, units))
         return max(base, floor)

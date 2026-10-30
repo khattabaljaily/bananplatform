@@ -226,6 +226,10 @@ DEEPSEEK_API_URL = 'https://api.deepseek.com/v1/chat/completions'
 DEEPSEEK_MODEL   = 'deepseek-flash'   # text AND vision (image_url) – the whole platform runs on this one model
 DEEPSEEK_THINKING = False          # thinking mode off: same quality on our tasks at ~5-10x fewer output tokens
 
+# ── AI / Claude (document translator: formatted-PDF and premium tiers, apps/credits/claude.py) ──
+# Add "ANTHROPIC_API_KEY" to secrets.json. Without it those two tiers are hidden and only the standard tier runs.
+ANTHROPIC_API_KEY    = get_secret('ANTHROPIC_API_KEY', '')
+
 # Vision (CV builder smart start): photos and scanned PDFs are read by DeepSeek directly with the same key
 # (Tesseract OCR is unusable on Arabic and on phone photos). No extra key or provider needed.
 
@@ -283,6 +287,9 @@ AI_PRICING_USD_PER_M = {
     # off-peak prices; DeepSeek charges `peak_multiplier` × during peak hours (see credits/usage.py).
     # Floors always assume the peak price, actual cost is recorded at the price in force when the call was made.
     'deepseek-flash': {'input': 0.15, 'cache_hit': 0.003, 'output': 0.60, 'peak_multiplier': 2},
+    # Anthropic list prices. VERIFY against the Anthropic pricing page.
+    'claude-haiku-5-5':  {'input': 0.10, 'cache_hit': 0.01, 'output': 0.50},
+    'claude-opus-5-5':   {'input': 4.00, 'cache_hit': 0.20, 'output': 20.00},
 }
 # Peak windows (UTC, Mon–Fri) during which DeepSeek's price is multiplied.
 DEEPSEEK_PEAK_HOURS_UTC = [(1, 4), (6, 10)]

@@ -17,18 +17,51 @@
   <div class="p-3 mb-4 rounded-3 d-flex align-items-center gap-2"
        style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
     <i class="fas fa-coins" style="color:var(--primary)"></i>
-    <span style="color:var(--text)">
-      {% trans "This service costs" %} <strong>{% price 'pdf_to_word_cleaner' %}</strong>.
-      {% trans "Your balance:" %} <strong>{{ user_credits.balance|usd }}</strong>
-    </span>
+    <span style="color:var(--text)">{% trans "Your balance:" %} <strong>{{ user_credits.balance|usd }}</strong></span>
   </div>
 
   <div class="p-4 mb-4" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
     <div class="row g-3">
       <div class="col-12">
-        <label class="fw-semibold d-block mb-1" style="color:var(--text);font-size:.875rem">{% trans "PDF file" %}</label>
-        <input id="pdfFile" type="file" class="form-control" accept=".pdf"
-               style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px">
+        <div id="dropZone"
+             class="rounded-3 d-flex flex-column align-items-center justify-content-center text-center p-5"
+             style="border:2px dashed var(--border);cursor:pointer;transition:border-color .2s;min-height:160px"
+             onclick="document.getElementById('pdfFile').click()">
+          <i class="fas fa-file-arrow-up fa-2x mb-2" style="color:var(--primary);opacity:.7"></i>
+          <div class="fw-semibold mb-1" style="color:var(--text)">{% trans "Click to upload or drag & drop" %}</div>
+          <div style="color:var(--text-muted);font-size:.8rem">{% trans "PDF files only" %}</div>
+          <div id="fileNameDisplay" class="mt-2 d-none">
+            <span class="badge rounded-pill px-3 py-2" style="background:rgba(108,63,197,.15);color:var(--primary);font-size:.8rem">
+              <i class="fas fa-paperclip me-1"></i><span id="fileNameText"></span>
+            </span>
+          </div>
+        </div>
+        <input id="pdfFile" type="file" class="d-none" accept=".pdf,application/pdf">
+      </div>
+
+      <div class="col-12">
+        <label class="fw-semibold d-block mb-2" style="color:var(--text);font-size:.875rem">{% trans "What do you need back?" %}</label>
+        <label class="tier-card d-block p-3 rounded-3 mb-2" style="cursor:pointer;border:2px solid var(--border);transition:.2s">
+          <input type="radio" name="quality" value="standard" class="d-none tier-radio" checked>
+          <div class="d-flex justify-content-between gap-2">
+            <span class="fw-bold" style="color:var(--text)"><i class="fas fa-align-left me-2"></i>{% trans "Standard" %}</span>
+            <span class="fw-bold" style="color:var(--primary)">{{ tiers.standard.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "file" %}</small></span>
+          </div>
+          <div style="color:var(--text-muted);font-size:.8rem">{% trans "The text of the PDF in a clean, editable Word file." %}</div>
+        </label>
+        {% if tiers.premium %}
+        <label class="tier-card d-block p-3 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s">
+          <input type="radio" name="quality" value="premium" class="d-none tier-radio">
+          <div class="d-flex justify-content-between gap-2">
+            <span class="fw-bold" style="color:var(--text)"><i class="fas fa-wand-magic-sparkles me-2"></i>{% trans "Premium" %}
+              <span class="badge ms-1" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.7rem">{% trans "Same design" %}</span></span>
+            <span class="fw-bold" style="color:var(--primary)">{{ tiers.premium.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "page" %}</small></span>
+          </div>
+          <div style="color:var(--text-muted);font-size:.8rem">
+            {% blocktrans %}A Word file that looks like your PDF: same layout, colours, tables and logo, built and checked page by page by Claude's most capable model, with a preview. Scanned PDFs work too. Up to {{ premium_max_pages }} pages. Stamps and signatures are left out.{% endblocktrans %}
+          </div>
+        </label>
+        {% endif %}
       </div>
 
       <div id="errorMsg" class="col-12 alert alert-danger d-none py-2 mb-0" role="alert" style="font-size:.875rem">
@@ -78,6 +111,11 @@
 
 </div>
 
+<style>
+#dropZone:hover, #dropZone.dragover { border-color: var(--primary) !important; }
+.tier-card:has(.tier-radio:checked) { border-color: var(--primary) !important; background: rgba(108,63,197,.08); }
+</style>
+
 <script>
 var _csrf = '{{ csrf_token }}';
 var cleanBtn = document.getElementById('cleanBtn');
@@ -85,6 +123,29 @@ var btnLabel = document.getElementById('btnLabel');
 var btnSpinner = document.getElementById('btnSpinner');
 var errorMsg = document.getElementById('errorMsg');
 var errorText = document.getElementById('errorText');
+
+/* ── File input: click or drag & drop ── */
+var fileInput   = document.getElementById('pdfFile');
+var dropZone    = document.getElementById('dropZone');
+var fileDisplay = document.getElementById('fileNameDisplay');
+var fileText    = document.getElementById('fileNameText');
+
+function showFile(f) {
+  fileText.textContent = f.name;
+  fileDisplay.classList.remove('d-none');
+  errorMsg.classList.add('d-none');
+}
+fileInput.addEventListener('change', function () { if (this.files[0]) showFile(this.files[0]); });
+dropZone.addEventListener('dragover', function (e) { e.preventDefault(); this.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', function () { this.classList.remove('dragover'); });
+dropZone.addEventListener('drop', function (e) {
+  e.preventDefault(); this.classList.remove('dragover');
+  var f = e.dataTransfer.files[0];
+  if (!f) return;
+  if (!/\.pdf$/i.test(f.name)) { showError('{% trans "Only PDF files are allowed." %}'); return; }
+  fileInput.files = e.dataTransfer.files;
+  showFile(f);
+});
 
 function showError(msg) {
   errorText.textContent = msg;
@@ -108,6 +169,7 @@ cleanBtn.addEventListener('click', async function () {
 
   var fd = new FormData();
   fd.append('document', fileInput.files[0]);
+  fd.append('quality', document.querySelector('.tier-radio:checked').value);
   fd.append('csrfmiddlewaretoken', _csrf);
 
   try {
@@ -129,6 +191,9 @@ cleanBtn.addEventListener('click', async function () {
       headers: {'X-CSRFToken': _csrf, 'X-Requested-With': 'XMLHttpRequest'},
     });
     var d2 = await r2.json();
+    if (!d2.done && d2.status_url) {                 // premium: built page by page in the background
+      d2 = await followJob(d2.status_url, d1.result_url);
+    }
 
     if (d2.ok) {
       window.location.href = d1.result_url;

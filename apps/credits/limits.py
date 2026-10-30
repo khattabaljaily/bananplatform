@@ -17,6 +17,7 @@ class Limit:
     images: int = 0                # images per call (vision)
     audio_seconds: int = 0         # speech-to-text seconds per unit (enforced before sending)
     max_units: int = 1             # units one charge may cover (e.g. translation chunks)
+    per_unit: bool = False         # price scales with units (configured price is per unit) instead of one flat price
 
 
 DEEPSEEK = 'deepseek-chat'
@@ -53,6 +54,15 @@ LIMITS: dict[str, Limit] = {
     'car_compare':         Limit(in_tokens=1500,  out_tokens=2200),
     'generate_contract':   Limit(in_tokens=5000,  out_tokens=6000),
     'translate':           Limit(in_tokens=6000,  out_tokens=6000, max_units=20),   # unit = one ~1500-word chunk
+    # Claude (apps/credits/claude.py); `model` is the Anthropic model id, priced in settings.AI_PRICING_USD_PER_M
+    'translate_pdf':       Limit(model='claude-haiku-5-5',  in_tokens=6000, out_tokens=8000,  max_units=20, per_unit=True),   # unit = one ~1500-word chunk
+    # premium = Claude Opus at high effort: one build + one review call per page (the review sees the original and the render)
+    'translate_premium':   Limit(model='claude-opus-5-5', in_tokens=14000, out_tokens=24000, images=2, calls=2, max_units=10, per_unit=True),   # unit = one page
+    'pdf_cleaner_premium': Limit(model='claude-opus-5-5', in_tokens=14000, out_tokens=24000, images=2, calls=2, max_units=10, per_unit=True),   # unit = one page, same engine as translate_premium
+    # summaries by Claude: Haiku for the formatted PDF, Opus (high effort) for premium
+    'summarize_pdf':       Limit(model='claude-haiku-5-5', in_tokens=16000, out_tokens=4000),
+    'summarize_premium':   Limit(model='claude-opus-5-5', in_tokens=16000, out_tokens=16000),
+    'translate_glossary':  Limit(model='claude-haiku-5-5', in_tokens=6000, out_tokens=1500),   # one call per document: the shared spelling of names
     'ocr_extract':         Limit(model=VISION, in_tokens=1500, out_tokens=8000, images=4, calls=3),   # up to 12 pages, 4 per call
     'pdf_to_word_cleaner': Limit(model=VISION, in_tokens=1500, out_tokens=8000, images=4, calls=3),   # scanned PDFs go through the AI OCR
 }

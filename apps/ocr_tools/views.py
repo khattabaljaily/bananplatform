@@ -17,6 +17,9 @@ from apps.core.textdoc_docx import build_docx
 from .models import OCRJob
 from .tasks import run_ocr
 
+MAX_FILE_MB = 10
+ALLOWED_EXTENSIONS = ('.pdf', '.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff', '.webp')
+
 
 @login_required
 def extract_view(request):
@@ -27,9 +30,12 @@ def extract_view(request):
         if not document:
             return JsonResponse({'ok': False, 'error': _('Please select a file.')})
 
-        allowed_ext = ('.pdf', '.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff', '.webp')
-        if not document.name.lower().endswith(allowed_ext):
+        if not document.name.lower().endswith(ALLOWED_EXTENSIONS):
             return JsonResponse({'ok': False, 'error': _('Only PDF and image files are allowed.')})
+        if not document.size:
+            return JsonResponse({'ok': False, 'error': _('The file is empty.')})
+        if document.size > MAX_FILE_MB * 1024 * 1024:
+            return JsonResponse({'ok': False, 'error': _('File too large. Maximum size is %(mb)s MB.') % {'mb': MAX_FILE_MB}})
 
         if language_hint not in {'auto', 'ar', 'en'}:
             language_hint = 'auto'
@@ -55,7 +61,9 @@ def extract_view(request):
         })
 
     recent = OCRJob.objects.filter(user=request.user)[:5]
-    return render(request, 'ocr_tools/extract.html', {'recent': recent})
+    return render(request, 'ocr_tools/extract.html', {
+        'recent': recent, 'max_file_mb': MAX_FILE_MB, 'accept': ','.join(ALLOWED_EXTENSIONS),
+    })
 
 
 @login_required

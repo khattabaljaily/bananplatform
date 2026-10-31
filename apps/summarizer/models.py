@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import languages
+
 
 class Summary(models.Model):
     LENGTH_SHORT    = 'short'
@@ -15,10 +17,7 @@ class Summary(models.Model):
 
     LANG_EN = 'en'
     LANG_AR = 'ar'
-    LANG_CHOICES = [
-        (LANG_EN, _('English')),
-        (LANG_AR, _('Arabic')),
-    ]
+    LANG_CHOICES = languages.CHOICES        # every site language
 
     STATUS_PENDING  = 'pending'
     STATUS_PROCESSING = 'processing'     # queued or running in the background worker
@@ -48,7 +47,7 @@ class Summary(models.Model):
     output_pdf        = models.FileField(upload_to='summarizer_outputs/%Y/%m/', blank=True)   # formatted / premium: the PDF shown and downloaded
     design            = models.TextField(blank=True)       # premium: JSON of the designed page (HTML + CSS), the source of the Word copy
     length            = models.CharField(max_length=10, choices=LENGTH_CHOICES, default=LENGTH_MEDIUM)
-    output_lang       = models.CharField(max_length=2, choices=LANG_CHOICES, default=LANG_AR)
+    output_lang       = models.CharField(max_length=languages.MAX_LENGTH, choices=LANG_CHOICES, default=LANG_AR)
     status            = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
     error_message = models.TextField(blank=True)
     started_at = models.DateTimeField(null=True, blank=True)

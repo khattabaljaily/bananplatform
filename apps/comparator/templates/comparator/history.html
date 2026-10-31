@@ -41,7 +41,7 @@
             <span class="mx-1 fw-bold" style="color:var(--primary);font-size:.8rem">VS</span>
             <span class="fw-semibold" style="font-size:.875rem">{{ c.device_b }}</span>
           </td>
-          <td class="py-3" style="font-size:.875rem">{{ c.output_lang|upper }}</td>
+          <td class="py-3" style="font-size:.875rem">{{ c.get_output_lang_display }}</td>
           <td class="py-3" style="font-size:.8rem;color:var(--text-muted)">{{ c.created_at|date:"Y-m-d" }}</td>
           <td class="py-3">
             {% if c.status == 'complete' %}

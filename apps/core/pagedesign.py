@@ -22,7 +22,7 @@ from django.conf import settings
 
 from apps.credits import claude
 
-from . import textdoc
+from . import languages, textdoc
 
 logger = logging.getLogger(__name__)
 
@@ -249,7 +249,7 @@ def _clean_html(raw: str, w_mm, h_mm, target_lang: str, crop=None, note: str = '
     for st in soup.find_all('style'):
         st.decompose()
     body = soup.body or soup
-    root_dir = (body.attrs.get('dir') or ('rtl' if target_lang == 'ar' else 'ltr')) if hasattr(body, 'attrs') else 'ltr'
+    root_dir = (body.attrs.get('dir') or languages.direction(target_lang)) if hasattr(body, 'attrs') else 'ltr'
     blocks: list = []
     _html_to_markup(body, blocks)
     text = '\n\n'.join(blocks)
@@ -381,7 +381,7 @@ def layout_rules(w_mm, h_mm) -> str:
         f"Space blocks with margins and padding (in mm or pt).\n"
         f"- Your <body> is placed inside a block exactly as wide as the page ({w_mm}mm x {h_mm}mm): do not set the page width or height; "
         f"use width:100% and padding for the page margins. Keep text to a size that reads like the original (typically 9-12pt).\n"
-        f"- Font: font-family:'Cairo', sans-serif for every element (it covers Arabic and Latin).\n"
+        f"- Font: font-family:'Cairo', sans-serif for every element (it covers Arabic and Latin; other scripts fall back to a matching font on their own).\n"
     )
 
 

@@ -13,6 +13,8 @@ from django.views.decorators.http import require_POST
 
 from apps.core import background
 
+from apps.core import languages
+
 from . import services
 from .models import CvAnalysis
 from .tasks import run_analysis
@@ -53,9 +55,7 @@ def analyze_view(request):
 
         if len(cv_text.strip()) < 50:
             return JsonResponse({'ok': False, 'error': _('CV text is too short. Please provide more content.')})
-
-        lang        = request.LANGUAGE_CODE
-        output_lang = lang if lang in ('ar', 'en') else 'en'
+        output_lang = languages.supported(request.POST.get('output_lang', ''), languages.supported(request.LANGUAGE_CODE))
 
         from apps.credits.utils import check_and_deduct
         cr = check_and_deduct(request.user, 'cv_analyze')
@@ -118,7 +118,7 @@ def result_view(request, pk):
         if m:
             score = m.group(1)
         result_html = md.markdown(job.result_text, extensions=['tables', 'nl2br'])
-        if job.output_lang == 'ar':
+        if job.output_lang != 'en':
             result_html = re.sub(r'\s*\|[^<]+(?=</h[1-6]>)', '', result_html)
     return render(request, 'cv_analyzer/result.html', {'job': job, 'score': score, 'result_html': result_html})
 
@@ -146,7 +146,7 @@ def pdf_view(request, pk):
                             status=CvAnalysis.STATUS_COMPLETE)
 
     content_html = md.markdown(job.result_text, extensions=['tables', 'nl2br'])
-    if job.output_lang == 'ar':
+    if job.output_lang != 'en':
         content_html = re.sub(r'\s*\|[^<]+(?=</h[1-6]>)', '', content_html)
 
     fname_base = os.path.splitext(job.original_filename)[0]
@@ -156,7 +156,7 @@ def pdf_view(request, pk):
 
     ctx = {
         'lang':     job.output_lang,
-        'dir':      'rtl' if job.output_lang == 'ar' else 'ltr',
+        'dir':      languages.direction(job.output_lang),
         'title':    title,
         'date':     job.created_at.strftime('%Y-%m-%d'),
         'content':  content_html,

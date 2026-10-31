@@ -67,6 +67,11 @@
              style="background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px">
     </div>
 
+    <!-- Output language -->
+    <div class="mb-4">
+      {% include "core/partials/language_select.html" with select_id="outputLang" selected=LANGUAGE_CODE %}
+    </div>
+
     <!-- Error -->
     <div id="errorMsg" class="alert alert-danger d-none py-2 mb-3" role="alert" style="font-size:.875rem">
       <i class="fas fa-circle-xmark me-1"></i><span id="errorText"></span>
@@ -194,6 +199,7 @@ analyzeBtn.addEventListener('click', async function () {
   if (file)   formData.append('cv_file',    file);
   if (pasted) formData.append('pasted_text', pasted);
   formData.append('job_title',           document.getElementById('jobTitle').value.trim());
+  formData.append('output_lang',         document.getElementById('outputLang').value);
   formData.append('csrfmiddlewaretoken', _csrf);
 
   try {

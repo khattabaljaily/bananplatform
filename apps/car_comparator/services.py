@@ -1,5 +1,6 @@
 import logging
 
+from apps.core import languages
 from apps.credits import llm
 
 logger = logging.getLogger(__name__)
@@ -20,7 +21,9 @@ def compare_cars(car_a: str, car_b: str, output_lang: str = 'ar') -> dict:
             'verdict': '## الحكم النهائي',
         }
     else:
-        lang_instruction = 'Write the full comparison in English.'
+        lang_instruction = ('Write the full comparison in English.' if output_lang == 'en' else
+                            f'Write the full comparison in {languages.english_name(output_lang)}, including the section headers: '
+                            f'translate the headers below into {languages.english_name(output_lang)} and never write them in English.')
         h = {
             'specs': '## Core Specifications',
             'perf': '## Performance & Reliability',

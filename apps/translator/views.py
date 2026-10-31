@@ -13,7 +13,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
-from apps.core import background, textdoc
+from apps.core import background, languages, textdoc
 from apps.credits import claude
 from apps.core.downloads import attachment
 from apps.core.textdoc_docx import build_docx
@@ -51,7 +51,7 @@ def translate_view(request):
         target_lang = request.POST.get('target_lang', 'en')
         quality     = request.POST.get('quality', Translation.QUALITY_STANDARD)
 
-        if source_lang == target_lang or {source_lang, target_lang} - {'ar', 'en'}:
+        if source_lang == target_lang or {source_lang, target_lang} - languages.CODES:
             return JsonResponse({'ok': False, 'error': _('Source and target languages must be different.')})
         if quality not in _tiers():
             return JsonResponse({'ok': False, 'error': _('This translation option is not available.')})
@@ -116,9 +116,14 @@ def translate_view(request):
             'result_url': reverse('translator:result', args=[job.pk]),
         })
 
+    # Into the visitor's language; from Arabic for the English and Arabic pages (the platform's usual pair), else from English.
+    ui = languages.supported(request.LANGUAGE_CODE)
+    default_target = 'en' if ui == 'ar' else ui
+    default_source = 'ar' if ui in ('ar', 'en') else 'en'
     recent = Translation.objects.filter(user=request.user)[:5]
     return render(request, 'translator/translate.html', {
         'recent': recent, 'tiers': _tiers(), 'premium_max_pages': services.PREMIUM_MAX_PAGES,
+        'default_source': default_source, 'default_target': default_target,
     })
 
 
@@ -156,8 +161,8 @@ def result_view(request, pk):
         'blocks':          blocks,
         'original_blocks': textdoc.parse(job.original_text),
         'plain_text':      textdoc.plain_text(blocks),
-        'target_rtl':      job.target_lang == 'ar',
-        'source_rtl':      job.source_lang == 'ar',
+        'target_rtl':      languages.is_rtl(job.target_lang),
+        'source_rtl':      languages.is_rtl(job.source_lang),
     })
 
 
@@ -200,7 +205,7 @@ def _word_bytes(job):
             return design_docx.build(json.loads(job.design))
         except Exception:
             logger.exception('Design Word export failed for translation %s; falling back to structured text', job.pk)
-    return build_docx(job.translated_text, job.target_lang == 'ar')
+    return build_docx(job.translated_text, languages.is_rtl(job.target_lang))
 
 
 def _stored_pdf(job):

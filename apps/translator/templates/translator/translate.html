@@ -24,20 +24,17 @@
   <!-- Upload card -->
   <div class="p-4 mb-4" style="background:var(--surface);border:1px solid var(--border);border-radius:16px">
 
-    <!-- Direction selector -->
-    <div class="mb-4">
-      <label class="fw-semibold mb-2 d-block" style="color:var(--text);font-size:.875rem">{% trans "Translation Direction" %}</label>
-      <div class="d-flex gap-2">
-        <label class="dir-card flex-fill text-center p-3 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s">
-          <input type="radio" name="direction" value="ar-en" class="d-none dir-radio" checked>
-          <div class="fw-bold" style="font-size:1rem;color:var(--text)">🇸🇦 AR → 🇬🇧 EN</div>
-          <div style="color:var(--text-muted);font-size:.8rem">{% trans "Arabic to English" %}</div>
-        </label>
-        <label class="dir-card flex-fill text-center p-3 rounded-3" style="cursor:pointer;border:2px solid var(--border);transition:.2s">
-          <input type="radio" name="direction" value="en-ar" class="d-none dir-radio">
-          <div class="fw-bold" style="font-size:1rem;color:var(--text)">🇬🇧 EN → 🇸🇦 AR</div>
-          <div style="color:var(--text-muted);font-size:.8rem">{% trans "English to Arabic" %}</div>
-        </label>
+    <!-- Direction: any site language to any other -->
+    {% trans "From" as from_label %}{% trans "To" as to_label %}
+    <div class="d-flex gap-2 align-items-end mb-4">
+      <div class="flex-fill">
+        {% include "core/partials/language_select.html" with select_id="sourceLang" label=from_label selected=default_source %}
+      </div>
+      <button type="button" id="swapLangs" class="btn btn-outline-secondary" title="{% trans 'Swap languages' %}" aria-label="{% trans 'Swap languages' %}">
+        <i class="fas fa-right-left"></i>
+      </button>
+      <div class="flex-fill">
+        {% include "core/partials/language_select.html" with select_id="targetLang" label=to_label selected=default_target %}
       </div>
     </div>
 
@@ -143,10 +140,6 @@
 </div>
 
 <style>
-.dir-card:has(.dir-radio:checked) {
-  border-color: var(--primary) !important;
-  background: rgba(108,63,197,.08);
-}
 #dropZone:hover, #dropZone.dragover {
   border-color: var(--primary) !important;
 }
@@ -160,9 +153,11 @@
 <script>
 var _csrf      = '{{ csrf_token }}';
 
-/* ── Direction cards ── */
-document.querySelectorAll('.dir-radio').forEach(function(r){
-  r.addEventListener('change', function(){});
+/* ── Direction ── */
+var sourceSel = document.getElementById('sourceLang');
+var targetSel = document.getElementById('targetLang');
+document.getElementById('swapLangs').addEventListener('click', function(){
+  var s = sourceSel.value; sourceSel.value = targetSel.value; targetSel.value = s;
 });
 
 /* ── File input ── */
@@ -226,10 +221,9 @@ function setStatus(msg) {
 translateBtn.addEventListener('click', async function(){
   errorMsg.classList.add('d-none');
 
-  var direction  = document.querySelector('.dir-radio:checked').value;
-  var parts      = direction.split('-');
-  var sourceLang = parts[0];
-  var targetLang = parts[1];
+  var sourceLang = sourceSel.value;
+  var targetLang = targetSel.value;
+  if (sourceLang === targetLang) { showError('{% trans "Source and target languages must be different." %}'); return; }
 
   var formData = new FormData();
   formData.append('source_lang', sourceLang);

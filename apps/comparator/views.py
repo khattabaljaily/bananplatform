@@ -12,6 +12,8 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from apps.core import languages
+
 from . import services
 from .models import Comparison
 
@@ -28,8 +30,7 @@ def compare_view(request):
     if request.method == 'POST':
         device_a    = request.POST.get('device_a', '').strip()
         device_b    = request.POST.get('device_b', '').strip()
-        lang        = request.LANGUAGE_CODE
-        output_lang = lang if lang in ('ar', 'en') else 'en'
+        output_lang = languages.supported(request.POST.get('output_lang', ''), languages.supported(request.LANGUAGE_CODE))
 
         if not device_a or not device_b:
             return JsonResponse({'ok': False, 'error': _('Please enter both device names.')})
@@ -142,12 +143,12 @@ def pdf_view(request, pk):
         job.result_text,
         extensions=['tables', 'nl2br'],
     )
-    if job.output_lang == 'ar':
+    if job.output_lang != 'en':
         content_html = re.sub(r'\s*\|[^<]+(?=</h[1-6]>)', '', content_html)
 
     ctx = {
         'lang':     job.output_lang,
-        'dir':      'rtl' if job.output_lang == 'ar' else 'ltr',
+        'dir':      languages.direction(job.output_lang),
         'title':    f'{job.device_a} vs {job.device_b}',
         'date':     job.created_at.strftime('%Y-%m-%d'),
         'device_a': job.device_a,

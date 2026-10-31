@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
-from apps.core import background
+from apps.core import background, languages
 from apps.core.downloads import attachment
 from apps.credits import claude
 
@@ -43,7 +43,7 @@ def summarize_view(request):
     if request.method == 'POST':
         input_type  = request.POST.get('input_type', 'file')
         length      = request.POST.get('length', 'medium')
-        default_lang = request.LANGUAGE_CODE if request.LANGUAGE_CODE in ('ar', 'en') else 'en'
+        default_lang = languages.supported(request.LANGUAGE_CODE)
         output_lang = request.POST.get('output_lang', default_lang)
 
         quality = request.POST.get('quality', Summary.QUALITY_STANDARD)
@@ -51,8 +51,7 @@ def summarize_view(request):
             return JsonResponse({'ok': False, 'error': _('This summary option is not available.')})
         if length not in ('short', 'medium', 'detailed'):
             length = 'medium'
-        if output_lang not in ('ar', 'en'):
-            output_lang = default_lang
+        output_lang = languages.supported(output_lang, default_lang)
 
         # ── Paste mode ──────────────────────────────────────
         if input_type == 'paste':

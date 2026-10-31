@@ -2,14 +2,13 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import languages
+
 
 class Translation(models.Model):
     LANG_EN = 'en'
     LANG_AR = 'ar'
-    LANG_CHOICES = [
-        (LANG_EN, _('English')),
-        (LANG_AR, _('Arabic')),
-    ]
+    LANG_CHOICES = languages.CHOICES        # every site language
 
     STATUS_PENDING    = 'pending'        # charged, not started
     STATUS_PROCESSING = 'processing'     # queued or running in the background worker
@@ -33,8 +32,8 @@ class Translation(models.Model):
 
     user              = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='translations')
     original_filename = models.CharField(max_length=255)
-    source_lang       = models.CharField(max_length=2, choices=LANG_CHOICES)
-    target_lang       = models.CharField(max_length=2, choices=LANG_CHOICES)
+    source_lang       = models.CharField(max_length=languages.MAX_LENGTH, choices=LANG_CHOICES)
+    target_lang       = models.CharField(max_length=languages.MAX_LENGTH, choices=LANG_CHOICES)
     quality           = models.CharField(max_length=10, choices=QUALITY_CHOICES, default=QUALITY_STANDARD)
     page_count        = models.PositiveSmallIntegerField(default=0)          # premium: pages rebuilt
     source_file       = models.FileField(upload_to='translator_inputs/%Y/%m/', blank=True)   # premium: the uploaded PDF

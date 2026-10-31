@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import languages
+
 
 class CarComparison(models.Model):
     STATUS_PENDING = 'pending'
@@ -15,15 +17,12 @@ class CarComparison(models.Model):
 
     LANG_AR = 'ar'
     LANG_EN = 'en'
-    LANG_CHOICES = [
-        (LANG_AR, _('Arabic')),
-        (LANG_EN, _('English')),
-    ]
+    LANG_CHOICES = languages.CHOICES        # every site language
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='car_comparisons')
     car_a = models.CharField(max_length=200)
     car_b = models.CharField(max_length=200)
-    output_lang = models.CharField(max_length=2, choices=LANG_CHOICES, default=LANG_AR)
+    output_lang = models.CharField(max_length=languages.MAX_LENGTH, choices=LANG_CHOICES, default=LANG_AR)
     result_text = models.TextField(blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
     credits_used = models.PositiveIntegerField(default=0)

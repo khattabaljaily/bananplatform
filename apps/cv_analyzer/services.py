@@ -4,6 +4,7 @@ Extracts text from .docx / .pdf and analyzes via DeepSeek.
 """
 import logging
 
+from apps.core import languages
 from apps.credits import llm
 
 logger = logging.getLogger(__name__)
@@ -64,7 +65,9 @@ def analyze_cv(cv_text: str, job_title: str = '', output_lang: str = 'ar') -> di
             'فقرة ختامية مختصرة (2-3 جمل).'
         )
     else:
-        lang_instruction = 'Write the full analysis in English.'
+        lang_instruction = ('Write the full analysis in English.' if output_lang == 'en' else
+                            f'Write the full analysis in {languages.english_name(output_lang)}, including the section headers: '
+                            f'translate the headers below into {languages.english_name(output_lang)} and never write them in English.')
         sections = (
             '## Overall Rating\n'
             'Start with a brief assessment sentence, then give a score: **X / 10**\n\n'

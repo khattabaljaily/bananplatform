@@ -1,6 +1,6 @@
 {% extends 'core/base.html' %}
 {% load i18n %}
-{% load credits_tags %}
+{% load credits_tags output_languages %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}{% trans "Summary Result" %} – {{ job.original_filename }}{% endblock %}
 
@@ -33,7 +33,7 @@
         {% if job.original_filename == 'pasted_text.txt' %}{% trans "Pasted Text" %}{% else %}{{ job.original_filename }}{% endif %}
       </div>
       <div class="d-flex flex-wrap gap-3" style="font-size:.8rem;color:var(--text-muted)">
-        <span><i class="fas fa-globe me-1"></i>{{ job.output_lang|upper }}</span>
+        <span><i class="fas fa-globe me-1"></i>{{ job.get_output_lang_display }}</span>
         <span>{{ job.get_quality_display }}</span>
         <span><i class="fas fa-arrow-right-to-bracket me-1"></i>{{ job.word_count_in }} {% trans "words in" %}</span>
         <span><i class="fas fa-arrow-right-from-bracket me-1"></i>{{ job.word_count_out }} {% trans "words out" %}</span>
@@ -88,8 +88,7 @@
 
     <div id="summaryRendered"
          class="summary-body px-4 py-4"
-         style="direction:{% if job.output_lang == 'ar' %}rtl{% else %}ltr{% endif %};
-                text-align:{% if job.output_lang == 'ar' %}right{% else %}left{% endif %}">
+         style="direction:{{ job.output_lang|lang_dir }};text-align:start">
     </div>
 
     {{ job.summary_text|json_script:"rawSummary" }}

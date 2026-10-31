@@ -674,11 +674,15 @@ class SummarizerLanguageTests(TestCase):
         self.client.cookies['django_language'] = lang
         html = self.client.get(reverse('summarizer:summarize')).content.decode()
         import re
-        return re.search(r'value="(ar|en)" class="d-none lang-radio" checked', html).group(1)
+        select = html[html.index('id="outputLang"'):]
+        select = select[:select.index('</select>')]
+        self.assertEqual(select.count('<option'), 16)                    # every site language
+        return re.search(r'<option value="([\w-]+)" selected>', select).group(1)
 
     def test_output_language_defaults_to_the_interface_language(self):
         self.assertEqual(self._checked('en'), 'en')
         self.assertEqual(self._checked('ar'), 'ar')
+        self.assertEqual(self._checked('ja'), 'ja')
 
     def test_disclaimer_follows_the_interface_not_the_summary_language(self):
         from apps.summarizer.models import Summary
@@ -707,6 +711,101 @@ class SummarizerHeadingsTests(TestCase):
         self.assertIn('## Key Points', en)
         self.assertIn('## Conclusion', en)
         self._prompt('ar', 'short'); self._prompt('en', 'detailed')    # the other lengths still format
+
+
+class OutputLanguageTests(TestCase):
+    """The AI services write in any site language, not only Arabic and English."""
+
+    def setUp(self):
+        self.user = make_user('ml', balance=20000)
+        self.client.force_login(self.user)
+
+    def test_language_registry(self):
+        from apps.core import languages
+        self.assertEqual(languages.english_name('zh-hans'), 'Simplified Chinese')
+        self.assertEqual(languages.english_name('am'), 'Amharic')
+        self.assertEqual([c for c in ('ar', 'fa', 'fr', 'ja', 'xx') if languages.is_rtl(c)], ['ar', 'fa'])
+        self.assertEqual((languages.supported('de'), languages.supported('xx'), languages.supported('xx', 'ar')), ('de', 'en', 'ar'))
+        self.assertEqual(languages.text_in('de', 'Enjaz Platform'), 'Enjaz-Plattform')
+
+    def test_translator_takes_any_pair_of_site_languages(self):
+        from apps.translator.models import Translation
+        url = reverse('translator:translate')
+        r = self.client.post(url, {'document': docx_upload('hello world ' * 20), 'source_lang': 'fr', 'target_lang': 'zh-hans'}).json()
+        self.assertTrue(r['ok'], r)
+        self.assertEqual(Translation.objects.values_list('source_lang', 'target_lang').get(), ('fr', 'zh-hans'))
+        for src, tgt in (('fr', 'fr'), ('xx', 'en')):
+            r = self.client.post(url, {'document': docx_upload('hello world ' * 20), 'source_lang': src, 'target_lang': tgt}).json()
+            self.assertFalse(r['ok'])
+
+    def test_translator_form_offers_every_language_and_targets_the_interface_language(self):
+        self.client.cookies['django_language'] = 'tr'
+        html = self.client.get(reverse('translator:translate')).content.decode()
+        target = html[html.index('id="targetLang"'):]
+        target = target[:target.index('</select>')]
+        self.assertEqual(target.count('<option'), 16)
+        self.assertIn('<option value="tr" selected>', target)
+        self.assertIn('<option value="en" selected>', html[html.index('id="sourceLang"'):html.index('id="targetLang"')])
+
+    def test_translation_prompts_name_the_languages_and_their_direction(self):
+        from apps.translator import services
+        with mock.patch('apps.credits.llm.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
+            services.translate_document('Hello there.', 'en', 'fa')
+        self.assertIn('English-to-Persian', chat.call_args.args[0])
+        self.assertIn('Persian, which reads right-to-left', services._premium_system('en', 'fa', 210, 297))
+        self.assertIn('Japanese, which reads left-to-right', services._premium_system('ar', 'ja', 210, 297))
+
+    def test_summary_prompt_and_documents_follow_the_summary_language(self):
+        from apps.summarizer import services
+        from apps.summarizer.models import Summary
+        with mock.patch('apps.credits.llm.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
+            services.summarize_document('some text ' * 10, 'medium', 'de')
+        prompt = chat.call_args.args[0]
+        self.assertIn('Write the summary in German.', prompt)
+        self.assertIn('Write every heading in German as well', prompt)
+        job = Summary.objects.create(user=self.user, original_filename='a.pdf', original_text='x', summary_text='## Punkte',
+                                     output_lang='fa', length='short', status=Summary.STATUS_COMPLETE)
+        design = services.premium_design(job)
+        self.assertEqual(design['dir'], 'rtl')
+        self.assertIn('پلتفرم Enjaz', design['html'])
+        self.assertNotIn('منصة إنجاز', design['html'])
+        r = self.client.post(reverse('summarizer:summarize'), {'input_type': 'paste', 'paste_text': 'word ' * 60,
+                                                               'length': 'short', 'output_lang': 'ko'}).json()
+        self.assertEqual(Summary.objects.get(pk=r['pk']).output_lang, 'ko')
+
+    def test_report_pdfs_print_their_fixed_text_in_the_output_language(self):
+        from django.template.loader import render_to_string
+        html = render_to_string('comparator/pdf.html', {'lang': 'de', 'dir': 'ltr', 'title': 't', 'date': 'd', 'content': ''})
+        self.assertIn('Enjaz-Plattform', html)
+        self.assertIn('Erstellt von der <strong>Enjaz-Plattform</strong>', html)
+        html = render_to_string('cv_analyzer/pdf.html', {'lang': 'ar', 'dir': 'rtl', 'title': 't', 'date': 'd', 'content': ''})
+        self.assertIn('منصة إنجاز — تحليل السيرة الذاتية', html)
+
+    def test_comparisons_and_cv_analysis_write_in_the_interface_language(self):
+        from apps.car_comparator import services as car_services
+        from apps.comparator.models import Comparison
+        self.client.cookies['django_language'] = 'fr'
+        r = self.client.post(reverse('comparator:compare'), {'device_a': 'Pixel 9', 'device_b': 'iPhone 16'}).json()
+        self.assertEqual(Comparison.objects.get(pk=r['pk']).output_lang, 'fr')
+        r = self.client.post(reverse('comparator:compare'), {'device_a': 'Pixel 9', 'device_b': 'iPhone 16', 'output_lang': 'ja'}).json()
+        self.assertEqual(Comparison.objects.get(pk=r['pk']).output_lang, 'ja')          # the picker wins over the interface
+        for name in ('comparator:compare', 'car_comparator:compare', 'cv_analyzer:analyze'):
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertIn('<option value="fr" selected>', html[html.index('id="outputLang"'):])
+        with mock.patch('apps.credits.llm.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
+            car_services.compare_cars('Camry', 'Accord', 'hi')
+        self.assertIn('Write the full comparison in Hindi, including the section headers', chat.call_args.args[0])
+        with mock.patch('apps.credits.llm.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
+            car_services.compare_cars('Camry', 'Accord', 'en')
+        self.assertIn('Write the full comparison in English.\n', chat.call_args.args[0])
+
+    def test_result_pages_set_the_output_direction(self):
+        from apps.comparator.models import Comparison
+        job = Comparison.objects.create(user=self.user, device_a='a', device_b='b', output_lang='fa',
+                                        result_text='## x', status=Comparison.STATUS_COMPLETE)
+        html = self.client.get(reverse('comparator:result', args=[job.pk])).content.decode()
+        self.assertIn('direction:rtl;text-align:start', html)
+        self.assertIn('فارسی', html)
 
 
 class ComparisonPageTests(TestCase):

@@ -12,7 +12,7 @@ import contextvars
 
 from django.conf import settings
 
-from apps.core import pagedesign
+from apps.core import languages, pagedesign
 from apps.credits import claude, llm
 
 from apps.core import textdoc
@@ -86,8 +86,8 @@ def translate_document(text: str, source_lang: str, target_lang: str) -> dict:
     Splits large texts into chunks to stay within token limits.
     Returns {'ok': bool, 'content': str, 'error': str|None}
     """
-    src_name = 'Arabic'  if source_lang == 'ar' else 'English'
-    tgt_name = 'Arabic'  if target_lang == 'ar' else 'English'
+    src_name = languages.english_name(source_lang)
+    tgt_name = languages.english_name(target_lang)
 
     chunks            = _chunk_text(text)
     translated_chunks = []
@@ -116,15 +116,12 @@ def translate_document(text: str, source_lang: str, target_lang: str) -> dict:
 #  Formatted PDF tier (Claude Haiku)
 # ─────────────────────────────────────────────────────
 
-_LANG_NAMES = {'ar': 'Arabic', 'en': 'English'}
-
-
 def translate_formatted(text: str, source_lang: str, target_lang: str) -> dict:
     """
     Translate with Claude's smallest model and rebuild clean paragraphs from the extracted text (PDF extraction
     leaves broken lines). Same light markup as the standard tier, so the existing PDF/Word output renders it.
     """
-    src, tgt = _LANG_NAMES[source_lang], _LANG_NAMES[target_lang]
+    src, tgt = languages.english_name(source_lang), languages.english_name(target_lang)
     system = (
         f"You are a professional {src}-to-{tgt} translator and document typesetter. Translate the user's document into "
         f"natural, fluent {tgt}, keeping the exact meaning and tone.\n"
@@ -155,17 +152,16 @@ from apps.core.pagedesign import (  # noqa: E402,F401  (the engine lives in core
     PREMIUM_MAX_PAGES, _clean_html, _crop_from_pdf, _offline_fetcher, _page_document, _page_pdf, _snap_to_graphic, _text_outside,
     pdf_page_count, render_pages)
 
-DISCLAIMER = {'en': 'Machine translation – not a certified or legally valid translation.',
-              'ar': 'ترجمة آلية – ليست ترجمة معتمدة أو ذات حجية قانونية.'}
+DISCLAIMER = 'Machine translation – not a certified or legally valid translation.'      # msgid; printed in the target language
 
 def _premium_system(source_lang: str, target_lang: str, w_mm, h_mm, glossary: str = '') -> str:
-    src, tgt = _LANG_NAMES[source_lang], _LANG_NAMES[target_lang]
+    src, tgt = languages.english_name(source_lang), languages.english_name(target_lang)
     rtl = (
-        "The translation is Arabic, which reads right-to-left: set dir=\"rtl\" on <body> and mirror the layout "
-        "(right-aligned text, columns and label/value pairs swapped) as a native Arabic document would be designed. "
-        if target_lang == 'ar' else
-        "The translation is English, which reads left-to-right: set dir=\"ltr\" on <body> and mirror the layout if the "
-        "original was right-to-left. "
+        f"The translation is {tgt}, which reads right-to-left: set dir=\"rtl\" on <body> and mirror the layout "
+        f"(right-aligned text, columns and label/value pairs swapped) as a native {tgt} document would be designed. "
+        if languages.is_rtl(target_lang) else
+        f"The translation is {tgt}, which reads left-to-right: set dir=\"ltr\" on <body> and mirror the layout if the "
+        f"original was right-to-left. "
     )
     names = (f"\n- Fixed translations for names and terms. Use EXACTLY these spellings wherever they appear:\n{glossary}"
              if glossary else '')
@@ -202,7 +198,7 @@ def _glossary(pages: list, source_lang: str, target_lang: str) -> str:
     text = '\n\n'.join(p['text'] for p in pages if p['text'])[:9000]
     if len(pages) < 2 or not text:
         return ''
-    src, tgt = _LANG_NAMES[source_lang], _LANG_NAMES[target_lang]
+    src, tgt = languages.english_name(source_lang), languages.english_name(target_lang)
     res = claude.chat(
         f"From the {src} document text, list every person name, company/organisation name, place name and defined term that "
         f"appears, each with its single best {tgt} form (transliterate names the standard way; keep names already in {tgt} letters as written). "
@@ -218,7 +214,7 @@ def _translate_page(page: dict, source_lang: str, target_lang: str, glossary: st
     user = ("Extracted text of this page (may be imperfect or empty; the image is authoritative):\n"
             f"<<<\n{page['text'] or '(none)'}\n>>>\nRebuild the page in the target language now.")
     return pagedesign.rebuild_page(
-        page, lang=target_lang, pdf_bytes=pdf_bytes, user=user, service_key='translate_premium', note=DISCLAIMER[target_lang],
+        page, lang=target_lang, pdf_bytes=pdf_bytes, user=user, service_key='translate_premium', note=languages.text_in(target_lang, DISCLAIMER),
         system=_premium_system(source_lang, target_lang, page['w_mm'], page['h_mm'], glossary),
         review_system=_review_system(source_lang, target_lang, page['w_mm'], page['h_mm'], glossary))
 
@@ -240,7 +236,7 @@ def render_text_pdf(text: str, target_lang: str, title: str) -> bytes:
     html_str = render_to_string('core/textdoc/pdf.html', {
         'title':    title,
         'lang':     target_lang,
-        'rtl':      target_lang == 'ar',
+        'rtl':      languages.is_rtl(target_lang),
         'blocks':   textdoc.parse(text),
         'font_dir': os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo'),
     })

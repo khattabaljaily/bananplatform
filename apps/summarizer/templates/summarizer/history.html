@@ -43,7 +43,7 @@
               {% if s.length == 'short' %}{% trans "Short" %}{% elif s.length == 'medium' %}{% trans "Medium" %}{% else %}{% trans "Detailed" %}{% endif %}
             </span>
           </td>
-          <td class="py-3" style="font-size:.875rem">{{ s.output_lang|upper }}</td>
+          <td class="py-3" style="font-size:.875rem">{{ s.get_output_lang_display }}</td>
           <td class="py-3" style="font-size:.875rem;color:var(--text-muted)">
             {{ s.word_count_in }} → {{ s.word_count_out }}
           </td>

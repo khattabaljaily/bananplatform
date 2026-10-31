@@ -2,14 +2,13 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import languages
+
 
 class CvAnalysis(models.Model):
     LANG_EN = 'en'
     LANG_AR = 'ar'
-    LANG_CHOICES = [
-        (LANG_EN, _('English')),
-        (LANG_AR, _('Arabic')),
-    ]
+    LANG_CHOICES = languages.CHOICES        # every site language
 
     STATUS_PENDING  = 'pending'
     STATUS_PROCESSING = 'processing'     # queued or running in the background worker
@@ -27,7 +26,7 @@ class CvAnalysis(models.Model):
     original_text    = models.TextField()
     job_title        = models.CharField(max_length=200, blank=True)
     result_text      = models.TextField(blank=True)
-    output_lang      = models.CharField(max_length=2, choices=LANG_CHOICES, default=LANG_AR)
+    output_lang      = models.CharField(max_length=languages.MAX_LENGTH, choices=LANG_CHOICES, default=LANG_AR)
     status           = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_PENDING)
     error_message = models.TextField(blank=True)
     started_at = models.DateTimeField(null=True, blank=True)

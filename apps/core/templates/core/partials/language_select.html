@@ -1,0 +1,9 @@
+{% load i18n %}{% comment %}
+  The one language picker of every service that writes in a chosen language: all site languages, by their own names.
+  {% include "core/partials/language_select.html" with select_id="outputLang" name="output_lang" label=lbl selected=LANGUAGE_CODE %}
+{% endcomment %}{% get_available_languages as OUTPUT_LANGUAGES %}
+<label for="{{ select_id }}" class="fw-semibold mb-2 d-block" style="color:var(--text);font-size:.875rem">{% if label %}{{ label }}{% else %}{% trans "Output Language" %}{% endif %}</label>
+<select id="{{ select_id }}"{% if name %} name="{{ name }}"{% endif %} class="form-select lang-select"
+        style="background-color:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:10px">
+  {% for code, lang_name in OUTPUT_LANGUAGES %}<option value="{{ code }}"{% if code == selected %} selected{% endif %}>{{ lang_name }}</option>{% endfor %}
+</select>

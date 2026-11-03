@@ -136,7 +136,7 @@ def _ocr_with_vision(images: list[bytes]) -> str:
     parts = []
     for i in range(0, min(len(images), VISION_MAX_PAGES), VISION_PAGES_PER_CALL):
         res = llm.chat(_VISION_PROMPT, 'Transcribe the text in the image(s) above.', temperature=0.0, max_tokens=8000,
-                       timeout=90, images=images[i:i + VISION_PAGES_PER_CALL], service_key='ocr_extract')
+                       timeout=90, images=images[i:i + VISION_PAGES_PER_CALL], service_key='cv_ocr')
         if not res['ok']:
             logger.warning('Vision OCR failed (%s); falling back to local OCR', res.get('code'))
             return ''
@@ -159,6 +159,18 @@ def _try_vision(file_name: str, file_bytes: bytes) -> str:
 
 
 def extract_text_from_document(file_name: str, file_bytes: bytes, language_hint: str = 'auto') -> dict:
+    """Claude Opus reads every page (also of a PDF with text: the best result), through enjaz-docai, charged under the
+    job's service; local OCR only if the AI cannot. Returns {'ok', 'text'} or {'ok': False, 'error'}."""
+    from enjaz_docai import ocr as docai_ocr
+    from apps.credits import docai_bridge
+    if Path(file_name).suffix.lower() == '.pdf':
+        file_bytes = docai_bridge.first_pages(file_bytes)
+    result = docai_ocr.extract_text(docai_bridge.chat, file_name, file_bytes, language_hint, prefer_ai=True)
+    return {'ok': True, 'text': result['text']} if result.get('ok') else {'ok': False, 'error': result.get('error') or ''}
+
+
+def extract_text_locally(file_name: str, file_bytes: bytes, language_hint: str = 'auto') -> dict:
+    """The former engine (DeepSeek vision, then Tesseract), kept for the callers outside the OCR service."""
     suffix = Path(file_name).suffix.lower()
 
     try:

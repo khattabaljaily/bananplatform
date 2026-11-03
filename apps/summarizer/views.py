@@ -1,3 +1,4 @@
+import io
 import logging
 import os
 
@@ -11,7 +12,7 @@ from django.views.decorators.http import require_POST
 
 from apps.core import background, languages
 from apps.core.downloads import attachment
-from apps.credits import claude
+from apps.credits import claude, docai_bridge
 
 from . import services
 from .models import Summary
@@ -39,7 +40,8 @@ def _tiers():
 
 @login_required
 def summarize_view(request):
-    """GET: form.  POST (AJAX): extract text, deduct credits, create job."""
+    """GET: form.  POST (AJAX): extract the text and answer its price; POSTed again with `confirm` = that price,
+    charge it and create the job."""
     if request.method == 'POST':
         input_type  = request.POST.get('input_type', 'file')
         length      = request.POST.get('length', 'medium')
@@ -61,6 +63,7 @@ def summarize_view(request):
             if len(text) > 20_000:
                 return JsonResponse({'ok': False, 'error': _('Text is too long. Maximum is 20,000 characters.')})
             filename = 'pasted_text.txt'
+            size = docai_bridge.size_of_text(text)
 
         # ── File mode ────────────────────────────────────────
         else:
@@ -76,7 +79,19 @@ def summarize_view(request):
                 return JsonResponse({'ok': False, 'error': _('File too large. Maximum size is %(mb)s MB.') % {'mb': MAX_FILE_MB}})
 
             try:
-                text = services.extract_text_from_pdf(file) if ext == '.pdf' else services.extract_text_from_docx(file)
+                if ext == '.pdf':
+                    data = file.read()
+                    size = docai_bridge.size_of_pdf(data)
+                    if size['pages_total'] > docai_bridge.MAX_PAGES:
+                        return JsonResponse({'ok': False, 'error': _(
+                            'This service reads up to %(n)s pages per file. Please split the document.') % {'n': docai_bridge.MAX_PAGES}})
+                    text = services.extract_text_from_pdf(io.BytesIO(data))
+                else:
+                    text = services.extract_text_from_docx(file)
+                    size = docai_bridge.size_of_text(text)
+                    if size['pages'] > docai_bridge.MAX_PAGES:
+                        return JsonResponse({'ok': False, 'error': _(
+                            'This service reads up to %(n)s pages per file. Please split the document.') % {'n': docai_bridge.MAX_PAGES}})
             except Exception:
                 logger.exception('Text extraction failed')
                 return JsonResponse({'ok': False, 'error': _('Could not read the file. Please make sure it is not corrupted.')})
@@ -86,12 +101,10 @@ def summarize_view(request):
 
             filename = file.name
 
-        # ── Credits ─────────────────────────────────────────
-        from apps.credits.utils import check_and_deduct
-        cr = check_and_deduct(request.user, _tiers()[quality]['service'])
-        if not cr['ok']:
-            from apps.credits.utils import credit_error_response
-            return credit_error_response(cr)
+        # ── The price of this document first; charged once the customer confirms it ──
+        cr, answer = docai_bridge.charge_or_quote(request, _tiers()[quality]['service'], size)
+        if answer is not None:
+            return answer
 
         job = Summary.objects.create(
             user              = request.user,

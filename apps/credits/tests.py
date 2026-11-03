@@ -11,8 +11,28 @@ from django.utils import timezone
 from . import limits, llm, pricing
 from .charging import InsufficientCredits, charged, job_run
 from .models import SERVICE_COST_DEFAULTS, AIUsage, ServiceCost, UserCredits
+from . import docai_bridge
 from .usage import usage_context
 from .utils import check_and_deduct, get_service_cost
+
+from enjaz_docai.pricing import estimate_tokens  # noqa: E402
+
+# The price of a document is answered first and charged once the customer confirms it; these tests are about what
+# happens after that, so they confirm at once. The confirmation itself is tested in apps/credits/tests_docai.py.
+_AUTO_CONFIRM = mock.patch('apps.credits.docai_bridge.confirmed', return_value=True)
+
+
+_NO_NETWORK = mock.patch('apps.credits.docai_bridge.count_tokens', side_effect=estimate_tokens)   # never the network in tests
+
+
+def setUpModule():
+    _AUTO_CONFIRM.start()
+    _NO_NETWORK.start()
+
+
+def tearDownModule():
+    _AUTO_CONFIRM.stop()
+    _NO_NETWORK.stop()
 
 User = get_user_model()
 
@@ -89,7 +109,8 @@ class LLMClientTests(TestCase):
             second, post = self._call('s', 'u')
         self.assertFalse(second['ok'])
         post.assert_not_called()
-        with usage_context(self.user, 'translate', units=3):          # 1 call per unit
+        with mock.patch.dict(limits.LIMITS, {'multi': limits.Limit(in_tokens=100, out_tokens=100, max_units=5)}), \
+                usage_context(self.user, 'multi', units=3):           # 1 call per unit
             results = [self._call('s', 'u')[0]['ok'] for _ in range(4)]
         self.assertEqual(results, [True, True, True, False])
 
@@ -139,6 +160,9 @@ class PricingTests(TestCase):
 
     def test_floor_covers_the_worst_case_with_margin_for_every_service(self):
         for key in limits.LIMITS:
+            if limits.LIMITS[key].density_priced:          # a document service: priced by the document (docai_bridge)
+                self.assertIsNone(pricing.floor_points(key), key)
+                continue
             floor_usd = Decimal(pricing.floor_points(key)) / pricing.POINTS_PER_DOLLAR
             self.assertGreaterEqual(floor_usd, pricing.max_cost_usd(key) * Decimal('1.30'), key)   # at least the 30% profit
 
@@ -152,11 +176,13 @@ class PricingTests(TestCase):
         with override_settings(AI_PRICING_USD_PER_M={}):
             self.assertGreater(pricing.max_cost_usd('ats_score'), Decimal('0.01'))
 
-    def test_ocr_services_are_ai_priced_and_stay_under_their_default_price(self):
+    def test_ocr_services_are_priced_by_the_page_from_enjaz_docai(self):
+        from . import docai_bridge
+        from .models import default_cost
         for key in ('ocr_extract', 'pdf_to_word_cleaner'):
-            floor = pricing.floor_points(key)
-            self.assertGreater(floor, 1, key)                      # scanned files go through the AI, so they have a real floor
-            self.assertLessEqual(floor, SERVICE_COST_DEFAULTS[key][1], key)
+            self.assertIsNone(pricing.floor_points(key), key)
+            self.assertEqual(default_cost(key), docai_bridge.page_price_points(key), key)
+            self.assertGreater(default_cost(key), 50, key)        # Claude Opus reads every page: a real price
 
     def test_voice_floor_includes_the_audio_cost(self):
         with override_settings(STT_PROVIDER='', STT_PRICING_USD_PER_MIN={'a': 0.006, 'b': 0.002}):
@@ -169,12 +195,15 @@ class PricingTests(TestCase):
         ServiceCost.objects.filter(service_key='ats_score').update(base_cost=500)
         self.assertEqual(get_service_cost('ats_score'), 500)         # a higher configured price wins
 
-    def test_multi_unit_service_scales_with_units(self):
+    def test_a_document_service_costs_its_fixed_price_and_its_dense_pages(self):
+        from . import docai_bridge
         ServiceCost.objects.update_or_create(service_key='translate', defaults={'service_name': 'x', 'base_cost': 30})
-        floor = pricing.floor_points('translate')
-        self.assertEqual(get_service_cost('translate', 1), max(30, floor))
-        self.assertEqual(get_service_cost('translate', 20), max(30, floor * 20))
-        self.assertGreater(get_service_cost('translate', 20), get_service_cost('translate', 1))
+        self.assertEqual(get_service_cost('translate'), 30)                       # the admin's price of a dense page, no floor
+        fixed = docai_bridge.fixed_points('translate')
+        dense = lambda pages: {'pages': pages, 'text_tokens': None, 'script': ''}   # noqa: E731  (a scan: dense pages)
+        self.assertEqual(docai_bridge.quote('translate', dense(1))['points'], fixed + 30)
+        self.assertEqual(docai_bridge.quote('translate', dense(3))['points'], fixed + 90)
+        self.assertEqual(docai_bridge.quote('translate', dense(40))['points'], fixed + 300)   # never past 10 pages
 
     def test_single_unit_services_ignore_units(self):
         self.assertEqual(get_service_cost('headline', 7), get_service_cost('headline', 1))
@@ -309,9 +338,11 @@ class AppRefundTests(TestCase):
         for app, url, data, key, target, do_name in self.FLOWS:
             with self.subTest(app=app):
                 UserCredits.objects.filter(user=self.user).update(balance=1000)
-                price = get_service_cost(key)
                 body = self._step1(url, data)
-                self.assertEqual(balance(self.user), 1000 - price)
+                price = 1000 - balance(self.user)                 # a document is priced by its pages (docai_bridge)
+                self.assertGreater(price, 0, app)
+                if key not in docai_bridge.SERVICES:
+                    self.assertEqual(price, get_service_cost(key), app)
                 do_url = reverse(do_name, args=[body['pk']])
                 with mock.patch(target, return_value={'ok': False, 'error': 'boom', 'content': ''}):
                     r = self.client.post(do_url)
@@ -335,39 +366,41 @@ class AppRefundTests(TestCase):
                 self.client.post(reverse(do_name, args=[body['pk']]))
         self.assertEqual(balance(self.user), 1000)
 
-    def test_translator_bills_per_chunk_and_caps_document_size(self):
-        ServiceCost.objects.update_or_create(service_key='translate', defaults={'service_name': 'Translate', 'base_cost': 1})
+    def test_translator_bills_by_the_page_and_caps_document_size(self):
         small = 'hello world ' * 20
-        big = '\n\n'.join(['ab ' * 1100] * 3)                 # 3 paragraphs of 1100 words → 3 chunks (~10K characters)
+        big = '\n\n'.join(['word ' * 1500] * 4)            # ~6,000 words: several dense pages
         UserCredits.objects.filter(user=self.user).update(balance=100000)
         self._step1('translator:translate', {'document': lambda: docx_upload(small), 'source_lang': 'en', 'target_lang': 'ar'})
         one = 100000 - balance(self.user)
         UserCredits.objects.filter(user=self.user).update(balance=100000)
-        self._step1('translator:translate', {'document': lambda: docx_upload(big), 'source_lang': 'en', 'target_lang': 'ar'})
+        body = self._step1('translator:translate', {'document': lambda: docx_upload(big), 'source_lang': 'en', 'target_lang': 'ar'})
         many = 100000 - balance(self.user)
-        self.assertEqual(many, get_service_cost('translate', 3))       # small docs share the base price (covers ~4 chunks)
-        # bigger jobs are charged per chunk, so the price always covers the calls they make
+        self.assertGreater(one, 0)
+        self.assertGreater(many, one * 5)                  # a longer document pays for its pages
+        from apps.translator.models import Translation
+        self.assertGreater(Translation.objects.get(pk=body['pk']).page_count, 1)
+        # a document longer than the pages a service reads is refused before anything is charged
         UserCredits.objects.filter(user=self.user).update(balance=100000)
-        with mock.patch('apps.translator.views.services.count_chunks', return_value=10):
-            self._step1('translator:translate', {'document': lambda: docx_upload(small), 'source_lang': 'en', 'target_lang': 'ar'})
-        ten = 100000 - balance(self.user)
-        self.assertEqual(ten, get_service_cost('translate', 10))
-        self.assertGreater(ten, one)
-        # a document that would need more AI calls than allowed is refused before anything is charged
-        UserCredits.objects.filter(user=self.user).update(balance=100000)
-        with mock.patch('apps.translator.views.services.count_chunks', return_value=limits.LIMITS['translate'].max_units + 1):
-            r = self.client.post(reverse('translator:translate'), {'document': docx_upload(small), 'source_lang': 'en', 'target_lang': 'ar'})
+        r = self.client.post(reverse('translator:translate'), {
+            'document': docx_upload('\n\n'.join(['word ' * 1500] * 20)), 'source_lang': 'en', 'target_lang': 'ar'})
         self.assertFalse(r.json()['ok'])
         self.assertEqual(balance(self.user), 100000)
 
+    @staticmethod
+    def _claude(text='translated'):
+        return mock.Mock(content=[mock.Mock(type='text', text=text)], stop_reason='end_turn',
+                         usage=mock.Mock(input_tokens=1000, output_tokens=500, cache_creation_input_tokens=0, cache_read_input_tokens=0))
+
+    @override_settings(ANTHROPIC_API_KEY='k')
     def test_translation_runs_one_call_per_chunk_within_the_charged_units(self):
-        big = '\n\n'.join(['ab ' * 1100] * 3)
+        big = '\n\n'.join(['ab ' * 1100] * 3)            # 3 paragraphs of 1100 words: 3 chunks, each one Claude call
         body = self._step1('translator:translate', {'document': lambda: docx_upload(big), 'source_lang': 'en', 'target_lang': 'ar'})
-        with mock.patch('apps.credits.llm.requests.post', return_value=reply('translated')) as post:
+        with mock.patch('apps.credits.claude._complete', return_value=self._claude()) as create:
             r = self.client.post(reverse('translator:do_translate', args=[body['pk']]))
         self.assertTrue(r.json()['ok'], r.content[:200])
-        self.assertEqual(post.call_count, 3)
-        self.assertEqual(post.call_args.kwargs['json']['max_tokens'], limits.LIMITS['translate'].out_tokens)
+        self.assertEqual(create.call_count, 3)
+        params = create.call_args.args[1]
+        self.assertEqual((params['model'], params['max_tokens']), ('claude-opus-5-5', limits.LIMITS['translate'].out_tokens))
 
     def test_one_huge_paragraph_is_split_instead_of_blowing_the_input_cap(self):
         from apps.translator import services
@@ -376,13 +409,17 @@ class AppRefundTests(TestCase):
         self.assertTrue(all(len(c.split()) <= 1500 for c in chunks))
         self.assertEqual(sum(len(c.split()) for c in chunks), 5000)
 
+    @override_settings(ANTHROPIC_API_KEY='k')
     def test_summarizer_service_call_goes_through_the_unified_client(self):
         from apps.summarizer import services
-        with mock.patch('apps.credits.llm.requests.post', return_value=reply('## Summary')) as post:
+        with usage_context(self.user, 'summarize'), \
+                mock.patch('apps.credits.claude._complete', return_value=self._claude('## Summary')) as create:
             res = services.summarize_document('some text ' * 30, 'short', 'en')
         self.assertTrue(res['ok'])
-        self.assertEqual(post.call_args.kwargs['json']['max_tokens'], 2000)
-        self.assertEqual(AIUsage.objects.count(), 1)
+        params = create.call_args.args[1]
+        self.assertEqual((params['model'], params['max_tokens']), ('claude-opus-5-5', 4000))
+        row = AIUsage.objects.get()
+        self.assertEqual((row.service_key, row.model), ('summarize', 'claude-opus-5-5'))
 
 
 @override_settings(DEEPSEEK_API_KEY='k')
@@ -698,7 +735,7 @@ class SummarizerHeadingsTests(TestCase):
     def _prompt(self, lang, length='medium'):
         from unittest import mock
         from apps.summarizer import services
-        with mock.patch('apps.credits.llm.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
+        with mock.patch('apps.credits.claude.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
             services.summarize_document('some text ' * 10, length, lang)
         return chat.call_args.args[0]
 
@@ -749,16 +786,16 @@ class OutputLanguageTests(TestCase):
 
     def test_translation_prompts_name_the_languages_and_their_direction(self):
         from apps.translator import services
-        with mock.patch('apps.credits.llm.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
+        with mock.patch('apps.credits.claude.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
             services.translate_document('Hello there.', 'en', 'fa')
-        self.assertIn('English-to-Persian', chat.call_args.args[0])
+        self.assertIn('from English into Persian', chat.call_args.args[0])
         self.assertIn('Persian, which reads right-to-left', services._premium_system('en', 'fa', 210, 297))
         self.assertIn('Japanese, which reads left-to-right', services._premium_system('ar', 'ja', 210, 297))
 
     def test_summary_prompt_and_documents_follow_the_summary_language(self):
         from apps.summarizer import services
         from apps.summarizer.models import Summary
-        with mock.patch('apps.credits.llm.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
+        with mock.patch('apps.credits.claude.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
             services.summarize_document('some text ' * 10, 'medium', 'de')
         prompt = chat.call_args.args[0]
         self.assertIn('Write the summary in German.', prompt)

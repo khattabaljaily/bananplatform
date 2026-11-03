@@ -18,11 +18,13 @@ class Limit:
     audio_seconds: int = 0         # speech-to-text seconds per unit (enforced before sending)
     max_units: int = 1             # units one charge may cover (e.g. translation chunks)
     per_unit: bool = False         # price scales with units (configured price is per unit) instead of one flat price
+    density_priced: bool = False   # a document service priced by enjaz-docai (docai_bridge.quote), not by these caps
 
 
 DEEPSEEK = 'deepseek-chat'
 VISION = 'vision'                   # image input; same DeepSeek model (settings.DEEPSEEK_MODEL)
 LOCAL = 'none'
+OPUS = 'claude-opus-5-5'           # the best model, for every document service (owner's rule)
 
 LIMITS: dict[str, Limit] = {
     # ── CV builder: small text helpers ──
@@ -47,24 +49,22 @@ LIMITS: dict[str, Limit] = {
     'intake_doc':          Limit(in_tokens=8000,  out_tokens=4096),
     'intake_vision':       Limit(model=VISION, in_tokens=1500, out_tokens=8000, images=4),
     'intake_voice':        Limit(in_tokens=8000,  out_tokens=4096, audio_seconds=180),
+    'cv_ocr':              Limit(model=VISION, in_tokens=1500, out_tokens=8000, images=4, calls=3),   # a scan read for the CV builder (DeepSeek vision, inside its own charge)
     # ── other apps ──
-    'summarize':           Limit(in_tokens=16000, out_tokens=2000),
     'cv_analyze':          Limit(in_tokens=12000, out_tokens=2000),
     'compare':             Limit(in_tokens=1500,  out_tokens=2000),
     'car_compare':         Limit(in_tokens=1500,  out_tokens=2200),
     'generate_contract':   Limit(in_tokens=5000,  out_tokens=6000),
-    'translate':           Limit(in_tokens=6000,  out_tokens=6000, max_units=20),   # unit = one ~1500-word chunk
-    # Claude (apps/credits/claude.py); `model` is the Anthropic model id, priced in settings.AI_PRICING_USD_PER_M
-    'translate_pdf':       Limit(model='claude-haiku-5-5',  in_tokens=6000, out_tokens=8000,  max_units=20, per_unit=True),   # unit = one ~1500-word chunk
-    # premium = Claude Opus at high effort: one build + one review call per page (the review sees the original and the render)
-    'translate_premium':   Limit(model='claude-opus-5-5', in_tokens=14000, out_tokens=24000, images=2, calls=2, max_units=10, per_unit=True),   # unit = one page
-    'pdf_cleaner_premium': Limit(model='claude-opus-5-5', in_tokens=14000, out_tokens=24000, images=2, calls=2, max_units=10, per_unit=True),   # unit = one page, same engine as translate_premium
-    # summaries by Claude: Haiku for the formatted PDF, Opus (high effort) for premium
-    'summarize_pdf':       Limit(model='claude-haiku-5-5', in_tokens=16000, out_tokens=4000),
-    'summarize_premium':   Limit(model='claude-opus-5-5', in_tokens=16000, out_tokens=16000),
-    'translate_glossary':  Limit(model='claude-haiku-5-5', in_tokens=6000, out_tokens=1500),   # one call per document: the shared spelling of names
-    'ocr_extract':         Limit(model=VISION, in_tokens=1500, out_tokens=8000, images=4, calls=3),   # up to 12 pages, 4 per call
-    'pdf_to_word_cleaner': Limit(model=VISION, in_tokens=1500, out_tokens=8000, images=4, calls=3),   # scanned PDFs go through the AI OCR
+    # ── document services: enjaz-docai on Claude Opus, priced by the dense page (docai_bridge); unit = one page read ──
+    'translate':           Limit(model=OPUS, in_tokens=6000,  out_tokens=8000,  calls=1, max_units=10, per_unit=True, density_priced=True),   # one ~1,500-word chunk a call
+    'translate_pdf':       Limit(model=OPUS, in_tokens=6000,  out_tokens=8000,  calls=1, max_units=10, per_unit=True, density_priced=True),
+    'translate_premium':   Limit(model=OPUS, in_tokens=14000, out_tokens=24000, images=2, calls=3, max_units=10, per_unit=True, density_priced=True),   # build + review a page, the glossary once
+    'pdf_cleaner_premium': Limit(model=OPUS, in_tokens=14000, out_tokens=24000, images=2, calls=2, max_units=10, per_unit=True, density_priced=True),
+    'summarize':           Limit(model=OPUS, in_tokens=45000, out_tokens=6000,  calls=1, max_units=10, density_priced=True),
+    'summarize_pdf':       Limit(model=OPUS, in_tokens=45000, out_tokens=6000,  calls=1, max_units=10, density_priced=True),
+    'summarize_premium':   Limit(model=OPUS, in_tokens=45000, out_tokens=16000, calls=1, max_units=10, density_priced=True),
+    'ocr_extract':         Limit(model=OPUS, in_tokens=1500,  out_tokens=10000, images=4, calls=1, max_units=10, per_unit=True, density_priced=True),   # 4 pages a call
+    'pdf_to_word_cleaner': Limit(model=OPUS, in_tokens=1500,  out_tokens=10000, images=4, calls=1, max_units=10, per_unit=True, density_priced=True),
 }
 
 

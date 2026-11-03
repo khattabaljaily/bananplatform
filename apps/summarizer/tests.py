@@ -13,6 +13,25 @@ from apps.credits.utils import get_service_cost
 
 from .models import Summary
 
+from enjaz_docai.pricing import estimate_tokens  # noqa: E402
+
+# The price of a document is answered first and charged once the customer confirms it; these tests are about what
+# happens after that, so they confirm at once. The confirmation itself is tested in apps/credits/tests_docai.py.
+_AUTO_CONFIRM = mock.patch('apps.credits.docai_bridge.confirmed', return_value=True)
+
+
+_NO_NETWORK = mock.patch('apps.credits.docai_bridge.count_tokens', side_effect=estimate_tokens)   # never the network in tests
+
+
+def setUpModule():
+    _AUTO_CONFIRM.start()
+    _NO_NETWORK.start()
+
+
+def tearDownModule():
+    _AUTO_CONFIRM.stop()
+    _NO_NETWORK.stop()
+
 TEXT = 'The vendor prepares a persuasive file for the client. ' * 12
 MARKDOWN_AR = '## الخلاصة\n\nيجهّز البائع ملفًا مقنعًا.\n\n## النقاط الرئيسية\n\n- **أول** نقطة\n- ثاني نقطة\n\n| البند | السعر |\n|---|---|\n| أ | 5 |\n'
 
@@ -57,14 +76,19 @@ class SummaryTierTests(TestCase):
             run_summary(pk)
         return Summary.objects.get(pk=pk)
 
-    def test_tiers_are_priced_by_rank_and_charged_per_summary(self):
-        self.assertLess(get_service_cost('summarize'), get_service_cost('summarize_pdf'))
+    def test_tiers_are_priced_by_rank_and_charged_their_quote(self):
+        from apps.credits import docai_bridge
+        self.assertLess(get_service_cost('summarize'), get_service_cost('summarize_pdf'))      # the price of a dense page
         self.assertLess(get_service_cost('summarize_pdf'), get_service_cost('summarize_premium'))
+        charged = []
         for quality, key in (('standard', 'summarize'), ('formatted', 'summarize_pdf'), ('premium', 'summarize_premium')):
             before = balance(self.user)
             pk = self._start(quality)
-            self.assertEqual(before - balance(self.user), get_service_cost(key), quality)
+            quote = docai_bridge.quote(key, docai_bridge.size_of_text(TEXT))['points']
+            self.assertEqual(before - balance(self.user), quote, quality)
             self.assertEqual(Summary.objects.get(pk=pk).service_key, key)
+            charged.append(quote)
+        self.assertEqual(charged, sorted(set(charged)))           # the same text: two options never cost the same
 
     @override_settings(ANTHROPIC_API_KEY='')
     def test_claude_tiers_are_refused_without_a_key(self):

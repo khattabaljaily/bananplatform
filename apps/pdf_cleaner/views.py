@@ -2,8 +2,6 @@ import os
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from apps.credits.charging import job_run
-from django.core.files.base import ContentFile
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -11,13 +9,12 @@ from django.utils.translation import gettext as _
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
-from apps.core import background, pagedesign
+from apps.core import background
 from apps.core.downloads import attachment
-from apps.credits import claude
+from apps.credits import claude, docai_bridge
 from apps.core.retention import delete_files
 
 from .models import PDFCleanerJob
-from .services import clean_pdf_to_docx
 from .tasks import run_clean
 
 
@@ -43,24 +40,20 @@ def clean_view(request):
         quality = request.POST.get('quality', PDFCleanerJob.QUALITY_STANDARD)
         if quality not in _tiers():
             return JsonResponse({'ok': False, 'error': _('This conversion option is not available.')})
-        service, units, pages = _tiers()[quality]['service'], 1, 0
-        if quality == PDFCleanerJob.QUALITY_PREMIUM:
-            try:
-                pages = pagedesign.pdf_page_count(document.read())
-            except Exception:
-                return JsonResponse({'ok': False, 'error': _('Could not read the file. Please make sure it is not corrupted.')})
-            finally:
-                document.seek(0)
-            if pages < 1 or pages > pagedesign.MAX_PAGES:
-                return JsonResponse({'ok': False, 'error': _(
-                    'Premium conversion supports up to %(n)s pages per file. Please split the document.') % {'n': pagedesign.MAX_PAGES}})
-            units = pages
-
-        from apps.credits.utils import check_and_deduct
-        cr = check_and_deduct(request.user, service, units)
-        if not cr['ok']:
-            from apps.credits.utils import credit_error_response
-            return credit_error_response(cr)
+        service = _tiers()[quality]['service']
+        try:
+            size = docai_bridge.size_of_pdf(document.read())
+        except Exception:
+            return JsonResponse({'ok': False, 'error': _('Could not read the file. Please make sure it is not corrupted.')})
+        finally:
+            document.seek(0)
+        if size['pages_total'] < 1 or size['pages_total'] > docai_bridge.MAX_PAGES:
+            return JsonResponse({'ok': False, 'error': _(
+                'This service reads up to %(n)s pages per file. Please split the document.') % {'n': docai_bridge.MAX_PAGES}})
+        cr, answer = docai_bridge.charge_or_quote(request, service, size)     # the price first, then the charge
+        if answer is not None:
+            return answer
+        pages = cr['pages']
 
         job = PDFCleanerJob.objects.create(
             user=request.user,
@@ -78,36 +71,14 @@ def clean_view(request):
         })
 
     recent = PDFCleanerJob.objects.filter(user=request.user)[:5]
-    return render(request, 'pdf_cleaner/clean.html', {'recent': recent, 'tiers': _tiers(), 'premium_max_pages': pagedesign.MAX_PAGES})
+    return render(request, 'pdf_cleaner/clean.html', {'recent': recent, 'tiers': _tiers(), 'premium_max_pages': docai_bridge.MAX_PAGES})
 
 
 @login_required
 @require_POST
 def do_clean_view(request, pk):
-    owned = get_object_or_404(PDFCleanerJob, pk=pk, user=request.user, status=PDFCleanerJob.STATUS_PENDING)
-    if owned.quality == PDFCleanerJob.QUALITY_PREMIUM:           # slow: runs in the background worker, the page polls `status`
-        return background.start(request, PDFCleanerJob, pk, run_clean, 'pdf_cleaner:status', 'pdf_cleaner:result')
-    job = get_object_or_404(PDFCleanerJob, pk=pk, user=request.user, status=PDFCleanerJob.STATUS_PENDING)
-    job.input_file.open('rb')
-    pdf_bytes = job.input_file.read()
-
-    with job_run(request.user, 'pdf_to_word_cleaner', paid=job.credits_used) as run:
-        result = clean_pdf_to_docx(pdf_bytes)
-        if result['ok']:
-            run.success()
-    if result['ok']:
-        output_name = f'{os.path.splitext(os.path.basename(job.input_file.name))[0]}_cleaned.docx'
-        job.output_docx.save(output_name, ContentFile(result['docx_bytes']), save=False)
-        job.extracted_chars = result['extracted_chars']
-        job.status = PDFCleanerJob.STATUS_COMPLETE
-        job.error_message = ''
-        job.save(update_fields=['output_docx', 'extracted_chars', 'status', 'error_message'])
-        return JsonResponse({'ok': True})
-
-    job.status = PDFCleanerJob.STATUS_FAILED
-    job.error_message = result['error']
-    job.save(update_fields=['status', 'error_message'])
-    return JsonResponse({'ok': False, 'error': result['error']})
+    """AJAX: start the conversion in the background worker (Claude reads every page); the page polls `status`."""
+    return background.start(request, PDFCleanerJob, pk, run_clean, 'pdf_cleaner:status', 'pdf_cleaner:result')
 
 
 @login_required

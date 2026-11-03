@@ -45,7 +45,8 @@ def _tiers():
 
 @login_required
 def translate_view(request):
-    """GET: upload form.  POST (AJAX): read the file, deduct credits, create job."""
+    """GET: upload form.  POST (AJAX): read the file and answer its price; POSTed again with `confirm` = that price,
+    charge it and create the job."""
     if request.method == 'POST':
         source_lang = request.POST.get('source_lang', 'ar')
         target_lang = request.POST.get('target_lang', 'en')
@@ -68,38 +69,33 @@ def translate_view(request):
         if file.size > MAX_FILE_MB * 1024 * 1024:
             return JsonResponse({'ok': False, 'error': _('File too large. Maximum size is %(mb)s MB.') % {'mb': MAX_FILE_MB}})
 
-        from apps.credits import limits
-        from apps.credits.utils import check_and_deduct, credit_error_response
+        from apps.credits import docai_bridge
         data = file.read()
-        text, pages = '', 0
         try:
-            if quality == Translation.QUALITY_PREMIUM:
-                pages = services.pdf_page_count(data)
-                if pages < 1 or pages > services.PREMIUM_MAX_PAGES:
+            if ext == '.pdf':
+                size = docai_bridge.size_of_pdf(data)
+                if size['pages_total'] > docai_bridge.MAX_PAGES:
                     return JsonResponse({'ok': False, 'error': _(
-                        'Premium translation supports up to %(n)s pages per file. Please split the document.'
-                    ) % {'n': services.PREMIUM_MAX_PAGES}})
-                units = pages
-                text = textdoc.extract_pdf(io.BytesIO(data))      # kept for the Original tab; may be empty (scans)
+                        'This service reads up to %(n)s pages per file. Please split the document.') % {'n': docai_bridge.MAX_PAGES}})
+                text = (textdoc.extract_pdf(io.BytesIO(data)) if quality == Translation.QUALITY_PREMIUM   # kept for the Original tab; may be empty (scans)
+                        else services.extract_text_from_pdf(io.BytesIO(data)))
             else:
-                text = (services.extract_text_from_pdf(io.BytesIO(data)) if ext == '.pdf'
-                        else services.extract_text_from_docx(io.BytesIO(data)))
-                if not text.strip():
-                    return JsonResponse({'ok': False, 'error': _('The file appears to be empty or contains only images.')})
-                units = services.count_chunks(text)
+                text = services.extract_text_from_docx(io.BytesIO(data))
+                size = docai_bridge.size_of_text(text)
+                if size['pages'] > docai_bridge.MAX_PAGES:
+                    return JsonResponse({'ok': False, 'error': _(
+                        'This service reads up to %(n)s pages per file. Please split the document.') % {'n': docai_bridge.MAX_PAGES}})
+            if quality != Translation.QUALITY_PREMIUM and not text.strip():
+                return JsonResponse({'ok': False, 'error': _('The file appears to be empty or contains only images.')})
         except Exception:
             logger.exception('Text extraction failed')
             return JsonResponse({'ok': False, 'error': _('Could not read the file. Please make sure it is not corrupted.')})
 
         service = _tiers()[quality]['service']
-        max_units = limits.for_service(service).max_units
-        if units > max_units:
-            return JsonResponse({'ok': False, 'error': _(
-                'This document is too long to translate in one go (maximum about %(words)s words). Please split it.'
-            ) % {'words': max_units * 1500}})
-        cr = check_and_deduct(request.user, service, units)
-        if not cr['ok']:
-            return credit_error_response(cr)
+        cr, answer = docai_bridge.charge_or_quote(request, service, size, target_lang)     # the price first, then the charge
+        if answer is not None:
+            return answer
+        pages = cr['pages']
 
         job = Translation(
             user=request.user, original_filename=file.name, source_lang=source_lang, target_lang=target_lang,

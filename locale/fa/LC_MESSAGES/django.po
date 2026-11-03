@@ -5579,3 +5579,22 @@ msgstr "یا یک اسکرین‌شات بچسبانید (Ctrl+V)"
 #: apps/ocr_tools/templates/ocr_tools/extract.html apps/ocr_tools/views.py
 msgid "The file is empty."
 msgstr "فایل خالی است."
+
+#: apps/credits/docai_bridge.py
+msgid "page"
+msgstr "صفحه"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "Confirm and pay %(cost)s"
+msgstr "تأیید و پرداخت %(cost)s"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "This file is %(pages)s page(s). Nothing is charged until you confirm."
+msgstr "این فایل %(pages)s صفحه است. تا تأیید نکنید چیزی کسر نمی‌شود."
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "This service reads up to %(n)s pages per file. Please split the document."
+msgstr "این سرویس تا %(n)s صفحه در هر فایل را می‌خواند. لطفاً سند را تقسیم کنید."

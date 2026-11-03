@@ -65,7 +65,7 @@
         <input type="radio" name="quality" value="standard" class="d-none tier-radio" checked>
         <div class="d-flex justify-content-between gap-2">
           <span class="fw-bold" style="color:var(--text)"><i class="fas fa-align-left me-2"></i>{% trans "Standard" %}</span>
-          <span class="fw-bold" style="color:var(--primary)">{{ tiers.standard.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "document" %}</small></span>
+          <span class="fw-bold" style="color:var(--primary)">{{ tiers.standard.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "page" %}</small></span>
         </div>
         <div style="color:var(--text-muted);font-size:.8rem">{% trans "The translated text, in the page, Word, PDF or text. Fast and the most affordable." %}</div>
       </label>
@@ -74,7 +74,7 @@
         <input type="radio" name="quality" value="formatted" class="d-none tier-radio">
         <div class="d-flex justify-content-between gap-2">
           <span class="fw-bold" style="color:var(--text)"><i class="fas fa-file-pdf me-2"></i>{% trans "Formatted PDF" %}</span>
-          <span class="fw-bold" style="color:var(--primary)">{{ tiers.formatted.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "~1500 words" %}</small></span>
+          <span class="fw-bold" style="color:var(--primary)">{{ tiers.formatted.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "page" %}</small></span>
         </div>
         <div style="color:var(--text-muted);font-size:.8rem">{% trans "A clean, well-organised PDF with proper paragraphs, headings and tables." %}</div>
       </label>
@@ -150,6 +150,7 @@
 .tier-card.disabled { opacity: .5; cursor: not-allowed !important; }
 </style>
 
+{% include "core/partials/quote_confirm.html" %}
 <script>
 var _csrf      = '{{ csrf_token }}';
 
@@ -184,6 +185,7 @@ function showFile(f) {
   fileText.textContent = f.name;
   fileDisplay.classList.remove('d-none');
   syncPremium();
+  if (quote) quote.reset();                 /* a dropped file fires no change event */
 }
 
 /* Premium rebuilds PDF pages, so it is offered for PDF files only */
@@ -205,6 +207,8 @@ var btnSpinner     = document.getElementById('btnSpinner');
 var btnStatusText  = document.getElementById('btnStatusText');
 var errorMsg       = document.getElementById('errorMsg');
 var errorText      = document.getElementById('errorText');
+var quote = QuoteConfirm(btnLabel, [fileInput, sourceSel, targetSel].concat(Array.prototype.slice.call(document.querySelectorAll('.tier-radio'))));
+document.getElementById('swapLangs').addEventListener('click', function(){ quote.reset(); });
 
 function showError(msg) {
   errorText.textContent = msg;
@@ -233,6 +237,7 @@ translateBtn.addEventListener('click', async function(){
   if (!fileInput.files[0]) { showError('{% trans "Please select a file." %}'); return; }
   formData.append('quality', document.querySelector('.tier-radio:checked').value);
   formData.append('document', fileInput.files[0]);
+  quote.add(formData);
   setStatus('{% trans "Uploading file..." %}');
 
   btnLabel.classList.add('d-none');
@@ -244,7 +249,12 @@ translateBtn.addEventListener('click', async function(){
     var r1 = await fetch('{% url "translator:translate" %}', { method: 'POST', body: formData });
     var d1 = await r1.json();
 
+    if (d1.ok && quote.handle(d1)) {          /* the price of this file: the next press confirms it */
+      btnLabel.classList.remove('d-none'); btnSpinner.classList.add('d-none'); translateBtn.disabled = false;
+      return;
+    }
     if (!d1.ok) {
+      quote.reset();
       if (d1.error_code === 'insufficient_credits') {
         showError('{% trans "Insufficient credits. This service costs %(cost)s (you have %(bal)s)." %}'
           .replace('%(cost)s', fmtUsd(d1.cost)).replace('%(bal)s', fmtUsd(d1.balance)));

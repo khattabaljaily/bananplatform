@@ -5579,3 +5579,22 @@ msgstr "oppure incolla uno screenshot (Ctrl+V)"
 #: apps/ocr_tools/templates/ocr_tools/extract.html apps/ocr_tools/views.py
 msgid "The file is empty."
 msgstr "Il file è vuoto."
+
+#: apps/credits/docai_bridge.py
+msgid "page"
+msgstr "pagina"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "Confirm and pay %(cost)s"
+msgstr "Conferma e paga %(cost)s"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "This file is %(pages)s page(s). Nothing is charged until you confirm."
+msgstr "Questo file ha %(pages)s pagina/e. Non viene addebitato nulla finché non confermi."
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "This service reads up to %(n)s pages per file. Please split the document."
+msgstr "Questo servizio legge fino a %(n)s pagine per file. Dividi il documento."

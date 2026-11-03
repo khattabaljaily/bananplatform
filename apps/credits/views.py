@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from . import docai_bridge
 from .models import PointsConfig, UserCredits, PointsTransaction, ServiceCost
 from .utils import format_usd, get_or_create_credits, usd_to_points
 
@@ -295,4 +296,5 @@ def pricing(request):
         'document_tools_costs': [s for s in all_costs if s.service_key in DOCUMENT_TOOLS_KEYS],
         'comparator_costs':   [s for s in all_costs if s.service_key in COMPARATOR_KEYS],
         'config':             config,
+        'per_page_keys':      list(docai_bridge.SERVICES),       # document services: the price of a dense page
     })

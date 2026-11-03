@@ -15,15 +15,16 @@ def get_service_cost(service_key: str, units: int = 1) -> int:
     return ServiceCost.get_cost(service_key, units)
 
 
-def check_and_deduct(user, service_key: str, units: int = 1) -> dict:
+def check_and_deduct(user, service_key: str, units: int = 1, cost: int | None = None) -> dict:
     """
-    Atomically check balance and deduct if sufficient.
+    Atomically check balance and deduct if sufficient. `cost` = an exact price already shown to the customer (a
+    document service's quote, see docai_bridge); without it the price comes from the service's units.
     Returns:
         {'ok': True,  'cost': X, 'balance': Y}           – success / user exempt
         {'ok': False, 'error_code': 'insufficient_credits',
          'cost': X, 'balance': Y}                         – not enough points
     """
-    cost    = get_service_cost(service_key, units)
+    cost    = get_service_cost(service_key, units) if cost is None else int(cost)
     credits = get_or_create_credits(user)
 
     if (reason := guards.blocked_reason(user)):

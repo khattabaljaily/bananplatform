@@ -37,7 +37,9 @@ def _translate(job):
 
 
 def _units(job):
-    return job.page_count if job.quality == Translation.QUALITY_PREMIUM else services.count_chunks(job.original_text)
+    """The pages read: they bound the AI calls of the job (a job charged before page pricing: its text chunks)."""
+    return max(job.page_count, 1 if job.quality == Translation.QUALITY_PREMIUM or not job.original_text
+               else services.count_chunks(job.original_text))
 
 
 def run_translation(job_id):

@@ -17,3 +17,5 @@ stripe>=16.0
 rq>=1.16,<2
 redis>=5,<6
 anthropic>=1.0
+# Document AI of Enjaz Technology: the translator, summarizer, OCR and PDF to Word engines and their shared cost list
+enjaz-docai @ git+ssh://git@github.com/khattabaljaily/enjaz-docai.git@v0.3.1

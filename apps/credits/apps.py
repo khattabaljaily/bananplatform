@@ -36,11 +36,7 @@ class CreditsConfig(AppConfig):
             if sender.name != 'apps.credits':
                 return
             try:
-                from .models import ServiceCost, SERVICE_COST_DEFAULTS
-                for key, (name, cost) in SERVICE_COST_DEFAULTS.items():
-                    ServiceCost.objects.get_or_create(
-                        service_key=key,
-                        defaults={'service_name': name, 'base_cost': cost},
-                    )
+                from .models import ServiceCost
+                ServiceCost.ensure_defaults()
             except Exception:
                 pass

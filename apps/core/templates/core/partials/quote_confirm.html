@@ -1,0 +1,33 @@
+{% load i18n %}{% trans "Confirm and pay %(cost)s" as quote_confirm_text %}{% trans "This file is %(pages)s page(s). Nothing is charged until you confirm." as quote_note_text %}
+<script>
+/* A document service first answers the exact price of this file (what it is worth in pages, see
+   credits/docai_bridge.py); nothing is charged until the customer presses the button that shows that price.
+   Changing the file, a language or the option asks for the price again. */
+function QuoteConfirm(label, watched) {
+  var original = label.innerHTML, cost = null;
+  var confirmText = '{{ quote_confirm_text|escapejs }}';
+  var noteText = '{{ quote_note_text|escapejs }}';
+  var note = document.createElement('div');
+  note.className = 'small mt-2 text-center d-none';
+  note.style.color = 'var(--text-muted)';
+  label.closest('button').insertAdjacentElement('afterend', note);
+  function reset() { cost = null; label.innerHTML = original; note.classList.add('d-none'); }
+  watched.forEach(function (el) { if (el) { el.addEventListener('change', reset); el.addEventListener('input', reset); } });
+  return {
+    add: function (formData) { if (cost !== null) formData.append('confirm', cost); },
+    /* true when the answer is a price to confirm: the button now shows it */
+    handle: function (d) {
+      if (!d || !d.quote) return false;
+      cost = String(d.cost);
+      var span = document.createElement('span');
+      span.textContent = confirmText.replace('%(cost)s', d.cost_label);
+      label.innerHTML = '<i class="fas fa-check me-2"></i>';
+      label.appendChild(span);
+      note.textContent = noteText.replace('%(pages)s', d.pages);
+      note.classList.remove('d-none');
+      return true;
+    },
+    reset: reset
+  };
+}
+</script>

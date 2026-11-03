@@ -18,7 +18,7 @@
        style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
     <i class="fas fa-coins" style="color:var(--primary)"></i>
     <span style="color:var(--text)">
-      {% trans "This service costs" %} <strong>{% price 'ocr_extract' %}</strong>.
+      {% trans "This service costs" %} <strong>{% price 'ocr_extract' %} / {% trans "page" %}</strong>.
       {% trans "Your balance:" %} <strong>{{ user_credits.balance|usd }}</strong>
     </span>
   </div>
@@ -117,6 +117,7 @@
 }
 </style>
 
+{% include "core/partials/quote_confirm.html" %}
 <script>
 var _csrf = '{{ csrf_token }}';
 var MAX_BYTES = {{ max_file_mb }} * 1024 * 1024;
@@ -134,6 +135,7 @@ var fileImg    = document.getElementById('fileImg');
 var fileIcon   = document.getElementById('fileIcon');
 var uploadBar  = document.getElementById('uploadBar');
 var chosen     = null;
+var quote = QuoteConfirm(btnLabel, [fileInput, document.getElementById('languageHint')]);
 
 function showError(msg) {
   errorText.textContent = msg;
@@ -151,6 +153,7 @@ function humanSize(bytes) {
 /* ── Choosing a file ── */
 function choose(file) {
   errorMsg.classList.add('d-none');
+  quote.reset();
   if (!file) return;
   if (!ALLOWED.test(file.name || '')) { showError('{% trans "Only PDF and image files are allowed." %}'); return; }
   if (!file.size) { showError('{% trans "The file is empty." %}'); return; }
@@ -172,6 +175,7 @@ function choose(file) {
 
 function clearFile() {
   chosen = null;
+  quote.reset();
   fileInput.value = '';
   if (fileImg.src) URL.revokeObjectURL(fileImg.src);
   fileImg.removeAttribute('src');
@@ -230,10 +234,17 @@ extractBtn.addEventListener('click', async function () {
   fd.append('document', chosen, chosen.name);
   fd.append('language_hint', document.getElementById('languageHint').value);
   fd.append('csrfmiddlewaretoken', _csrf);
+  quote.add(fd);
 
   try {
     var d1 = await upload(fd);
+    if (d1.ok && quote.handle(d1)) {          /* the price of this file: the next press confirms it */
+      uploadBar.classList.add('d-none');
+      btnLabel.classList.remove('d-none'); btnSpinner.classList.add('d-none'); extractBtn.disabled = false;
+      return;
+    }
     if (!d1.ok) {
+      quote.reset();
       if (d1.error_code === 'insufficient_credits') {
         showError('{% trans "Insufficient credits. This service costs %(cost)s (you have %(bal)s)." %}'
           .replace('%(cost)s', fmtUsd(d1.cost)).replace('%(bal)s', fmtUsd(d1.balance)));

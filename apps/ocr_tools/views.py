@@ -1,3 +1,4 @@
+import logging
 import os
 
 from django.contrib.auth.decorators import login_required
@@ -16,6 +17,8 @@ from apps.core.textdoc_docx import build_docx
 
 from .models import OCRJob
 from .tasks import run_ocr
+
+logger = logging.getLogger(__name__)
 
 MAX_FILE_MB = 10
 ALLOWED_EXTENSIONS = ('.pdf', '.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff', '.webp')
@@ -40,11 +43,22 @@ def extract_view(request):
         if language_hint not in {'auto', 'ar', 'en'}:
             language_hint = 'auto'
 
-        from apps.credits.utils import check_and_deduct
-        cr = check_and_deduct(request.user, 'ocr_extract')
-        if not cr['ok']:
-            from apps.credits.utils import credit_error_response
-            return credit_error_response(cr)
+        from apps.credits import docai_bridge
+        data = document.read()
+        try:
+            if document.name.lower().endswith('.pdf'):
+                size = docai_bridge.size_of_pdf(data)
+                if size['pages_total'] > docai_bridge.MAX_PAGES:
+                    return JsonResponse({'ok': False, 'error': _(
+                        'This service reads up to %(n)s pages per file. Please split the document.') % {'n': docai_bridge.MAX_PAGES}})
+            else:
+                size = docai_bridge.size_of_image()
+        except Exception:
+            logger.exception('Could not read the uploaded file')
+            return JsonResponse({'ok': False, 'error': _('Could not read the file. Please make sure it is not corrupted.')})
+        cr, answer = docai_bridge.charge_or_quote(request, 'ocr_extract', size)     # the price first, then the charge
+        if answer is not None:
+            return answer
 
         job = OCRJob.objects.create(
             user=request.user,

@@ -14,6 +14,25 @@ from apps.translator.tests import FakeClaude, pdf_upload
 
 from .models import PDFCleanerJob
 
+from enjaz_docai.pricing import estimate_tokens  # noqa: E402
+
+# The price of a document is answered first and charged once the customer confirms it; these tests are about what
+# happens after that, so they confirm at once. The confirmation itself is tested in apps/credits/tests_docai.py.
+_AUTO_CONFIRM = mock.patch('apps.credits.docai_bridge.confirmed', return_value=True)
+
+
+_NO_NETWORK = mock.patch('apps.credits.docai_bridge.count_tokens', side_effect=estimate_tokens)   # never the network in tests
+
+
+def setUpModule():
+    _AUTO_CONFIRM.start()
+    _NO_NETWORK.start()
+
+
+def tearDownModule():
+    _AUTO_CONFIRM.stop()
+    _NO_NETWORK.stop()
+
 DESIGN_HTML = ('<style>.top{display:flex;justify-content:space-between;border-bottom:3px solid #f0a820;padding-bottom:4mm}'
                'h1{font-size:24pt;color:#1c1733}.band{background-color:#1e3a8a;color:#ffffff;padding:4mm}</style>'
                '<div class="top"><span>2026-10-27</span><b>Logo</b></div><h1>Client Plan</h1>'
@@ -48,12 +67,15 @@ class PremiumCleanerTests(TestCase):
             run_clean(pk)
         return PDFCleanerJob.objects.get(pk=pk)
 
-    def test_premium_is_charged_per_page_and_ranks_above_standard(self):
+    def test_premium_is_charged_its_quote_by_the_page_and_ranks_above_standard(self):
+        from apps.credits import docai_bridge
         before = balance(self.user)
         body = self._post(3)
         self.assertTrue(body['ok'], body)
-        self.assertEqual(before - balance(self.user), get_service_cost('pdf_cleaner_premium', 3))
-        self.assertEqual(get_service_cost('pdf_cleaner_premium', 3), 3 * get_service_cost('pdf_cleaner_premium', 1))
+        quote = lambda key, pages: docai_bridge.quote(key, docai_bridge.size_of_pdf(pdf_upload(pages).read()))['points']   # noqa: E731
+        self.assertEqual(before - balance(self.user), quote('pdf_cleaner_premium', 3))
+        self.assertGreater(quote('pdf_cleaner_premium', 3), 2 * quote('pdf_cleaner_premium', 1))
+        self.assertGreater(quote('pdf_cleaner_premium', 3), quote('pdf_to_word_cleaner', 3))
         self.assertGreater(get_service_cost('pdf_cleaner_premium'), get_service_cost('pdf_to_word_cleaner'))
         job = PDFCleanerJob.objects.get(pk=body['pk'])
         self.assertEqual((job.quality, job.page_count, job.service_key), ('premium', 3, 'pdf_cleaner_premium'))
@@ -126,16 +148,24 @@ class PremiumCleanerTests(TestCase):
         self.client.force_login(make_user('other'))
         self.assertEqual(self.client.get(reverse('pdf_cleaner:status', args=[body['pk']])).status_code, 404)
 
-    def test_standard_conversion_is_unchanged(self):
+    def test_standard_conversion_runs_in_the_worker_too(self):
         body = self._post(1, quality='standard')
         self.assertTrue(body['ok'])
-        self.assertEqual(100000 - balance(self.user), get_service_cost('pdf_to_word_cleaner'))
-        with mock.patch('apps.pdf_cleaner.views.clean_pdf_to_docx',
+        job = PDFCleanerJob.objects.get(pk=body['pk'])
+        self.assertEqual(100000 - balance(self.user), job.credits_used)
+        with mock.patch('apps.pdf_cleaner.services.clean_pdf_to_docx',
                         return_value={'ok': True, 'docx_bytes': b'docx', 'extracted_chars': 12}):
             r = self.client.post(reverse('pdf_cleaner:do_clean', args=[body['pk']])).json()
-        self.assertEqual(r, {'ok': True})
-        job = PDFCleanerJob.objects.get(pk=body['pk'])
-        self.assertEqual((job.status, job.quality, bool(job.output_pdf)), ('complete', 'standard', False))
+        self.assertEqual((r['ok'], r['done'], r['status']), (True, True, 'complete'))     # no worker in tests: run inline
+        job.refresh_from_db()
+        self.assertEqual((job.status, job.quality, bool(job.output_pdf), job.extracted_chars), ('complete', 'standard', False, 12))
+
+    def test_standard_conversion_failure_is_refunded(self):
+        body = self._post(1, quality='standard')
+        with mock.patch('apps.pdf_cleaner.services.clean_pdf_to_docx', return_value={'ok': False, 'error': 'boom'}):
+            r = self.client.post(reverse('pdf_cleaner:do_clean', args=[body['pk']])).json()
+        self.assertFalse(r['ok'])
+        self.assertEqual(balance(self.user), 100000)
 
 
 class UploaderPageTests(TestCase):

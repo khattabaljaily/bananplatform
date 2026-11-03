@@ -45,7 +45,7 @@
           <input type="radio" name="quality" value="standard" class="d-none tier-radio" checked>
           <div class="d-flex justify-content-between gap-2">
             <span class="fw-bold" style="color:var(--text)"><i class="fas fa-align-left me-2"></i>{% trans "Standard" %}</span>
-            <span class="fw-bold" style="color:var(--primary)">{{ tiers.standard.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "file" %}</small></span>
+            <span class="fw-bold" style="color:var(--primary)">{{ tiers.standard.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "page" %}</small></span>
           </div>
           <div style="color:var(--text-muted);font-size:.8rem">{% trans "The text of the PDF in a clean, editable Word file." %}</div>
         </label>
@@ -116,6 +116,7 @@
 .tier-card:has(.tier-radio:checked) { border-color: var(--primary) !important; background: rgba(108,63,197,.08); }
 </style>
 
+{% include "core/partials/quote_confirm.html" %}
 <script>
 var _csrf = '{{ csrf_token }}';
 var cleanBtn = document.getElementById('cleanBtn');
@@ -129,11 +130,13 @@ var fileInput   = document.getElementById('pdfFile');
 var dropZone    = document.getElementById('dropZone');
 var fileDisplay = document.getElementById('fileNameDisplay');
 var fileText    = document.getElementById('fileNameText');
+var quote = QuoteConfirm(btnLabel, [fileInput].concat(Array.prototype.slice.call(document.querySelectorAll('.tier-radio'))));
 
 function showFile(f) {
   fileText.textContent = f.name;
   fileDisplay.classList.remove('d-none');
   errorMsg.classList.add('d-none');
+  quote.reset();                            /* a dropped file fires no change event */
 }
 fileInput.addEventListener('change', function () { if (this.files[0]) showFile(this.files[0]); });
 dropZone.addEventListener('dragover', function (e) { e.preventDefault(); this.classList.add('dragover'); });
@@ -171,12 +174,18 @@ cleanBtn.addEventListener('click', async function () {
   fd.append('document', fileInput.files[0]);
   fd.append('quality', document.querySelector('.tier-radio:checked').value);
   fd.append('csrfmiddlewaretoken', _csrf);
+  quote.add(fd);
 
   try {
     var r1 = await fetch('{% url "pdf_cleaner:clean" %}', { method: 'POST', body: fd });
     var d1 = await r1.json();
 
+    if (d1.ok && quote.handle(d1)) {          /* the price of this file: the next press confirms it */
+      btnLabel.classList.remove('d-none'); btnSpinner.classList.add('d-none'); cleanBtn.disabled = false;
+      return;
+    }
     if (!d1.ok) {
+      quote.reset();
       if (d1.error_code === 'insufficient_credits') {
         showError('{% trans "Insufficient credits. This service costs %(cost)s (you have %(bal)s)." %}'
           .replace('%(cost)s', fmtUsd(d1.cost)).replace('%(bal)s', fmtUsd(d1.balance)));
@@ -191,7 +200,7 @@ cleanBtn.addEventListener('click', async function () {
       headers: {'X-CSRFToken': _csrf, 'X-Requested-With': 'XMLHttpRequest'},
     });
     var d2 = await r2.json();
-    if (!d2.done && d2.status_url) {                 // premium: built page by page in the background
+    if (!d2.done && d2.status_url) {                 // read page by page in the background
       d2 = await followJob(d2.status_url, d1.result_url);
     }
 

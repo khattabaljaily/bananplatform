@@ -45,7 +45,7 @@ def _model_name(limit: limits.Limit) -> str:
 def max_cost_usd(service_key: str) -> Decimal | None:
     """Worst-case provider cost of ONE unit of the service, or None if the service has no declared limits."""
     limit = limits.for_service(service_key)
-    if limit is None:
+    if limit is None or limit.density_priced:      # a document service: priced by what the document is worth (docai_bridge)
         return None
     cost = Decimal(0)
     if limit.model != limits.LOCAL and (limit.in_tokens or limit.out_tokens or limit.images):

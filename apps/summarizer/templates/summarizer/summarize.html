@@ -31,7 +31,7 @@
         <input type="radio" name="quality" value="standard" class="d-none tier-radio" checked>
         <div class="d-flex justify-content-between gap-2">
           <span class="fw-bold" style="color:var(--text)"><i class="fas fa-align-left me-2"></i>{% trans "Standard" %}</span>
-          <span class="fw-bold" style="color:var(--primary)">{{ tiers.standard.price|usd }}</span>
+          <span class="fw-bold" style="color:var(--primary)">{{ tiers.standard.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "page" %}</small></span>
         </div>
         <div style="color:var(--text-muted);font-size:.8rem">{% trans "The summary as text, with Word, PDF and text downloads." %}</div>
       </label>
@@ -40,7 +40,7 @@
         <input type="radio" name="quality" value="formatted" class="d-none tier-radio">
         <div class="d-flex justify-content-between gap-2">
           <span class="fw-bold" style="color:var(--text)"><i class="fas fa-file-pdf me-2"></i>{% trans "Formatted PDF" %}</span>
-          <span class="fw-bold" style="color:var(--primary)">{{ tiers.formatted.price|usd }}</span>
+          <span class="fw-bold" style="color:var(--primary)">{{ tiers.formatted.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "page" %}</small></span>
         </div>
         <div style="color:var(--text-muted);font-size:.8rem">{% trans "A clean, well-organised summary as a PDF you can preview and download, with a structured Word copy." %}</div>
       </label>
@@ -49,7 +49,7 @@
         <div class="d-flex justify-content-between gap-2">
           <span class="fw-bold" style="color:var(--text)"><i class="fas fa-wand-magic-sparkles me-2"></i>{% trans "Premium" %}
             <span class="badge ms-1" style="background:rgba(245,158,11,.15);color:#d97706;font-size:.7rem">{% trans "Best quality" %}</span></span>
-          <span class="fw-bold" style="color:var(--primary)">{{ tiers.premium.price|usd }}</span>
+          <span class="fw-bold" style="color:var(--primary)">{{ tiers.premium.price|usd }} <small class="fw-normal" style="color:var(--text-muted)">/ {% trans "page" %}</small></span>
         </div>
         <div style="color:var(--text-muted);font-size:.8rem">{% trans "Written by Claude's most capable model with extra care for figures, names and obligations, in a designed PDF, with a Word file in the same design." %}</div>
       </label>
@@ -181,6 +181,7 @@
 .tier-card:has(.tier-radio:checked) { border-color: var(--primary) !important; background: rgba(108,63,197,.08); }
 </style>
 
+{% include "core/partials/quote_confirm.html" %}
 <script>
 var _csrf      = '{{ csrf_token }}';
 var activeTab  = 'file';
@@ -193,6 +194,7 @@ var panelPaste = document.getElementById('panelPaste');
 
 function switchTab(tab) {
   activeTab = tab;
+  if (quote) quote.reset();
   if (tab === 'file') {
     tabFile.style.cssText  = 'border:2px solid var(--primary);background:rgba(108,63,197,.1);color:var(--primary);font-size:.875rem;transition:.2s';
     tabPaste.style.cssText = 'border:2px solid var(--border);background:transparent;color:var(--text-muted);font-size:.875rem;transition:.2s';
@@ -222,7 +224,7 @@ dropZone.addEventListener('drop', function(e){
   var f = e.dataTransfer.files[0];
   if (f) { fileInput.files = e.dataTransfer.files; showFile(f); }
 });
-function showFile(f) { fileText.textContent = f.name; fileDisplay.classList.remove('d-none'); }
+function showFile(f) { fileText.textContent = f.name; fileDisplay.classList.remove('d-none'); if (quote) quote.reset(); }
 
 /* ── Char counter ── */
 var pasteTextArea = document.getElementById('pasteText');
@@ -240,6 +242,8 @@ var btnSpinner    = document.getElementById('btnSpinner');
 var btnStatusText = document.getElementById('btnStatusText');
 var errorMsg      = document.getElementById('errorMsg');
 var errorText     = document.getElementById('errorText');
+var quote = QuoteConfirm(btnLabel, [fileInput, pasteTextArea, document.getElementById('outputLang')]
+  .concat(Array.prototype.slice.call(document.querySelectorAll('.tier-radio, .len-radio'))));
 
 function showError(msg) {
   errorText.textContent = msg;
@@ -274,6 +278,7 @@ summarizeBtn.addEventListener('click', async function(){
     formData.append('document', fileInput.files[0]);
     setStatus('{% trans "Uploading file..." %}');
   }
+  quote.add(formData);
 
   btnLabel.classList.add('d-none');
   btnSpinner.classList.remove('d-none');
@@ -283,7 +288,12 @@ summarizeBtn.addEventListener('click', async function(){
     var r1 = await fetch('{% url "summarizer:summarize" %}', { method: 'POST', body: formData });
     var d1 = await r1.json();
 
+    if (d1.ok && quote.handle(d1)) {          /* the price of this document: the next press confirms it */
+      btnLabel.classList.remove('d-none'); btnSpinner.classList.add('d-none'); summarizeBtn.disabled = false;
+      return;
+    }
     if (!d1.ok) {
+      quote.reset();
       if (d1.error_code === 'insufficient_credits') {
         showError('{% trans "Insufficient credits. This service costs %(cost)s (you have %(bal)s)." %}'
           .replace('%(cost)s', fmtUsd(d1.cost)).replace('%(bal)s', fmtUsd(d1.balance)));

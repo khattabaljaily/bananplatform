@@ -19,9 +19,9 @@ SERVICE_COST_DEFAULTS = {
     'cover_letter':        (_('Cover Letter'),               500),
     'skills_gap':          (_('Skills Gap Analysis'),        200),
     'interview_questions': (_('Interview Questions'),        500),
-    'translate':           (_('Translate Document'),         500),   # per ~1500-word chunk (see limits.py)
-    'translate_pdf':       (_('Translate Document – formatted PDF'), 600),   # per ~1500-word chunk
-    'translate_premium':   (_('Translate Document – premium (original design)'), 1800),   # per page
+    'translate':           (_('Translate Document'),         None),  # document services: a dense page (docai_bridge)
+    'translate_pdf':       (_('Translate Document – formatted PDF'), None),
+    'translate_premium':   (_('Translate Document – premium (original design)'), None),
     'translate_resume':    (_('Translate Resume'),           1000),
     'upload_cv':           (_('Upload & Parse CV'),          200),
     'design_ai':           (_('AI design pick'),                  100),
@@ -31,15 +31,26 @@ SERVICE_COST_DEFAULTS = {
     'intake_doc':          (_('Read a document (smart start)'), 200),
     'generate_contract':   (_('Generate Contract'),          2000),
     'cv_analyze':          (_('CV Analysis'),                1000),
-    'summarize':           (_('Summarize Document'),          1000),
-    'summarize_pdf':       (_('Summarize Document – formatted PDF'), 1250),
-    'summarize_premium':   (_('Summarize Document – premium'), 2000),
+    'summarize':           (_('Summarize Document'),          None),
+    'summarize_pdf':       (_('Summarize Document – formatted PDF'), None),
+    'summarize_premium':   (_('Summarize Document – premium'), None),
     'compare':             (_('Compare Devices'),            1000),
     'car_compare':         (_('Compare Cars'),               1000),
-    'ocr_extract':         (_('OCR to Editable Text'),        100),
-    'pdf_to_word_cleaner': (_('PDF to Word Cleaner'),        100),
-    'pdf_cleaner_premium': (_('PDF to Word – premium (original design)'), 1800),   # per page
+    'ocr_extract':         (_('OCR to Editable Text'),        None),
+    'pdf_to_word_cleaner': (_('PDF to Word Cleaner'),        None),
+    'pdf_cleaner_premium': (_('PDF to Word – premium (original design)'), None),
 }
+
+
+def default_cost(service_key: str) -> int:
+    """The default price in points: a document service's comes from enjaz-docai (the price of a dense page)."""
+    name_cost = SERVICE_COST_DEFAULTS.get(service_key)
+    if name_cost is None:
+        return 5
+    if name_cost[1] is None:
+        from .docai_bridge import page_price_points
+        return page_price_points(service_key)
+    return name_cost[1]
 
 
 class PointsConfig(models.Model):
@@ -190,10 +201,10 @@ class ServiceCost(models.Model):
     @classmethod
     def ensure_defaults(cls):
         """Ensure all default service-cost rows exist without overwriting custom admin values."""
-        for key, (name, cost) in SERVICE_COST_DEFAULTS.items():
+        for key, (name, _cost) in SERVICE_COST_DEFAULTS.items():
             cls.objects.get_or_create(
                 service_key=key,
-                defaults={'service_name': name, 'base_cost': cost},
+                defaults={'service_name': name, 'base_cost': default_cost(key)},
             )
 
     @property
@@ -217,16 +228,16 @@ class ServiceCost(models.Model):
         """
         from . import limits, pricing
         defaults = SERVICE_COST_DEFAULTS.get(service_key)
-        default_cost = defaults[1] if defaults else 5
+        fallback = default_cost(service_key)
         if defaults:
             cls.objects.get_or_create(
                 service_key=service_key,
-                defaults={'service_name': defaults[0], 'base_cost': default_cost},
+                defaults={'service_name': defaults[0], 'base_cost': fallback},
             )
         try:
             base = cls.objects.get(service_key=service_key).base_cost
         except cls.DoesNotExist:
-            base = default_cost
+            base = fallback
         limit = limits.for_service(service_key)
         floor = pricing.floor_points(service_key)
         if floor is None:

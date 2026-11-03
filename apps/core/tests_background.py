@@ -9,8 +9,28 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.credits.models import UserCredits
+from apps.credits import docai_bridge
 from apps.credits.tests import make_user
 from apps.credits.utils import get_service_cost
+
+from enjaz_docai.pricing import estimate_tokens  # noqa: E402
+
+# The price of a document is answered first and charged once the customer confirms it; these tests are about what
+# happens after that, so they confirm at once. The confirmation itself is tested in apps/credits/tests_docai.py.
+_AUTO_CONFIRM = mock.patch('apps.credits.docai_bridge.confirmed', return_value=True)
+
+
+_NO_NETWORK = mock.patch('apps.credits.docai_bridge.count_tokens', side_effect=estimate_tokens)   # never the network in tests
+
+
+def setUpModule():
+    _AUTO_CONFIRM.start()
+    _NO_NETWORK.start()
+
+
+def tearDownModule():
+    _AUTO_CONFIRM.stop()
+    _NO_NETWORK.stop()
 
 OK_TEXT = {'ok': True, 'content': 'done', 'error': None}
 BAD = {'ok': False, 'content': '', 'error': 'boom'}
@@ -89,7 +109,10 @@ class BackgroundToolTests(TestCase):
                 self.assertFalse(self._status(tool, pk)['done'])
                 self._work(tool, pk, tool[8])
                 self.assertEqual(self._status(tool, pk)['status'], 'complete')
-                self.assertEqual(balance(self.user), before - get_service_cost(tool[4]))
+                if tool[4] in docai_bridge.SERVICES:                  # a document: priced by its pages, as quoted
+                    self.assertGreater(before - balance(self.user), 0)
+                else:
+                    self.assertEqual(balance(self.user), before - get_service_cost(tool[4]))
                 page = self.client.get(self._status(tool, pk)['result_url'])
                 self.assertEqual(page.status_code, 200)
 

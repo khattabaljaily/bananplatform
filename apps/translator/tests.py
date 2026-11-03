@@ -11,6 +11,25 @@ from apps.credits.utils import get_service_cost
 
 from .models import Translation
 
+from enjaz_docai.pricing import estimate_tokens  # noqa: E402
+
+# The price of a document is answered first and charged once the customer confirms it; these tests are about what
+# happens after that, so they confirm at once. The confirmation itself is tested in apps/credits/tests_docai.py.
+_AUTO_CONFIRM = mock.patch('apps.credits.docai_bridge.confirmed', return_value=True)
+
+
+_NO_NETWORK = mock.patch('apps.credits.docai_bridge.count_tokens', side_effect=estimate_tokens)   # never the network in tests
+
+
+def setUpModule():
+    _AUTO_CONFIRM.start()
+    _NO_NETWORK.start()
+
+
+def tearDownModule():
+    _AUTO_CONFIRM.stop()
+    _NO_NETWORK.stop()
+
 OK = {'ok': True, 'content': 'مرحبا', 'error': None}
 BAD = {'ok': False, 'content': '', 'error': 'boom'}
 
@@ -26,7 +45,6 @@ class BackgroundTranslationTests(TestCase):
     def setUp(self):
         self.user = make_user('tr', balance=1000)
         self.client.force_login(self.user)
-        self.price = get_service_cost('translate')
 
     def _start(self):
         r = self.client.post(reverse('translator:translate'),
@@ -53,7 +71,7 @@ class BackgroundTranslationTests(TestCase):
         status = self._status(pk)
         self.assertEqual((status['ok'], status['done'], status['status']), (True, True, 'complete'))
         self.assertEqual(Translation.objects.get(pk=pk).translated_text, 'مرحبا')
-        self.assertEqual(balance(self.user), 1000 - self.price)
+        self.assertEqual(balance(self.user), 1000 - Translation.objects.get(pk=pk).credits_used)
 
     def test_failed_job_is_refunded_and_reports_its_error(self):
         pk, _, _ = self._start()
@@ -68,7 +86,7 @@ class BackgroundTranslationTests(TestCase):
         self._work(pk, OK)
         self._work(pk, BAD)                                   # a duplicate delivery does nothing
         self.assertEqual(Translation.objects.get(pk=pk).status, 'complete')
-        self.assertEqual(balance(self.user), 1000 - self.price)
+        self.assertEqual(balance(self.user), 1000 - Translation.objects.get(pk=pk).credits_used)
 
     def test_a_lost_job_is_failed_and_refunded_once(self):
         pk, _, _ = self._start()
@@ -163,21 +181,26 @@ class QualityTierTests(TestCase):
         self.assertFalse(self._post(pdf_upload(11), 'premium').json()['ok'])
         self.assertEqual(balance(self.user), 100000)
 
-    def test_premium_is_charged_per_page_and_formatted_per_chunk(self):
+    def test_every_option_is_charged_its_quote_by_the_page(self):
+        from apps.credits import docai_bridge
         body = self._post(pdf_upload(3), 'premium').json()
         self.assertTrue(body['ok'], body)
-        self.assertEqual(100000 - balance(self.user), get_service_cost('translate_premium', 3))
-        self.assertEqual(get_service_cost('translate_premium', 3), 3 * get_service_cost('translate_premium', 1))
-        before = balance(self.user)
-        self.assertTrue(self._post(docx_upload('hello world ' * 20), 'formatted').json()['ok'])
-        self.assertEqual(before - balance(self.user), get_service_cost('translate_pdf', 1))
         job = Translation.objects.get(pk=body['pk'])
         self.assertEqual((job.quality, job.page_count, job.service_key), ('premium', 3, 'translate_premium'))
+        self.assertEqual(100000 - balance(self.user), job.credits_used)
+        three = docai_bridge.quote('translate_premium', docai_bridge.size_of_pdf(pdf_upload(3).read()), 'ar')['points']
+        one = docai_bridge.quote('translate_premium', docai_bridge.size_of_pdf(pdf_upload(1).read()), 'ar')['points']
+        self.assertEqual(job.credits_used, three)
+        self.assertGreater(three, 2 * one)                            # three pages cost about three times one
+        before = balance(self.user)
+        self.assertTrue(self._post(docx_upload('hello world ' * 20), 'formatted').json()['ok'])
+        self.assertGreater(before - balance(self.user), 0)
 
-    def test_prices_cover_the_worst_case_and_rank_by_tier(self):
-        for key in ('translate_pdf', 'translate_premium'):
-            self.assertIsNotNone(pricing.floor_points(key))
-            self.assertGreaterEqual(get_service_cost(key), pricing.floor_points(key))
+    def test_prices_come_from_enjaz_docai_and_rank_by_tier(self):
+        from apps.credits import docai_bridge
+        for key in ('translate', 'translate_pdf', 'translate_premium'):
+            self.assertIsNone(pricing.floor_points(key))              # priced by the document, not by worst-case caps
+            self.assertEqual(get_service_cost(key), docai_bridge.page_price_points(key))
         self.assertLess(get_service_cost('translate'), get_service_cost('translate_pdf'))
         self.assertLess(get_service_cost('translate_pdf'), get_service_cost('translate_premium'))
 
@@ -190,9 +213,9 @@ class QualityTierTests(TestCase):
         job = Translation.objects.get(pk=pk)
         self.assertEqual(job.status, 'complete', job.error_message)
         self.assertEqual(len(fake.calls), 5)                                    # glossary + (build + review) per page
-        self.assertEqual(sorted(c['service_key'] for c in fake.calls), ['translate_glossary'] + ['translate_premium'] * 4)
+        self.assertEqual([c['service_key'] for c in fake.calls], ['translate_premium'] * 5)   # the glossary is part of the job
         self.assertEqual([len(c['images']) for c in fake.calls if c.get('images')], [1, 2, 1, 2])   # review sees original + render
-        self.assertTrue(all(c['effort'] == 'high' for c in fake.calls if c['service_key'] == 'translate_premium'))
+        self.assertTrue(all(c['effort'] == 'high' for c in fake.calls if c.get('images')))       # the pages: Opus at high effort
         r = self.client.get(reverse('translator:download', args=[pk, 'pdf']))
         self.assertEqual(r['Content-Type'], 'application/pdf')
         import fitz
@@ -323,10 +346,10 @@ class ClaudeClientTests(TestCase):
             res = claude.chat('sys', 'hello')
         self.assertTrue(res['ok'])
         kw = create.call_args.args[1]
-        self.assertEqual((kw['model'], kw['max_tokens']), ('claude-haiku-5-5', limits.LIMITS['translate_pdf'].out_tokens))
+        self.assertEqual((kw['model'], kw['max_tokens']), ('claude-opus-5-5', limits.LIMITS['translate_pdf'].out_tokens))
         row = AIUsage.objects.get(user=self.user, service_key='translate_pdf')
-        self.assertEqual(row.model, 'claude-haiku-5-5')
-        self.assertAlmostEqual(float(row.cost_usd), (1000 * 0.10 + 2000 * 0.50) / 1e6, places=6)
+        self.assertEqual(row.model, 'claude-opus-5-5')                     # every document service: the best model
+        self.assertAlmostEqual(float(row.cost_usd), (1000 * 4.00 + 2000 * 20.00) / 1e6, places=6)
 
     def test_extra_calls_truncation_and_foreign_services_are_refused(self):
         from apps.credits import claude
@@ -335,7 +358,7 @@ class ClaudeClientTests(TestCase):
              mock.patch('apps.credits.claude._complete', return_value=self._resp(stop='max_tokens')):
             self.assertEqual(claude.chat('s', 'u')['code'], 'max_tokens')
             self.assertEqual(claude.chat('s', 'u')['code'], 'calls')        # one unit = one call
-        self.assertEqual(claude.chat('s', 'u', service_key='translate')['code'], 'unpriced')
+        self.assertEqual(claude.chat('s', 'u', service_key='headline')['code'], 'unpriced')   # a DeepSeek service
 
 
 @override_settings(ANTHROPIC_API_KEY='k', TRANSLATE_PREMIUM_WORKERS=1, RQ_REDIS_URL='')

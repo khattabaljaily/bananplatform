@@ -277,6 +277,10 @@ AI_MAX_REFUNDS_PER_DAY = 30       # refunded (failed) AI requests per user per d
 PRICING_FAILURE_ALLOWANCE = 0.10
 PRICING_FEE_ALLOWANCE     = 0.10
 PRICING_MARGIN            = 0.30
+# Document services (translator, summarizer, OCR, PDF to Word) are run and priced by enjaz-docai (apps/credits/docai_bridge.py):
+# the AI cost of a dense page comes from the shared cost list; the price is the one at which, after every cost, the net
+# profit is `profit` x the total cost (owner 2026-11-03: half). card_fees: Stripe's $0.30 + 2.9% on the smallest pack ($5).
+DOC_PRICE_RULES = {'profit': 0.5, 'failures': 0.10, 'card_fees': 0.09, 'tax': 0}
 LLM_DEFAULT_MAX_TOKENS    = 2000          # output cap for any LLM call made outside a priced service
 ESTIMATE_CHARS_PER_TOKEN  = 2.5           # conservative (Arabic text); used to cap inputs before sending
 

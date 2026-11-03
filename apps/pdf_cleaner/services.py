@@ -77,29 +77,16 @@ def _build_clean_docx(pages_text: list[str]) -> bytes:
 
 
 def clean_pdf_to_docx(pdf_bytes: bytes) -> dict:
-    try:
-        pages_text = _extract_pdf_text_by_page(pdf_bytes)
-        combined_text = '\n'.join(pages_text).strip()
-        if not combined_text:
-            fallback = extract_text_from_document('scanned.pdf', pdf_bytes, language_hint='auto')
-            if not fallback.get('ok'):
-                return {'ok': False, 'error': fallback.get('error', 'No readable text was found inside the PDF.')}
-
-            fallback_text = fallback.get('text', '').strip()
-            if not fallback_text:
-                return {'ok': False, 'error': 'No readable text was found inside the PDF.'}
-
-            pages_text = fallback_text.split('\n\n')
-            combined_text = fallback_text
-
-        output_docx = _build_clean_docx(pages_text)
-        return {
-            'ok': True,
-            'docx_bytes': output_docx,
-            'extracted_chars': len(combined_text),
-        }
-    except Exception as exc:
-        return {'ok': False, 'error': str(exc)}
+    """Standard: Claude Opus reads every page (also of a PDF with text: the best result) through enjaz-docai, into a
+    structured Word file. Returns {'ok', 'docx_bytes', 'extracted_chars'} or {'ok': False, 'error'}."""
+    from enjaz_docai import pdf_to_word
+    from apps.credits import docai_bridge
+    result = pdf_to_word.standard(docai_bridge.chat, 'document.pdf', docai_bridge.first_pages(pdf_bytes), prefer_ai=True)
+    if not result.get('ok'):
+        return {'ok': False, 'error': result.get('error') or 'No readable text was found inside the PDF.'}
+    if not result.get('used_ai'):                  # the AI could not read it: never sold as an AI reading
+        return {'ok': False, 'error': 'The AI could not read this file. Please try again.'}
+    return {'ok': True, 'docx_bytes': result['docx_bytes'], 'extracted_chars': result.get('extracted_chars', 0)}
 
 
 # ─────────────────────────────────────────────────────
@@ -146,9 +133,14 @@ def _clean_page(page: dict, pdf_bytes: bytes) -> dict:
 
 
 def premium_pdf_to_docx(pdf_bytes: bytes) -> dict:
-    """Returns {'ok', 'docx_bytes', 'pdf_bytes' (the preview), 'extracted_chars'} or {'ok': False, 'error'}."""
-    result = pagedesign.rebuild_pdf(pdf_bytes, lambda page: _clean_page(page, pdf_bytes))
-    if not result['ok']:
-        return {'ok': False, 'error': result['error']}
-    return {'ok': True, 'docx_bytes': design_docx.build(result['design']), 'pdf_bytes': result['pdf'],
-            'extracted_chars': len(result['text'])}
+    """Every page rebuilt by Claude Opus through enjaz-docai: Word in the PDF's design. Returns {'ok', 'docx_bytes',
+    'pdf_bytes' (the preview), 'extracted_chars'} or {'ok': False, 'error'}; all pages must succeed."""
+    from django.db import close_old_connections
+    from enjaz_docai import pdf_to_word
+    from apps.credits import docai_bridge
+    result = pdf_to_word.premium(docai_bridge.chat, docai_bridge.first_pages(pdf_bytes), thread_cleanup=close_old_connections,
+        workers=docai_bridge.premium_workers())
+    if not result.get('ok'):
+        return {'ok': False, 'error': result.get('error') or ''}
+    return {'ok': True, 'docx_bytes': result['docx_bytes'], 'pdf_bytes': result['pdf_bytes'],
+            'extracted_chars': result.get('extracted_chars', 0)}

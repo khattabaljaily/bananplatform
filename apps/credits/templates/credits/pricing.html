@@ -102,7 +102,7 @@
                 {% elif key == 'upload_cv' %}{% trans "Upload & Parse CV" %}
                 {% else %}{{ sc.service_name }}{% endif %}
               </span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate_premium' or sc.service_key == 'pdf_cleaner_premium' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% elif sc.service_key == 'translate' or sc.service_key == 'translate_pdf' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key in per_page_keys %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -118,7 +118,7 @@
             <div class="svc-row">
               <div class="svc-ico"><i class="{% if key == 'generate_contract' %}fas fa-magic{% else %}fas fa-cog{% endif %}"></i></div>
               <span class="svc-name">{% if key == 'generate_contract' %}{% trans "Generate Contract" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate_premium' or sc.service_key == 'pdf_cleaner_premium' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% elif sc.service_key == 'translate' or sc.service_key == 'translate_pdf' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key in per_page_keys %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -134,7 +134,7 @@
             <div class="svc-row">
               <div class="svc-ico"><i class="fas fa-microscope"></i></div>
               <span class="svc-name">{% if key == 'cv_analyze' %}{% trans "Full CV Analysis" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate_premium' or sc.service_key == 'pdf_cleaner_premium' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% elif sc.service_key == 'translate' or sc.service_key == 'translate_pdf' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key in per_page_keys %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -150,7 +150,7 @@
             <div class="svc-row">
               <div class="svc-ico"><i class="fas fa-compress-alt"></i></div>
               <span class="svc-name">{% if key == 'summarize' %}{% trans "Summarize Document" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate_premium' or sc.service_key == 'pdf_cleaner_premium' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% elif sc.service_key == 'translate' or sc.service_key == 'translate_pdf' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key in per_page_keys %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -174,7 +174,7 @@
                 {% elif key == 'pdf_to_word_cleaner' %}{% trans "PDF to Word Cleaner" %}
                 {% else %}{{ sc.service_name }}{% endif %}
               </span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate_premium' or sc.service_key == 'pdf_cleaner_premium' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% elif sc.service_key == 'translate' or sc.service_key == 'translate_pdf' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key in per_page_keys %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>
@@ -190,7 +190,7 @@
             <div class="svc-row">
               <div class="svc-ico"><i class="{% if key == 'car_compare' %}fas fa-car-side{% else %}fas fa-code-compare{% endif %}"></i></div>
               <span class="svc-name">{% if key == 'compare' %}{% trans "Compare Devices" %}{% elif key == 'car_compare' %}{% trans "Compare Cars" %}{% else %}{{ sc.service_name }}{% endif %}</span>
-              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key == 'translate_premium' or sc.service_key == 'pdf_cleaner_premium' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% elif sc.service_key == 'translate' or sc.service_key == 'translate_pdf' %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "~1500 words" %}</small>{% endif %}</span>
+              <span class="svc-cost">{{ sc.effective_cost|usd }}{% if sc.service_key in per_page_keys %} <small class="fw-normal" style="color:var(--text-muted);font-size:.7rem">/ {% trans "page" %}</small>{% endif %}</span>
             </div>
             {% endwith %}{% endfor %}
           </div>

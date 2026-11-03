@@ -40,8 +40,8 @@ def extract_text(name: str, data: bytes, language_hint: str = 'auto') -> dict:
         if ext == '.docx':
             text = _docx_text(data)
         else:
-            from apps.ocr_tools.services import extract_text_from_document
-            res = extract_text_from_document(name, data, language_hint)
+            from apps.ocr_tools.services import extract_text_locally     # the CV builder's own engine (DeepSeek / Tesseract)
+            res = extract_text_locally(name, data, language_hint)
             if not res['ok']:
                 return {'ok': False, 'error': res['error']}
             text = res['text']

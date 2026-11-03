@@ -22,5 +22,14 @@ def _extract(job):
     return {'ok': True, 'fields': {'extracted_text': text, 'output_txt': txt_name}}
 
 
+def _units(job):
+    """The pages read (at most docai_bridge.MAX_PAGES): they bound the AI calls of the job."""
+    from apps.credits import docai_bridge
+    if not job.input_file.name.lower().endswith('.pdf'):
+        return 1
+    with job.input_file.open('rb') as f:
+        return min(max(docai_bridge.pdf_pages(f.read()), 1), docai_bridge.MAX_PAGES)
+
+
 def run_ocr(job_id):
-    background.run(OCRJob, job_id, 'ocr_extract', _extract)
+    background.run(OCRJob, job_id, 'ocr_extract', _extract, units=_units)

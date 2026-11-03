@@ -5577,3 +5577,22 @@ msgstr "またはスクリーンショットを貼り付け（Ctrl+V）"
 #: apps/ocr_tools/templates/ocr_tools/extract.html apps/ocr_tools/views.py
 msgid "The file is empty."
 msgstr "ファイルが空です。"
+
+#: apps/credits/docai_bridge.py
+msgid "page"
+msgstr "ページ"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "Confirm and pay %(cost)s"
+msgstr "確認して %(cost)s を支払う"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "This file is %(pages)s page(s). Nothing is charged until you confirm."
+msgstr "このファイルは %(pages)s ページです。確認するまで料金はかかりません。"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "This service reads up to %(n)s pages per file. Please split the document."
+msgstr "このサービスは1ファイルにつき %(n)s ページまで読み取ります。文書を分割してください。"

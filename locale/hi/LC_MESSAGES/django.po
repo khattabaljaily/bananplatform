@@ -5579,3 +5579,22 @@ msgstr "या स्क्रीनशॉट पेस्ट करें (Ctrl
 #: apps/ocr_tools/templates/ocr_tools/extract.html apps/ocr_tools/views.py
 msgid "The file is empty."
 msgstr "फ़ाइल खाली है।"
+
+#: apps/credits/docai_bridge.py
+msgid "page"
+msgstr "पृष्ठ"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "Confirm and pay %(cost)s"
+msgstr "पुष्टि करें और %(cost)s भुगतान करें"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "This file is %(pages)s page(s). Nothing is charged until you confirm."
+msgstr "यह फ़ाइल %(pages)s पृष्ठ की है। पुष्टि करने तक कुछ भी नहीं काटा जाता।"
+
+#: apps/credits/docai_bridge.py
+#, python-format
+msgid "This service reads up to %(n)s pages per file. Please split the document."
+msgstr "यह सेवा प्रति फ़ाइल %(n)s पृष्ठों तक पढ़ती है। कृपया दस्तावेज़ को विभाजित करें।"

@@ -9,12 +9,24 @@ from . import services
 from .models import Summary
 
 
+def _source(job):
+    """What the model reads: the PDF itself (every page's text and layout), else the text (.docx or pasted)."""
+    from enjaz_docai import source
+    if job.source_file:
+        job.source_file.open('rb')
+        try:
+            return source.from_pdf(job.source_file.read())
+        finally:
+            job.source_file.close()
+    return source.from_text(job.original_text)
+
+
 def _summarize(job):
     quality = job.quality
     if quality == Summary.QUALITY_STANDARD:
-        result = services.summarize_document(job.original_text, job.length, job.output_lang)
+        result = services.summarize_document(_source(job), job.length, job.output_lang)
     else:
-        result = services.summarize_with_claude(job.original_text, job.length, job.output_lang,
+        result = services.summarize_with_claude(_source(job), job.length, job.output_lang,
                                                 premium=quality == Summary.QUALITY_PREMIUM)
     if not result['ok']:
         return {'ok': False, 'error': result['error']}

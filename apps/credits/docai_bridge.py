@@ -119,14 +119,15 @@ def pdf_text(pdf_bytes: bytes, n: int = MAX_PAGES) -> str:
 
 
 def size_of_text(text: str, pages: int | None = None) -> dict:
-    """{'pages', 'text_tokens' (None: a scan), 'script'} of a document's text. Without `pages` (a .docx) its text is cut
-    in dense pages."""
+    """{'pages', 'text_tokens' (None: a scan), 'script', 'text_only'} of a document's text. Without `pages` (a .docx,
+    pasted text: sent to the model as text, no page image) its text is cut in dense pages."""
+    text_only = pages is None
     tokens = count_tokens(text) if text and text.strip() else 0
     if pages is None:
         pages = max(1, math.ceil(tokens / DENSE_PAGE_TOKENS))
     if len(''.join((text or '').split())) < MIN_CHARS_A_PAGE * max(pages, 1):
-        return {'pages': pages, 'text_tokens': None, 'script': ''}
-    return {'pages': pages, 'text_tokens': tokens, 'script': pricing.script_of(text)}
+        return {'pages': pages, 'text_tokens': None, 'script': '', 'text_only': False}
+    return {'pages': pages, 'text_tokens': tokens, 'script': pricing.script_of(text), 'text_only': text_only}
 
 
 def size_of_pdf(pdf_bytes: bytes) -> dict:
@@ -138,7 +139,7 @@ def size_of_pdf(pdf_bytes: bytes) -> dict:
 
 
 def size_of_image() -> dict:
-    return {'pages': 1, 'text_tokens': None, 'script': ''}
+    return {'pages': 1, 'text_tokens': None, 'script': '', 'text_only': False}
 
 
 # ── Price ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -147,7 +148,8 @@ def quote(service_key: str, size: dict, target_language: str = '') -> dict:
     from .models import ServiceCost
     pages = min(max(int(size.get('pages') or 1), 1), MAX_PAGES)
     units = pricing.page_units(spec(service_key), pages, size.get('text_tokens'),
-                               source_script=size.get('script') or 'latin', target_language=target_language)
+                               source_script=size.get('script') or 'latin', target_language=target_language,
+                               text_only=bool(size.get('text_only')))
     page_points = ServiceCost.get_cost(service_key)
     return {'points': fixed_points(service_key) + max(1, math.ceil(page_points * units)), 'units': units, 'pages': pages}
 
@@ -177,13 +179,13 @@ def charge_or_quote(request, service_key: str, size: dict, target_language: str 
 
 
 # ── The AI ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-def chat(system, user, *, task='', images=None, effort='low', timeout=120, max_tokens=None, **_):
+def chat(system, user, *, task='', images=None, document=None, effort='low', timeout=120, max_tokens=None, **_):
     """The `chat` enjaz-docai calls: one Claude call for the service being charged (the job's usage context)."""
     from . import claude
     from .usage import current
     ctx = current()
     return claude.chat(system, user, service_key=ctx.service_key if ctx else '', images=images, effort=effort,
-                       timeout=timeout, max_tokens=max_tokens)
+                       timeout=timeout, max_tokens=max_tokens, document=document)
 
 
 def pdf_bytes_of(data: bytes) -> bytes:

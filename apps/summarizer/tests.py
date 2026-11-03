@@ -103,7 +103,7 @@ class SummaryTierTests(TestCase):
         job = self._run(pk, chat)
         self.assertEqual(job.status, 'complete', job.error_message)
         self.assertEqual(chat.calls[0][2]['service_key'], 'summarize_pdf')
-        self.assertEqual(chat.calls[0][2]['effort'], 'low')
+        self.assertEqual(chat.calls[0][2]['effort'], 'medium')   # as MyDocHub runs it
         self.assertTrue(job.output_pdf)
         page = self.client.get(reverse('summarizer:result', args=[pk])).content.decode()
         self.assertIn(reverse('summarizer:preview', args=[pk]), page)

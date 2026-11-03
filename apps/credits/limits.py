@@ -56,8 +56,8 @@ LIMITS: dict[str, Limit] = {
     'car_compare':         Limit(in_tokens=1500,  out_tokens=2200),
     'generate_contract':   Limit(in_tokens=5000,  out_tokens=6000),
     # ── document services: enjaz-docai on Claude Opus, priced by the dense page (docai_bridge); unit = one page read ──
-    'translate':           Limit(model=OPUS, in_tokens=6000,  out_tokens=8000,  calls=1, max_units=10, per_unit=True, density_priced=True),   # one ~1,500-word chunk a call
-    'translate_pdf':       Limit(model=OPUS, in_tokens=6000,  out_tokens=8000,  calls=1, max_units=10, per_unit=True, density_priced=True),
+    'translate':           Limit(model=OPUS, in_tokens=6000,  out_tokens=28000, calls=1, max_units=10, per_unit=True, density_priced=True),   # the whole document in one call (10 dense pages into Arabic)
+    'translate_pdf':       Limit(model=OPUS, in_tokens=6000,  out_tokens=28000, calls=1, max_units=10, per_unit=True, density_priced=True),
     'translate_premium':   Limit(model=OPUS, in_tokens=14000, out_tokens=24000, images=2, calls=3, max_units=10, per_unit=True, density_priced=True),   # build + review a page, the glossary once
     'pdf_cleaner_premium': Limit(model=OPUS, in_tokens=14000, out_tokens=24000, images=2, calls=2, max_units=10, per_unit=True, density_priced=True),
     'summarize':           Limit(model=OPUS, in_tokens=45000, out_tokens=6000,  calls=1, max_units=10, density_priced=True),

@@ -1,8 +1,10 @@
 import io
 import logging
 import os
+import uuid
 
 from django.contrib.auth.decorators import login_required
+from django.core.files.base import ContentFile
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -55,6 +57,7 @@ def summarize_view(request):
             length = 'medium'
         output_lang = languages.supported(output_lang, default_lang)
 
+        pdf_data = None                                   # a PDF is kept: the model reads the file itself
         # ── Paste mode ──────────────────────────────────────
         if input_type == 'paste':
             text = request.POST.get('paste_text', '').strip()
@@ -80,7 +83,7 @@ def summarize_view(request):
 
             try:
                 if ext == '.pdf':
-                    data = file.read()
+                    data = pdf_data = file.read()
                     size = docai_bridge.size_of_pdf(data)
                     if size['pages_total'] > docai_bridge.MAX_PAGES:
                         return JsonResponse({'ok': False, 'error': _(
@@ -106,7 +109,7 @@ def summarize_view(request):
         if answer is not None:
             return answer
 
-        job = Summary.objects.create(
+        job = Summary(
             user              = request.user,
             original_filename = filename,
             original_text     = text,
@@ -116,6 +119,9 @@ def summarize_view(request):
             status            = Summary.STATUS_PENDING,
             credits_used      = cr['cost'],
         )
+        if pdf_data is not None:
+            job.source_file.save(f'{uuid.uuid4().hex}.pdf', ContentFile(pdf_data), save=False)
+        job.save()
         return JsonResponse({
             'ok':        True,
             'pk':        job.pk,

@@ -25,7 +25,7 @@ def _translate(job):
 
     translate = (services.translate_formatted if job.quality == Translation.QUALITY_FORMATTED
                  else services.translate_document)
-    result = translate(job.original_text, job.source_lang, job.target_lang)
+    result = translate(_source(job), job.source_lang, job.target_lang)
     if not result['ok']:
         return {'ok': False, 'error': result['error']}
     fields = {'translated_text': result['content']}
@@ -34,6 +34,18 @@ def _translate(job):
         job.output_pdf.save(f'translation_{job.pk}.pdf', ContentFile(pdf), save=False)
         fields['output_pdf'] = job.output_pdf.name
     return {'ok': True, 'fields': fields}
+
+
+def _source(job):
+    """What the model reads: the PDF itself (every page's text and layout), else the .docx's text."""
+    from enjaz_docai import source
+    if job.source_file:
+        job.source_file.open('rb')
+        try:
+            return source.from_pdf(job.source_file.read())
+        finally:
+            job.source_file.close()
+    return source.from_text(job.original_text)
 
 
 def _units(job):

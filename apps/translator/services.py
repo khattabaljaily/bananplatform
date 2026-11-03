@@ -82,14 +82,15 @@ DISCLAIMER = 'Machine translation – not a certified or legally valid translati
 PREMIUM_MAX_PAGES = docai_bridge.MAX_PAGES
 
 
-def translate_document(text: str, source_lang: str, target_lang: str) -> dict:
-    """Standard: the text, its headings, lists and tables kept. Returns {'ok', 'content', 'error'}."""
-    return docai_translate.translate_text(docai_bridge.chat, text, source_lang, target_lang)
+def translate_document(source: dict, source_lang: str, target_lang: str) -> dict:
+    """Standard: the whole document (enjaz_docai.source: the PDF itself, or a .docx's text) in one call, as plain text.
+    Returns {'ok', 'content', 'error'}."""
+    return docai_translate.translate_document(docai_bridge.chat, source, source_lang, target_lang)
 
 
-def translate_formatted(text: str, source_lang: str, target_lang: str) -> dict:
-    """Formatted PDF: also rebuilds the paragraphs a PDF broke, with headings, lists and tables marked."""
-    return docai_translate.translate_formatted(docai_bridge.chat, text, source_lang, target_lang)
+def translate_formatted(source: dict, source_lang: str, target_lang: str) -> dict:
+    """Formatted PDF: the same, laid out with headings, lists and tables marked for the clean PDF."""
+    return docai_translate.translate_document(docai_bridge.chat, source, source_lang, target_lang, formatted=True)
 
 
 def translate_premium(pdf_bytes: bytes, source_lang: str, target_lang: str) -> dict:

@@ -102,7 +102,7 @@ def translate_view(request):
             quality=quality, page_count=pages, original_text=text,
             status=Translation.STATUS_PENDING, credits_used=cr['cost'],
         )
-        if quality == Translation.QUALITY_PREMIUM:
+        if ext == '.pdf':                                       # every option reads the PDF itself
             job.source_file.save(f'{uuid.uuid4().hex}.pdf', ContentFile(data), save=False)
         job.save()
         return JsonResponse({

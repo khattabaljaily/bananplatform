@@ -39,17 +39,18 @@ def extract_text_from_pdf(file_obj) -> str:
 #  Summarize
 # ─────────────────────────────────────────────────────
 
-def summarize_document(text: str, length: str = 'medium', output_lang: str = 'ar') -> dict:
-    """Standard summary through enjaz-docai (Claude Opus). Returns {'ok', 'content'} or {'ok': False, 'error'}."""
-    return docai_summarize.summarize(docai_bridge.chat, text, length=length,
-                                     output_lang=languages.supported(output_lang, 'ar'), tier='standard')
+def summarize_document(source: dict, length: str = 'medium', output_lang: str = 'ar') -> dict:
+    """Standard summary of the whole document (enjaz_docai.source: the PDF itself, or text) in one call, as plain text.
+    Returns {'ok', 'content'} or {'ok': False, 'error'}."""
+    return docai_summarize.summarize_document(docai_bridge.chat, source, length=length,
+                                              output_lang=languages.supported(output_lang, 'ar'), tier='standard')
 
 
-def summarize_with_claude(text: str, length: str, output_lang: str, premium: bool) -> dict:
-    """Formatted tier, or premium (Opus at high effort, precise on every figure). Same instructions and format."""
-    return docai_summarize.summarize(docai_bridge.chat, text, length=length,
-                                     output_lang=languages.supported(output_lang, 'ar'),
-                                     tier='premium' if premium else 'formatted')
+def summarize_with_claude(source: dict, length: str, output_lang: str, premium: bool) -> dict:
+    """Formatted tier (Markdown), or premium (Opus at high effort, precise on every figure)."""
+    return docai_summarize.summarize_document(docai_bridge.chat, source, length=length,
+                                              output_lang=languages.supported(output_lang, 'ar'),
+                                              tier='premium' if premium else 'formatted')
 
 
 # ─────────────────────────────────────────────────────

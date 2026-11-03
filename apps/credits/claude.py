@@ -26,12 +26,14 @@ def _fail(message: str, code: str = 'error') -> dict:
     return {'ok': False, 'content': '', 'tokens': 0, 'finish': '', 'error': message, 'code': code}
 
 
-def _content(text: str, images: list | None):
-    if not images:
+def _content(text: str, images: list | None, document: dict | None = None):
+    """The message: the document block (a PDF or plain text, see enjaz_docai.source) first, then the images, then text."""
+    if not images and not document:
         return text
-    parts = [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg',
-                                          'data': base64.standard_b64encode(img).decode('ascii')}}
-             for img in images]
+    parts = [document] if document else []
+    parts += [{'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg',
+                                           'data': base64.standard_b64encode(img).decode('ascii')}}
+              for img in images or []]
     return parts + [{'type': 'text', 'text': text}]
 
 
@@ -43,7 +45,7 @@ def _complete(client, params: dict):
 
 def chat(system_prompt: str, user_prompt: str, *, service_key: str = '', images: list | None = None,
          effort: str = 'low', timeout: int = 120, thinking: dict | None = None,
-         max_tokens: int | None = None) -> dict:
+         max_tokens: int | None = None, document: dict | None = None) -> dict:
     """One Claude call for a priced service. `images` = JPEG bytes. The model comes from the service's limit."""
     import anthropic
 
@@ -73,7 +75,7 @@ def chat(system_prompt: str, user_prompt: str, *, service_key: str = '', images:
         'model': limit.model,
         'max_tokens': min(max_tokens or limit.out_tokens, limit.out_tokens),
         'system': system_prompt,
-        'messages': [{'role': 'user', 'content': _content(user_prompt, images)}],
+        'messages': [{'role': 'user', 'content': _content(user_prompt, images, document)}],
         'output_config': {'effort': effort},
     }
     if thinking:

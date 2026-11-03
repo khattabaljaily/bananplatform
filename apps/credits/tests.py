@@ -392,15 +392,31 @@ class AppRefundTests(TestCase):
                          usage=mock.Mock(input_tokens=1000, output_tokens=500, cache_creation_input_tokens=0, cache_read_input_tokens=0))
 
     @override_settings(ANTHROPIC_API_KEY='k')
-    def test_translation_runs_one_call_per_chunk_within_the_charged_units(self):
-        big = '\n\n'.join(['ab ' * 1100] * 3)            # 3 paragraphs of 1100 words: 3 chunks, each one Claude call
+    def test_a_translation_is_one_call_for_the_whole_document(self):
+        big = '\n\n'.join(['ab ' * 1100] * 3)            # a .docx: its text goes to the model as a text document
         body = self._step1('translator:translate', {'document': lambda: docx_upload(big), 'source_lang': 'en', 'target_lang': 'ar'})
         with mock.patch('apps.credits.claude._complete', return_value=self._claude()) as create:
             r = self.client.post(reverse('translator:do_translate', args=[body['pk']]))
         self.assertTrue(r.json()['ok'], r.content[:200])
-        self.assertEqual(create.call_count, 3)
+        self.assertEqual(create.call_count, 1)
         params = create.call_args.args[1]
-        self.assertEqual((params['model'], params['max_tokens']), ('claude-opus-5-5', limits.LIMITS['translate'].out_tokens))
+        self.assertEqual((params['model'], params['max_tokens']), ('claude-opus-5-5', 28000))
+        first, ask = params['messages'][0]['content'][0], params['messages'][0]['content'][-1]
+        self.assertEqual((first['type'], first['source']['type']), ('document', 'text'))
+        self.assertEqual(ask['text'], 'Translate this document from English into Arabic.')
+
+    @override_settings(ANTHROPIC_API_KEY='k')
+    def test_a_pdf_is_sent_as_it_is(self):
+        import fitz
+        from apps.credits.tests_docai import text_pdf
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        body = self._step1('translator:translate', {
+            'document': lambda: SimpleUploadedFile('a.pdf', text_pdf(2), content_type='application/pdf'),
+            'source_lang': 'en', 'target_lang': 'ar'})
+        with mock.patch('apps.credits.claude._complete', return_value=self._claude()) as create:
+            self.client.post(reverse('translator:do_translate', args=[body['pk']]))
+        block = create.call_args.args[1]['messages'][0]['content'][0]
+        self.assertEqual((block['type'], block['source']['media_type']), ('document', 'application/pdf'))
 
     def test_one_huge_paragraph_is_split_instead_of_blowing_the_input_cap(self):
         from apps.translator import services
@@ -411,13 +427,15 @@ class AppRefundTests(TestCase):
 
     @override_settings(ANTHROPIC_API_KEY='k')
     def test_summarizer_service_call_goes_through_the_unified_client(self):
+        from enjaz_docai import source
         from apps.summarizer import services
         with usage_context(self.user, 'summarize'), \
                 mock.patch('apps.credits.claude._complete', return_value=self._claude('## Summary')) as create:
-            res = services.summarize_document('some text ' * 30, 'short', 'en')
+            res = services.summarize_document(source.from_text('some text ' * 30), 'short', 'en')
         self.assertTrue(res['ok'])
+        self.assertEqual(res['content'], 'Summary')                          # standard: plain text
         params = create.call_args.args[1]
-        self.assertEqual((params['model'], params['max_tokens']), ('claude-opus-5-5', 4000))
+        self.assertEqual((params['model'], params['max_tokens']), ('claude-opus-5-5', 6000))
         row = AIUsage.objects.get()
         self.assertEqual((row.service_key, row.model), ('summarize', 'claude-opus-5-5'))
 
@@ -732,22 +750,27 @@ class SummarizerLanguageTests(TestCase):
 
 
 class SummarizerHeadingsTests(TestCase):
-    def _prompt(self, lang, length='medium'):
-        from unittest import mock
+    """The summary is asked in its own language; its length decides its shape."""
+
+    def _call(self, lang, length='medium', premium=None):
+        from enjaz_docai import source
         from apps.summarizer import services
         with mock.patch('apps.credits.claude.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
-            services.summarize_document('some text ' * 10, length, lang)
-        return chat.call_args.args[0]
+            if premium is None:
+                services.summarize_document(source.from_text('some text ' * 10), length, lang)
+            else:
+                services.summarize_with_claude(source.from_text('some text ' * 10), length, lang, premium=premium)
+        return chat.call_args
 
-    def test_section_titles_follow_the_summary_language(self):
-        ar = self._prompt('ar')
-        self.assertIn('## النقاط الرئيسية', ar)
-        self.assertIn('## الخاتمة', ar)
-        self.assertNotIn('Key Points', ar)
-        en = self._prompt('en')
-        self.assertIn('## Key Points', en)
-        self.assertIn('## Conclusion', en)
-        self._prompt('ar', 'short'); self._prompt('en', 'detailed')    # the other lengths still format
+    def test_the_summary_follows_its_language_and_length(self):
+        self.assertEqual(self._call('ar').args[1], 'Summarise this document in Arabic.')
+        self.assertIn('3 to 5', self._call('en', 'short').args[0])
+        self.assertIn('for each part or section', self._call('en', 'detailed').args[0])
+        self.assertIn('Plain text only', self._call('en').args[0])
+        self.assertIn('Markdown', self._call('en', premium=False).args[0])
+        premium = self._call('en', premium=True)
+        self.assertIn('Be precise', premium.args[0])
+        self.assertEqual(premium.kwargs['effort'], 'high')
 
 
 class OutputLanguageTests(TestCase):
@@ -786,20 +809,20 @@ class OutputLanguageTests(TestCase):
 
     def test_translation_prompts_name_the_languages_and_their_direction(self):
         from apps.translator import services
+        from enjaz_docai import source
         with mock.patch('apps.credits.claude.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
-            services.translate_document('Hello there.', 'en', 'fa')
-        self.assertIn('from English into Persian', chat.call_args.args[0])
+            services.translate_document(source.from_text('Hello there.'), 'en', 'fa')
+        self.assertEqual(chat.call_args.args[1], 'Translate this document from English into Persian.')
         self.assertIn('Persian, which reads right-to-left', services._premium_system('en', 'fa', 210, 297))
         self.assertIn('Japanese, which reads left-to-right', services._premium_system('ar', 'ja', 210, 297))
 
     def test_summary_prompt_and_documents_follow_the_summary_language(self):
         from apps.summarizer import services
         from apps.summarizer.models import Summary
+        from enjaz_docai import source
         with mock.patch('apps.credits.claude.chat', return_value={'ok': True, 'content': 'x', 'error': None}) as chat:
-            services.summarize_document('some text ' * 10, 'medium', 'de')
-        prompt = chat.call_args.args[0]
-        self.assertIn('Write the summary in German.', prompt)
-        self.assertIn('Write every heading in German as well', prompt)
+            services.summarize_document(source.from_text('some text ' * 10), 'medium', 'de')
+        self.assertEqual(chat.call_args.args[1], 'Summarise this document in German.')
         job = Summary.objects.create(user=self.user, original_filename='a.pdf', original_text='x', summary_text='## Punkte',
                                      output_lang='fa', length='short', status=Summary.STATUS_COMPLETE)
         design = services.premium_design(job)

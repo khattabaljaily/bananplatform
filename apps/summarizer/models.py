@@ -44,6 +44,7 @@ class Summary(models.Model):
     original_text     = models.TextField()
     summary_text      = models.TextField(blank=True)
     quality           = models.CharField(max_length=10, choices=QUALITY_CHOICES, default=QUALITY_STANDARD)
+    source_file       = models.FileField(upload_to='summarizer_inputs/%Y/%m/', blank=True)    # a PDF: the file itself is what the model reads
     output_pdf        = models.FileField(upload_to='summarizer_outputs/%Y/%m/', blank=True)   # formatted / premium: the PDF shown and downloaded
     design            = models.TextField(blank=True)       # premium: JSON of the designed page (HTML + CSS), the source of the Word copy
     length            = models.CharField(max_length=10, choices=LENGTH_CHOICES, default=LENGTH_MEDIUM)

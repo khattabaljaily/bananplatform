@@ -3,7 +3,6 @@ here. The API itself is faked: the conversation with it is tested in DocaiApiCli
 import base64
 from unittest import mock
 
-import requests
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from enjaz_docai import pricing, source
@@ -191,53 +190,33 @@ class TranslatorThroughTheApiTests(TestCase):
 
 
 class DocaiApiClientTests(TestCase):
+    """The settings of this app for the shared client (enjaz_docai.api_client; its conversation is tested in the library)."""
+
     def response(self, status=200, body=None, content=b''):
         r = mock.Mock(status_code=status, content=content)
         r.json.return_value = body
         return r
 
     @override_settings(DOCAI_API=API, DOCAI_POLL_SECONDS=0)
-    def test_a_job_from_start_to_wipe_takes_every_file(self):
+    def test_a_job_takes_every_file(self):
         files = [{'name': 'result.docx', 'bytes': 3}, {'name': 'preview.pdf', 'bytes': 3}]
-        replies = [self.response(202, {'id': 'j', 'status': 'queued'}),
-                   self.response(200, {'id': 'j', 'status': 'done', 'files': files}),
-                   self.response(200, content=b'DOC'), self.response(200, content=b'PDF'), self.response(200, {'deleted': True})]
-        with mock.patch('apps.credits.docai_api.requests.request', side_effect=replies) as call:
+        replies = [self.response(202, {'id': 'j', 'status': 'done', 'files': files}), self.response(content=b'DOC'),
+                   self.response(content=b'PDF'), self.response(200, {'deleted': True})]
+        with mock.patch('requests.request', side_effect=replies) as call:
             done, got = docai_api.run('pdf_to_word_premium', 'a.pdf', b'%PDF', target_language='')
         self.assertEqual((done['status'], got), ('done', {'result.docx': b'DOC', 'preview.pdf': b'PDF'}))
-        self.assertEqual([c.args[0] for c in call.call_args_list], ['POST', 'GET', 'GET', 'GET', 'DELETE'])
-        first = call.call_args_list[0]
-        self.assertEqual(first.kwargs['headers'], {'Authorization': 'Bearer edk_test'})
-        self.assertEqual(first.kwargs['data'], {'option': 'pdf_to_word_premium'})
+        self.assertEqual(call.call_args_list[0].kwargs['headers'], {'Authorization': 'Bearer edk_test'})
 
-    @override_settings(DOCAI_API=API)
+    @override_settings(DOCAI_API=API, DOCAI_POLL_SECONDS=0)
     def test_text_goes_as_json(self):
-        with mock.patch('apps.credits.docai_api.requests.request', return_value=self.response(202, {'id': 'j'})) as call:
-            docai_api.submit('translate_document', 'text.txt', None, 'Hello', target_language='ar')
-        self.assertEqual(call.call_args.kwargs['json'], {'option': 'translate_document', 'target_language': 'ar', 'text': 'Hello'})
-
-    @override_settings(DOCAI_API=API, DOCAI_POLL_SECONDS=0, DOCAI_JOB_TIMEOUT_SECONDS=-1)
-    def test_a_job_that_never_ends_times_out_and_is_still_wiped(self):
-        replies = [self.response(202, {'id': 'j', 'status': 'queued'}), self.response(200, {'deleted': True})]
-        with mock.patch('apps.credits.docai_api.requests.request', side_effect=replies) as call:
-            with self.assertRaises(docai_api.ApiError) as raised:
-                docai_api.run('ocr_text', 'a.pdf', b'%PDF')
-        self.assertEqual((raised.exception.code, call.call_args_list[-1].args[0]), ('timeout', 'DELETE'))
-
-    @override_settings(DOCAI_API=API)
-    def test_errors_of_the_api_and_of_the_network(self):
-        refused = self.response(402, {'error': {'code': 'budget_exceeded', 'message': 'used up'}})
-        with mock.patch('apps.credits.docai_api.requests.request', return_value=refused):
-            with self.assertRaises(docai_api.ApiError) as raised:
-                docai_api.submit('ocr_text', 'a.pdf', b'x')
-        self.assertEqual(raised.exception.code, 'budget_exceeded')
-        with mock.patch('apps.credits.docai_api.requests.request', side_effect=requests.ConnectionError('down')):
-            with self.assertRaises(docai_api.ApiError) as raised:
-                docai_api.submit('ocr_text', 'a.pdf', b'x')
-        self.assertEqual(raised.exception.code, 'network')
+        replies = [self.response(202, {'id': 'j', 'status': 'done', 'files': []}), self.response(200, {'deleted': True})]
+        with mock.patch('requests.request', side_effect=replies) as call:
+            docai_api.run('translate_document', 'text.txt', None, 'Hello', target_language='ar')
+        self.assertEqual(call.call_args_list[0].kwargs['json'],
+                         {'option': 'translate_document', 'target_language': 'ar', 'text': 'Hello'})
 
     @override_settings(DOCAI_API={})
     def test_missing_configuration_is_an_error_not_a_crash(self):
         with self.assertRaises(docai_api.ApiError) as raised:
-            docai_api.submit('ocr_text', 'a.pdf', b'x')
+            docai_api.run('ocr_text', 'a.pdf', b'x')
         self.assertEqual(raised.exception.code, 'config')

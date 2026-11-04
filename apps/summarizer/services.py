@@ -42,12 +42,18 @@ def extract_text_from_pdf(file_obj) -> str:
 def summarize_document(source: dict, length: str = 'medium', output_lang: str = 'ar') -> dict:
     """Standard summary of the whole document (enjaz_docai.source: the PDF itself, or text) in one call, as plain text.
     Returns {'ok', 'content'} or {'ok': False, 'error'}."""
+    if docai_bridge.api_enabled():
+        return docai_bridge.api_text('summarize_document', source=source, length=length,
+                                     target_language=languages.supported(output_lang, 'ar'))
     return docai_summarize.summarize_document(docai_bridge.chat, source, length=length,
                                               output_lang=languages.supported(output_lang, 'ar'), tier='standard')
 
 
 def summarize_with_claude(source: dict, length: str, output_lang: str, premium: bool) -> dict:
     """Formatted tier (Markdown), or premium (Opus at high effort, precise on every figure)."""
+    if docai_bridge.api_enabled():
+        return docai_bridge.api_text('summarize_premium' if premium else 'summarize_formatted', source=source, length=length,
+                                     target_language=languages.supported(output_lang, 'ar'))
     return docai_summarize.summarize_document(docai_bridge.chat, source, length=length,
                                               output_lang=languages.supported(output_lang, 'ar'),
                                               tier='premium' if premium else 'formatted')

@@ -81,6 +81,11 @@ def clean_pdf_to_docx(pdf_bytes: bytes) -> dict:
     structured Word file. Returns {'ok', 'docx_bytes', 'extracted_chars'} or {'ok': False, 'error'}."""
     from enjaz_docai import pdf_to_word
     from apps.credits import docai_bridge
+    if docai_bridge.api_enabled():
+        result = docai_bridge.api_run('pdf_to_word', raw=docai_bridge.first_pages(pdf_bytes), name='document.pdf')
+        if not result['ok']:
+            return {'ok': False, 'error': result['error']}
+        return {'ok': True, 'docx_bytes': result['files']['result.docx'], 'extracted_chars': 0}
     result = pdf_to_word.standard(docai_bridge.chat, 'document.pdf', docai_bridge.first_pages(pdf_bytes), prefer_ai=True)
     if not result.get('ok'):
         return {'ok': False, 'error': result.get('error') or 'No readable text was found inside the PDF.'}
@@ -138,6 +143,12 @@ def premium_pdf_to_docx(pdf_bytes: bytes) -> dict:
     from django.db import close_old_connections
     from enjaz_docai import pdf_to_word
     from apps.credits import docai_bridge
+    if docai_bridge.api_enabled():
+        result = docai_bridge.api_run('pdf_to_word_premium', raw=docai_bridge.first_pages(pdf_bytes), name='document.pdf')
+        if not result['ok']:
+            return {'ok': False, 'error': result['error']}
+        return {'ok': True, 'docx_bytes': result['files']['result.docx'], 'pdf_bytes': result['files']['preview.pdf'],
+                'extracted_chars': 0}
     result = pdf_to_word.premium(docai_bridge.chat, docai_bridge.first_pages(pdf_bytes), thread_cleanup=close_old_connections,
         workers=docai_bridge.premium_workers())
     if not result.get('ok'):

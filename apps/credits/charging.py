@@ -58,6 +58,7 @@ def charged(user, service_key: str, units: int = 1):
     paying = not (user.is_superuser or get_or_create_credits(user).is_free_now)
     run = Run(user, service_key, deducted=result['cost'] if paying else 0, cost=result['cost'])
     with usage_context(user, service_key, units) as ctx:
+        ctx.paid = run.deducted            # what the customer was charged, for the check against enjaz-docai-api's price
         try:
             yield run
         except BaseException:
@@ -73,6 +74,7 @@ def job_run(user, service_key: str, paid: int, units: int = 1):
     """For jobs that were charged in an earlier request: `paid` is what was deducted then (0 for free users)."""
     run = Run(user, service_key, deducted=paid, cost=paid)
     with usage_context(user, service_key, units) as ctx:
+        ctx.paid = paid
         try:
             yield run
         except BaseException:

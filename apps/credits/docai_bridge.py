@@ -190,3 +190,82 @@ def chat(system, user, *, task='', images=None, document=None, effort='low', tim
 
 def pdf_bytes_of(data: bytes) -> bytes:
     return first_pages(data) if data[:5] == b'%PDF-' else data
+
+
+# ── The AI through enjaz-docai-api (settings.DOCAI_MODE == 'api') ─────────────────────────────────────────────────────
+PRICE_TOLERANCE_POINTS = 10          # one cent: this app rounds a run's price differently from the API (and an admin may change a row)
+
+
+def api_enabled() -> bool:
+    from . import docai_api
+    return docai_api.enabled()
+
+
+def _api_input(source: dict | None, name: str, raw: bytes | None):
+    """(file name, bytes, text) to send: a `source` of enjaz_docai.source (a PDF as base64, a text, or photos) or a file."""
+    import base64
+    if source is None:
+        return name, raw, None
+    block = source.get('document')
+    if block and block['source']['type'] == 'text':
+        return 'text.txt', None, block['source']['data']
+    if block:
+        return 'document.pdf', base64.b64decode(block['source']['data']), None
+    return 'photo.jpg', source['images'][0], None
+
+
+def api_run(option: str, *, source: dict | None = None, name: str = '', raw: bytes | None = None, **fields) -> dict:
+    """The same work as the enjaz-docai call it replaces, done by enjaz-docai-api: {'ok': True, 'job', 'files'} or
+    {'ok': False, 'error', 'code'}. The wallet, the refund and the stored result stay in this app."""
+    from django.utils.translation import gettext
+    from . import docai_api
+    try:
+        file_name, data, text = _api_input(source, name, raw)
+        job, files = docai_api.run(option, file_name, data, text, **fields)
+    except docai_api.ApiError as exc:
+        logger.error('enjaz-docai-api refused or failed (%s): %s', exc.code, exc)
+        return {'ok': False, 'error': gettext('The AI service had a problem. Please try again.'), 'code': exc.code}
+    _record_api_usage(job)
+    if job['status'] != 'done':
+        code = (job.get('error') or {}).get('code', 'api')
+        message = (job.get('error') or {}).get('message', '')
+        if code not in ('no_text', 'empty'):
+            message = gettext('The AI service had a problem. Please try again.')
+        return {'ok': False, 'error': message, 'code': code}
+    _check_api_price(job)
+    return {'ok': True, 'job': job, 'files': files}
+
+
+def api_text(option: str, *, source: dict, **fields) -> dict:
+    """A translation or a summary through the API: {'ok', 'content', 'error'} like enjaz-docai's own functions."""
+    result = api_run(option, source=source, **fields)
+    if not result['ok']:
+        return {'ok': False, 'content': '', 'error': result['error'], 'code': result['code']}
+    return {'ok': True, 'content': result['job']['text'], 'error': None}
+
+
+def _record_api_usage(job: dict):
+    """Record the job's tokens like the calls this app made itself, so the guards and the cost reports stay right."""
+    from . import limits
+    from .usage import current, record_usage
+    ctx = current()
+    limit = limits.for_service(ctx.service_key) if ctx else None
+    if limit is None:
+        return
+    usage = job.get('usage') or {}
+    record_usage(limit.model, {'prompt_tokens': usage.get('input_tokens', 0), 'completion_tokens': usage.get('output_tokens', 0)},
+                 success=job['status'] == 'done', service_key=ctx.service_key)
+
+
+def _check_api_price(job: dict):
+    """This app and the API price a run with the same formula and rules but round differently, so they may differ by a
+    cent or two. Charging clearly less than the API's price for the same run is a loss: say so."""
+    from .usage import current
+    ctx = current()
+    paid = getattr(ctx, 'paid', 0)
+    if not paid or job.get('price_usd') is None:
+        return                                           # a free run, or no price to compare
+    expected = _points(Decimal(job['price_usd']))
+    if paid < expected - PRICE_TOLERANCE_POINTS:
+        logger.warning('Service %s charged %s points, but enjaz-docai-api prices the run at %s points',
+                       ctx.service_key, paid, expected)

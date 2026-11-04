@@ -85,17 +85,29 @@ PREMIUM_MAX_PAGES = docai_bridge.MAX_PAGES
 def translate_document(source: dict, source_lang: str, target_lang: str) -> dict:
     """Standard: the whole document (enjaz_docai.source: the PDF itself, or a .docx's text) in one call, as plain text.
     Returns {'ok', 'content', 'error'}."""
+    if docai_bridge.api_enabled():
+        return docai_bridge.api_text('translate_document', source=source, source_language=source_lang, target_language=target_lang)
     return docai_translate.translate_document(docai_bridge.chat, source, source_lang, target_lang)
 
 
 def translate_formatted(source: dict, source_lang: str, target_lang: str) -> dict:
     """Formatted PDF: the same, laid out with headings, lists and tables marked for the clean PDF."""
+    if docai_bridge.api_enabled():
+        return docai_bridge.api_text('translate_formatted', source=source, source_language=source_lang, target_language=target_lang)
     return docai_translate.translate_document(docai_bridge.chat, source, source_lang, target_lang, formatted=True)
 
 
 def translate_premium(pdf_bytes: bytes, source_lang: str, target_lang: str) -> dict:
     """The original design rebuilt page by page. Returns {'ok', 'pdf', 'text', 'design', 'error'}; all pages must succeed."""
     from django.db import close_old_connections
+    if docai_bridge.api_enabled():
+        result = docai_bridge.api_run('translate_premium', raw=docai_bridge.first_pages(pdf_bytes), name='document.pdf',
+                                      source_language=source_lang, target_language=target_lang,
+                                      disclaimer=languages.text_in(target_lang, DISCLAIMER))
+        if not result['ok']:
+            return {'ok': False, 'error': result['error']}
+        job = result['job']
+        return {'ok': True, 'pdf': result['files']['result.pdf'], 'text': job['text'], 'design': job['design'], 'error': None}
     return docai_translate.translate_premium(
         docai_bridge.chat, docai_bridge.first_pages(pdf_bytes), source_lang, target_lang,
         disclaimer=languages.text_in(target_lang, DISCLAIMER), thread_cleanup=close_old_connections,

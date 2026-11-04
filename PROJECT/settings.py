@@ -281,6 +281,12 @@ PRICING_MARGIN            = 0.30
 # the AI cost of a dense page comes from the shared cost list; the price is the one at which, after every cost, the net
 # profit is `profit` x the total cost (owner 2026-11-03: half). card_fees: Stripe's $0.30 + 2.9% on the smallest pack ($5).
 DOC_PRICE_RULES = {'profit': 0.5, 'failures': 0.10, 'card_fees': 0.09, 'tax': 0}
+# Where the document services run. 'library': enjaz-docai runs inside this app (the original way). 'api': the work is sent
+# to enjaz-docai-api (secrets.json "DOCAI_API": {"URL": ..., "KEY": ...}). Going back is changing this one value.
+DOCAI_MODE = 'library' if 'test' in sys.argv[1:2] else get_secret('DOCAI_MODE', 'library')
+DOCAI_API = get_secret('DOCAI_API', {})
+DOCAI_POLL_SECONDS = 3
+DOCAI_JOB_TIMEOUT_SECONDS = 13 * 60       # under the worker's 15 minutes (apps/core/jobs.py), so a late job fails and is refunded
 LLM_DEFAULT_MAX_TOKENS    = 2000          # output cap for any LLM call made outside a priced service
 ESTIMATE_CHARS_PER_TOKEN  = 2.5           # conservative (Arabic text); used to cap inputs before sending
 

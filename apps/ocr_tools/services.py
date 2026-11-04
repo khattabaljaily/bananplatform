@@ -165,6 +165,9 @@ def extract_text_from_document(file_name: str, file_bytes: bytes, language_hint:
     from apps.credits import docai_bridge
     if Path(file_name).suffix.lower() == '.pdf':
         file_bytes = docai_bridge.first_pages(file_bytes)
+    if docai_bridge.api_enabled():
+        result = docai_bridge.api_run('ocr_text', raw=file_bytes, name=file_name)
+        return {'ok': True, 'text': result['job']['text']} if result['ok'] else {'ok': False, 'error': result['error']}
     result = docai_ocr.extract_text(docai_bridge.chat, file_name, file_bytes, language_hint, prefer_ai=True)
     return {'ok': True, 'text': result['text']} if result.get('ok') else {'ok': False, 'error': result.get('error') or ''}
 

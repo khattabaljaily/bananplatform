@@ -5600,3 +5600,15 @@ msgstr "此服务每个文件最多读取 %(n)s 页。请拆分文档。"
 #: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
 msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
 msgstr "您文件中的印章、签名和个人照片绝不会被复制到结果中。"
+
+#: apps/accounts/templates/accounts/register.html:45
+msgid "Your country"
+msgstr "您所在的国家"
+
+#: apps/accounts/templates/accounts/register.html:47
+msgid "The company that serves you, its terms and its payment methods depend on it."
+msgstr "为您服务的公司、其条款和付款方式都取决于此。"
+
+#: apps/accounts/forms.py:64
+msgid "Choose…"
+msgstr "请选择…"

@@ -5600,3 +5600,15 @@ msgstr "이 서비스는 파일당 최대 %(n)s페이지까지 읽습니다. 문
 #: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
 msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
 msgstr "파일에 있는 도장, 인감, 서명, 인물 사진은 결과물에 절대 복사되지 않습니다."
+
+#: apps/accounts/templates/accounts/register.html:45
+msgid "Your country"
+msgstr "국가"
+
+#: apps/accounts/templates/accounts/register.html:47
+msgid "The company that serves you, its terms and its payment methods depend on it."
+msgstr "이에 따라 서비스를 제공하는 회사, 약관, 결제 수단이 정해집니다."
+
+#: apps/accounts/forms.py:64
+msgid "Choose…"
+msgstr "선택하세요…"

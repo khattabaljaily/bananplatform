@@ -6,6 +6,7 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import LoginForm, RegisterForm
 from .models import AuditLog
+from . import operators
 from .utils import log_action
 from apps.credits.utils import get_or_create_credits
 
@@ -64,6 +65,7 @@ def register_view(request):
 			password=password,
 			is_active=True,
 		)
+		operators.assign(user, form.cleaned_data['country'])
 		login(request, user, backend='django.contrib.auth.backends.ModelBackend')
 		log_action(request, user, AuditLog.REGISTER, f'New registration: {email}')
 		get_or_create_credits(user)   # the welcome gift is granted once, by the credits signal, from PointsConfig.new_user_gift

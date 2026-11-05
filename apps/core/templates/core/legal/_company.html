@@ -1,6 +1,6 @@
-{# Legal details of the company that provides the platform (Companies House certificate, company no. 16705381). #}
+{# Legal details of the company that provides the platform to this user: its operator, from the enjaz-operators register. #}
 {% if LANGUAGE_CODE == 'ar' %}
-<p><strong>JOVIA SAT LTD</strong>، شركة خاصة محدودة بالأسهم مسجّلة في إنجلترا وويلز برقم <bdi dir="ltr">16705381</bdi>. العنوان المسجّل: <bdi dir="ltr">2nd Floor, College House, 17 King Edwards Road, Ruislip, London HA4 7AE, United Kingdom</bdi>. البريد الإلكتروني: <a href="mailto:{{ contact_email }}" dir="ltr">{{ contact_email }}</a>.</p>
+<p><strong>{{ operator.legal_name }}</strong>، {{ operator.registration }}. العنوان المسجّل: <bdi>{{ operator.address }}</bdi>. البريد الإلكتروني: <a href="mailto:{{ operator.email }}" dir="ltr">{{ operator.email }}</a>.</p>
 {% else %}
-<p><strong>JOVIA SAT LTD</strong>, a private company limited by shares, registered in England and Wales under company number 16705381. Registered office: 2nd Floor, College House, 17 King Edwards Road, Ruislip, London HA4 7AE, United Kingdom. Email: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+<p><strong>{{ operator.legal_name }}</strong>, {{ operator.registration }}. Registered office: {{ operator.address }}. Email: <a href="mailto:{{ operator.email }}">{{ operator.email }}</a>.</p>
 {% endif %}

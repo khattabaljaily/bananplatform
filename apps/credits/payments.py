@@ -21,6 +21,7 @@ from django.db.models import F
 from django.db.models.functions import Greatest
 from django.utils import timezone
 
+from apps.accounts import operators
 from .models import PointsTransaction, TopUp, UserCredits
 from .utils import get_or_create_credits
 
@@ -75,7 +76,7 @@ def create_checkout(user, pack_usd: int, success_url: str, cancel_url: str) -> s
     cents = pack_usd * 100
     topup = TopUp.objects.create(
         user=user, stripe_session_id=f'pending-{uuid.uuid4()}', amount_cents=cents,
-        currency=settings.TOPUP_CURRENCY, points=cents * POINTS_PER_CENT,
+        currency=settings.TOPUP_CURRENCY, points=cents * POINTS_PER_CENT, operator=operators.of_user(user).key,
     )
     params = dict(
         mode='payment',
@@ -135,7 +136,7 @@ def _topup_from_payment_link(session) -> TopUp | None:
     topup, _created = TopUp.objects.get_or_create(
         stripe_session_id=session['id'],
         defaults=dict(user=user, amount_cents=cents, currency=settings.TOPUP_CURRENCY,
-                      points=cents * POINTS_PER_CENT, note='Payment Link'))
+                      points=cents * POINTS_PER_CENT, note='Payment Link', operator=operators.of_user(user).key))
     return topup
 
 

@@ -5600,3 +5600,15 @@ msgstr "Layanan ini membaca hingga %(n)s halaman per file. Silakan pisahkan doku
 #: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
 msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
 msgstr "Stempel, segel, tanda tangan, dan foto pribadi dalam file Anda tidak pernah disalin ke hasil."
+
+#: apps/accounts/templates/accounts/register.html:45
+msgid "Your country"
+msgstr "Negara Anda"
+
+#: apps/accounts/templates/accounts/register.html:47
+msgid "The company that serves you, its terms and its payment methods depend on it."
+msgstr "Perusahaan yang melayani Anda, ketentuannya, dan metode pembayarannya bergantung pada ini."
+
+#: apps/accounts/forms.py:64
+msgid "Choose…"
+msgstr "Pilih…"

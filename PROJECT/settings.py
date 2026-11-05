@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     'apps.car_comparator',
     'apps.ocr_tools',
     'apps.pdf_cleaner',
+    'enjaz_operators',
 ]
 
 MIDDLEWARE = [
@@ -110,6 +111,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'apps.credits.context_processors.credits_context',
                 'apps.core.context_processors.retention',
+                'enjaz_operators.context_processors.operator',
             ],
         },
     },
@@ -213,7 +215,12 @@ EMAIL_USE_SSL       = str(_email_cfg.get('EMAIL_USE_SSL', 'True')).lower() == 't
 EMAIL_USE_TLS       = False
 DEFAULT_FROM_EMAIL  = f'ENJAZPLATFORM <{EMAIL_HOST_USER}>'
 
-# Public support contact details (contact page)
+# The operating model (enjaz-operators): Enjaz develops the platform, an operator offers it to each user, chosen by the
+# country given at registration (apps/accounts/operators.py). The operator's name, legal details, law and contact
+# address in the footer, its card and the legal pages come from the package's register.
+ENJAZ_OPERATORS = {'PRODUCT': 'enjazplatform', 'ACCOUNT': 'apps.accounts.operators.of_request'}
+
+# Public support contact details (contact page). The legal pages use the address of the user's operator.
 CONTACT_EMAIL    = 'enjazplatform@joviasat.co.uk'
 CONTACT_WHATSAPP = '249110100110'     # international format, digits only (wa.me)
 

@@ -5602,3 +5602,15 @@ msgstr "Este serviço lê até %(n)s páginas por arquivo. Divida o documento."
 #: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
 msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
 msgstr "Carimbos, selos, assinaturas e fotos pessoais do seu arquivo nunca são copiados para o resultado."
+
+#: apps/accounts/templates/accounts/register.html:45
+msgid "Your country"
+msgstr "Seu país"
+
+#: apps/accounts/templates/accounts/register.html:47
+msgid "The company that serves you, its terms and its payment methods depend on it."
+msgstr "Dele dependem a empresa que atende você, os seus termos e as formas de pagamento."
+
+#: apps/accounts/forms.py:64
+msgid "Choose…"
+msgstr "Escolha…"

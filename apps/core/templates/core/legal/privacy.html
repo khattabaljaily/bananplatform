@@ -8,7 +8,7 @@
 <p>نحترم خصوصيتك. توضح هذه السياسة ما نجمعه من بيانات وكيف نستخدمه ومع من نشاركه.</p>
 <h2>1. المسؤول عن بياناتك</h2>
 {% include 'core/legal/_company.html' %}
-<p>JOVIA SAT LTD هي الجهة المسؤولة (المتحكّمة) عن بياناتك الشخصية وفق اللائحة العامة لحماية البيانات في المملكة المتحدة (UK GDPR) وقانون حماية البيانات لعام 2018. وتطوّر «إنجاز لتقنية المعلومات» المنصة وتصونها نيابةً عنا، ولا تعالج البيانات إلا بتعليماتنا ولهذا الغرض فقط.</p>
+{% if operator.key == 'jovia' %}<p>JOVIA SAT LTD هي الجهة المسؤولة (المتحكّمة) عن بياناتك الشخصية وفق اللائحة العامة لحماية البيانات في المملكة المتحدة (UK GDPR) وقانون حماية البيانات لعام 2018. وتطوّر «إنجاز لتقنية المعلومات» المنصة وتصونها نيابةً عنا، ولا تعالج البيانات إلا بتعليماتنا ولهذا الغرض فقط.</p>{% else %}<p>{{ operator.legal_name }} هي الجهة المسؤولة (المتحكّمة) عن بياناتك الشخصية وفق {{ operator.data_law }}. وتطوّر «إنجاز لتقنية المعلومات» المنصة وتصونها نيابةً عنا، ولا تعالج البيانات إلا بتعليماتنا ولهذا الغرض فقط.</p>{% endif %}
 <h2>2. البيانات التي نجمعها</h2>
 <ul>
 <li><strong>بيانات الحساب:</strong> اسم المستخدم والبريد الإلكتروني وكلمة المرور (مخزَّنة مشفّرة بشكل لا يمكن عكسه).</li>
@@ -24,8 +24,9 @@
 </ul>
 <h2>4. مع من نشاركها</h2>
 <p>لتقديم الخدمة التي طلبتها، تُرسل نصوص مستنداتك أو صورها إلى <strong>مزوّد خدمة ذكاء اصطناعي</strong> لمعالجتها وإرجاع النتيجة. وتُحوَّل التسجيلات الصوتية إلى نص عبر خدمة تفريغ صوتي خارجية. وتتم المدفوعات عبر Stripe، وتُستضاف المنصة لدى مزوّد استضافة. يعالج هؤلاء البيانات نيابةً عنا وفي حدود ما يلزم لتقديم الخدمة. لا نبيع بياناتك ولا نستخدمها للإعلانات.</p>
-<h2>5. النقل خارج المملكة المتحدة</h2>
-<p>يقع بعض هؤلاء المزوّدين خارج المملكة المتحدة. وعند نقل بياناتك إليهم نعتمد على الضمانات التي يشترطها القانون، مثل قرارات الكفاية أو البنود التعاقدية المعتمدة.</p>
+{% if operator.key == 'jovia' %}<h2>5. النقل خارج المملكة المتحدة</h2>
+<p>يقع بعض هؤلاء المزوّدين خارج المملكة المتحدة. وعند نقل بياناتك إليهم نعتمد على الضمانات التي يشترطها القانون، مثل قرارات الكفاية أو البنود التعاقدية المعتمدة.</p>{% else %}<h2>5. النقل خارج {{ operator.country_name }}</h2>
+<p>يقع بعض هؤلاء المزوّدين خارج {{ operator.country_name }}. وعند نقل بياناتك إليهم نعتمد على الضمانات التي يشترطها القانون.</p>{% endif %}
 <h2>6. وثائق الهوية</h2>
 <p>إذا رفعت جواز سفر أو بطاقة هوية لإنشاء سيرتك الذاتية، نستخرج منها <strong>البيانات العامة فقط</strong> (الاسم وتاريخ الميلاد والجنسية والجنس ومكان الميلاد) للتحقق من كتابة اسمك. <strong>لا نخزّن أرقام الوثائق ولا تواريخ إصدارها أو انتهائها، ولا نحتفظ بملف الهوية نفسه.</strong></p>
 <h2>7. مدة الاحتفاظ</h2>
@@ -41,14 +42,14 @@
 <h2>9. الأمان</h2>
 <p>نستخدم اتصالاً مشفراً (HTTPS) ونقيّد الوصول إلى البيانات. ومع ذلك لا يوجد نظام آمن بالكامل، فلا ترفع ما لا ترغب بمعالجته عبر خدمات خارجية.</p>
 <h2>10. حقوقك</h2>
-<p>يحق لك أن تطلب الاطلاع على بياناتك أو الحصول على نسخة منها، أو تصحيحها، أو حذفها، أو تقييد معالجتها، أو الاعتراض عليها، أو نقلها. يمكنك حذف سيرك الذاتية ومستنداتك من حسابك في أي وقت، ولبقية الطلبات راسلنا على <a href="mailto:{{ contact_email }}" dir="ltr">{{ contact_email }}</a>. وإن لم تكن راضياً عن طريقة تعاملنا مع بياناتك، يحق لك تقديم شكوى إلى مكتب مفوّض المعلومات في المملكة المتحدة (ICO) عبر <a href="https://ico.org.uk" target="_blank" rel="noopener" dir="ltr">ico.org.uk</a>.</p>
+<p>يحق لك أن تطلب الاطلاع على بياناتك أو الحصول على نسخة منها، أو تصحيحها، أو حذفها، أو تقييد معالجتها، أو الاعتراض عليها، أو نقلها. يمكنك حذف سيرك الذاتية ومستنداتك من حسابك في أي وقت، ولبقية الطلبات راسلنا على <a href="mailto:{{ operator.email }}" dir="ltr">{{ operator.email }}</a>. وإن لم تكن راضياً عن طريقة تعاملنا مع بياناتك، يحق لك تقديم شكوى إلى {% if operator.key == 'jovia' %}مكتب مفوّض المعلومات في المملكة المتحدة (ICO) عبر <a href="https://ico.org.uk" target="_blank" rel="noopener" dir="ltr">ico.org.uk</a>{% else %}الجهة المختصة بحماية البيانات في {{ operator.country_name }}{% endif %}.</p>
 <h2>11. التعديلات</h2>
 <p>قد نحدّث هذه السياسة، ويظهر تاريخ آخر تحديث أعلى الصفحة.</p>
 {% else %}
 <p>We respect your privacy. This policy explains what data we collect, how we use it and who it is shared with.</p>
 <h2>1. Who is responsible for your data</h2>
 {% include 'core/legal/_company.html' %}
-<p>JOVIA SAT LTD is the controller of your personal data under the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act 2018. Enjaz Information Technology develops and maintains the platform on our behalf and processes data only on our instructions and for that purpose.</p>
+{% if operator.key == 'jovia' %}<p>JOVIA SAT LTD is the controller of your personal data under the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act 2018. Enjaz Information Technology develops and maintains the platform on our behalf and processes data only on our instructions and for that purpose.</p>{% else %}<p>{{ operator.legal_name }} is the controller of your personal data under {{ operator.data_law }}. Enjaz Information Technology develops and maintains the platform on our behalf and processes data only on our instructions and for that purpose.</p>{% endif %}
 <h2>2. Data we collect</h2>
 <ul>
 <li><strong>Account data:</strong> username, email and password (stored hashed, not reversible).</li>
@@ -64,8 +65,9 @@
 </ul>
 <h2>4. Who we share it with</h2>
 <p>To provide the service you asked for, the text or images of your documents are sent to an <strong>AI service provider</strong> to be processed and the result returned. Voice recordings are converted to text by an external speech-to-text service. Payments are handled by Stripe, and the platform is hosted by a hosting provider. They process data on our behalf and only as needed to provide the service. We do not sell your data and do not use it for advertising.</p>
-<h2>5. Transfers outside the UK</h2>
-<p>Some of these providers are located outside the United Kingdom. When your data is transferred to them, we rely on the safeguards the law requires, such as adequacy regulations or approved contractual clauses.</p>
+{% if operator.key == 'jovia' %}<h2>5. Transfers outside the UK</h2>
+<p>Some of these providers are located outside the United Kingdom. When your data is transferred to them, we rely on the safeguards the law requires, such as adequacy regulations or approved contractual clauses.</p>{% else %}<h2>5. Transfers outside {{ operator.country_name }}</h2>
+<p>Some of these providers are located outside {{ operator.country_name }}. When your data is transferred to them, we rely on the safeguards the law requires.</p>{% endif %}
 <h2>6. Identity documents</h2>
 <p>If you upload a passport or ID card to build your resume, we extract <strong>only the general details</strong> (name, date of birth, nationality, gender, place of birth) to verify the spelling of your name. <strong>We do not store document numbers or issue/expiry dates, and we do not keep the ID file itself.</strong></p>
 <h2>7. Retention</h2>
@@ -81,7 +83,7 @@
 <h2>9. Security</h2>
 <p>We use encrypted connections (HTTPS) and restrict access to data. No system is perfectly secure, so please do not upload anything you are not comfortable having processed by external services.</p>
 <h2>10. Your rights</h2>
-<p>You have the right to access your data or get a copy of it, and to ask us to correct, delete, restrict or transfer it, or to object to how we use it. You can delete your resumes and documents from your account at any time; for anything else, email us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. If you are not happy with how we handle your data, you can complain to the UK Information Commissioner's Office (ICO) at <a href="https://ico.org.uk" target="_blank" rel="noopener">ico.org.uk</a>.</p>
+<p>You have the right to access your data or get a copy of it, and to ask us to correct, delete, restrict or transfer it, or to object to how we use it. You can delete your resumes and documents from your account at any time; for anything else, email us at <a href="mailto:{{ operator.email }}">{{ operator.email }}</a>. If you are not happy with how we handle your data, you can complain to {% if operator.key == 'jovia' %}the UK Information Commissioner's Office (ICO) at <a href="https://ico.org.uk" target="_blank" rel="noopener">ico.org.uk</a>{% else %}the data protection authority in {{ operator.country_name }}{% endif %}.</p>
 <h2>11. Changes</h2>
 <p>We may update this policy; the date of the latest update is shown at the top.</p>
 {% endif %}

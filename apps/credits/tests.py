@@ -532,7 +532,7 @@ class SignupGiftTests(TestCase):
         cfg.new_user_gift = 50
         cfg.save()
         r = self.client.post(reverse('accounts:register'), {
-            'email': 'newbie@example.com', 'password': PW, 'confirm_password': PW, 'password_confirm': PW, 'password2': PW, 'accept_terms': 'on',
+            'email': 'newbie@example.com', 'password': PW, 'confirm_password': PW, 'password_confirm': PW, 'password2': PW, 'accept_terms': 'on', 'country': 'GB',
         })
         user = User.objects.filter(email='newbie@example.com').first()
         self.assertIsNotNone(user, r.content[:300])
@@ -653,8 +653,7 @@ class ContactPageTests(TestCase):
         html = r.content.decode()
         self.assertIn('mailto:enjazplatform@joviasat.co.uk', html)
         self.assertIn('https://wa.me/249110100110', html)
-        self.assertNotIn('Developed by', html)
-        self.assertNotIn('enjaztechnology.com"', html.split('mailto:')[0])
+        self.assertNotIn('enjaztechnology.com"', html.split('mailto:')[0])   # the developer is named in the footer only
 
 
 class LegalPagesTests(TestCase):
@@ -680,7 +679,7 @@ class LegalPagesTests(TestCase):
                     page = self.client.get(url)
                     self.assertContains(page, 'JOVIA SAT LTD')
                     self.assertContains(page, '16705381')                   # Companies House number
-                    self.assertContains(page, 'Ruislip, London HA4 7AE')    # registered office
+                    self.assertContains(page, 'Ruislip, London HA4 7AE' if lang == 'en' else 'رويسليب، لندن HA4 7AE')   # registered office
                     self.assertContains(page, 'mailto:enjazplatform@joviasat.co.uk')
         self.client.cookies['django_language'] = 'en'
         self.assertContains(self.client.get('/terms/'), 'laws of England and Wales')
@@ -690,11 +689,12 @@ class LegalPagesTests(TestCase):
     def test_the_navbar_links_to_every_legal_page_and_the_footer_is_one_credit_line(self):
         html = self.client.get('/contact/').content.decode()
         footer = html[html.index('<footer'):html.index('</footer>')]
-        self.assertIn('Developed by <strong class="enjaz-name">ENJAZ</strong>', footer)
+        self.assertIn('Developed by <a class="enjaz-name" href="https://enjaztechnology.com"', footer)
+        self.assertIn('<strong>ENJAZ</strong>', footer)
         self.assertIn('Managed and operated by', footer)
         self.assertIn('data-partner="jovia"', footer)
         self.assertIn('JOVIA SAT', footer)
-        self.assertNotIn('href=', footer)
+        self.assertEqual(footer.count('href='), 1)   # ENJAZ links to its site; the operator opens its card
         self.client.cookies['django_language'] = 'ar'
         self.assertContains(self.client.get('/contact/'), 'جوفيا سات')
         nav = html[html.index('id="appNavbar"'):html.index('</nav>')]
@@ -887,7 +887,7 @@ class ComparisonPageTests(TestCase):
 
 class TermsAcceptanceTests(TestCase):
     def _signup(self, **extra):
-        return self.client.post(reverse('accounts:register'), {'email': 'legal@example.com', 'password': PW, 'password_confirm': PW, **extra})
+        return self.client.post(reverse('accounts:register'), {'email': 'legal@example.com', 'password': PW, 'password_confirm': PW, 'country': 'GB', **extra})
 
     def test_signup_requires_accepting_the_terms(self):
         r = self._signup()

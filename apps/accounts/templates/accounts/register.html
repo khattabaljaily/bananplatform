@@ -42,6 +42,13 @@
           {% if form.password_confirm.errors %}<div class="text-danger small mt-1">{{ form.password_confirm.errors|join:', ' }}</div>{% endif %}
         </div>
 
+        <div class="mb-4">
+          <label class="form-label" for="{{ form.country.id_for_label }}">{% trans "Your country" %}</label>
+          {{ form.country }}
+          <div class="small mt-1" style="color:var(--text-muted)">{% trans "The company that serves you, its terms and its payment methods depend on it." %}</div>
+          {% if form.country.errors %}<div class="text-danger small mt-1">{{ form.country.errors|join:', ' }}</div>{% endif %}
+        </div>
+
         <div class="form-check mb-4">
           {{ form.accept_terms }}
           <label class="form-check-label small" for="{{ form.accept_terms.id_for_label }}" style="color:var(--text-muted)">

@@ -47,3 +47,26 @@ class AuditLogFilterTests(TestCase):
 		self.assertIsNotNone(activity_log)
 		self.assertEqual(activity_log.path, '/')
 		self.assertEqual(activity_log.method, 'GET')
+
+
+class OperatorAccountTests(TestCase):
+	"""The country given at registration picks the operator that serves the user (enjaz-operators)."""
+
+	def _register(self, email, country):
+		pw = 'StrongPass123!456'
+		return self.client.post(reverse('accounts:register'), {
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on'})
+
+	def test_registration_keeps_the_country_and_its_operator(self):
+		self.assertEqual(self._register('uk@example.com', 'GB').status_code, 302)
+		account = User.objects.get(email='uk@example.com').operator_account
+		self.assertEqual((account.country, account.operator), ('GB', 'jovia'))
+
+	def test_a_country_whose_operator_is_not_active_yet_is_served_by_the_default(self):
+		self._register('qa@example.com', 'QA')        # Banan is planned for Qatar, off for now
+		self.assertEqual(User.objects.get(email='qa@example.com').operator_account.operator, 'jovia')
+		self.assertContains(self.client.get('/terms/'), 'JOVIA SAT LTD')
+
+	def test_the_country_is_required(self):
+		self.assertEqual(self._register('none@example.com', '').status_code, 200)
+		self.assertFalse(User.objects.filter(email='none@example.com').exists())

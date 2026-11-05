@@ -1,5 +1,7 @@
 from django import forms
+from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from enjaz_operators import countries
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
@@ -47,11 +49,17 @@ class RegisterForm(forms.Form):
             'autocomplete': 'new-password',
         })
     )
+    # The company that serves the user (its operator), its terms and its payments follow the country (enjaz-operators).
+    country = forms.ChoiceField(widget=forms.Select(attrs={'class': 'form-select', 'autocomplete': 'country'}))
     accept_terms = forms.BooleanField(
         required=True,
         error_messages={'required': _('Please accept the Terms of Service and Privacy Policy to create an account.')},
         widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['country'].choices = [('', _('Choose…'))] + countries.choices(translation.get_language())
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower().strip()

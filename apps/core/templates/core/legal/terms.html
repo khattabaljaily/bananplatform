@@ -5,10 +5,10 @@
 {% block legal_updated %}2026-11-05{% endblock %}
 {% block legal_body %}
 {% if LANGUAGE_CODE == 'ar' %}
-<p>تقدّم منصة إنجاز (enjazplatform.com) شركة JOVIA SAT LTD (ويُشار إليها في هذه الشروط بـ«نحن»). باستخدامك المنصة فإنك توافق على هذه الشروط. إن لم توافق عليها فلا تستخدم المنصة.</p>
+<p>تقدّم منصة إنجاز (enjazplatform.com) شركة {{ operator.legal_name }} (ويُشار إليها في هذه الشروط بـ«نحن»). باستخدامك المنصة فإنك توافق على هذه الشروط. إن لم توافق عليها فلا تستخدم المنصة.</p>
 <h2>1. من نحن</h2>
 {% include 'core/legal/_company.html' %}
-<p>صمّمت المنصة وطوّرتها «إنجاز لتقنية المعلومات»، وهي المالكة لاسم «إنجاز» وشعارها وبرمجيات المنصة، وتستخدمها JOVIA SAT LTD بإذنٍ منها.</p>
+<p>صمّمت المنصة وطوّرتها «إنجاز لتقنية المعلومات»، وهي المالكة لاسم «إنجاز» وشعارها وبرمجيات المنصة، وتستخدمها {{ operator.legal_name }} بإذنٍ منها.</p>
 <h2>2. الخدمة</h2>
 <p>المنصة مجموعة أدوات تعمل بالذكاء الاصطناعي، منها منشئ السيرة الذاتية وتحليلها، والترجمة، والتلخيص، والمقارنات، وقراءة المستندات (OCR)، وتوليد العقود. نعمل على تحسين الخدمة باستمرار وقد نضيف أدوات أو نغيّرها أو نوقفها.</p>
 <h2>3. الحساب</h2>
@@ -40,16 +40,16 @@
 <li>فيما عدا ذلك، لا نتحمل مسؤولية الخسائر التي لم يكن من الممكن توقّعها، وتقتصر مسؤوليتنا الإجمالية على المبالغ التي دفعتها لنا خلال الاثني عشر شهراً السابقة للمطالبة.</li>
 </ul>
 <h2>11. القانون الواجب التطبيق وتسوية النزاعات</h2>
-<p>تخضع هذه الشروط لقوانين إنجلترا وويلز. نرجو التواصل معنا أولاً لحل أي مشكلة ودياً. فإن تعذّر ذلك تختص محاكم إنجلترا وويلز، ويحق لك إن كنت مقيماً في اسكتلندا أو أيرلندا الشمالية رفع الدعوى أمام محاكمها. وإن كنت مقيماً خارج المملكة المتحدة فلا تحرمك هذه الشروط من الحماية الإلزامية التي يمنحها لك قانون بلدك.</p>
+{% if operator.key == 'jovia' %}<p>تخضع هذه الشروط لقوانين إنجلترا وويلز. نرجو التواصل معنا أولاً لحل أي مشكلة ودياً. فإن تعذّر ذلك تختص محاكم إنجلترا وويلز، ويحق لك إن كنت مقيماً في اسكتلندا أو أيرلندا الشمالية رفع الدعوى أمام محاكمها. وإن كنت مقيماً خارج المملكة المتحدة فلا تحرمك هذه الشروط من الحماية الإلزامية التي يمنحها لك قانون بلدك.</p>{% else %}<p>{{ operator.law }}</p>{% endif %}
 <h2>12. التعديلات</h2>
 <p>قد نحدّث هذه الشروط، ويظهر تاريخ آخر تحديث أعلى الصفحة. استمرارك في استخدام المنصة بعد التحديث يعني موافقتك عليه.</p>
 <h2>13. التواصل</h2>
-<p>لأي استفسار راسلنا على <a href="mailto:{{ contact_email }}" dir="ltr">{{ contact_email }}</a> أو عبر <a href="{% url 'core:contact' %}">صفحة اتصل بنا</a>.</p>
+<p>لأي استفسار راسلنا على <a href="mailto:{{ operator.email }}" dir="ltr">{{ operator.email }}</a> أو عبر <a href="{% url 'core:contact' %}">صفحة اتصل بنا</a>.</p>
 {% else %}
-<p>The Enjaz platform (enjazplatform.com) is provided by JOVIA SAT LTD ("we" in these terms). By using the platform you agree to these terms. If you do not agree, please do not use the platform.</p>
+<p>The Enjaz platform (enjazplatform.com) is provided by {{ operator.legal_name }} ("we" in these terms). By using the platform you agree to these terms. If you do not agree, please do not use the platform.</p>
 <h2>1. Who we are</h2>
 {% include 'core/legal/_company.html' %}
-<p>The platform was designed and developed by Enjaz Information Technology, which owns the «Enjaz» name and logo and the platform's software; JOVIA SAT LTD uses them with its permission.</p>
+<p>The platform was designed and developed by Enjaz Information Technology, which owns the «Enjaz» name and logo and the platform's software; {{ operator.legal_name }} uses them with its permission.</p>
 <h2>2. The service</h2>
 <p>The platform is a set of AI-powered tools, including a CV builder and analyzer, translation, summarization, comparisons, document reading (OCR) and contract generation. We keep improving it and may add, change or retire tools.</p>
 <h2>3. Your account</h2>
@@ -81,10 +81,10 @@
 <li>Otherwise, we are not responsible for losses that were not foreseeable, and our total liability is limited to the amounts you paid us in the twelve months before the claim.</li>
 </ul>
 <h2>11. Governing law and disputes</h2>
-<p>These terms are governed by the laws of England and Wales. Please contact us first so we can try to solve any problem informally. If that fails, the courts of England and Wales have jurisdiction; if you live in Scotland or Northern Ireland, you can also bring proceedings in your local courts. If you live outside the United Kingdom, these terms do not take away the mandatory protections your local law gives you.</p>
+{% if operator.key == 'jovia' %}<p>These terms are governed by the laws of England and Wales. Please contact us first so we can try to solve any problem informally. If that fails, the courts of England and Wales have jurisdiction; if you live in Scotland or Northern Ireland, you can also bring proceedings in your local courts. If you live outside the United Kingdom, these terms do not take away the mandatory protections your local law gives you.</p>{% else %}<p>{{ operator.law }}</p>{% endif %}
 <h2>12. Changes</h2>
 <p>We may update these terms; the date of the latest update is shown at the top. Continuing to use the platform after an update means you accept it.</p>
 <h2>13. Contact</h2>
-<p>For any question, email us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> or use the <a href="{% url 'core:contact' %}">Contact us</a> page.</p>
+<p>For any question, email us at <a href="mailto:{{ operator.email }}">{{ operator.email }}</a> or use the <a href="{% url 'core:contact' %}">Contact us</a> page.</p>
 {% endif %}
 {% endblock %}

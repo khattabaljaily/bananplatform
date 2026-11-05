@@ -5602,3 +5602,15 @@ msgstr "ይህ አገልግሎት በአንድ ፋይል እስከ %(n)s ገጾ�
 #: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
 msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
 msgstr "በፋይልዎ ውስጥ ያሉ ማኅተሞች፣ ፊርማዎች እና የግል ፎቶዎች ወደ ውጤቱ በፍጹም አይገለበጡም።"
+
+#: apps/accounts/templates/accounts/register.html:45
+msgid "Your country"
+msgstr "አገርዎ"
+
+#: apps/accounts/templates/accounts/register.html:47
+msgid "The company that serves you, its terms and its payment methods depend on it."
+msgstr "የሚያገለግልዎ ድርጅት፣ ውሉ እና የክፍያ መንገዶቹ በዚህ ላይ ይወሰናሉ።"
+
+#: apps/accounts/forms.py:64
+msgid "Choose…"
+msgstr "ይምረጡ…"

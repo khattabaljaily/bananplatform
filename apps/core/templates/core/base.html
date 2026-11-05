@@ -222,10 +222,10 @@
 {% block footer %}
 <footer id="appFooter" class="text-center py-1 mt-2" style="border-top:1px solid var(--border);color:var(--text-muted);font-size:.75rem;line-height:1.3">
   <div class="container footer-credit">
-    <span>{% trans "Developed by" %} <a class="enjaz-name" href="https://enjaztechnology.com" target="_blank" rel="noopener"><strong>ENJAZ</strong></a></span>
-    <span class="footer-sep">·</span>
+    <span>{% trans "Developed by" %} <a class="enjaz-name" href="{{ operator.developer_url }}" target="_blank" rel="noopener"><strong>{{ operator.developer_short }}</strong></a></span>
+    {% if not operator.is_developer %}<span class="footer-sep">·</span>
     <span>{% trans "Managed and operated by" %}</span>
-    <button type="button" class="footer-partner" data-partner="jovia"><img src="{% static 'img/partners/jovia.png' %}" alt="" width="22" height="22"><span>{% if LANGUAGE_CODE == 'ar' %}جوفيا سات{% else %}JOVIA SAT{% endif %}</span></button>
+    <button type="button" class="footer-partner" data-partner="{{ operator.key }}">{% if operator.logo_url %}<img src="{{ operator.logo_url }}" alt="" width="22" height="22">{% endif %}<span>{{ operator.short }}</span></button>{% endif %}
   </div>
 </footer>
 {% endblock %}

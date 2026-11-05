@@ -48,3 +48,16 @@ class AuditLog(models.Model):
 
 	def __str__(self):
 		return f"{self.user.username if self.user else 'System'} - {self.action} - {self.timestamp}"
+
+
+class OperatorAccount(models.Model):
+	"""The country a user gave at registration (ISO 3166) and the operator that serves them there (enjaz-operators):
+	the company named in the footer, its card and the legal pages. Users without a row (registered before) are served
+	by the platform's default operator until they give their country."""
+	user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='operator_account')
+	country = models.CharField(_('country'), max_length=2, blank=True)
+	operator = models.CharField(_('operator'), max_length=20)
+	created_at = models.DateTimeField(auto_now_add=True)
+
+	def __str__(self):
+		return f'{self.user} · {self.country or "?"} · {self.operator}'

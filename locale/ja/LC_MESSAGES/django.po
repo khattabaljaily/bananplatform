@@ -5596,3 +5596,7 @@ msgstr "このファイルは %(pages)s ページです。確認するまで料�
 #, python-format
 msgid "This service reads up to %(n)s pages per file. Please split the document."
 msgstr "このサービスは1ファイルにつき %(n)s ページまで読み取ります。文書を分割してください。"
+
+#: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
+msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
+msgstr "ファイル内の印鑑、スタンプ、署名、人物写真が結果に写されることはありません。"

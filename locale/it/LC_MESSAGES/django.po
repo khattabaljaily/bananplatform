@@ -5598,3 +5598,7 @@ msgstr "Questo file ha %(pages)s pagina/e. Non viene addebitato nulla finché no
 #, python-format
 msgid "This service reads up to %(n)s pages per file. Please split the document."
 msgstr "Questo servizio legge fino a %(n)s pagine per file. Dividi il documento."
+
+#: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
+msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
+msgstr "Timbri, sigilli, firme e foto personali presenti nel tuo file non vengono mai copiati nel risultato."

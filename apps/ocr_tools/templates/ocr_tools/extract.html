@@ -32,6 +32,7 @@
       <i class="fas fa-cloud-arrow-up fa-2x mb-2" style="color:var(--primary);opacity:.7"></i>
       <div class="fw-semibold mb-1" style="color:var(--text)">{% trans "Click to upload or drag & drop" %}</div>
       <div style="color:var(--text-muted);font-size:.8rem">{% blocktrans with mb=max_file_mb %}PDF or image (PNG, JPG, TIFF, WEBP) — max {{ mb }} MB{% endblocktrans %}</div>
+      <div style="color:var(--text-muted);font-size:.78rem;margin-top:.25rem">{% trans "Stamps, seals, signatures and personal photos in your file are never copied into the result." %}</div>
       <div class="mt-1 d-none d-md-block" style="color:var(--text-muted);font-size:.75rem"><i class="fas fa-keyboard me-1"></i>{% trans "or paste a screenshot (Ctrl+V)" %}</div>
     </div>
     <input id="ocrFile" type="file" class="d-none" accept="{{ accept }},image/*">

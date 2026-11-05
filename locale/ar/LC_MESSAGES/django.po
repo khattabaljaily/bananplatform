@@ -5606,3 +5606,7 @@ msgstr "هذا الملف %(pages)s صفحة. لا يُخصم شيء حتى تؤ
 #, python-format
 msgid "This service reads up to %(n)s pages per file. Please split the document."
 msgstr "تقرأ هذه الخدمة حتى %(n)s صفحات لكل ملف. يُرجى تقسيم المستند."
+
+#: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
+msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
+msgstr "الأختام والتواقيع والصور الشخصية الموجودة في ملفك لا تُنسخ أبدًا في النتيجة."

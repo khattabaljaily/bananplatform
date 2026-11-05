@@ -5602,3 +5602,7 @@ msgstr "В этом файле страниц: %(pages)s. Ничего не сп
 #, python-format
 msgid "This service reads up to %(n)s pages per file. Please split the document."
 msgstr "Этот сервис читает до %(n)s страниц в файле. Разделите документ."
+
+#: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
+msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
+msgstr "Печати, штампы, подписи и личные фотографии из вашего файла никогда не переносятся в результат."

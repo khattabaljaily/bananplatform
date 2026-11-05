@@ -5596,3 +5596,7 @@ msgstr "此文件共 %(pages)s 页。确认之前不会扣费。"
 #, python-format
 msgid "This service reads up to %(n)s pages per file. Please split the document."
 msgstr "此服务每个文件最多读取 %(n)s 页。请拆分文档。"
+
+#: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
+msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
+msgstr "您文件中的印章、签名和个人照片绝不会被复制到结果中。"

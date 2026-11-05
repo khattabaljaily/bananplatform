@@ -5598,3 +5598,7 @@ msgstr "Ce fichier compte %(pages)s page(s). Rien n'est débité avant votre con
 #, python-format
 msgid "This service reads up to %(n)s pages per file. Please split the document."
 msgstr "Ce service lit jusqu'à %(n)s pages par fichier. Veuillez diviser le document."
+
+#: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
+msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
+msgstr "Les cachets, sceaux, signatures et photos de personnes présents dans votre fichier ne sont jamais copiés dans le résultat."

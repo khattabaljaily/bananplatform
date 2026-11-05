@@ -5596,3 +5596,7 @@ msgstr "File ini berisi %(pages)s halaman. Tidak ada biaya sampai Anda mengonfir
 #, python-format
 msgid "This service reads up to %(n)s pages per file. Please split the document."
 msgstr "Layanan ini membaca hingga %(n)s halaman per file. Silakan pisahkan dokumennya."
+
+#: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
+msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
+msgstr "Stempel, segel, tanda tangan, dan foto pribadi dalam file Anda tidak pernah disalin ke hasil."

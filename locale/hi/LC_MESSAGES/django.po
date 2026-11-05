@@ -5598,3 +5598,7 @@ msgstr "यह फ़ाइल %(pages)s पृष्ठ की है। पु
 #, python-format
 msgid "This service reads up to %(n)s pages per file. Please split the document."
 msgstr "यह सेवा प्रति फ़ाइल %(n)s पृष्ठों तक पढ़ती है। कृपया दस्तावेज़ को विभाजित करें।"
+
+#: apps/translator/templates/translator/translate.html:50 apps/summarizer/templates/summarizer/summarize.html:102 apps/pdf_cleaner/templates/pdf_cleaner/clean.html:33 apps/ocr_tools/templates/ocr_tools/extract.html:35
+msgid "Stamps, seals, signatures and personal photos in your file are never copied into the result."
+msgstr "आपकी फ़ाइल में मौजूद मुहरें, स्टैम्प, हस्ताक्षर और व्यक्तिगत फ़ोटो परिणाम में कभी कॉपी नहीं किए जाते।"

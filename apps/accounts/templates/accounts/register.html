@@ -1,70 +1,61 @@
-{% extends 'core/base.html' %}
-{% load static i18n %}
+{% extends 'accounts/_auth_layout.html' %}
+{% load i18n %}
 {% block title %}{% trans "Create Account" %}{% endblock %}
-{% block navbar %}{% endblock %}
-{% block footer %}{% endblock %}
+{% block auth_heading %}{% trans "Create Account" %}{% endblock %}
+{% block auth_lead %}{% trans "Create your free account." %}{% endblock %}
 
-{% block content %}
-<section class="login-screen py-5">
-  <div class="container" style="max-width: 460px;">
-    <div class="card login-card p-4 p-md-5">
-      <div class="text-center mb-4">
-        <a href="/" class="text-decoration-none">
-          {% if brand.own %}<img class="brand-logo mark-light" src="{% static brand.logo_dark %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}" style="height:46px;width:auto;margin:0 auto" /><img class="brand-logo mark-dark" src="{% static brand.logo_white %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}" style="height:46px;width:auto;margin:0 auto" />{% else %}<img src="{% static brand.logo_gold %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}" style="height:46px;width:auto" />{% endif %}
+{% block auth_body %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate data-no-ajax>
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.email.id_for_label }}">{% trans "Email address" %}</label>
+            <div class="auth-field"><i class="fas fa-envelope"></i>{{ form.email }}</div>
+            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:', ' }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.password.id_for_label }}">{% trans "Password" %}</label>
+            <div class="auth-field">
+              <i class="fas fa-lock"></i>{{ form.password }}
+              <button type="button" class="auth-eye" data-auth-eye aria-label="{% trans 'Show password' %}" title="{% trans 'Show password' %}"><i class="fas fa-eye"></i></button>
+            </div>
+            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:', ' }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.password_confirm.id_for_label }}">{% trans "Confirm password" %}</label>
+            <div class="auth-field"><i class="fas fa-lock"></i>{{ form.password_confirm }}</div>
+            {% if form.password_confirm.errors %}<div class="text-danger small mt-1">{{ form.password_confirm.errors|join:', ' }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.country.id_for_label }}">{% trans "Your country" %}</label>
+            <div class="auth-field"><i class="fas fa-earth-asia"></i>{{ form.country }}</div>
+            <div class="small mt-1" style="color:var(--text-muted)">{% trans "The company that serves you, its terms and its payment methods depend on it." %}</div>
+            {% if form.country.errors %}<div class="text-danger small mt-1">{{ form.country.errors|join:', ' }}</div>{% endif %}
+          </div>
+
+          <div class="form-check mb-4">
+            {{ form.accept_terms }}
+            <label class="form-check-label small" for="{{ form.accept_terms.id_for_label }}" style="color:var(--text-muted)">
+              {% trans "I agree to the" %} <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">{% trans "Terms of Service" %}</a>
+              {% trans "and the" %} <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener">{% trans "Privacy Policy" %}</a>
+            </label>
+            {% if form.accept_terms.errors %}<div class="text-danger small mt-1">{{ form.accept_terms.errors|join:', ' }}</div>{% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 auth-submit">{% trans "Create Account" %}</button>
+        </form>
+
+        <div class="auth-divider">{% trans "Already have an account?" %}</div>
+        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary w-100 auth-alt">
+          <i class="fas fa-right-to-bracket me-2"></i>{% trans "Sign in" %}
         </a>
-        <p class="mb-0" style="color:var(--text-muted);font-size:.9rem">{% trans "Create your free account." %}</p>
-      </div>
-
-      {% if form.non_field_errors %}
-        <div class="alert alert-danger py-2">
-          {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
-        </div>
-      {% endif %}
-
-      <form method="post" novalidate data-no-ajax>
-        {% csrf_token %}
-
-        <div class="mb-3">
-          <label class="form-label">{% trans "Email address" %}</label>
-          {{ form.email }}
-          {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:', ' }}</div>{% endif %}
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">{% trans "Password" %}</label>
-          {{ form.password }}
-          {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:', ' }}</div>{% endif %}
-        </div>
-
-        <div class="mb-4">
-          <label class="form-label">{% trans "Confirm password" %}</label>
-          {{ form.password_confirm }}
-          {% if form.password_confirm.errors %}<div class="text-danger small mt-1">{{ form.password_confirm.errors|join:', ' }}</div>{% endif %}
-        </div>
-
-        <div class="mb-4">
-          <label class="form-label" for="{{ form.country.id_for_label }}">{% trans "Your country" %}</label>
-          {{ form.country }}
-          <div class="small mt-1" style="color:var(--text-muted)">{% trans "The company that serves you, its terms and its payment methods depend on it." %}</div>
-          {% if form.country.errors %}<div class="text-danger small mt-1">{{ form.country.errors|join:', ' }}</div>{% endif %}
-        </div>
-
-        <div class="form-check mb-4">
-          {{ form.accept_terms }}
-          <label class="form-check-label small" for="{{ form.accept_terms.id_for_label }}" style="color:var(--text-muted)">
-            {% trans "I agree to the" %} <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">{% trans "Terms of Service" %}</a>
-            {% trans "and the" %} <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener">{% trans "Privacy Policy" %}</a>
-          </label>
-          {% if form.accept_terms.errors %}<div class="text-danger small mt-1">{{ form.accept_terms.errors|join:', ' }}</div>{% endif %}
-        </div>
-
-        <button type="submit" class="btn btn-primary w-100">{% trans "Create Account" %}</button>
-      </form>
-
-      <p class="text-center mt-3 mb-0" style="font-size:.9rem;color:var(--text-muted)">
-        {% trans "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% trans "Sign in" %}</a>
-      </p>
-    </div>
-  </div>
-</section>
 {% endblock %}

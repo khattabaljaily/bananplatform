@@ -1,135 +1,10 @@
-{% extends 'core/base.html' %}
-{% load static i18n %}
+{% extends 'accounts/_auth_layout.html' %}
+{% load i18n %}
 {% block title %}{% trans "Sign In" %}{% endblock %}
-{% block navbar %}{% endblock %}
-{% block footer %}{% endblock %}
+{% block auth_heading %}{% trans "Sign in to your account" %}{% endblock %}
+{% block auth_lead %}{% trans "Welcome back. Sign in to continue." %}{% endblock %}
 
-{% block extra_head %}
-<style>
-  .auth-page { min-height: 100vh; display: flex; align-items: center; padding: 2rem 0; }
-  .auth-page .container { max-width: 1120px; }
-
-  /* One card, two halves: the form, and the platform's services */
-  .auth-shell {
-    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    background: var(--surface); border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
-    box-shadow: 0 30px 70px rgba(30, 20, 70, .18);
-  }
-
-  .auth-form { padding: 2.75rem 3rem; display: flex; flex-direction: column; }
-  .auth-topbar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 2.25rem; }
-  .auth-topbar img { height: 40px; width: auto; }
-  .auth-lang {
-    display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .85rem;
-    border: 1px solid var(--border); border-radius: 999px; background: transparent;
-    color: var(--text); font-size: .8rem; font-weight: 600; transition: border-color .2s;
-  }
-  .auth-lang:hover { border-color: var(--primary); }
-  .auth-lang .fa-globe { color: var(--primary); }
-  .auth-lang-chev { font-size: .6rem; color: var(--text-muted); }
-  .auth-heading { font-weight: 800; font-size: 1.6rem; margin-bottom: .35rem; color: var(--text); }
-  .auth-lead { color: var(--text-muted); font-size: .92rem; margin-bottom: 1.75rem; }
-
-  .auth-field { position: relative; }
-  .auth-field > i {
-    position: absolute; inset-inline-start: .95rem; top: 50%; transform: translateY(-50%);
-    color: var(--text-muted); font-size: .9rem; pointer-events: none;
-  }
-  /* Room on both sides: email boxes stay left-to-right even in Arabic, so "start" is not always the icon's side */
-  .auth-field .form-control { padding-left: 2.8rem; padding-right: 2.8rem; height: 48px; border-radius: 12px; }
-  .auth-eye {
-    position: absolute; inset-inline-end: .45rem; top: 50%; transform: translateY(-50%);
-    border: 0; background: transparent; color: var(--text-muted); width: 36px; height: 36px; border-radius: 8px;
-  }
-  .auth-eye:hover { color: var(--primary); }
-  .auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
-  .auth-label-row a { font-size: .82rem; }
-  .auth-submit { height: 48px; border-radius: 12px; font-size: 1rem; }
-  .auth-divider { display: flex; align-items: center; gap: .75rem; color: var(--text-muted); font-size: .8rem; margin: 1.5rem 0 1rem; }
-  .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-  .auth-alt { height: 46px; border-radius: 12px; font-weight: 600; }
-
-  .auth-showcase {
-    position: relative; overflow: hidden; color: #fff; padding: 2.75rem 2.5rem;
-    background: linear-gradient(145deg, #6547bd 0%, #4a32a0 55%, #2f2170 100%);
-  }
-  .auth-showcase::before, .auth-showcase::after {
-    content: ''; position: absolute; border-radius: 50%; filter: blur(10px); pointer-events: none;
-  }
-  .auth-showcase::before { width: 320px; height: 320px; inset-inline-end: -110px; top: -120px; background: rgba(203, 160, 62, .28); }
-  .auth-showcase::after  { width: 260px; height: 260px; inset-inline-start: -90px; bottom: -110px; background: rgba(14, 165, 233, .25); }
-  .auth-showcase > * { position: relative; z-index: 1; }
-  .auth-kicker {
-    display: inline-flex; align-items: center; gap: .45rem; font-size: .78rem; font-weight: 600;
-    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; padding: .32rem .8rem;
-  }
-  .auth-title { font-weight: 800; font-size: 2rem; line-height: 1.2; margin: 1rem 0 .6rem; color: #fff; }
-  .auth-subtitle { color: rgba(255, 255, 255, .78); font-size: .92rem; margin-bottom: 1.6rem; }
-  .auth-section-label { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-                        color: rgba(255, 255, 255, .65); margin-bottom: .7rem; }
-
-  .auth-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-  .auth-service {
-    display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .7rem .75rem; border-radius: 14px;
-    background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .16);
-    font-size: .82rem; font-weight: 600; line-height: 1.25; color: #fff;
-  }
-  .auth-service i {
-    flex: none; width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
-    font-size: .85rem; color: #fff; background: rgb(var(--accent));
-    box-shadow: 0 6px 14px rgba(var(--accent), .45);
-  }
-  .auth-service span { overflow-wrap: anywhere; }
-
-  .auth-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1.25rem; margin-top: 1.6rem; }
-  .auth-fact { display: flex; align-items: center; gap: .6rem; font-size: .84rem; color: rgba(255, 255, 255, .88); }
-  .auth-fact i {
-    flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-    font-size: .72rem; background: rgba(255, 255, 255, .15); color: #fff;
-  }
-
-  /* Tablets and phones: stacked, the form first, the services as a compact grid of icons */
-  @media (max-width: 991.98px) {
-    .auth-page { min-height: 0; display: block; padding: 1rem 0 1.5rem; }
-    .auth-shell { grid-template-columns: 1fr; border-radius: 20px; }
-    .auth-form { padding: 1.5rem 1.25rem 1.75rem; }
-    .auth-topbar { margin-bottom: 1.5rem; }
-    .auth-topbar img { height: 34px; }
-    .auth-heading { font-size: 1.35rem; }
-    .auth-lead { margin-bottom: 1.25rem; }
-    .auth-showcase { padding: 1.6rem 1.25rem 1.75rem; }
-    .auth-title { font-size: 1.35rem; margin: .8rem 0 1.1rem; }
-    .auth-subtitle { display: none; }
-    .auth-services { gap: .5rem; }
-    .auth-service { flex-direction: column; justify-content: center; text-align: center; gap: .45rem;
-                    padding: .75rem .35rem; font-size: .74rem; }
-    .auth-facts { grid-template-columns: 1fr; gap: .55rem; margin-top: 1.25rem; }
-  }
-  @media (max-width: 359.98px) { .auth-service { font-size: .68rem; } }
-</style>
-{% endblock %}
-
-{% block content %}
-{% get_current_language as LANGUAGE_CODE %}
-<section class="auth-page">
-  <div class="container">
-    <div class="auth-shell">
-
-      <div class="auth-form">
-        <div class="auth-topbar">
-          <a href="/" aria-label="{{ operator.brand|default:_('Enjaz Platform') }}">
-            <img class="brand-logo mark-light" src="{% static brand.logo_color %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}">
-            <img class="brand-logo mark-dark" src="{% static brand.logo_white %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}">
-          </a>
-          {% get_language_info for LANGUAGE_CODE as current_lang %}
-          <button type="button" class="auth-lang" data-bs-toggle="modal" data-bs-target="#langModal" aria-label="{% trans 'Language' %}" data-no-loader>
-            <i class="fas fa-globe"></i><span>{{ current_lang.name_local|capfirst }}</span><i class="fas fa-chevron-down auth-lang-chev"></i>
-          </button>
-        </div>
-
-        <h1 class="auth-heading">{% trans "Sign in to your account" %}</h1>
-        <p class="auth-lead">{% trans "Welcome back. Sign in to continue." %}</p>
-
+{% block auth_body %}
         {% if form.non_field_errors %}
           <div class="alert alert-danger py-2">
             {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
@@ -157,64 +32,18 @@
             <div class="auth-field">
               <i class="fas fa-lock"></i>
               {{ form.password }}
-              <button type="button" class="auth-eye" id="authEye" aria-label="{% trans 'Show password' %}" title="{% trans 'Show password' %}">
+              <button type="button" class="auth-eye" data-auth-eye aria-label="{% trans 'Show password' %}" title="{% trans 'Show password' %}">
                 <i class="fas fa-eye"></i>
               </button>
             </div>
             {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:', ' }}</div>{% endif %}
           </div>
 
-          <button type="submit" class="btn btn-primary w-100 auth-submit">
-            {% trans "Sign In" %}
-          </button>
+          <button type="submit" class="btn btn-primary w-100 auth-submit">{% trans "Sign In" %}</button>
         </form>
 
         <div class="auth-divider">{% trans "Don’t have an account?" %}</div>
         <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary w-100 auth-alt">
           <i class="fas fa-user-plus me-2"></i>{% trans "Create Account" %}
         </a>
-      </div>
-
-      <aside class="auth-showcase" aria-label="{% trans 'Platform Highlights' %}">
-        <span class="auth-kicker"><i class="fas fa-wand-magic-sparkles"></i> {% if brand.showcase %}{{ brand.showcase.kicker }}{% else %}{% trans "Unified AI Workspace" %}{% endif %}</span>
-        <h2 class="auth-title">{% if brand.showcase %}{{ brand.showcase.title }}{% else %}{% trans "Achieve More, Effort Less" %}{% endif %}</h2>
-        <p class="auth-subtitle">{% if brand.showcase %}{{ brand.showcase.subtitle }}{% else %}{% trans "A modern productivity hub for writing, analysis, translation, comparison, and document workflows. Start any tool instantly and keep your work moving." %}{% endif %}</p>
-
-        <div class="auth-section-label">{% trans "Everything you need in one place" %}</div>
-        <div class="auth-services">
-          <div class="auth-service" style="--accent: 139, 108, 230"><i class="fas fa-file-pen"></i><span>{% trans "CV Builder" %}</span></div>
-          <div class="auth-service" style="--accent: 16, 185, 129"><i class="fas fa-file-contract"></i><span>{% trans "Contract Generator" %}</span></div>
-          <div class="auth-service" style="--accent: 14, 165, 233"><i class="fas fa-language"></i><span>{% trans "Document Translator" %}</span></div>
-          <div class="auth-service" style="--accent: 203, 160, 62"><i class="fas fa-file-lines"></i><span>{% trans "Document Summarizer" %}</span></div>
-          <div class="auth-service" style="--accent: 236, 72, 153"><i class="fas fa-magnifying-glass-chart"></i><span>{% trans "CV Analyzer" %}</span></div>
-          <div class="auth-service" style="--accent: 249, 115, 22"><i class="fas fa-mobile-screen"></i><span>{% trans "Device Comparator" %}</span></div>
-          <div class="auth-service" style="--accent: 20, 184, 166"><i class="fas fa-car-side"></i><span>{% trans "Car Comparator" %}</span></div>
-          <div class="auth-service" style="--accent: 99, 102, 241"><i class="fas fa-expand"></i><span>{% trans "OCR to Editable Text" %}</span></div>
-          <div class="auth-service" style="--accent: 239, 68, 68"><i class="fas fa-file-word"></i><span>{% trans "PDF to Word Cleaner" %}</span></div>
-        </div>
-
-        <div class="auth-facts">
-          <div class="auth-fact"><i class="fas fa-language"></i>{% trans "Multilingual support" %}</div>
-          <div class="auth-fact"><i class="fas fa-coins"></i>{% trans "Pay only for what you use" %}</div>
-          <div class="auth-fact"><i class="fas fa-file-arrow-down"></i>{% trans "Export-ready workflows" %}</div>
-          <div class="auth-fact"><i class="fas fa-shield-halved"></i>{% trans "Your files are deleted automatically after 7 days" %}</div>
-        </div>
-      </aside>
-
-    </div>
-  </div>
-</section>
-
-<script>
-(function () {
-  const eye = document.getElementById('authEye');
-  if (!eye) return;
-  const input = eye.parentElement.querySelector('input');
-  eye.addEventListener('click', function () {
-    const show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    eye.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
-  });
-})();
-</script>
 {% endblock %}

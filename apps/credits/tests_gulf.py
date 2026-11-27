@@ -68,7 +68,7 @@ class GulfPriceListTests(TestCase):
 
 @override_settings(ALLOWED_HOSTS=['*'])
 class GulfPaymentTests(TestCase):
-	BANAN = 'bananplatform.com'
+	BANAN = 'bananplaform.com'
 
 	def setUp(self):
 		self.op = registry.load()['products']['enjazplatform']['operators']['banan']
@@ -113,7 +113,7 @@ class GulfPaymentTests(TestCase):
 
 @override_settings(ALLOWED_HOSTS=['*'])
 class GulfPagesAndMailTests(TestCase):
-	BANAN, ENJAZ = 'bananplatform.com', 'enjazplatform.com'
+	BANAN, ENJAZ = 'bananplaform.com', 'enjazplatform.com'
 
 	def setUp(self):
 		self.op = registry.load()['products']['enjazplatform']['operators']['banan']

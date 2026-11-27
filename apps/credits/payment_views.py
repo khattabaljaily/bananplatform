@@ -21,11 +21,13 @@ logger = logging.getLogger(__name__)
 @login_required
 def add_funds(request):
     credits = get_or_create_credits(request.user)
+    gulf = not payments.stripe_allowed(request.user)
     return render(request, 'credits/add_funds.html', {
         'credits': credits,
-        'enabled': payments.is_enabled(),
-        'checkout_enabled': payments.checkout_enabled(),
-        'packs': payments.packs(request.user),
+        'gulf': gulf,                                      # riyal packs; online payment (SADAD) is not open yet
+        'enabled': payments.is_enabled() and not gulf,
+        'checkout_enabled': payments.checkout_enabled() and not gulf,
+        'packs': payments.gulf_packs() if gulf else payments.packs(request.user),
         'recent': TopUp.objects.filter(user=request.user).exclude(status=TopUp.STATUS_EXPIRED)[:5],
     })
 

@@ -207,7 +207,7 @@ CSRF_FAILURE_VIEW = 'PROJECT.error_views.csrf_failure'
 # ── Email ──────────────────────────────────────────────────────
 _email_cfg     = get_secret('EMAIL', {})
 _email_noreply = _email_cfg.get('NOREPLY', {})
-EMAIL_BACKEND       = _email_cfg.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+EMAIL_BACKEND       = _email_cfg.get('EMAIL_BACKEND', 'PROJECT.mailer.OperatorEmailBackend')   # per-operator mailboxes: emails.json
 EMAIL_HOST          = _email_noreply.get('HOST', '')
 EMAIL_PORT          = int(_email_noreply.get('PORT', 465))
 EMAIL_HOST_USER     = _email_noreply.get('USER', '')
@@ -268,6 +268,29 @@ TOPUP_PACKS_USD       = [5, 10, 25, 50]       # fixed packs (Stripe fixed fee ma
 # creating a Checkout Session; the webhook then credits the matching pack (see payments.fulfill_session).
 STRIPE_PAYMENT_LINKS  = {int(k): v for k, v in get_secret('STRIPE_PAYMENT_LINKS', {}).items()}
 TOPUP_CURRENCY        = 'usd'
+
+# Gulf edition (Banan, Qatar riyal): its own price list in WHOLE riyals (at least 1), per unit of the service, or per dense
+# page for the document services. A QAR balance counts thousandths of a riyal (apps/credits/edition.py). Costs stay the dollar ones
+# (pricing.py), converted at the fixed rate QAR_PER_USD (the riyal is pegged to the dollar) and rounded up to a whole riyal.
+QAR_PER_USD = 3.64
+GULF_TOPUP_PACKS_QAR = [20, 50, 100, 200]
+GULF_PRICES_QAR = {
+    # 1 riyal: the short AI texts
+    'headline': 1, 'summary': 1, 'exp_description': 1, 'proj_description': 1, 'skill_suggestions': 1, 'rewrite': 1,
+    'coach_polish': 1, 'design_ai': 1,
+    # 2 riyals: scoring, matching and reading a document
+    'ats_score': 2, 'ats_improve': 2, 'jd_match': 2, 'skills_gap': 2, 'upload_cv': 2, 'intake_doc': 2,
+    # 4 riyals: longer writing and photo reading
+    'cover_letter': 4, 'interview_questions': 4, 'intake_vision': 4,
+    # 5 riyals: a full resume translation, comparisons, the CV analysis, a voice note
+    'translate_resume': 5, 'compare': 5, 'car_compare': 5, 'cv_analyze': 5, 'intake_voice': 5,
+    # 10 riyals: a contract
+    'generate_contract': 10,
+    # document services: the price of a dense page
+    'translate': 3, 'translate_pdf': 4, 'translate_premium': 6,
+    'summarize': 5, 'summarize_pdf': 6, 'summarize_premium': 10,
+    'ocr_extract': 1, 'pdf_to_word_cleaner': 1, 'pdf_cleaner_premium': 9,
+}
 TOPUP_MAX_PENDING_PER_HOUR = 5
 
 # ── Spend guards (apps/credits/guards.py) ──────────────────────

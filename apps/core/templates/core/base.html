@@ -720,9 +720,10 @@
   window._USER_BALANCE  = {{ user_credits.balance|default:0 }};
   window._USER_IS_FREE  = {{ user_credits.is_free_now|yesno:'true,false' }};
   window._AI_COSTS      = {{ ai_service_costs_json|default:'{}'|safe }};
-  // Balances and prices are stored in points (1 point = $0.001) and always shown in US dollars.
+  // Balances and prices count thousandths of the account's currency (dollars, or riyals in the Gulf edition) and are shown as money.
   window.fmtUsd = function(points) {
     const v = (Number(points) || 0) / 1000;
+    if ('{{ operator.currency }}' === 'QAR') return (Math.round(v * 100) / 100) + ' QAR';   // Gulf edition: riyals (1000 points = 1 riyal)
     if (v >= 1) return '$' + (Math.floor(v * 100) / 100).toFixed(2);
     const t = v.toFixed(3).replace(/0+$/, '');   // at least one decimal: $0.1, $0.25, $0.015
     return '$' + (t.endsWith('.') ? t + '0' : t);

@@ -1,0 +1,51 @@
+{% extends 'core/legal/_legal_base.html' %}
+{% load i18n %}
+{# Banan's edition (Qatar / Gulf, riyals). DRAFT for lawyer review. #}
+{% block legal_title %}{% trans "Refund Policy" %}{% endblock %}
+{% block legal_heading %}{% trans "Refund Policy" %}{% endblock %}
+{% block legal_updated %}2026-11-27{% endblock %}
+{% block legal_body %}
+{% if LANGUAGE_CODE == 'ar' %}
+<p>تتولى {{ operator.legal_name }} أي استرداد مالي، ويتم بالريال القطري إلى وسيلة الدفع نفسها كلما أمكن.</p>
+<h2>1. العمليات الفاشلة</h2>
+<p>إذا فشلت عملية ذكاء اصطناعي بسبب خطأ من جانبنا أو من المزوّد أو لأن الملف غير قابل للقراءة، يُعاد سعرها <strong>تلقائياً</strong> إلى رصيدك دون أي طلب منك.</p>
+<h2>2. الرصيد غير المستخدم خلال 7 أيام</h2>
+<p>يحق لك خلال <strong>7 أيام</strong> من تاريخ الشحن طلب استرداد <strong>الجزء غير المستخدم</strong> من مبلغ الشحن. أما ما استُخدم في خدمات نُفِّذت بطلبك فلا يُسترد.</p>
+<h2>3. بعد 7 أيام</h2>
+<ul>
+<li>الرصيد المشحون <strong>يبقى في حسابك إلى أن تستخدمه</strong> ولا يُردّ نقداً، إلا في حالات الشحن الخاطئ أو المكرر (البند التالي) أو إذا أوقفنا الخدمة نهائياً.</li>
+<li>الرصيد المستهلك في خدمات نُفِّذت بنجاح غير قابل للاسترداد، لأن كلفتها تُدفع لمزوّدين خارجيين عند التنفيذ.</li>
+</ul>
+<h2>4. الشحن الخاطئ أو المكرر</h2>
+<p>إن حدث خصم مكرر أو بمبلغ خاطئ، تواصل معنا في أقرب وقت وسنصحّحه أو نسترده، ويُخصم من رصيدك ما يقابل المبلغ المُسترد.</p>
+<h2>5. إغلاق الحساب</h2>
+<p>إذا طلبت إغلاق حسابك فلا يُسترد الرصيد المتبقي إلا وفق ما سبق. وإذا أُغلق حسابك بسبب مخالفة الشروط أو الاحتيال فلا يُسترد الرصيد، دون إخلال بحقوقك التي لا يجيز القانون إسقاطها.</p>
+<h2>6. مدة ظهور المبلغ</h2>
+<p>قد يستغرق ظهور المبلغ المُسترد في حسابك المصرفي ما يصل إلى 14 يوم عمل بحسب البنك ومزوّد الدفع.</p>
+<h2>7. النزاعات</h2>
+<p>نرجو التواصل معنا أولاً قبل فتح نزاع لدى البنك، فنحلّ المشكلة أسرع. وفي حال فتح نزاع يُجمَّد الرصيد المقابل إلى حين البتّ فيه.</p>
+<h2>8. كيف تطلب الاسترداد</h2>
+<p>راسلنا على <a href="mailto:{{ operator.email }}" dir="ltr">{{ operator.email }}</a> أو عبر <a href="{% url 'core:contact' %}">صفحة اتصل بنا</a> مع البريد الإلكتروني للحساب وتاريخ الشحن ومبلغه.</p>
+{% else %}
+<p>Refunds are made by {{ operator.legal_name }}, in Qatari riyals and to the original payment method where possible.</p>
+<h2>1. Failed operations</h2>
+<p>If an AI operation fails because of an error on our side or at the provider, or because the file cannot be read, its price is returned to your balance <strong>automatically</strong>, with no request needed.</p>
+<h2>2. Unused balance within 7 days</h2>
+<p>Within <strong>7 days</strong> of a top-up you may ask for a refund of <strong>the part you have not used</strong>. Balance already spent on services carried out at your request is not refunded.</p>
+<h2>3. After 7 days</h2>
+<ul>
+<li>The balance you top up <strong>stays in your account until you use it</strong>; it is not paid back in cash, except for wrong or duplicate charges (next section) or if we end the service permanently.</li>
+<li>Balance spent on successfully completed services is not refundable, because their cost is paid to outside providers when they run.</li>
+</ul>
+<h2>4. Wrong or duplicate charges</h2>
+<p>If you were charged twice or with a wrong amount, contact us as soon as possible and we will correct or refund it; the matching amount is removed from your balance.</p>
+<h2>5. Closing your account</h2>
+<p>If you ask us to close your account, remaining balance is refunded only as set out above. If your account is closed for breaching the terms or for fraud, the balance is not refunded, without prejudice to rights the law does not allow to be waived.</p>
+<h2>6. When the money arrives</h2>
+<p>A refund may take up to 14 business days to appear, depending on your bank and the payment provider.</p>
+<h2>7. Disputes</h2>
+<p>Please contact us first before opening a dispute with your bank, as we can solve it faster. If a dispute is opened, the matching balance is frozen until it is resolved.</p>
+<h2>8. How to ask for a refund</h2>
+<p>Email <a href="mailto:{{ operator.email }}">{{ operator.email }}</a> or use the <a href="{% url 'core:contact' %}">Contact us</a> page, with your account email, the top-up date and its amount.</p>
+{% endif %}
+{% endblock %}

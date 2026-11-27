@@ -1,0 +1,93 @@
+{% extends 'core/legal/_legal_base.html' %}
+{% load i18n %}
+{# Banan's edition (Qatar / Gulf). DRAFT for lawyer review (Qatar Law No. 13 of 2016, PDPPL). #}
+{% block legal_title %}{% trans "Privacy Policy" %}{% endblock %}
+{% block legal_heading %}{% trans "Privacy Policy" %}{% endblock %}
+{% block legal_updated %}2026-11-27{% endblock %}
+{% block legal_body %}
+{% if LANGUAGE_CODE == 'ar' %}
+<p>نحترم خصوصيتك. توضح هذه السياسة ما نجمعه من بيانات وكيف نستخدمه ومع من نشاركه وأين نحتفظ به.</p>
+<h2>1. المسؤول عن بياناتك</h2>
+{% include 'core/legal/_company.html' %}
+<p>{{ operator.legal_name }} هي الجهة المسؤولة عن بياناتك الشخصية وفق {{ operator.data_law }}.</p>
+<h2>2. البيانات التي نجمعها</h2>
+<ul>
+<li><strong>بيانات الحساب:</strong> البريد الإلكتروني والدولة وكلمة المرور (مخزَّنة مشفّرة بشكل لا يمكن عكسه).</li>
+<li><strong>المحتوى الذي ترفعه أو تكتبه:</strong> السير الذاتية والمستندات والنصوص والتسجيلات الصوتية التي تطلب معالجتها.</li>
+<li><strong>سجلات الاستخدام:</strong> الخدمات التي استخدمتها والرصيد والعمليات وعنوان الاتصال (IP)، لغرض المحاسبة وأمن المنصة ومنع إساءة الاستخدام وتحسين الخدمة.</li>
+<li><strong>بيانات الدفع:</strong> تتم عبر مزوّد دفع مرخّص؛ لا نرى ولا نخزّن رقم بطاقتك، ونحتفظ فقط بمبلغ العملية وحالتها.</li>
+</ul>
+<h2>3. لماذا نستخدمها</h2>
+<ul>
+<li>تنفيذ العقد معك: إنشاء حسابك، وتقديم الخدمات التي تطلبها، وإدارة رصيدك ومدفوعاتك.</li>
+<li>مصلحتنا المشروعة: حماية المنصة ومنع الاحتيال وإساءة الاستخدام، وتحسين الخدمة.</li>
+<li>الالتزام القانوني: الاحتفاظ بالسجلات التي يفرضها القانون والاستجابة للجهات المختصة.</li>
+</ul>
+<h2>4. مع من نشاركها</h2>
+<p>لتقديم الخدمة التي طلبتها، تُرسل نصوص مستنداتك أو صورها إلى <strong>مزوّد خدمة ذكاء اصطناعي</strong> لمعالجتها وإرجاع النتيجة، وتُحوَّل التسجيلات الصوتية إلى نص عبر خدمة تفريغ صوتي خارجية. ونستعين بمزوّد دفع ومزوّد بريد إلكتروني واستضافة. لا نبيع بياناتك ولا نستخدم مستنداتك لإعلان أو لتدريب نماذج لحسابنا. وقد نفصح عن بيانات إذا طلبت جهة مختصة ذلك بموجب القانون.</p>
+<h2>5. مكان المعالجة ونقل البيانات خارج قطر</h2>
+<p>تُخزَّن البيانات على خوادم في <strong>أوروبا (ألمانيا)</strong>، ويقع مزوّدو الذكاء الاصطناعي والدفع والبريد خارج دولة قطر. وبقبولك هذه السياسة تعلم بأن بياناتك تُنقل وتُعالج خارج قطر، ونتخذ ما يلزم من ضمانات تعاقدية وتقنية معقولة وفق القانون القطري رقم (13) لسنة 2016.</p>
+<h2>6. وثائق الهوية</h2>
+<p>إذا رفعت جواز سفر أو بطاقة هوية لإنشاء سيرتك الذاتية، نستخرج منها <strong>البيانات العامة فقط</strong> (الاسم وتاريخ الميلاد والجنسية والجنس ومكان الميلاد) للتحقق من كتابة اسمك. <strong>لا نخزّن أرقام الوثائق ولا تواريخ إصدارها أو انتهائها، ولا نحتفظ بملف الهوية نفسه.</strong></p>
+<h2>7. مدة الاحتفاظ</h2>
+<ul>
+<li>المستندات التي ترفعها إلى أدواتنا (الترجمة والتلخيص واستخراج النص وتحويل PDF إلى Word وتحليل السيرة الذاتية) والنتائج المستخرجة منها تُحذف تلقائياً بعد <strong>7 أيام</strong>.</li>
+<li>الملفات الأصلية التي ترفعها لإنشاء السيرة تُحذف تلقائياً بعد <strong>7 أيام</strong>، وتبقى البيانات المأخوذة منها في سيرتك.</li>
+<li>التسجيلات الصوتية لا تُخزَّن بعد تحويلها إلى نص.</li>
+<li>سيرك الذاتية وعقودك تبقى في حسابك حتى تحذفها أنت.</li>
+<li>سجلات المدفوعات والحساب نحتفظ بها المدة التي يفرضها القانون.</li>
+</ul>
+<h2>8. الكوكيز</h2>
+<p>نستخدم ملفات تعريف الارتباط الضرورية فقط (جلسة تسجيل الدخول واللغة المختارة).</p>
+<h2>9. الأمان</h2>
+<p>نستخدم اتصالاً مشفراً (HTTPS) ونقيّد الوصول إلى البيانات. ومع ذلك لا يوجد نظام آمن بالكامل، فلا ترفع ما لا ترغب بمعالجته عبر خدمات خارجية. وإن حدث اختراق يمسّ بياناتك بشكل جسيم فسنخطرك والجهة المختصة وفق القانون.</p>
+<h2>10. حقوقك</h2>
+<p>يحق لك وفق القانون أن تطلب الاطلاع على بياناتك أو تصحيحها أو حذفها، أو الرجوع عن موافقتك، أو الاعتراض على معالجتها. يمكنك حذف سيرك ومستنداتك من حسابك في أي وقت، أو مراسلتنا على <a href="mailto:{{ operator.email }}" dir="ltr">{{ operator.email }}</a>. وإن رأيت أننا خالفنا القانون فلك التظلم لدى الجهة المختصة بحماية البيانات في دولة قطر.</p>
+<h2>11. الأطفال</h2>
+<p>المنصة غير موجهة لمن هم دون 18 عاماً، ولا نجمع عمداً بياناتهم دون موافقة وليّ الأمر.</p>
+<h2>12. التعديلات</h2>
+<p>قد نحدّث هذه السياسة، ويظهر تاريخ آخر تحديث أعلى الصفحة. واستمرارك في استخدام المنصة يعني موافقتك على النسخة المحدّثة.</p>
+{% else %}
+<p>We respect your privacy. This policy explains what data we collect, how we use it, who we share it with and where we keep it. <em>The Arabic text prevails if it differs from this translation.</em></p>
+<h2>1. Who is responsible for your data</h2>
+{% include 'core/legal/_company.html' %}
+<p>{{ operator.legal_name }} is responsible for your personal data under {{ operator.data_law }}.</p>
+<h2>2. Data we collect</h2>
+<ul>
+<li><strong>Account data:</strong> email, country and password (stored encrypted in a way that cannot be reversed).</li>
+<li><strong>Content you upload or write:</strong> CVs, documents, texts and voice recordings you ask us to process.</li>
+<li><strong>Usage records:</strong> the services you used, balance, operations and your connection address (IP), for accounting, platform security, preventing abuse and improving the service.</li>
+<li><strong>Payment data:</strong> handled by a licensed payment provider; we never see or store your card number, only the amount and status of each payment.</li>
+</ul>
+<h2>3. Why we use it</h2>
+<ul>
+<li>To perform our contract with you: create your account, deliver the services you ask for, and manage your balance and payments.</li>
+<li>Our legitimate interests: protecting the platform, preventing fraud and abuse, and improving the service.</li>
+<li>Legal obligations: keeping records the law requires and answering competent authorities.</li>
+</ul>
+<h2>4. Who we share it with</h2>
+<p>To deliver the service you asked for, the text or images of your documents are sent to an <strong>AI service provider</strong> to be processed and the result returned; voice recordings are turned into text by an outside transcription service. We also use a payment provider, an email provider and hosting. We do not sell your data and do not use your documents for advertising or to train models for ourselves. We may disclose data if a competent authority requires it by law.</p>
+<h2>5. Where data is processed, and transfers outside Qatar</h2>
+<p>Data is stored on servers in <strong>Europe (Germany)</strong>, and the AI, payment and email providers are outside the State of Qatar. By accepting this policy you acknowledge that your data is transferred to and processed outside Qatar, and we take reasonable contractual and technical safeguards in line with Qatar Law No. (13) of 2016.</p>
+<h2>6. Identity documents</h2>
+<p>If you upload a passport or ID card to build your CV, we extract <strong>only the general data</strong> (name, date of birth, nationality, sex and place of birth) to check how your name is written. <strong>We do not store document numbers or their issue or expiry dates, and we do not keep the ID file itself.</strong></p>
+<h2>7. How long we keep it</h2>
+<ul>
+<li>Documents you upload to our tools (translation, summaries, text extraction, PDF to Word, CV analysis) and the results are deleted automatically after <strong>7 days</strong>.</li>
+<li>Original files you upload to build a CV are deleted automatically after <strong>7 days</strong>; the data taken from them stays in your CV.</li>
+<li>Voice recordings are not stored once converted to text.</li>
+<li>Your CVs and contracts stay in your account until you delete them.</li>
+<li>Payment and account records are kept for the period required by law.</li>
+</ul>
+<h2>8. Cookies</h2>
+<p>We use only essential cookies (your login session and chosen language).</p>
+<h2>9. Security</h2>
+<p>We use encrypted connections (HTTPS) and restrict access to data. No system is fully secure, so do not upload what you do not want processed by outside services. If a breach seriously affects your data we will notify you and the competent authority as the law requires.</p>
+<h2>10. Your rights</h2>
+<p>As the law provides, you may ask to access, correct or delete your data, withdraw your consent, or object to its processing. You can delete your CVs and documents from your account at any time, or write to <a href="mailto:{{ operator.email }}">{{ operator.email }}</a>. If you believe we have breached the law you may complain to the competent data-protection authority in the State of Qatar.</p>
+<h2>11. Children</h2>
+<p>The platform is not directed at anyone under 18, and we do not knowingly collect their data without a guardian's consent.</p>
+<h2>12. Changes</h2>
+<p>We may update this policy; the date of the last update is shown above. Continuing to use the platform means you accept the updated version.</p>
+{% endif %}
+{% endblock %}

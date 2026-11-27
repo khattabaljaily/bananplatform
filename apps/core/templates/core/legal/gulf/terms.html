@@ -1,0 +1,101 @@
+{% extends 'core/legal/_legal_base.html' %}
+{% load i18n %}
+{# Banan's edition (Qatar / Gulf, riyals). DRAFT for lawyer review before the edition is switched on (docs: My Companies/enjaz/09-Operating-Model/06). #}
+{% block legal_title %}{% trans "Terms of Service" %}{% endblock %}
+{% block legal_heading %}{% trans "Terms of Service" %}{% endblock %}
+{% block legal_updated %}2026-11-27{% endblock %}
+{% block legal_body %}
+{% if LANGUAGE_CODE == 'ar' %}
+<p>تقدّم «{{ operator.brand }}» ({{ operator.domain }}) شركة {{ operator.legal_name }} (ويُشار إليها في هذه الشروط بـ«نحن» أو «الشركة»). باستخدامك المنصة أو إنشاء حساب فيها فإنك تقرّ بأنك قرأت هذه الشروط وسياسة الخصوصية وسياسة الاسترداد ووافقت عليها. إن لم توافق فلا تستخدم المنصة.</p>
+<h2>1. من نحن</h2>
+{% include 'core/legal/_company.html' %}
+<p>صمّمت المنصة وطوّرتها وتشغّلها {{ operator.legal_name }}، وهي المالكة لاسم «{{ operator.brand }}» وشعارها وبرمجياتها وتصميمها وجميع حقوقها الفكرية.</p>
+<h2>2. الخدمة</h2>
+<p>المنصة مجموعة أدوات تعمل بالذكاء الاصطناعي، منها منشئ السيرة الذاتية وتحليلها، والترجمة، والتلخيص، والمقارنات، وقراءة المستندات (OCR)، وتحويل PDF، وإنشاء العقود. نطوّر الخدمة باستمرار، ويجوز لنا إضافة الأدوات أو تعديلها أو إيقافها، دون أن يمسّ ذلك رصيدك المدفوع (يبقى لك أو يُعاد وفق سياسة الاسترداد).</p>
+<h2>3. الحساب</h2>
+<p>تقرّ بأنك بلغت سن الرشد القانونية أو لديك موافقة وليّ أمرك. تلتزم بإعطاء بيانات صحيحة وحماية كلمة مرورك، وتتحمل المسؤولية الكاملة عن كل نشاط يتم من حسابك. لا يجوز مشاركة الحساب أو بيعه. يجوز لنا رفض التسجيل أو إيقاف الحساب أو إنهاؤه إذا خالفت هذه الشروط أو أسأت استخدام المنصة.</p>
+<h2>4. الرصيد والأسعار</h2>
+<ul>
+<li>تعمل المنصة بنظام <strong>رصيد مدفوع مسبقاً بالريال القطري</strong>. يُخصم سعر كل خدمة من رصيدك عند استخدامها، والسعر ظاهر لك بالريال قبل التنفيذ، ويكون السعر النهائي بدون كسور.</li>
+<li>الأسعار المعروضة نهائية. وإن فُرضت ضريبة أو رسوم بموجب القانون فستظهر لك بوضوح قبل الدفع.</li>
+<li>إن فشلت عملية بسبب خطأ من جانبنا أو من مزوّد الخدمة، يُعاد سعرها إلى رصيدك تلقائياً.</li>
+<li>الرصيد لا يُحوَّل إلى مستخدم آخر، ولا يُصرف نقداً إلا وفق <a href="{% url 'core:refund_policy' %}">سياسة الاسترداد</a>.</li>
+<li>قد نعدّل الأسعار مستقبلاً، ولا يؤثر ذلك على رصيد اشتريته مسبقاً بل على سعر الخدمات التي تُستخدم بعد التعديل.</li>
+<li>تتم المدفوعات عبر مزوّد دفع مرخّص؛ ولا نطّلع على بيانات بطاقتك ولا نخزّنها. وتُصدر لك فاتورة أو إيصال باللغة العربية بالمبلغ بالريال القطري عند الطلب.</li>
+</ul>
+<h2>5. مخرجات الذكاء الاصطناعي</h2>
+<p>تُولَّد النتائج بنماذج ذكاء اصطناعي وقد تحتوي أخطاء أو معلومات غير دقيقة أو ناقصة. <strong>أنت المسؤول عن مراجعة كل نتيجة قبل الاعتماد عليها أو تقديمها لأي جهة</strong>، وخصوصاً الترجمات والعقود والمستندات الرسمية والقانونية والطبية والمالية. المنصة أداة مساعدة ولا تقدّم استشارة قانونية أو مهنية، ولا تُغني عن مراجعة مختص. العقود التي تنشئها المنصة نماذج عامة تحتاج مراجعتك قبل التوقيع.</p>
+<h2>6. المحتوى الخاص بك</h2>
+<p>تبقى ملكية مستنداتك وسيرتك الذاتية ونصوصك لك. تمنحنا ترخيصاً محدوداً بمعالجتها فقط لتقديم الخدمة التي طلبتها، كما هو موضح في <a href="{% url 'core:privacy' %}">سياسة الخصوصية</a>. وتضمن أنك تملك الحق في رفعها، وأنها لا تنتهك حقوق أي طرف ولا القانون.</p>
+<h2>7. الملكية الفكرية</h2>
+<p>اسم «{{ operator.brand }}» وشعارها والمنصة وبرمجياتها وتصميمها ملك لـ{{ operator.legal_name }}. لا يمنحك استخدام المنصة أي حق فيها، ولا يجوز نسخها أو هندستها عكسياً أو إعادة بيعها أو استخدام اسمها أو شعارها دون إذن كتابي.</p>
+<h2>8. الاستخدام المقبول</h2>
+<p>يُمنع استخدام المنصة لأي نشاط مخالف لقوانين دولة قطر أو لقوانين بلدك، أو لرفع محتوى ينتهك حقوق الآخرين أو يتضمن برمجيات ضارة، أو لانتحال الهوية أو إنشاء مستندات مزوَّرة أو مضلِّلة، أو لمحاولة اختراق المنصة أو تعطيلها أو استخراج بياناتها آلياً، أو لتجاوز حدود الاستخدام أو التحايل على الأسعار.</p>
+<p><strong>الأختام والتواقيع:</strong> لا تحتفظ المنصة بأي أختام أو تواقيع، ولا تضعها على المستندات ولا تنشئها، ولا تتيح رفعها. والأختام والتواقيع والصور الشخصية الموجودة في الملفات التي ترفعها للترجمة أو التحويل أو التلخيص أو استخراج النص لا تُنسخ في النتيجة. وتحمل العقود التي تنشئها المنصة خانات توقيع فارغة يوقّعها أطرافها بأيديهم بعد الطباعة.</p>
+<h2>9. التوفر وحدود المسؤولية</h2>
+<ul>
+<li>نبذل عناية معقولة في تقديم الخدمة، لكنها تُقدَّم «كما هي» و«حسب التوفر»، ولا نضمن استمرارها دون انقطاع أو أخطاء أو دقة نتائجها.</li>
+<li>في الحدود التي يسمح بها القانون، لا نتحمل المسؤولية عن الخسائر غير المباشرة أو التبعية أو فوات الربح أو الفرص أو فقدان البيانات، ولا عن قرار اتخذته بالاعتماد على مخرجات المنصة، ولا عن انقطاع خدمات مزوّدين خارجين (الاتصال، الدفع، الذكاء الاصطناعي).</li>
+<li>تقتصر مسؤوليتنا الإجمالية، إن ثبتت، على المبالغ التي دفعتها لنا فعلياً خلال الاثني عشر شهراً السابقة للواقعة.</li>
+<li>لا يحدّ شيء في هذه الشروط من مسؤوليتنا في الحالات التي لا يجيز القانون الحدّ منها (كالغش أو الخطأ الجسيم)، ولا من حقوقك الممنوحة بقانون حماية المستهلك.</li>
+<li>لا نتحمل مسؤولية التأخير أو الإخفاق بسبب القوة القاهرة أو أسباب خارجة عن إرادتنا.</li>
+</ul>
+<h2>10. التعويض</h2>
+<p>توافق على تعويضنا وحمايتنا من أي مطالبة أو خسارة أو تكلفة (بما فيها أتعاب المحاماة المعقولة) تنشأ عن مخالفتك لهذه الشروط، أو عن المحتوى الذي ترفعه، أو عن استخدامك المنصة بطريقة مخالفة للقانون أو لحقوق الغير.</p>
+<h2>11. الإيقاف والإنهاء</h2>
+<p>يمكنك التوقف عن استخدام المنصة وحذف حسابك في أي وقت. ويجوز لنا إيقاف الحساب أو إنهاؤه عند مخالفة هذه الشروط أو الاشتباه في احتيال، ويُعالج الرصيد المتبقي وفق سياسة الاسترداد.</p>
+<h2>12. القانون الواجب التطبيق وتسوية النزاعات</h2>
+<p>{{ operator.law }}</p>
+<h2>13. التعديلات</h2>
+<p>قد نحدّث هذه الشروط، ويظهر تاريخ آخر تحديث أعلى الصفحة. استمرارك في استخدام المنصة بعد التحديث يعني موافقتك عليه، وإن كان التعديل جوهرياً فسنخطرك به.</p>
+<h2>14. اللغة</h2>
+<p>يُعتمد النص العربي عند أي تعارض بينه وبين أي ترجمة.</p>
+<h2>15. التواصل</h2>
+<p>لأي استفسار راسلنا على <a href="mailto:{{ operator.email }}" dir="ltr">{{ operator.email }}</a> أو عبر <a href="{% url 'core:contact' %}">صفحة اتصل بنا</a>.</p>
+{% else %}
+<p>"{{ operator.brand }}" ({{ operator.domain }}) is provided by {{ operator.legal_name }} ("we", "us" or "the Company"). By using the platform or creating an account you confirm that you have read and accept these terms, the Privacy Policy and the Refund Policy. If you do not agree, do not use the platform. <em>The Arabic text prevails if it differs from this translation.</em></p>
+<h2>1. Who we are</h2>
+{% include 'core/legal/_company.html' %}
+<p>The platform was designed, developed and is operated by {{ operator.legal_name }}, which owns the name "{{ operator.brand }}", its logo, software, design and all related intellectual property.</p>
+<h2>2. The service</h2>
+<p>The platform is a set of AI-powered tools, including a CV builder and analyzer, translation, summarization, comparisons, document reading (OCR), PDF conversion and contract generation. We keep improving it and may add, change or retire tools without affecting your paid balance (which stays yours or is refunded under the Refund Policy).</p>
+<h2>3. Your account</h2>
+<p>You confirm that you are of legal age or have your guardian's consent. You agree to give accurate information, keep your password safe, and you are fully responsible for all activity under your account. Accounts may not be shared or sold. We may refuse registration, or suspend or end an account, if you breach these terms or misuse the platform.</p>
+<h2>4. Balance and prices</h2>
+<ul>
+<li>The platform works with a <strong>prepaid balance in Qatari riyals</strong>. The price of each service is deducted from your balance when you use it; it is shown in riyals before you run it and is always a whole number of riyals.</li>
+<li>Displayed prices are final. If a tax or fee is imposed by law it will be shown clearly before you pay.</li>
+<li>If an operation fails because of an error on our side or at the provider, its price is returned to your balance automatically.</li>
+<li>Balance cannot be transferred to another user and is not paid out in cash except as set out in the <a href="{% url 'core:refund_policy' %}">Refund Policy</a>.</li>
+<li>We may change prices in future; this does not affect balance you already bought, only the price of services used after the change.</li>
+<li>Payments are made through a licensed payment provider; we do not see or store your card details. An Arabic invoice or receipt showing the amount in Qatari riyals is issued on request.</li>
+</ul>
+<h2>5. AI output</h2>
+<p>Results are generated by AI models and may contain errors, inaccuracies or omissions. <strong>You are responsible for reviewing every result before relying on it or submitting it to anyone</strong>, especially translations, contracts and official, legal, medical or financial documents. The platform is an assistive tool; it gives no legal or professional advice and does not replace a qualified professional. Contracts it generates are general templates that you must review before signing.</p>
+<h2>6. Your content</h2>
+<p>You keep ownership of your documents, CVs and texts. You give us a limited licence to process them solely to deliver the service you asked for, as described in the <a href="{% url 'core:privacy' %}">Privacy Policy</a>. You warrant that you have the right to upload them and that they do not infringe anyone's rights or the law.</p>
+<h2>7. Intellectual property</h2>
+<p>The name "{{ operator.brand }}", its logo, the platform, its software and design belong to {{ operator.legal_name }}. Using the platform gives you no right in them; you may not copy, reverse-engineer, resell them or use the name or logo without written permission.</p>
+<h2>8. Acceptable use</h2>
+<p>You may not use the platform for anything contrary to the laws of the State of Qatar or of your own country, to upload content that infringes the rights of others or contains malicious software, to impersonate anyone or create forged or misleading documents, to attack, disrupt or scrape the platform, or to exceed usage limits or get around prices.</p>
+<p><strong>Stamps and signatures:</strong> the platform does not keep, place or create stamps or signatures, and offers no way to upload them. Stamps, seals, signatures and personal photos in files you upload to translate, convert, summarise or extract text from are not copied into the result. Contracts made on the platform carry blank signature lines, signed by hand by their parties after printing.</p>
+<h2>9. Availability and limits of liability</h2>
+<ul>
+<li>We take reasonable care in providing the service, but it is provided "as is" and "as available", and we do not guarantee that it will be uninterrupted, error-free or that results are accurate.</li>
+<li>To the extent the law allows, we are not liable for indirect or consequential loss, lost profit or opportunity, or loss of data, for any decision you make relying on the platform's output, or for outages of third-party services (connectivity, payment, AI).</li>
+<li>Our total liability, if established, is limited to the amounts you actually paid us in the twelve months before the event.</li>
+<li>Nothing in these terms limits our liability where the law does not allow it (such as fraud or gross negligence), or your rights under consumer protection law.</li>
+<li>We are not liable for delay or failure caused by force majeure or other causes beyond our control.</li>
+</ul>
+<h2>10. Indemnity</h2>
+<p>You agree to compensate and hold us harmless against any claim, loss or cost (including reasonable legal fees) arising from your breach of these terms, from the content you upload, or from your use of the platform in a way that breaks the law or the rights of others.</p>
+<h2>11. Suspension and termination</h2>
+<p>You may stop using the platform and delete your account at any time. We may suspend or end an account if these terms are breached or fraud is suspected; remaining balance is handled under the Refund Policy.</p>
+<h2>12. Governing law and disputes</h2>
+<p>{{ operator.law }}</p>
+<h2>13. Changes</h2>
+<p>We may update these terms; the date of the last update is shown above. Continuing to use the platform after an update means you accept it, and we will notify you of material changes.</p>
+<h2>14. Contact</h2>
+<p>Write to us at <a href="mailto:{{ operator.email }}">{{ operator.email }}</a> or through the <a href="{% url 'core:contact' %}">Contact us</a> page.</p>
+{% endif %}
+{% endblock %}

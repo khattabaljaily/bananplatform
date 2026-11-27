@@ -151,7 +151,12 @@ def quote(service_key: str, size: dict, target_language: str = '') -> dict:
                                source_script=size.get('script') or 'latin', target_language=target_language,
                                text_only=bool(size.get('text_only')))
     page_points = ServiceCost.get_cost(service_key)
-    return {'points': fixed_points(service_key) + max(1, math.ceil(page_points * units)), 'units': units, 'pages': pages}
+    points = fixed_points(service_key) + max(1, math.ceil(page_points * units))
+    from . import edition
+    if edition.is_gulf():            # Gulf edition: the fixed part in riyals, and the whole run rounded up to a whole riyal
+        fixed = edition.usd_points_to_qar_points(fixed_points(service_key)) if fixed_points(service_key) else 0
+        points = edition._whole_riyal_points(fixed + max(1, math.ceil(page_points * units)))
+    return {'points': points, 'units': units, 'pages': pages}
 
 
 def confirmed(request, points: int) -> bool:

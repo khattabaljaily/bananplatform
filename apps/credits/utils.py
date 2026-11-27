@@ -24,8 +24,10 @@ def check_and_deduct(user, service_key: str, units: int = 1, cost: int | None = 
         {'ok': False, 'error_code': 'insufficient_credits',
          'cost': X, 'balance': Y}                         – not enough points
     """
-    cost    = get_service_cost(service_key, units) if cost is None else int(cost)
+    from . import edition
     credits = get_or_create_credits(user)
+    with edition.in_currency(credits.currency):                  # the price list of the currency of this account
+        cost = get_service_cost(service_key, units) if cost is None else int(cost)
 
     if (reason := guards.blocked_reason(user)):
         return {'ok': False, 'error_code': reason, 'cost': cost, 'balance': credits.balance}
@@ -57,6 +59,17 @@ def refund_service(user, service_key: str, cost: int) -> None:
 
 
 def format_usd(points) -> str:
+    """In the Gulf edition: points → riyals ("5 QAR", "5.5 QAR"), else points → dollars (below)."""
+    from . import edition
+    if edition.is_gulf():
+        from decimal import Decimal
+        value = Decimal(int(points or 0)) / 1000
+        text = f'{value.quantize(Decimal("0.01"))}'.rstrip('0').rstrip('.')
+        return f'{text} QAR'
+    return _format_dollars(points)
+
+
+def _format_dollars(points) -> str:
     """
     Points → dollars (1 point = $0.001). From $1: two decimals ("$5.80", rounded down). Below $1 the shortest exact
     form with at least one decimal: "$0.1", "$0.25", "$0.015".

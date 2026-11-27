@@ -62,13 +62,24 @@ def packs(user=None) -> list[dict]:
             for usd in settings.TOPUP_PACKS_USD]
 
 
+def gulf_packs() -> list[dict]:
+    """The Gulf edition's top-up amounts in whole riyals (the balance counts thousandths). Paid through SADAD (not built yet)."""
+    return [{'qar': qar, 'points': qar * 1000} for qar in settings.GULF_TOPUP_PACKS_QAR]
+
+
+def stripe_allowed(user) -> bool:
+    """Stripe sells dollars; an account kept in riyals (the Gulf edition) must never be credited from a Stripe payment,
+    whatever link or session is used."""
+    return get_or_create_credits(user).currency == 'USD'
+
+
 class TooManyPending(Exception):
     pass
 
 
 def create_checkout(user, pack_usd: int, success_url: str, cancel_url: str) -> str:
     """Create a TopUp and a Stripe Checkout Session; returns the hosted payment page URL."""
-    if pack_usd not in settings.TOPUP_PACKS_USD:
+    if pack_usd not in settings.TOPUP_PACKS_USD or not stripe_allowed(user):
         raise ValueError('unknown pack')
     since = timezone.now() - timedelta(hours=1)
     if TopUp.objects.filter(user=user, status=TopUp.STATUS_PENDING, created_at__gte=since).count() >= settings.TOPUP_MAX_PENDING_PER_HOUR:
@@ -128,6 +139,9 @@ def _topup_from_payment_link(session) -> TopUp | None:
     ref = str(_get(session, 'client_reference_id') or '')
     user = User.objects.filter(pk=ref).first() if ref.isdigit() else None
     cents = _get(session, 'amount_total')
+    if user is not None and not stripe_allowed(user):
+        logger.error('Payment Link session %s not credited: user %s is served in riyals, not dollars', session['id'], ref)
+        return None
     if user is None or str(_get(session, 'currency', '')).lower() != settings.TOPUP_CURRENCY \
             or cents not in [usd * 100 for usd in settings.TOPUP_PACKS_USD]:
         logger.error('Payment Link session %s not credited: user=%r amount=%r currency=%r',

@@ -9,7 +9,7 @@
     <p style="color:var(--text-muted)">{% trans "Questions, suggestions or a problem? Write to us and we will get back to you." %}</p>
   </div>
   <div class="row g-3">
-    <div class="col-md-6">
+    {% if contact_whatsapp %}<div class="col-md-6">
       <a href="https://wa.me/{{ contact_whatsapp }}" target="_blank" rel="noopener" class="card h-100 text-decoration-none" style="border:1px solid var(--border);background:var(--card)">
         <div class="card-body text-center py-4">
           <div class="mb-2" style="font-size:2.2rem;color:#16a34a"><i class="fab fa-whatsapp"></i></div>
@@ -18,7 +18,7 @@
           <span class="btn btn-success btn-sm mt-3">{% trans "Chat on WhatsApp" %}</span>
         </div>
       </a>
-    </div>
+    </div>{% endif %}
     <div class="col-md-6">
       <a href="mailto:{{ contact_email }}" class="card h-100 text-decoration-none" style="border:1px solid var(--border);background:var(--card)">
         <div class="card-body text-center py-4">

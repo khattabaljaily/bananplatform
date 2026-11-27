@@ -437,24 +437,35 @@ def about(request):
 	return render(request, 'core/about.html')
 
 
+def _legal(request, page):
+	"""The legal page of the request's operator: Banan's edition (Qatar riyals) has its own texts, under legal/gulf/."""
+	from enjaz_operators import web
+	folder = 'core/legal/gulf/' if web.operator_of(request).currency == 'QAR' else 'core/legal/'
+	return render(request, f'{folder}{page}.html', {'contact_email': settings.CONTACT_EMAIL})
+
+
 def terms(request):
-	return render(request, 'core/legal/terms.html', {'contact_email': settings.CONTACT_EMAIL})
+	return _legal(request, 'terms')
 
 
 def privacy(request):
-	return render(request, 'core/legal/privacy.html', {'contact_email': settings.CONTACT_EMAIL})
+	return _legal(request, 'privacy')
 
 
 def refund_policy(request):
-	return render(request, 'core/legal/refund.html', {'contact_email': settings.CONTACT_EMAIL})
+	return _legal(request, 'refund')
 
 
 def contact(request):
 	"""Public contact page: support email and WhatsApp."""
-	return render(request, 'core/contact.html', {
-		'contact_email': settings.CONTACT_EMAIL,
-		'contact_whatsapp': settings.CONTACT_WHATSAPP,
-	})
+	from enjaz_operators import web
+	op = web.operator_of(request)
+	if op.key == 'jovia':
+		email, whatsapp = settings.CONTACT_EMAIL, settings.CONTACT_WHATSAPP
+	else:                                           # another operator's edition: its own support mailbox and phone
+		email = op.email
+		whatsapp = ''.join(c for c in (op.phones[0] if op.phones else '') if c.isdigit())
+	return render(request, 'core/contact.html', {'contact_email': email, 'contact_whatsapp': whatsapp})
 
 
 @login_required

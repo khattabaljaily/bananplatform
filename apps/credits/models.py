@@ -90,6 +90,9 @@ class UserCredits(models.Model):
         related_name='credits',
     )
     balance = models.IntegerField(default=0, verbose_name=_('Balance'))
+    # The money the balance is in: it counts THOUSANDTHS of this currency (USD for Enjaz/JOVIA customers, QAR for Banan's).
+    # Fixed when the account is created by the operator that serves it; never changed by hand once there are payments.
+    currency = models.CharField(max_length=3, default='USD', verbose_name=_('Currency'))
     is_exempt = models.BooleanField(
         default=False,
         verbose_name=_('Exempt'),
@@ -216,7 +219,9 @@ class ServiceCost(models.Model):
     @property
     def effective_cost(self) -> int:
         """What users are really charged per unit: the configured price, never below the floor."""
-        from . import pricing
+        from . import edition, pricing
+        if edition.is_gulf():
+            return edition.gulf_cost(self.service_key)
         return pricing.effective_points(self.service_key, self.base_cost)
 
     @classmethod
@@ -226,7 +231,9 @@ class ServiceCost(models.Model):
         Multi-unit services (limits.Limit.max_units > 1, e.g. translation chunks) cost the larger of the
         configured price and units × the per-unit floor, so a big job can never be undercharged.
         """
-        from . import limits, pricing
+        from . import edition, limits, pricing
+        if edition.is_gulf():                       # the Gulf edition has its own list, in whole riyals (edition.py)
+            return edition.gulf_cost(service_key, units)
         defaults = SERVICE_COST_DEFAULTS.get(service_key)
         fallback = default_cost(service_key)
         if defaults:

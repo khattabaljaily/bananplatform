@@ -156,3 +156,5 @@ __pycache__/
 # sql
 .sql
 *.sql
+# Per-operator mailboxes (like secrets.json)
+emails.json

@@ -28,7 +28,7 @@
   <div class="d-lg-flex align-items-center justify-content-between mb-4">
     <div>
       <h2 class="fw-bold mb-1" style="color:var(--text)">{% trans "Add funds" %}</h2>
-      <p style="color:var(--text-muted);font-size:.9rem"><strong style="color:var(--primary)">{% trans "Pay as you go" %}</strong> · {% trans "Top up your balance to use the platform's AI services. Prices are in US dollars." %}</p>
+      <p style="color:var(--text-muted);font-size:.9rem"><strong style="color:var(--primary)">{% trans "Pay as you go" %}</strong> · {% if gulf %}{% trans "Top up your balance to use the platform's AI services. Prices are in Qatari riyals." %}{% else %}{% trans "Top up your balance to use the platform's AI services. Prices are in US dollars." %}{% endif %}</p>
     </div>
     <div class="text-lg-end mt-2 mt-lg-0">
       <div class="small" style="color:var(--text-muted)">{% trans "Current balance" %}</div>
@@ -37,7 +37,18 @@
   </div>
 
   <div class="row g-3 mb-4">
-    {% for pack in packs %}
+    {% for pack in packs %}{% if gulf %}
+    <div class="col-6 col-md-3">
+      <div class="pack d-flex flex-column justify-content-between">
+        <div>
+          <div class="ico"><i class="fas {% if pack.qar >= 200 %}fa-gem{% elif pack.qar >= 100 %}fa-coins{% elif pack.qar >= 50 %}fa-wallet{% else %}fa-seedling{% endif %}"></i></div>
+          <div class="amt"><bdi dir="ltr">{{ pack.qar }} QAR</bdi></div>
+          <div class="sub">{% trans "added to your balance" %}</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm w-100" disabled><i class="fas fa-hourglass-half me-1"></i>{% trans "Being set up" %}</button>
+      </div>
+    </div>
+    {% else %}
     <div class="col-6 col-md-3">
       <form method="post" action="{% url 'credits:start_checkout' %}" class="pack d-flex flex-column justify-content-between" data-no-ajax>
         {% csrf_token %}
@@ -58,7 +69,7 @@
         </div>
       </form>
     </div>
-    {% endfor %}
+    {% endif %}{% endfor %}
   </div>
   <div class="secure-row">
     <span><i class="fas fa-lock me-1" style="color:#22c55e"></i>{% trans "Secure checkout" %}</span>
@@ -67,7 +78,7 @@
     </span>
   </div>
   <p class="pay-note text-center mb-4">
-    {% trans "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you." %}
+    {% if gulf %}{% trans "Online payment in Qatari riyals is being set up and will open soon." %}{% else %}{% trans "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you." %}{% endif %}
     <br>{% trans "By paying you agree to the" %} <a href="{% url 'core:terms' %}">{% trans "Terms of Service" %}</a> {% trans "and the" %} <a href="{% url 'core:refund_policy' %}">{% trans "Refund Policy" %}</a>.
   </p>
 

@@ -19,10 +19,13 @@
   <div class="p-3 mb-4 rounded-3 d-flex align-items-start gap-2" style="background:rgba(108,63,197,.08);border:1px solid rgba(108,63,197,.2);font-size:.875rem">
     <i class="fas fa-circle-info mt-1" style="color:var(--primary);flex-shrink:0"></i>
     <span style="color:var(--text);line-height:1.7">
-      {% blocktrans trimmed %}
+      {% if credits.currency == 'QAR' %}{% blocktrans trimmed %}
+        Your balance is in <strong>Qatari riyals</strong>. Each service has a fixed price, listed on the <strong>Pricing</strong> page,
+        and it is deducted only when the work succeeds – a failed request is refunded automatically.
+      {% endblocktrans %}{% else %}{% blocktrans trimmed %}
         Your balance is in <strong>US dollars</strong>. Each service has a fixed price, listed on the <strong>Pricing</strong> page,
         and it is deducted only when the work succeeds – a failed request is refunded automatically.
-      {% endblocktrans %}
+      {% endblocktrans %}{% endif %}
     </span>
   </div>
   <div class="row g-3 mb-4">

@@ -9,7 +9,7 @@
   <div class="d-lg-flex align-items-center justify-content-between mb-4">
     <div>
       <h2 class="fw-bold mb-1" style="color:var(--text)">{% trans "Pricing" %}</h2>
-      <p class="mb-0" style="color:var(--text-muted);font-size:.9rem"><strong style="color:var(--primary)">{% trans "Pay as you go" %}</strong> · {% trans "Each service has a fixed price in US dollars. It is deducted only when the work succeeds; a failed request is refunded automatically." %}</p>
+      <p class="mb-0" style="color:var(--text-muted);font-size:.9rem"><strong style="color:var(--primary)">{% trans "Pay as you go" %}</strong> · {% if operator.currency == 'QAR' %}{% trans "Each service has a fixed price in Qatari riyals. It is deducted only when the work succeeds; a failed request is refunded automatically." %}{% else %}{% trans "Each service has a fixed price in US dollars. It is deducted only when the work succeeds; a failed request is refunded automatically." %}{% endif %}</p>
     </div>
     <a href="{% url 'credits:add_funds' %}" class="btn btn-primary mt-3 mt-lg-0 flex-shrink-0"><i class="fas fa-plus me-1"></i>{% trans "Add funds" %}</a>
   </div>

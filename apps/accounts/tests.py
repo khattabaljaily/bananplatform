@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 
 from .models import AuditLog
 
@@ -70,3 +70,48 @@ class OperatorAccountTests(TestCase):
 	def test_the_country_is_required(self):
 		self.assertEqual(self._register('none@example.com', '').status_code, 200)
 		self.assertFalse(User.objects.filter(email='none@example.com').exists())
+
+
+@override_settings(ALLOWED_HOSTS=['*'])
+class OperatorDomainTests(TestCase):
+	"""One deployment, one database: the domain decides the operator, its name and its developer line (enjaz-operators)."""
+	BANAN, ENJAZ = 'platform.banantechnology.com', 'enjazplatform.com'
+
+	def setUp(self):
+		from enjaz_operators import registry
+		self.data = registry.load()['products']['enjazplatform']['operators']['banan']
+		self.was_active = self.data.get('active')
+		self.data['active'] = True               # Banan's edition is planned: switch it on for these tests only
+		self.addCleanup(lambda: self.data.update(active=self.was_active) if self.was_active is not None else self.data.pop('active'))
+
+	def _register(self, host, email, country='QA'):
+		pw = 'StrongPass123!456'
+		return self.client.post(reverse('accounts:register'), {
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on'}, HTTP_HOST=host)
+
+	def test_each_domain_shows_its_own_name_operator_and_developer(self):
+		banan = self.client.get('/terms/', HTTP_HOST=self.BANAN)
+		self.assertContains(banan, 'Banan for Information Technology')
+		self.assertContains(banan, 'Banan Platform')
+		self.assertNotContains(banan, 'JOVIA SAT LTD')
+		enjaz = self.client.get('/terms/', HTTP_HOST=self.ENJAZ)
+		self.assertContains(enjaz, 'JOVIA SAT LTD')
+		self.assertNotContains(enjaz, 'Banan Platform')
+
+	def test_registering_on_a_domain_makes_the_user_that_operators_whatever_the_country(self):
+		self._register(self.BANAN, 'q@example.com', country='GB')
+		self.assertEqual(User.objects.get(email='q@example.com').operator_account.operator, 'banan')
+		self.client.logout()
+		self._register(self.ENJAZ, 'e@example.com', country='QA')
+		self.assertEqual(User.objects.get(email='e@example.com').operator_account.operator, 'jovia')
+
+	def test_a_user_of_one_operator_is_signed_out_on_the_other_domain(self):
+		self._register(self.BANAN, 'q@example.com')
+		self.assertEqual(self.client.get('/', HTTP_HOST=self.BANAN).status_code, 200)
+		response = self.client.get('/', HTTP_HOST=self.ENJAZ)           # a banan account on the Enjaz domain
+		self.assertRedirects(response, f'http://{self.BANAN}/auth/login/', fetch_redirect_response=False)
+		self.assertNotIn('_auth_user_id', self.client.session)
+
+	def test_a_host_no_operator_owns_keeps_using_the_account_operator(self):
+		self._register(self.BANAN, 'q@example.com')
+		self.assertEqual(self.client.get('/', HTTP_HOST='localhost').status_code, 200)

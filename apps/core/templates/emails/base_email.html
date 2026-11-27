@@ -37,9 +37,9 @@
       <hr class="email-divider">
 
       <div class="email-footer">
-        <p>{% trans "You received this email from" %} <strong>ENJAZPLATFORM</strong>.</p>
+        <p>{% trans "You received this email from" %} <strong>{% if operator.brand %}{{ operator.brand }}{% else %}ENJAZPLATFORM{% endif %}</strong>.</p>
         <p>{% trans "If you didn't request this, you can safely ignore it." %}</p>
-        <p><a href="https://enjaztechnology.com">{% trans "Developed by" %} {% trans "Enjaz Information Technology" %}</a></p>
+        <p><a href="{{ operator.developer_url|default:'https://enjaztechnology.com' }}">{% trans "Developed by" %} {{ operator.developer|default:_("Enjaz Information Technology") }}</a></p>
       </div>
 
     </div>

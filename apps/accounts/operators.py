@@ -21,8 +21,14 @@ def of_request(request):
 	return of_user(user).key if user is not None and user.is_authenticated else None
 
 
-def assign(user, country):
-	"""Keep the user's country and the operator that serves them there."""
+def of_host(request):
+	"""The operator whose domain the request came to (an operator's own edition), or None on any other host."""
+	return registry.for_host(PRODUCT, request.get_host()) if request is not None else None
+
+
+def assign(user, country, request=None):
+	"""Keep the user's country and their operator: the operator of the domain they registered on, else of their country."""
 	from .models import OperatorAccount
 	country = (country or '').upper()
-	OperatorAccount.objects.update_or_create(user=user, defaults={'country': country, 'operator': registry.for_country(PRODUCT, country).key})
+	operator = of_host(request) or registry.for_country(PRODUCT, country)
+	OperatorAccount.objects.update_or_create(user=user, defaults={'country': country, 'operator': operator.key})

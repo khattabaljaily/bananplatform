@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{% trans "Enjaz Platform" %}{% endblock %} | {% trans "Enjaz Platform" %}</title>
+  <title>{% block title %}{% if operator.brand %}{{ operator.brand }}{% else %}{% trans "Enjaz Platform" %}{% endif %}{% endblock %} | {% if operator.brand %}{{ operator.brand }}{% else %}{% trans "Enjaz Platform" %}{% endif %}</title>
   <script>
     (function () {
       try {
@@ -140,10 +140,10 @@
 {% block navbar %}
 <nav id="appNavbar" class="navbar navbar-expand-lg">
   <div class="{% block navbar_container_class %}container{% endblock %}">
-    <a class="navbar-brand brand-logo-link" href="{% url 'core:home' %}" aria-label="{% trans 'Enjaz Platform' %}">
-      <img class="brand-logo mark-dark" src="{% static 'img/logo/logo-ffffff.png' %}" alt="{% trans 'Enjaz Platform' %}" />
-      <img class="brand-logo mark-light" src="{% static 'img/logo/logo-161616.png' %}" alt="{% trans 'Enjaz Platform' %}" />
-      <span class="brand-name">{% trans "Enjaz Platform" %}</span>
+    <a class="navbar-brand brand-logo-link" href="{% url 'core:home' %}" aria-label="{% if operator.brand %}{{ operator.brand }}{% else %}{% trans "Enjaz Platform" %}{% endif %}">
+      {% if operator.brand_logo_url %}<img class="brand-logo" src="{{ operator.brand_logo_url }}" alt="{{ operator.brand }}" />{% else %}<img class="brand-logo mark-dark" src="{% static 'img/logo/logo-ffffff.png' %}" alt="{% trans 'Enjaz Platform' %}" />
+      <img class="brand-logo mark-light" src="{% static 'img/logo/logo-161616.png' %}" alt="{% trans 'Enjaz Platform' %}" />{% endif %}
+      <span class="brand-name">{% if operator.brand %}{{ operator.brand }}{% else %}{% trans "Enjaz Platform" %}{% endif %}</span>
     </a>
     <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
       <i class="fas fa-bars" style="color:var(--text)"></i>

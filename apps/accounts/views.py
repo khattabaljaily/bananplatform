@@ -65,7 +65,7 @@ def register_view(request):
 			password=password,
 			is_active=True,
 		)
-		operators.assign(user, form.cleaned_data['country'])
+		operators.assign(user, form.cleaned_data['country'], request)
 		login(request, user, backend='django.contrib.auth.backends.ModelBackend')
 		log_action(request, user, AuditLog.REGISTER, f'New registration: {email}')
 		get_or_create_credits(user)   # the welcome gift is granted once, by the credits signal, from PointsConfig.new_user_gift

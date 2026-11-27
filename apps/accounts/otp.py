@@ -10,7 +10,6 @@ import secrets
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.mail import send_mail
 from django.utils import timezone
 
 from .models import EmailOTP, OperatorAccount
@@ -44,8 +43,12 @@ def can_send(user) -> bool:
             and seconds_until_resend(user) == 0)
 
 
-def send_code(user, lang: str, brand_name: str) -> bool:
-    """Create a fresh code and e-mail it. False when the user asked too often (nothing is sent)."""
+def send_code(user, lang: str, email_context: dict) -> bool:
+    """Create a fresh code and e-mail it (designed HTML with a plain-text copy) in the user's language and the edition's look
+    (`email_context`: apps/core/emailing.py). False when the user asked too often (nothing is sent)."""
+    from django.core.mail import EmailMultiAlternatives
+    from django.template.loader import render_to_string
+    from django.utils import translation
     if not can_send(user):
         return False
     code = f'{secrets.randbelow(10 ** 6):06d}'
@@ -53,16 +56,32 @@ def send_code(user, lang: str, brand_name: str) -> bool:
     EmailOTP.objects.create(user=user, code_hash=_hash(user, code),
                             expires_at=timezone.now() + timedelta(minutes=settings.OTP_TTL_MINUTES))
     minutes = settings.OTP_TTL_MINUTES
+    name = email_context.get('brand_name') or 'ENJAZPLATFORM'
+    from apps.credits.utils import format_usd, welcome_gift_points, get_or_create_credits
+    from apps.credits import edition
+    credits = get_or_create_credits(user)
+    with edition.in_currency(credits.currency):
+        gift = format_usd(welcome_gift_points(credits.currency)) if (settings.REQUIRE_EMAIL_OTP and not _gift_given(user)) else ''
+    ctx = {**email_context, 'code': code, 'minutes': minutes, 'gift': gift}
     if lang == 'ar':
-        subject = f'{brand_name} - رمز التحقق'
-        body = (f'رمز التحقق الخاص بك في {brand_name}: {code}\n\nصالح لمدة {minutes} دقائق. '
-                f'لا تشاركه مع أحد. إن لم تطلبه فتجاهل هذه الرسالة.')
+        subject = f'{name} - رمز التحقق'
+        text = (f'رمز التحقق الخاص بك في {name}: {code}\n\nصالح لمدة {minutes} دقائق. لا تشاركه مع أحد. '
+                f'إن لم تطلبه فتجاهل هذه الرسالة.')
     else:
-        subject = f'{brand_name} - verification code'
-        body = (f'Your {brand_name} verification code: {code}\n\nIt is valid for {minutes} minutes. '
-                f'Do not share it with anyone. If you did not ask for it, ignore this message.')
-    send_mail(subject, body, None, [user.email], fail_silently=False)
+        subject = f'{name} - verification code'
+        text = (f'Your {name} verification code: {code}\n\nIt is valid for {minutes} minutes. Do not share it with anyone. '
+                f'If you did not ask for it, ignore this message.')
+    with translation.override(lang):
+        html = render_to_string('accounts/otp_email.html', ctx)
+    message = EmailMultiAlternatives(subject, text, None, [user.email])
+    message.attach_alternative(html, 'text/html')
+    message.send(fail_silently=False)
     return True
+
+
+def _gift_given(user) -> bool:
+    from apps.credits.models import PointsTransaction
+    return PointsTransaction.objects.filter(user=user, action=PointsTransaction.ACTION_GIFT).exists()
 
 
 def check_code(user, code: str) -> str:

@@ -11,7 +11,7 @@
         {% if state == 'sent' %}<div class="alert alert-success py-2">{% if LANGUAGE_CODE == 'ar' %}أرسلنا رمزاً جديداً إلى بريدك.{% else %}We sent a new code to your email.{% endif %}</div>{% endif %}
         {% if state == 'wait' %}<div class="alert alert-warning py-2">{% if LANGUAGE_CODE == 'ar' %}انتظر قليلاً قبل طلب رمز آخر (أو تجاوزت الحد الساعي).{% else %}Please wait a little before asking for another code (or you reached the hourly limit).{% endif %}</div>{% endif %}
         {% if state == 'failed' %}<div class="alert alert-danger py-2">{% if LANGUAGE_CODE == 'ar' %}تعذّر إرسال الرسالة. حاول لاحقاً أو راسلنا.{% else %}We could not send the email. Try again later or contact us.{% endif %}</div>{% endif %}
-        {% if gift %}<div class="alert alert-info py-2">{% if LANGUAGE_CODE == 'ar' %}تُضاف هدية الترحيب <strong>{{ gift }}</strong> إلى رصيدك بعد التأكيد.{% else %}Your welcome gift of <strong>{{ gift }}</strong> is added to your balance once you verify.{% endif %}</div>{% endif %}
+        {% if gift %}<div class="alert alert-info py-2">{% if LANGUAGE_CODE == 'ar' %}تُضاف هدية الترحيب <strong><bdi dir="ltr">{{ gift }}</bdi></strong> إلى رصيدك بعد التأكيد.{% else %}Your welcome gift of <strong><bdi dir="ltr">{{ gift }}</bdi></strong> is added to your balance once you verify.{% endif %}</div>{% endif %}
 
         <form method="post" novalidate data-no-ajax>
           {% csrf_token %}

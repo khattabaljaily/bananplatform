@@ -370,3 +370,57 @@ class MailBackendSelectionTests(TestCase):
 		import importlib, PROJECT.settings as project_settings
 		self.assertIn(project_settings.EMAIL_BACKEND, ('PROJECT.mailer.OperatorEmailBackend', project_settings._email_cfg.get('EMAIL_BACKEND')))
 		self.assertNotEqual(project_settings.EMAIL_BACKEND, 'django.core.mail.backends.smtp.EmailBackend')
+
+
+
+@override_settings(ALLOWED_HOSTS=['*'], REQUIRE_EMAIL_OTP=True, OTP_RESEND_SECONDS=0)
+class DesignedMailAndLanguageTests(TestCase):
+	"""The OTP and reset mails are designed HTML in the edition's look, and follow the user's language."""
+
+	def _register_in(self, lang, email):
+		pw = 'StrongPass123!456'
+		self.client.cookies['django_language'] = lang
+		self.client.post(reverse('accounts:register'), {
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on',
+			'confirm_residency': 'on'}, HTTP_HOST='bananplatform.com')
+
+	def test_the_code_mail_is_html_in_arabic_with_the_brand_the_gift_and_rtl(self):
+		from django.core import mail
+		self._register_in('ar', 'ar-otp@example.com')
+		message = mail.outbox[-1]
+		html = message.alternatives[0][0]
+		self.assertIn('رمز التحقق', message.subject)
+		self.assertIn('dir="rtl"', html)
+		self.assertIn('lang="ar"', html)
+		self.assertIn('منصة بنان', html)
+		self.assertIn('#132539', html)                                  # Banan's navy
+		self.assertIn('img/brand/banan/mark-white', html)               # its logo, as an absolute URL
+		self.assertIn('http://bananplatform.com', html)
+		self.assertIn('10 QAR', html)                                   # the welcome gift
+		self.assertNotIn('ENJAZ', html.upper().replace('ENJAZ TECHNOLOGY', ''))
+		code = message.body.split(':')[1].split()[0]
+		self.assertIn(code, html)
+
+	def test_the_code_mail_follows_an_english_user(self):
+		from django.core import mail
+		self._register_in('en', 'en-otp@example.com')
+		message = mail.outbox[-1]
+		html = message.alternatives[0][0]
+		self.assertIn('verification code', message.subject)
+		self.assertIn('dir="ltr"', html)
+		self.assertIn('Verify your email', html)
+		self.assertIn('welcome gift', html)
+
+	def test_the_reset_mail_is_in_the_users_language_and_the_brand(self):
+		from django.core import mail
+		user = User.objects.create_user('rst@example.com', 'rst@example.com', 'StrongPass123!456')
+		from apps.accounts.models import OperatorAccount
+		OperatorAccount.objects.create(user=user, country='QA', operator='banan')
+		self.client.cookies['django_language'] = 'ar'
+		self.client.post(reverse('accounts:password_reset'), {'email': 'rst@example.com'}, HTTP_HOST='bananplatform.com')
+		message = mail.outbox[-1]
+		html = message.alternatives[0][0]
+		self.assertIn('إعادة تعيين كلمة المرور', message.subject)
+		self.assertIn('طلبتَ إعادة تعيين', message.body)
+		self.assertIn('dir="rtl"', html)
+		self.assertIn('منصة بنان', html)

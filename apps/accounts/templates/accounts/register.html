@@ -13,7 +13,7 @@
 
         {% if otp_required %}
         <div class="alert alert-info py-2 small">
-          {% if LANGUAGE_CODE == 'ar' %}ستصلك رسالة برمز تحقق من 6 أرقام على بريدك لتفعيل الحساب{% if welcome_gift %}، وبعد تأكيده نضيف <strong>هدية ترحيب {{ welcome_gift }}</strong> إلى رصيدك{% endif %}.{% else %}We will email you a 6-digit code to activate your account{% if welcome_gift %}, and once you confirm it we add a <strong>{{ welcome_gift }} welcome gift</strong> to your balance{% endif %}.{% endif %}
+          {% if LANGUAGE_CODE == 'ar' %}ستصلك رسالة برمز تحقق من 6 أرقام على بريدك لتفعيل الحساب{% if welcome_gift %}، وبعد تأكيده نضيف <strong>هدية ترحيب <bdi dir="ltr">{{ welcome_gift }}</bdi></strong> إلى رصيدك{% endif %}.{% else %}We will email you a 6-digit code to activate your account{% if welcome_gift %}, and once you confirm it we add a <strong><bdi dir="ltr">{{ welcome_gift }}</bdi> welcome gift</strong> to your balance{% endif %}.{% endif %}
         </div>
         {% endif %}
 

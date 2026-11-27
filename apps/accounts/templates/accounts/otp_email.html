@@ -1,0 +1,11 @@
+{% extends 'emails/base_email.html' %}
+{% load i18n %}
+{% block subject %}{% if lang == 'ar' %}رمز التحقق{% else %}Verification code{% endif %}{% endblock %}
+
+{% block body %}
+  <h1>{% if lang == 'ar' %}رمز التحقق من بريدك{% else %}Verify your email{% endif %}</h1>
+  <p>{% if lang == 'ar' %}استخدم هذا الرمز لتأكيد بريدك الإلكتروني في {{ brand_name|default:'ENJAZPLATFORM' }}:{% else %}Use this code to confirm your email address on {{ brand_name|default:'ENJAZPLATFORM' }}:{% endif %}</p>
+  <div class="email-code">{{ code }}</div>
+  <p>{% if lang == 'ar' %}الرمز صالح لمدة <strong>{{ minutes }} دقائق</strong>. لا تشاركه مع أحد، فلن نطلبه منك أبداً بأي وسيلة أخرى.{% else %}This code is valid for <strong>{{ minutes }} minutes</strong>. Do not share it with anyone: we will never ask you for it any other way.{% endif %}</p>
+  {% if gift %}<p>{% if lang == 'ar' %}بعد التأكيد نضيف هدية الترحيب <strong><bdi dir="ltr">{{ gift }}</bdi></strong> إلى رصيدك.{% else %}Once you confirm, we add your welcome gift of <strong><bdi dir="ltr">{{ gift }}</bdi></strong> to your balance.{% endif %}</p>{% endif %}
+{% endblock %}

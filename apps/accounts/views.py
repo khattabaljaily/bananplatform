@@ -165,28 +165,21 @@ def admin_delete_user(request, user_id):
 
 
 class BrandedPasswordResetView(auth_views.PasswordResetView):
-	"""Password reset whose mail carries the name of the operator's edition (Banan's, or Enjaz's default)."""
+	"""Password reset whose mail carries the look of the operator's edition, in the user's language."""
 
 	def form_valid(self, form):
-		from enjaz_operators import web
-		op = web.operator_of(self.request)
-		bound = web.bind(op)
-		own = bool(op.brand())
-		self.extra_email_context = {
-			'brand_name': op.brand() or '',
-			'brand_color': '#132539' if own else '',
-			'developer_name': bound.developer if own else '', 'developer_url': bound.developer_url if own else ''}
+		from apps.core import emailing
+		self.extra_email_context = emailing.context(self.request)
 		return super().form_valid(form)
 
 
 def _send_otp(request, user):
-	"""E-mail a code in the edition's name and language; False when the user asked too often."""
+	"""E-mail a code in the edition's look and the user's language; False when the user asked too often, None when sending failed."""
 	from django.utils import translation
-	from enjaz_operators import web
-	op = web.operator_of(request)
-	name = op.brand() or 'ENJAZPLATFORM'
+	from apps.core import emailing
+	lang = (translation.get_language() or 'en')[:2]
 	try:
-		return otp.send_code(user, (translation.get_language() or 'en')[:2], name)
+		return otp.send_code(user, lang, emailing.context(request, lang))
 	except Exception:
 		import logging
 		logging.getLogger(__name__).exception('Could not send the verification code to user %s', user.pk)

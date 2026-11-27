@@ -219,7 +219,10 @@ CSRF_FAILURE_VIEW = 'PROJECT.error_views.csrf_failure'
 # ── Email ──────────────────────────────────────────────────────
 _email_cfg     = get_secret('EMAIL', {})
 _email_noreply = _email_cfg.get('NOREPLY', {})
-EMAIL_BACKEND       = _email_cfg.get('EMAIL_BACKEND', 'PROJECT.mailer.OperatorEmailBackend')   # per-operator mailboxes: emails.json
+# Per-operator mailboxes (emails.json): the secrets name the plain SMTP backend, which is the same thing as ours for an operator without
+# its own mailbox, so that name selects ours. Any other backend named in the secrets (a console backend, say) is kept.
+_backend = _email_cfg.get('EMAIL_BACKEND') or ''
+EMAIL_BACKEND       = _backend if _backend and _backend != 'django.core.mail.backends.smtp.EmailBackend' else 'PROJECT.mailer.OperatorEmailBackend'
 EMAIL_HOST          = _email_noreply.get('HOST', '')
 EMAIL_PORT          = int(_email_noreply.get('PORT', 465))
 EMAIL_HOST_USER     = _email_noreply.get('USER', '')

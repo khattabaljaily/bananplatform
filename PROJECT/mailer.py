@@ -48,12 +48,12 @@ class OperatorEmailBackend(SmtpBackend):
         box = mailbox(_operator.get(), 'noreply')
         self.sender = ''
         if box.get('HOST') and box.get('USER'):
-            kwargs.setdefault('host', box['HOST'])
-            kwargs.setdefault('port', int(box.get('PORT', 465)))
-            kwargs.setdefault('username', box['USER'])
-            kwargs.setdefault('password', box.get('PASSWORD', ''))
-            kwargs.setdefault('use_ssl', int(box.get('PORT', 465)) == 465)
-            kwargs.setdefault('use_tls', int(box.get('PORT', 465)) == 587)
+            port = int(box.get('PORT', 465))
+            # django.core.mail.send_mail passes username=None / password=None explicitly: None means "not given" here too
+            for key, value in (('host', box['HOST']), ('port', port), ('username', box['USER']), ('password', box.get('PASSWORD', '')),
+                               ('use_ssl', port == 465), ('use_tls', port == 587)):
+                if kwargs.get(key) is None:
+                    kwargs[key] = value
             self.sender = f"{from_name(_operator.get()) or box['USER']} <{box['USER']}>"
         super().__init__(*args, **kwargs)
 

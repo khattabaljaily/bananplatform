@@ -21,7 +21,8 @@ class CreditsConfig(AppConfig):
                 from .models import UserCredits, PointsConfig, PointsTransaction
                 config = PointsConfig.get()
                 credits, was_new = UserCredits.objects.get_or_create(user=instance)
-                if was_new and config.new_user_gift > 0:
+                from django.conf import settings as dj_settings
+                if was_new and config.new_user_gift > 0 and not dj_settings.REQUIRE_EMAIL_OTP:   # OTP editions give it after verification
                     credits.balance = config.new_user_gift
                     credits.save(update_fields=['balance'])
                     PointsTransaction.objects.create(

@@ -1,3 +1,4 @@
+from django.contrib.auth import views as auth_views
 from django.contrib.auth import get_user_model, login, logout as auth_logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -6,7 +7,7 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import LoginForm, RegisterForm
 from .models import AuditLog
-from . import operators
+from . import operators, otp
 from .utils import log_action
 from apps.credits.utils import get_or_create_credits
 
@@ -68,10 +69,17 @@ def register_view(request):
 		operators.assign(user, form.cleaned_data['country'], request)
 		login(request, user, backend='django.contrib.auth.backends.ModelBackend')
 		log_action(request, user, AuditLog.REGISTER, f'New registration: {email}')
-		get_or_create_credits(user)   # the welcome gift is granted once, by the credits signal, from PointsConfig.new_user_gift
+		get_or_create_credits(user)   # the welcome gift: by the credits signal, or after the e-mail code where one is required
+		if otp.required():
+			_send_otp(request, user)
+			return redirect('accounts:verify_email')
 		return redirect('core:home')
 
-	return render(request, 'accounts/register.html', {'form': form})
+	from apps.credits.utils import format_usd, welcome_gift_points
+	from apps.credits import edition
+	return render(request, 'accounts/register.html', {
+		'form': form, 'otp_required': otp.required(),
+		'welcome_gift': format_usd(welcome_gift_points(edition.currency())) if otp.required() else ''})
 
 
 @login_required(login_url='accounts:login')
@@ -154,3 +162,62 @@ def admin_delete_user(request, user_id):
 
 
 
+
+
+class BrandedPasswordResetView(auth_views.PasswordResetView):
+	"""Password reset whose mail carries the name of the operator's edition (Banan's, or Enjaz's default)."""
+
+	def form_valid(self, form):
+		from enjaz_operators import web
+		op = web.operator_of(self.request)
+		bound = web.bind(op)
+		own = bool(op.brand())
+		self.extra_email_context = {
+			'brand_name': op.brand() or '',
+			'brand_color': '#132539' if own else '',
+			'developer_name': bound.developer if own else '', 'developer_url': bound.developer_url if own else ''}
+		return super().form_valid(form)
+
+
+def _send_otp(request, user):
+	"""E-mail a code in the edition's name and language; False when the user asked too often."""
+	from django.utils import translation
+	from enjaz_operators import web
+	op = web.operator_of(request)
+	name = op.brand() or 'ENJAZPLATFORM'
+	try:
+		return otp.send_code(user, (translation.get_language() or 'en')[:2], name)
+	except Exception:
+		import logging
+		logging.getLogger(__name__).exception('Could not send the verification code to user %s', user.pk)
+		return None
+
+
+@login_required(login_url='accounts:login')
+@require_http_methods(['GET', 'POST'])
+def verify_email_view(request):
+	"""Enter the 6-digit code e-mailed to the user; ask for a new one."""
+	user = request.user
+	if otp.is_verified(user):
+		return redirect('core:home')
+	state = ''
+	if request.method == 'POST':
+		if 'resend' in request.POST:
+			sent = _send_otp(request, user)
+			state = 'sent' if sent else ('failed' if sent is None else 'wait')
+		else:
+			result = otp.check_code(user, request.POST.get('code', ''))
+			if result == 'ok':
+				return redirect('core:home')
+			state = result
+	elif not user.email_otps.exists():                 # an existing user who has never been asked
+		_send_otp(request, user)
+		state = 'sent'
+	from apps.credits.utils import welcome_gift_points, get_or_create_credits
+	from apps.credits import edition
+	from apps.credits.utils import format_usd
+	return render(request, 'accounts/verify_email.html', {
+		'state': state, 'email_masked': otp.masked_email(user.email),
+		'wait': otp.seconds_until_resend(user),
+		'gift': format_usd(welcome_gift_points(get_or_create_credits(user).currency)) if get_or_create_credits(user).currency == edition.currency() else '',
+	})

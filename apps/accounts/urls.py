@@ -9,10 +9,11 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('register/', views.register_view, name='register'),
     path('logout/', views.logout_view, name='logout'),
+    path('verify/', views.verify_email_view, name='verify_email'),
 
     # ── Password reset flow ───────────────────────────────
     path('password-reset/',
-        auth_views.PasswordResetView.as_view(
+        views.BrandedPasswordResetView.as_view(
             template_name='accounts/password_reset_form.html',
             email_template_name='accounts/password_reset_email.html',
             html_email_template_name='accounts/password_reset_email_html.html',

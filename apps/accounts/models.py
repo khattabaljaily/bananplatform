@@ -59,7 +59,23 @@ class OperatorAccount(models.Model):
 	operator = models.CharField(_('operator'), max_length=20)
 	# The country the visitor's connection came from at sign-up (Cloudflare's CF-IPCountry), kept as a record next to the declared country.
 	signup_ip_country = models.CharField(_('connection country at sign-up'), max_length=2, blank=True)
+	# When the user proved the e-mail address with a one-time code (editions that require it: settings.REQUIRE_EMAIL_OTP).
+	email_verified_at = models.DateTimeField(_('e-mail verified at'), null=True, blank=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 
 	def __str__(self):
 		return f'{self.user} · {self.country or "?"} · {self.operator}'
+
+
+class EmailOTP(models.Model):
+	"""A one-time code e-mailed to a user to prove the address. Only a salted hash is stored; it expires, allows a few attempts and
+	is replaced by a new one when the user asks again."""
+	user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='email_otps')
+	code_hash = models.CharField(max_length=64)
+	created_at = models.DateTimeField(auto_now_add=True)
+	expires_at = models.DateTimeField()
+	attempts = models.PositiveSmallIntegerField(default=0)
+	used_at = models.DateTimeField(null=True, blank=True)
+
+	class Meta:
+		ordering = ['-created_at']

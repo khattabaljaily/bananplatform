@@ -109,3 +109,24 @@ def credit_error_response(cr: dict):
     status = {'rate_limited': 429, 'budget_exhausted': 503}.get(code, 402)
     return JsonResponse({'ok': False, 'error_code': code, 'error': credit_message(code, cr.get('cost', 0), cr.get('balance', 0)),
                          'cost': cr.get('cost', 0), 'balance': cr.get('balance', 0)}, status=status)
+
+
+def welcome_gift_points(currency: str) -> int:
+    """The welcome balance for an account in `currency`: whole riyals in the Gulf edition, else the configured dollar gift."""
+    from django.conf import settings
+    from .models import PointsConfig
+    if currency == 'QAR':
+        return int(settings.GULF_WELCOME_GIFT_QAR) * 1000
+    return PointsConfig.get().new_user_gift
+
+
+def grant_welcome_gift(user) -> int:
+    """Give the welcome balance once (returns the points given, 0 when already given or none is configured)."""
+    from .models import PointsTransaction
+    credits = get_or_create_credits(user)
+    if PointsTransaction.objects.filter(user=user, action=PointsTransaction.ACTION_GIFT).exists():
+        return 0
+    points = welcome_gift_points(credits.currency)
+    if points > 0:
+        credits.add(points, description='Welcome gift', action=PointsTransaction.ACTION_GIFT)
+    return points

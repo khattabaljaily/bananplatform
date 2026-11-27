@@ -95,6 +95,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'PROJECT.middleware.GeoRestrictionMiddleware',
+    'PROJECT.middleware.EmailVerificationMiddleware',
     'PROJECT.middleware.OperatorDomainMiddleware',
     'PROJECT.middleware.LoginRequiredMiddleware',
     'PROJECT.middleware.UserActivityMiddleware',
@@ -234,6 +235,16 @@ ENJAZ_OPERATORS = {'PRODUCT': 'enjazplatform', 'ACCOUNT': 'apps.accounts.operato
 
 # Limit this instance to visitors connecting from these countries (Cloudflare's CF-IPCountry); [] = no limit. Banan's secrets: ["QA"].
 ALLOWED_COUNTRIES = [c.upper() for c in get_secret('ALLOWED_COUNTRIES', [])]
+
+# Require a one-time code e-mailed to the address (sign-up, and existing users at their next visit) before the platform is used, and
+# give the welcome balance only after it. Per instance: true in Banan's secrets (apps/accounts/otp.py).
+REQUIRE_EMAIL_OTP = bool(get_secret('REQUIRE_EMAIL_OTP', False))
+# Welcome balance of the Gulf edition (riyals, whole); the dollar edition keeps PointsConfig.new_user_gift.
+GULF_WELCOME_GIFT_QAR = 10
+OTP_TTL_MINUTES = 10
+OTP_MAX_ATTEMPTS = 5
+OTP_MAX_SENDS_PER_HOUR = 5
+OTP_RESEND_SECONDS = 60
 
 # Public support contact details (contact page). The legal pages use the address of the user's operator.
 CONTACT_EMAIL    = 'enjazplatform@joviasat.co.uk'

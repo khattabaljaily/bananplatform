@@ -57,7 +57,7 @@
 <body>
 
 <div class="top-bar">
-  <i class="fas fa-file-alt me-1"></i> {% trans "This resume was created with" %} <a href="/">ENJAZPLATFORM CV Builder</a>
+  <i class="fas fa-file-alt me-1"></i> {% trans "This resume was created with" %} <a href="/">{% if brand.own %}{{ operator.brand }}{% else %}ENJAZPLATFORM{% endif %} CV Builder</a>
 </div>
 
 {% if resume.is_public %}

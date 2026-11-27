@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>{% block subject %}ENJAZPLATFORM{% endblock %}</title>
+  <title>{% block subject %}{{ brand_name|default:'ENJAZPLATFORM' }}{% endblock %}</title>
   <style>
     body { margin:0; padding:0; background:#f4f4f7; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; color:#333; }
     .email-wrapper { width:100%; background:#f4f4f7; padding:40px 16px; }
     .email-card { max-width:560px; margin:0 auto; background:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,.08); }
-    .email-header { background:#6c3fc5; padding:32px 40px 28px; text-align:center; }
+    .email-header { background:{{ brand_color|default:'#6c3fc5' }}; padding:32px 40px 28px; text-align:center; }
     .email-header .logo { font-size:28px; font-weight:900; color:#ffffff; letter-spacing:2px; text-decoration:none; }
     .email-header .logo span { color:#e0cfff; }
     .email-body { padding:36px 40px; }
@@ -27,7 +27,7 @@
     <div class="email-card">
 
       <div class="email-header">
-        <span class="logo">ENJAZ<span>PLATFORM</span></span>
+        {% if brand_name %}<span class="logo">{{ brand_name }}</span>{% else %}<span class="logo">ENJAZ<span>PLATFORM</span></span>{% endif %}
       </div>
 
       <div class="email-body">
@@ -37,9 +37,9 @@
       <hr class="email-divider">
 
       <div class="email-footer">
-        <p>{% trans "You received this email from" %} <strong>{% if operator.brand %}{{ operator.brand }}{% else %}ENJAZPLATFORM{% endif %}</strong>.</p>
+        <p>{% trans "You received this email from" %} <strong>{% if brand_name %}{{ brand_name }}{% elif operator.brand %}{{ operator.brand }}{% else %}ENJAZPLATFORM{% endif %}</strong>.</p>
         <p>{% trans "If you didn't request this, you can safely ignore it." %}</p>
-        <p><a href="{{ operator.developer_url|default:'https://enjaztechnology.com' }}">{% trans "Developed by" %} {{ operator.developer|default:_("Enjaz Information Technology") }}</a></p>
+        <p><a href="{% if developer_url %}{{ developer_url }}{% elif operator.developer_url %}{{ operator.developer_url }}{% else %}https://enjaztechnology.com{% endif %}">{% trans "Developed by" %} {% if developer_name %}{{ developer_name }}{% elif operator.developer %}{{ operator.developer }}{% else %}{% trans "Enjaz Information Technology" %}{% endif %}</a></p>
       </div>
 
     </div>

@@ -100,6 +100,29 @@ def _geo_blocked(request, country):
 	return _render_error(request, status=403, code='403', title=title, message=message, hint=hint)
 
 
+class EmailVerificationMiddleware:
+	"""Where an e-mail code is required (settings.REQUIRE_EMAIL_OTP), a signed-in user whose address is not verified can only reach the
+	verification page, sign-out, the legal pages, contact and static files: new users and every existing one at the next visit.
+	Superusers are exempt."""
+
+	_ALLOWED = ('/auth/verify/', '/auth/logout/', '/static/', '/i18n/', '/terms/', '/privacy/', '/refund-policy/', '/contact/',
+	            '/manifest.webmanifest', '/sw.js', '/offline/', '/credits/stripe/webhook/', '/billing/webhook/')
+
+	def __init__(self, get_response):
+		self.get_response = get_response
+
+	def __call__(self, request):
+		if settings.REQUIRE_EMAIL_OTP:
+			user = getattr(request, 'user', None)
+			path = request.path
+			if (user is not None and user.is_authenticated and not path.startswith(self._ALLOWED)
+					and not path.startswith(f'/{settings.SECRET_URL_PREFIX}/')):
+				from apps.accounts import otp
+				if not otp.is_verified(user):
+					return redirect('accounts:verify_email')
+		return self.get_response(request)
+
+
 class OperatorDomainMiddleware:
 	"""An account belongs to one operator and is served on that operator's domain only: a signed-in user who arrives on
 	the domain of another operator is signed out and sent to the sign-in page of their own operator's domain (when it

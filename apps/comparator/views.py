@@ -2,6 +2,7 @@ import logging
 import os
 import re
 
+from apps.core import branding
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from apps.credits.charging import job_run
@@ -155,6 +156,7 @@ def pdf_view(request, pk):
         'device_b': job.device_b,
         'content':  content_html,
         'font_dir': os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo'),
+        **branding.document_brand(job.user, job.output_lang),
     }
     html_str = render_to_string('comparator/pdf.html', ctx)
     pdf      = HTML(string=html_str).write_pdf()

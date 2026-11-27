@@ -52,3 +52,11 @@ def for_operator(operator_key: str, lang: str = 'en') -> SimpleNamespace:
     data['manifest'] = manifest.get(lang) if manifest else None
     data['own'] = operator_key in BRANDS
     return SimpleNamespace(**data)
+
+
+def document_brand(user, lang: str = 'en') -> dict:
+    """What a printed document (PDF/Word) says about the platform: {'brand_name', 'brand_own'} for the operator that serves `user`.
+    `brand_own` is False for the Enjaz look, whose templates keep their own (translated) wording."""
+    from apps.accounts import operators
+    brand = for_operator(operators.of_user(user).key, lang)
+    return {'brand_name': (brand.manifest or ('', ''))[0], 'brand_own': brand.own}

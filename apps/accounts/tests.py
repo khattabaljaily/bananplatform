@@ -224,3 +224,140 @@ class QatarOnlyTests(TestCase):
 
 	def test_without_a_limit_any_country_gets_in(self):
 		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.ENJAZ, HTTP_CF_IPCOUNTRY='SA').status_code, 200)
+
+
+@override_settings(ALLOWED_HOSTS=['*'], REQUIRE_EMAIL_OTP=True, OTP_RESEND_SECONDS=0)
+class EmailOtpTests(TestCase):
+	"""Editions that require an e-mailed code: new users and existing ones verify before using the platform; the gift comes after."""
+	BANAN = 'bananplatform.com'
+
+	def _register(self, email='otp@example.com', host=None):
+		pw = 'StrongPass123!456'
+		return self.client.post(reverse('accounts:register'), {
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on',
+			'confirm_residency': 'on'}, HTTP_HOST=host or self.BANAN)
+
+	def _code(self):
+		import re
+		from django.core import mail
+		return re.search(r'\b(\d{6})\b', mail.outbox[-1].body).group(1)
+
+	def test_registration_sends_a_code_gives_no_gift_yet_and_blocks_the_platform_until_verified(self):
+		from django.core import mail
+		from apps.credits.models import UserCredits
+		response = self._register()
+		self.assertRedirects(response, reverse('accounts:verify_email'), fetch_redirect_response=False)
+		self.assertEqual(len(mail.outbox), 1)
+		self.assertIn('Banan Platform', mail.outbox[0].subject)
+		user = User.objects.get(email='otp@example.com')
+		self.assertEqual(UserCredits.objects.get(user=user).balance, 0)                      # the gift waits for the code
+		self.assertRedirects(self.client.get('/', HTTP_HOST=self.BANAN), reverse('accounts:verify_email'), fetch_redirect_response=False)
+		self.assertEqual(self.client.get('/terms/', HTTP_HOST=self.BANAN).status_code, 200)   # legal pages stay open
+
+	def test_four_wrong_codes_do_not_lock_and_the_right_fifth_still_verifies(self):
+		self._register()
+		good = self._code()
+		bad = '000000' if good != '000000' else '111111'
+		for _ in range(4):
+			self.assertContains(self.client.post(reverse('accounts:verify_email'), {'code': bad}, HTTP_HOST=self.BANAN), 'alert-danger')
+		self.assertEqual(self.client.post(reverse('accounts:verify_email'), {'code': good}, HTTP_HOST=self.BANAN).status_code, 302)
+		self.assertTrue(User.objects.get(email='otp@example.com').operator_account.email_verified_at)
+
+	def test_the_right_code_verifies_the_account_once_and_the_gift_is_ten_riyals(self):
+		from apps.credits.models import UserCredits, PointsTransaction
+		self._register()
+		response = self.client.post(reverse('accounts:verify_email'), {'code': self._code()}, HTTP_HOST=self.BANAN)
+		self.assertRedirects(response, reverse('core:home'), fetch_redirect_response=False)
+		user = User.objects.get(email='otp@example.com')
+		credits = UserCredits.objects.get(user=user)
+		self.assertEqual((credits.currency, credits.balance), ('QAR', 10000))
+		self.assertEqual(PointsTransaction.objects.filter(user=user, action=PointsTransaction.ACTION_GIFT).count(), 1)
+		self.assertEqual(self.client.get('/', HTTP_HOST=self.BANAN).status_code, 200)       # the platform is open now
+		from apps.accounts import otp
+		self.assertEqual(otp.check_code(user, '123456'), 'expired')                           # a used code is gone
+
+	def test_too_many_wrong_codes_lock_the_code(self):
+		self._register()
+		good = self._code()
+		bad = '000000' if good != '000000' else '111111'
+		results = [self.client.post(reverse('accounts:verify_email'), {'code': bad}, HTTP_HOST=self.BANAN) for _ in range(5)]
+		self.assertTrue(all(r.status_code == 200 for r in results))
+		after = self.client.post(reverse('accounts:verify_email'), {'code': good}, HTTP_HOST=self.BANAN)
+		self.assertEqual(after.status_code, 200)                                              # locked: even the right code is refused now
+		self.assertFalse(User.objects.get(email='otp@example.com').operator_account.email_verified_at)
+
+	def test_an_existing_user_must_verify_at_the_next_visit_but_a_superuser_need_not(self):
+		old = User.objects.create_user('old@example.com', 'old@example.com', 'StrongPass123!456')
+		self.client.force_login(old)
+		self.assertRedirects(self.client.get('/', HTTP_HOST=self.BANAN), reverse('accounts:verify_email'), fetch_redirect_response=False)
+		boss = User.objects.create_superuser('boss', 'boss@example.com', 'StrongPass123!456')
+		self.client.force_login(boss)
+		response = self.client.get('/', HTTP_HOST=self.BANAN)
+		self.assertNotIn(reverse('accounts:verify_email'), response.get('Location', ''))
+
+	@override_settings(OTP_RESEND_SECONDS=60)
+	def test_asking_again_too_soon_sends_nothing(self):
+		from django.core import mail
+		self._register()
+		self.client.post(reverse('accounts:verify_email'), {'resend': '1'}, HTTP_HOST=self.BANAN)
+		self.assertEqual(len(mail.outbox), 1)
+
+	@override_settings(REQUIRE_EMAIL_OTP=False)
+	def test_an_edition_without_the_requirement_is_unchanged(self):
+		self.assertEqual(self._register('free@example.com').status_code, 302)
+		self.assertEqual(self.client.get('/', HTTP_HOST=self.BANAN).status_code, 200)
+
+	def test_the_registration_page_tells_about_the_code_and_the_gift(self):
+		self.client.cookies['django_language'] = 'ar'
+		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.BANAN).content.decode()
+		self.assertIn('10 QAR', page)
+		self.assertIn('رمز تحقق', page)
+
+
+@override_settings(ALLOWED_HOSTS=['*'])
+class BrandInPrintedDocumentsTests(TestCase):
+	"""Reports and documents printed for a Banan user say Banan, never Enjaz; Enjaz users keep their wording."""
+
+	def _user(self, key, email):
+		from apps.accounts.models import OperatorAccount
+		user = User.objects.create_user(email, email, 'StrongPass123!456')
+		OperatorAccount.objects.update_or_create(user=user, defaults={'country': 'QA', 'operator': key})
+		return user
+
+	def test_the_report_templates_name_the_users_edition(self):
+		from django.template.loader import render_to_string
+		from apps.core import branding
+		banan, enjaz = self._user('banan', 'b@example.com'), self._user('jovia', 'e@example.com')
+		for tpl in ('comparator/pdf.html', 'car_comparator/pdf.html', 'cv_analyzer/pdf.html', 'summarizer/pdf.html'):
+			base = {'lang': 'ar', 'dir': 'rtl', 'title': 't', 'date': '2026-11-27', 'content': '<p>x</p>', 'font_dir': '/tmp',
+			        'device_a': 'a', 'device_b': 'b', 'car_a': 'a', 'car_b': 'b'}
+			banan_html = render_to_string(tpl, {**base, **branding.document_brand(banan, 'ar')})
+			self.assertIn('منصة بنان', banan_html, tpl)
+			self.assertNotIn('Enjaz Platform', banan_html, tpl)
+			self.assertNotIn('إنجاز', banan_html, tpl)
+			enjaz_html = render_to_string(tpl, {**base, 'lang': 'en', **branding.document_brand(enjaz, 'en')})
+			self.assertIn('Enjaz Platform', enjaz_html, tpl)
+			self.assertNotIn('Banan', enjaz_html, tpl)
+
+	def test_the_password_reset_mail_carries_the_editions_name(self):
+		from django.core import mail
+		self._user('banan', 'reset-b@example.com')
+		self._user('jovia', 'reset-e@example.com')
+		self.client.post(reverse('accounts:password_reset'), {'email': 'reset-b@example.com'}, HTTP_HOST='bananplatform.com')
+		self.client.post(reverse('accounts:password_reset'), {'email': 'reset-e@example.com'}, HTTP_HOST='enjazplatform.com')
+		banan_mail, enjaz_mail = mail.outbox[0], mail.outbox[1]
+		self.assertIn('Banan Platform', banan_mail.subject)
+		self.assertNotIn('ENJAZ', banan_mail.body + banan_mail.alternatives[0][0].upper())
+		self.assertIn('Banan for Information Technology', banan_mail.alternatives[0][0])
+		self.assertIn('ENJAZPLATFORM', enjaz_mail.subject)
+
+	def test_the_summary_design_eyebrow_names_the_edition(self):
+		from types import SimpleNamespace
+		from apps.summarizer import services
+		job = SimpleNamespace(output_lang='ar', user=self._user('banan', 'sum@example.com'), original_filename='x.pdf',
+		                      created_at=__import__('datetime').datetime(2026, 11, 27))
+		from unittest import mock
+		with mock.patch.object(services, '_body_html', lambda j: '<p>x</p>'):
+			design = services.premium_design(job)
+		self.assertIn('منصة بنان', design['html'])
+		self.assertNotIn('Enjaz', design['html'])

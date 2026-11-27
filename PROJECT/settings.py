@@ -1,10 +1,13 @@
 import json
+import os
 import sys
 from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRETS_FILE = BASE_DIR / 'secrets.json'
+# One code base can run as several instances, each with its own database (Banan's edition has its own): the instance's
+# secrets file is named by ENJAZ_SECRETS (default: secrets.json). See docs in My Companies/enjaz/09-Operating-Model/06.
+SECRETS_FILE = Path(os.environ.get('ENJAZ_SECRETS') or BASE_DIR / 'secrets.json')
 
 
 def load_secrets() -> dict:
@@ -182,7 +185,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 MEDIA_URL   = 'media/'
-MEDIA_ROOT  = BASE_DIR / 'media'
+MEDIA_ROOT  = Path(get_secret('MEDIA_ROOT', str(BASE_DIR / 'media')))      # an instance with its own database keeps its own uploads
 
 # Uploaded documents, and the results made from them, are deleted after this many days
 # (apps/core/retention.py; runs on its own about hourly and via `manage.py purge_documents`).

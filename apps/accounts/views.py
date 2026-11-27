@@ -53,7 +53,7 @@ def register_view(request):
 	if request.user.is_authenticated:
 		return redirect('core:home')
 
-	form = RegisterForm(request.POST or None)
+	form = RegisterForm(request.POST or None, operator=operators.of_host(request))
 
 	if request.method == 'POST' and form.is_valid():
 		email = form.cleaned_data['email']

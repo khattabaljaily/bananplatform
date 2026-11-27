@@ -57,9 +57,15 @@ class RegisterForm(forms.Form):
         widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, operator=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['country'].choices = [('', _('Choose…'))] + countries.choices(translation.get_language())
+        choices = countries.choices(translation.get_language())
+        allowed = operator.signup_countries if operator is not None else []
+        if allowed:                                   # an operator's own edition takes only its countries (Banan: the Gulf)
+            choices = [(code, name) for code, name in choices if code in allowed]
+            if operator.country in allowed:
+                self.fields['country'].initial = operator.country
+        self.fields['country'].choices = ([('', _('Choose…'))] if not allowed else []) + choices
 
     def clean_email(self):
         email = self.cleaned_data['email'].lower().strip()

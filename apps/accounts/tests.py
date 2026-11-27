@@ -98,8 +98,8 @@ class OperatorDomainTests(TestCase):
 		self.assertContains(enjaz, 'JOVIA SAT LTD')
 		self.assertNotContains(enjaz, 'Banan Platform')
 
-	def test_registering_on_a_domain_makes_the_user_that_operators_whatever_the_country(self):
-		self._register(self.BANAN, 'q@example.com', country='GB')
+	def test_registering_on_a_domain_makes_the_user_that_operators_whatever_the_gulf_country(self):
+		self._register(self.BANAN, 'q@example.com', country='SA')
 		self.assertEqual(User.objects.get(email='q@example.com').operator_account.operator, 'banan')
 		self.client.logout()
 		self._register(self.ENJAZ, 'e@example.com', country='QA')
@@ -144,3 +144,28 @@ class OperatorBrandTests(TestCase):
 		from apps.core import branding
 		self.assertEqual(branding.for_operator('banan').pdf_footer, 'Created on bananplatform.com')
 		self.assertEqual(branding.for_operator('jovia').pdf_footer, 'Created on enjazplatform.com')
+
+
+@override_settings(ALLOWED_HOSTS=['*'])
+class GulfSignupTests(TestCase):
+	"""Banan's edition (domain) takes only the Gulf countries; JOVIA's takes any."""
+	BANAN, ENJAZ = 'bananplatform.com', 'enjazplatform.com'
+
+	def _register(self, host, email, country):
+		pw = 'StrongPass123!456'
+		return self.client.post(reverse('accounts:register'), {
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on'}, HTTP_HOST=host)
+
+	def test_the_country_list_on_banans_domain_is_the_six_gulf_states_with_qatar_first(self):
+		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.BANAN)
+		options = [o for o in page.context['form'].fields['country'].choices]
+		self.assertEqual({c for c, _ in options}, {'QA', 'SA', 'AE', 'KW', 'BH', 'OM'})
+		self.assertEqual(page.context['form'].fields['country'].initial, 'QA')
+
+	def test_a_non_gulf_country_is_refused_on_banans_domain_but_fine_on_enjazs(self):
+		self.assertEqual(self._register(self.BANAN, 'gb@example.com', 'GB').status_code, 200)
+		self.assertFalse(User.objects.filter(email='gb@example.com').exists())
+		self.assertEqual(self._register(self.BANAN, 'ae@example.com', 'AE').status_code, 302)
+		self.assertEqual(User.objects.get(email='ae@example.com').operator_account.operator, 'banan')
+		self.client.logout()
+		self.assertEqual(self._register(self.ENJAZ, 'gb2@example.com', 'GB').status_code, 302)

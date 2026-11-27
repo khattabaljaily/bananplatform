@@ -1,0 +1,13 @@
+[Unit]
+Description=Gunicorn daemon for enjazplatform (Banan edition: bananplatform.com, its own database)
+After=network.target
+
+[Service]
+User=khattab
+WorkingDirectory=/home/enjaz/projects/enjazplatform
+Environment="ENJAZ_SECRETS=/home/enjaz/projects/enjazplatform/secrets-banan.json"
+ExecStart=/home/enjaz/projects/enjazplatform/.env/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 --timeout 120 PROJECT.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -65,6 +65,10 @@ class RegisterForm(forms.Form):
             choices = [(code, name) for code, name in choices if code in allowed]
             if operator.country in allowed:
                 self.fields['country'].initial = operator.country
+            # An edition limited to some countries asks for a written declaration of residence there (terms: "Your account")
+            self.fields['confirm_residency'] = forms.BooleanField(
+                required=True, widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+                error_messages={'required': _('You must confirm that you live in Qatar to use this service.')})
         self.fields['country'].choices = ([('', _('Choose…'))] if not allowed else []) + choices
 
     def clean_email(self):

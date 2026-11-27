@@ -67,6 +67,39 @@ class LoginRequiredMiddleware:
         return self.get_response(request)
 
 
+class GeoRestrictionMiddleware:
+	"""An instance can be limited to visitors connecting from some countries (secrets: "ALLOWED_COUNTRIES", e.g. ["QA"] for
+	Banan's edition; empty: no limit). A visitor from another country gets a "not available in your country" page (403). Only a
+	country Cloudflare reports counts: a request without one (development, unknown) passes. The admin path, static files and the
+	payment webhooks (called by the payment providers' servers) are never limited. A connection-country limit is a risk
+	reducer, not a guarantee (a VPN passes it)."""
+
+	def __init__(self, get_response):
+		self.get_response = get_response
+
+	def _exempt(self, path):
+		return path.startswith(('/static/', '/credits/stripe/webhook/', '/billing/webhook/', f'/{settings.SECRET_URL_PREFIX}/'))
+
+	def __call__(self, request):
+		allowed = getattr(settings, 'ALLOWED_COUNTRIES', [])
+		if allowed and not self._exempt(request.path):
+			from apps.core.geo import visitor_country
+			country = visitor_country(request)
+			if country and country not in allowed:
+				return _geo_blocked(request, country)
+		return self.get_response(request)
+
+
+def _geo_blocked(request, country):
+	from django.utils import translation
+	from PROJECT.error_views import _render_error
+	if (translation.get_language() or 'en').startswith('ar'):
+		title, message, hint = 'غير متاحة في بلدك', 'هذه الخدمة متاحة حالياً لمن هم داخل دولة قطر فقط.', 'إن كنت مقيماً في قطر وتزور البلاد من الخارج، حاول من داخل قطر، أو راسلنا.'
+	else:
+		title, message, hint = 'Not available in your country', 'This service is currently available only to people in the State of Qatar.', 'If you live in Qatar and are travelling, try again from Qatar, or contact us.'
+	return _render_error(request, status=403, code='403', title=title, message=message, hint=hint)
+
+
 class OperatorDomainMiddleware:
 	"""An account belongs to one operator and is served on that operator's domain only: a signed-in user who arrives on
 	the domain of another operator is signed out and sent to the sign-in page of their own operator's domain (when it

@@ -77,7 +77,7 @@ class GulfPaymentTests(TestCase):
 		self.addCleanup(lambda: self.op.update(active=self.was) if self.was is not None else self.op.pop('active'))
 		pw = 'StrongPass123!456'
 		self.client.post(reverse('accounts:register'), {'email': 'g@example.com', 'password': pw, 'password_confirm': pw,
-		                                                 'country': 'QA', 'accept_terms': 'on'}, HTTP_HOST=self.BANAN)
+		                                                 'country': 'QA', 'accept_terms': 'on', 'confirm_residency': 'on'}, HTTP_HOST=self.BANAN)
 		self.user = User.objects.get(email='g@example.com')
 
 	def test_a_banan_account_is_kept_in_riyals_and_an_enjaz_one_in_dollars(self):

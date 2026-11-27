@@ -94,6 +94,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'PROJECT.middleware.GeoRestrictionMiddleware',
     'PROJECT.middleware.OperatorDomainMiddleware',
     'PROJECT.middleware.LoginRequiredMiddleware',
     'PROJECT.middleware.UserActivityMiddleware',
@@ -230,6 +231,9 @@ DEFAULT_FROM_EMAIL  = f'ENJAZPLATFORM <{EMAIL_HOST_USER}>'
 # country given at registration (apps/accounts/operators.py). The operator's name, legal details, law and contact
 # address in the footer, its card and the legal pages come from the package's register.
 ENJAZ_OPERATORS = {'PRODUCT': 'enjazplatform', 'ACCOUNT': 'apps.accounts.operators.of_request'}
+
+# Limit this instance to visitors connecting from these countries (Cloudflare's CF-IPCountry); [] = no limit. Banan's secrets: ["QA"].
+ALLOWED_COUNTRIES = [c.upper() for c in get_secret('ALLOWED_COUNTRIES', [])]
 
 # Public support contact details (contact page). The legal pages use the address of the user's operator.
 CONTACT_EMAIL    = 'enjazplatform@joviasat.co.uk'

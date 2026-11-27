@@ -318,6 +318,8 @@ class TopUp(models.Model):
     # The operator whose account collected this top-up (enjaz-operators): counted in its monthly settlement. Every
     # top-up so far went through JOVIA SAT's Stripe account, the platform's operator.
     operator          = models.CharField(max_length=20, default='jovia', db_index=True)
+    # The country the payer's connection came from (Cloudflare's CF-IPCountry), kept as a record next to the card/payment country.
+    ip_country        = models.CharField(max_length=2, blank=True)
     points            = models.PositiveIntegerField(help_text='Balance added when paid (1 point = $0.001)')
     refunded_cents    = models.PositiveIntegerField(default=0)
     points_taken_back = models.PositiveIntegerField(default=0, help_text='Points removed because of refunds/disputes')

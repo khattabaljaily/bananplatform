@@ -87,7 +87,7 @@ class OperatorDomainTests(TestCase):
 	def _register(self, host, email, country='QA'):
 		pw = 'StrongPass123!456'
 		return self.client.post(reverse('accounts:register'), {
-			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on'}, HTTP_HOST=host)
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on', 'confirm_residency': 'on'}, HTTP_HOST=host)
 
 	def test_each_domain_shows_its_own_name_operator_and_developer(self):
 		banan = self.client.get('/terms/', HTTP_HOST=self.BANAN)
@@ -154,7 +154,7 @@ class GulfSignupTests(TestCase):
 	def _register(self, host, email, country):
 		pw = 'StrongPass123!456'
 		return self.client.post(reverse('accounts:register'), {
-			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on'}, HTTP_HOST=host)
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on', 'confirm_residency': 'on'}, HTTP_HOST=host)
 
 	def test_the_country_list_on_banans_domain_is_qatar_only_for_now(self):
 		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.BANAN)
@@ -184,3 +184,43 @@ class BananInterfaceLanguagesTests(TestCase):
 		from apps.core import languages
 		self.assertIn('tr', languages.CODES)                          # a document can still be written in Turkish
 		self.assertEqual(languages.supported('tr'), 'tr')
+
+
+
+@override_settings(ALLOWED_HOSTS=['*'])
+class QatarOnlyTests(TestCase):
+	"""Banan's edition: a written declaration of residence, the connection country kept, and the site closed outside Qatar."""
+	BANAN, ENJAZ = 'bananplatform.com', 'enjazplatform.com'
+
+	def _register(self, host, email, **extra):
+		pw = 'StrongPass123!456'
+		data = {'email': email, 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on', **extra}
+		return self.client.post(reverse('accounts:register'), data, HTTP_HOST=host, **{k: v for k, v in extra.items() if k.startswith('HTTP_')})
+
+	def test_banan_registration_needs_the_residence_declaration_and_keeps_the_connection_country(self):
+		self.assertEqual(self._register(self.BANAN, 'a@example.com').status_code, 200)             # no declaration: refused
+		self.assertFalse(User.objects.filter(email='a@example.com').exists())
+		pw = 'StrongPass123!456'
+		response = self.client.post(reverse('accounts:register'), {
+			'email': 'b@example.com', 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on',
+			'confirm_residency': 'on'}, HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='SA')
+		self.assertEqual(response.status_code, 302)
+		self.assertEqual(User.objects.get(email='b@example.com').operator_account.signup_ip_country, 'SA')   # recorded, not blocked
+
+	def test_enjaz_registration_has_no_residence_declaration(self):
+		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.ENJAZ)
+		self.assertNotIn('confirm_residency', page.context['form'].fields)
+
+	@override_settings(ALLOWED_COUNTRIES=['QA'])
+	def test_the_instance_is_closed_to_visitors_connecting_from_outside_qatar(self):
+		blocked = self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='SA')
+		self.assertEqual(blocked.status_code, 403)
+		self.assertContains(blocked, 'Qatar', status_code=403)
+		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='QA').status_code, 200)
+		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN).status_code, 200)             # no country known: passes
+		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='XX').status_code, 200)
+		self.assertNotEqual(self.client.post('/credits/stripe/webhook/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='IE').status_code, 403)
+		self.assertNotEqual(self.client.get('/static/css/app.css', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='SA').status_code, 403)
+
+	def test_without_a_limit_any_country_gets_in(self):
+		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.ENJAZ, HTTP_CF_IPCOUNTRY='SA').status_code, 200)

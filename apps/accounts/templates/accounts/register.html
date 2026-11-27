@@ -42,6 +42,16 @@
             {% if form.country.errors %}<div class="text-danger small mt-1">{{ form.country.errors|join:', ' }}</div>{% endif %}
           </div>
 
+          {% if form.confirm_residency %}
+          <div class="form-check mb-3">
+            {{ form.confirm_residency }}
+            <label class="form-check-label small" for="{{ form.confirm_residency.id_for_label }}" style="color:var(--text-muted)">
+              {% if LANGUAGE_CODE == 'ar' %}أقرّ بأنني مقيم في دولة قطر، وبأن بياناتي صحيحة، وأن الخدمة غير مقدَّمة لغير المقيمين فيها.{% else %}I confirm that I live in the State of Qatar, that my details are accurate, and that the service is not offered to people who do not live there.{% endif %}
+            </label>
+            {% if form.confirm_residency.errors %}<div class="text-danger small mt-1">{% if LANGUAGE_CODE == 'ar' %}يجب أن تقرّ بأنك مقيم في قطر لاستخدام الخدمة.{% else %}You must confirm that you live in Qatar to use this service.{% endif %}</div>{% endif %}
+          </div>
+          {% endif %}
+
           <div class="form-check mb-4">
             {{ form.accept_terms }}
             <label class="form-check-label small" for="{{ form.accept_terms.id_for_label }}" style="color:var(--text-muted)">

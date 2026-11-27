@@ -57,6 +57,8 @@ class OperatorAccount(models.Model):
 	user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='operator_account')
 	country = models.CharField(_('country'), max_length=2, blank=True)
 	operator = models.CharField(_('operator'), max_length=20)
+	# The country the visitor's connection came from at sign-up (Cloudflare's CF-IPCountry), kept as a record next to the declared country.
+	signup_ip_country = models.CharField(_('connection country at sign-up'), max_length=2, blank=True)
 	created_at = models.DateTimeField(auto_now_add=True)
 
 	def __str__(self):

@@ -31,7 +31,9 @@ def assign(user, country, request=None):
 	from .models import OperatorAccount
 	country = (country or '').upper()
 	operator = of_host(request) or registry.for_country(PRODUCT, country)
-	OperatorAccount.objects.update_or_create(user=user, defaults={'country': country, 'operator': operator.key})
+	from apps.core.geo import visitor_country
+	OperatorAccount.objects.update_or_create(user=user, defaults={'country': country, 'operator': operator.key,
+	                                                                'signup_ip_country': visitor_country(request) if request is not None else ''})
 	from apps.credits.utils import get_or_create_credits
 	credits = get_or_create_credits(user)                        # the balance is kept in the money of the operator
 	if credits.currency != operator.currency and not credits.user.points_transactions.exclude(action='gift').exists():

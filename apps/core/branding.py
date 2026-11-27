@@ -27,7 +27,7 @@ _BANAN = dict(
     css=(':root{--primary:#3f6ea8;--primary-dark:#2c5586;--secondary:#fba51a}'
          '[data-theme="light"]{--primary:#132539;--primary-dark:#0b1826;--secondary:#e08e00}'
          '.auth-showcase{background:linear-gradient(145deg,#1d3a5a 0%,#132539 55%,#0b1826 100%)!important}'
-         '.auth-showcase::before{background:rgba(251,165,26,.30)!important}'),
+         '.auth-showcase::before{background:rgba(251,165,26,.14)!important}'),
     pdf_footer='Created on bananplatform.com', site='https://bananplatform.com',
     showcase={
         'ar': dict(kicker='مساحة عمل ذكية متكاملة', title='أنجز أعمالك بذكاء وبجهد أقل',

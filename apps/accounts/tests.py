@@ -75,7 +75,7 @@ class OperatorAccountTests(TestCase):
 @override_settings(ALLOWED_HOSTS=['*'])
 class OperatorDomainTests(TestCase):
 	"""One deployment, one database: the domain decides the operator, its name and its developer line (enjaz-operators)."""
-	BANAN, ENJAZ = 'bananplaform.com', 'enjazplatform.com'
+	BANAN, ENJAZ = 'bananplatform.com', 'enjazplatform.com'
 
 	def setUp(self):
 		from enjaz_operators import registry

@@ -85,7 +85,6 @@ def preview_resume_document(request, pk, template_id):
         'resume': resume,
         'selected_template': selected_template,
         'for_pdf': False,
-        'site_qr': _SITE_QR_B64,
     })
 
     tpl = f'cv_builder/pdf_templates/{selected_template.template_file}'
@@ -199,7 +198,6 @@ def export_pdf(request, pk, template_id=None):
 
     context = _resume_render_context(resume, selected_template)
     context['for_pdf'] = True
-    context['site_qr'] = _SITE_QR_B64
     context['personal_photo_src'] = _resume_photo_src_for_pdf(resume)
     context['font_dir'] = os.path.join(settings.BASE_DIR, 'static', 'fonts', 'cairo')
     pdf_lang = resume.language if resume.language else 'en'

@@ -141,19 +141,19 @@
         <div class="about-logo-side">
           <img
             class="about-logo"
-            src="{% static 'img/logo/logo-161616.png' %}"
-            data-light-src="{% static 'img/logo/logo-161616.png' %}"
-            data-dark-src="{% static 'img/logo/logo-ffffff.png' %}"
-            alt="{% trans 'Enjaz Platform' %}"
+            src="{% static brand.logo_dark %}"
+            data-light-src="{% static brand.logo_dark %}"
+            data-dark-src="{% static brand.logo_white %}"
+            alt="{{ operator.brand|default:_('Enjaz Platform') }}"
           />
         </div>
         <div class="about-copy-side">
           <h1 class="about-headline">{% trans "One Platform. Many Smart Workflows." %}</h1>
           <div class="mb-3">
-            <span class="about-brand-mark">{% trans "Enjaz Platform" %}</span>
+            <span class="about-brand-mark">{{ operator.brand|default:_("Enjaz Platform") }}</span>
           </div>
           <p class="about-lead mb-0">
-            {% trans "Enjaz Platform brings together practical digital services powered by automation and AI. Today, the platform supports document processing, writing and editing workflows, analysis, and comparison tools. The core idea is simple: provide fast, reliable experiences in one place, while staying flexible to continuously launch new services as needs evolve." %}
+            {% if brand.own %}{% if LANGUAGE_CODE == 'ar' %}تجمع {{ operator.brand }} خدمات رقمية عملية تعمل بالأتمتة والذكاء الاصطناعي: معالجة المستندات، والكتابة والتحرير، والتحليل، والمقارنات. فكرتها بسيطة: أدوات واضحة بأسعار واضحة بالريال القطري، تعمل حين تحتاجها.{% else %}{{ operator.brand }} brings together practical digital services powered by automation and AI: document processing, writing and editing, analysis and comparison. The idea is simple: clear tools at clear prices in Qatari riyals, ready when you need them.{% endif %}{% else %}{% trans "Enjaz Platform brings together practical digital services powered by automation and AI. Today, the platform supports document processing, writing and editing workflows, analysis, and comparison tools. The core idea is simple: provide fast, reliable experiences in one place, while staying flexible to continuously launch new services as needs evolve." %}{% endif %}
           </p>
         </div>
       </div>
@@ -199,7 +199,7 @@
             {% trans "Current services focus on high-impact daily tasks such as content creation, document transformation, text extraction, summarization, translation, and structured comparisons." %}
           </p>
           <p class="mb-0" style="color:var(--text-muted)">
-            {% trans "As Enjaz grows, upcoming services will follow the same principle: practical value, clear outcomes, and simple user journeys." %}
+            {% if brand.own %}{% if LANGUAGE_CODE == 'ar' %}ستتبع الخدمات القادمة المبدأ نفسه: قيمة عملية ونتائج واضحة وتجربة بسيطة.{% else %}Upcoming services will follow the same principle: practical value, clear outcomes and simple user journeys.{% endif %}{% else %}{% trans "As Enjaz grows, upcoming services will follow the same principle: practical value, clear outcomes, and simple user journeys." %}{% endif %}
           </p>
         </div>
       </div>

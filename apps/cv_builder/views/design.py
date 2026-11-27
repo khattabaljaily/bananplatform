@@ -38,7 +38,7 @@ def count_pages(request, resume, density: str) -> int:
     try:
         context = _resume_render_context(resume, template)
         context.update({
-            'for_pdf': True, 'site_qr': _SITE_QR_B64,
+            'for_pdf': True,
             'personal_photo_src': _resume_photo_src_for_pdf(resume),
         })
         with translation_override(resume.language or 'en'):

@@ -117,9 +117,9 @@
 
       <div class="auth-form">
         <div class="auth-topbar">
-          <a href="/" aria-label="{% trans 'Enjaz Platform' %}">
-            <img class="brand-logo mark-light" src="{% static 'img/logo/logo-6547bd.png' %}" alt="{% trans 'Enjaz Platform' %}">
-            <img class="brand-logo mark-dark" src="{% static 'img/logo/logo-ffffff.png' %}" alt="{% trans 'Enjaz Platform' %}">
+          <a href="/" aria-label="{{ operator.brand|default:_('Enjaz Platform') }}">
+            <img class="brand-logo mark-light" src="{% static brand.logo_color %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}">
+            <img class="brand-logo mark-dark" src="{% static brand.logo_white %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}">
           </a>
           {% get_language_info for LANGUAGE_CODE as current_lang %}
           <button type="button" class="auth-lang" data-bs-toggle="modal" data-bs-target="#langModal" aria-label="{% trans 'Language' %}" data-no-loader>
@@ -176,9 +176,9 @@
       </div>
 
       <aside class="auth-showcase" aria-label="{% trans 'Platform Highlights' %}">
-        <span class="auth-kicker"><i class="fas fa-wand-magic-sparkles"></i> {% trans "Unified AI Workspace" %}</span>
-        <h2 class="auth-title">{% trans "Achieve More, Effort Less" %}</h2>
-        <p class="auth-subtitle">{% trans "A modern productivity hub for writing, analysis, translation, comparison, and document workflows. Start any tool instantly and keep your work moving." %}</p>
+        <span class="auth-kicker"><i class="fas fa-wand-magic-sparkles"></i> {% if brand.showcase %}{{ brand.showcase.kicker }}{% else %}{% trans "Unified AI Workspace" %}{% endif %}</span>
+        <h2 class="auth-title">{% if brand.showcase %}{{ brand.showcase.title }}{% else %}{% trans "Achieve More, Effort Less" %}{% endif %}</h2>
+        <p class="auth-subtitle">{% if brand.showcase %}{{ brand.showcase.subtitle }}{% else %}{% trans "A modern productivity hub for writing, analysis, translation, comparison, and document workflows. Start any tool instantly and keep your work moving." %}{% endif %}</p>
 
         <div class="auth-section-label">{% trans "Everything you need in one place" %}</div>
         <div class="auth-services">

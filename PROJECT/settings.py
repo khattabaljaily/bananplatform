@@ -112,6 +112,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'apps.credits.context_processors.credits_context',
                 'apps.core.context_processors.retention',
+                'apps.core.context_processors.brand',
                 'enjaz_operators.context_processors.operator',
             ],
         },

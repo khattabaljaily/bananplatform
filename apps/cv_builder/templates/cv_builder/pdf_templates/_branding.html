@@ -109,7 +109,7 @@
 
 <!-- Running footer element (removed from flow by WeasyPrint) -->
 <div id="enjaz-footer-running">
-  <span class="enjaz-footer-label">Created on enjazplatform.com</span>
+  <span class="enjaz-footer-label">{{ site_label|default:"Created on enjazplatform.com" }}</span>
   {% if site_qr %}
   <img class="enjaz-footer-qr" src="data:image/png;base64,{{ site_qr }}" alt="">
   {% endif %}

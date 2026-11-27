@@ -115,3 +115,32 @@ class OperatorDomainTests(TestCase):
 	def test_a_host_no_operator_owns_keeps_using_the_account_operator(self):
 		self._register(self.BANAN, 'q@example.com')
 		self.assertEqual(self.client.get('/', HTTP_HOST='localhost').status_code, 200)
+
+
+@override_settings(ALLOWED_HOSTS=['*'])
+class OperatorBrandTests(TestCase):
+	"""Banan's edition shows nothing of Enjaz's look: logos, icons, colours, name, sign-in texts, PWA manifest."""
+	BANAN, ENJAZ = 'bananplatform.com', 'enjazplatform.com'
+
+	def test_banan_pages_carry_the_banan_brand_and_no_enjaz_logo(self):
+		for url in ('/auth/login/', '/auth/register/', '/auth/password-reset/', '/about/', '/terms/'):
+			page = self.client.get(url, HTTP_HOST=self.BANAN).content.decode()
+			self.assertIn('img/brand/banan/', page, url)
+			for enjaz in ('img/logo/logo-', 'img/pwa/', 'Achieve More', 'Enjaz Platform'):
+				self.assertNotIn(enjaz, page, f'{url}: {enjaz}')
+
+	def test_the_enjaz_domain_keeps_its_own_logos(self):
+		page = self.client.get('/auth/login/', HTTP_HOST=self.ENJAZ).content.decode()
+		self.assertIn('img/logo/logo-', page)
+		self.assertNotIn('img/brand/banan', page)
+
+	def test_the_pwa_manifest_and_the_pdf_footer_follow_the_brand(self):
+		import json
+		banan = json.loads(self.client.get('/manifest.webmanifest', HTTP_HOST=self.BANAN).content)
+		self.assertEqual(banan['name'], 'Banan Platform')
+		self.assertTrue(all('brand/banan' in i['src'] for i in banan['icons']))
+		enjaz = json.loads(self.client.get('/manifest.webmanifest', HTTP_HOST=self.ENJAZ).content)
+		self.assertEqual(enjaz['name'], 'Enjaz Platform')
+		from apps.core import branding
+		self.assertEqual(branding.for_operator('banan').pdf_footer, 'Created on bananplatform.com')
+		self.assertEqual(branding.for_operator('jovia').pdf_footer, 'Created on enjazplatform.com')

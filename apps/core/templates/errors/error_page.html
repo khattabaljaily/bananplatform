@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="preload" href="{% static 'fonts/cairo/cairo-arabic.woff2' %}" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}" />
-  <link rel="icon" type="image/png" href="{% static 'img/logo/logo-6547bd.png' %}" />
+  <link rel="icon" type="image/png" href="{% static brand.favicon %}" />
   <link rel="stylesheet" href="{% static 'css/app.css' %}" />
   <style>
     /* ── error page layout ─────────────────────────────────────────── */
@@ -215,7 +215,7 @@
 
     <!-- brand footer -->
     <p class="mt-4 mb-0">
-      <img src="{% static 'img/logo/logo-cba03e.png' %}" alt="Enjaz Platform" style="height:30px;width:auto" />
+      {% if brand.own %}<img class="brand-logo mark-light" src="{% static brand.logo_dark %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}" style="height:30px;width:auto;margin:0 auto" /><img class="brand-logo mark-dark" src="{% static brand.logo_white %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}" style="height:30px;width:auto;margin:0 auto" />{% else %}<img src="{% static brand.logo_gold %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}" style="height:30px;width:auto" />{% endif %}
     </p>
 
   </div>

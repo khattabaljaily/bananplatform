@@ -78,16 +78,29 @@ def _refund_credits(request, service_key: str):
 
 
 
-def _build_site_qr_b64():
+def _build_site_qr_b64(url='https://enjazplatform.com'):
     try:
         import qrcode
         buf = io.BytesIO()
-        qrcode.make('https://enjazplatform.com').save(buf, format='PNG')
+        qrcode.make(url).save(buf, format='PNG')
         return base64.b64encode(buf.getvalue()).decode()
     except Exception:
         return ''
 
 _SITE_QR_B64 = _build_site_qr_b64()
+_SITE_QR_BY_URL = {}
+
+
+def _site_branding(resume):
+    """The "Created on <site>" line and QR of a resume's PDF: the site of the operator that serves the resume's owner."""
+    from apps.accounts import operators
+    from apps.core import branding
+    brand = branding.for_operator(operators.of_user(resume.user).key)
+    if not brand.own:
+        return {'site_qr': _SITE_QR_B64, 'site_label': brand.pdf_footer}
+    if brand.site not in _SITE_QR_BY_URL:
+        _SITE_QR_BY_URL[brand.site] = _build_site_qr_b64(brand.site)
+    return {'site_qr': _SITE_QR_BY_URL[brand.site], 'site_label': brand.pdf_footer}
 
 
 DEFAULT_TEMPLATE_DEFINITIONS = [
@@ -136,6 +149,7 @@ def _active_resume_templates():
 def _resume_render_context(resume, selected_template=None):
     personal = PersonalInfo.objects.filter(resume=resume).first()
     return {
+        **_site_branding(resume),
         'resume': resume,
         'template': selected_template or resume.template,
         'design': resume_design.resolve(resume, personal),

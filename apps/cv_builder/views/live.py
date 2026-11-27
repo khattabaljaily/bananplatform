@@ -34,7 +34,7 @@ def render_document_html(request, resume, template: ResumeTemplate) -> str:
     context = _resume_render_context(resume, template)
     context.update({
         'resume': resume, 'selected_template': template,
-        'for_pdf': False, 'site_qr': _SITE_QR_B64,
+        'for_pdf': False,
     })
     return with_screen_page_margins(
         render_to_string(f'cv_builder/pdf_templates/{template.template_file}', context, request=request))

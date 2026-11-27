@@ -44,14 +44,15 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="preload" href="{% static 'fonts/cairo/cairo-arabic.woff2' %}" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="{% static 'css/fonts.css' %}" />
-  <link rel="icon" type="image/png" href="{% static 'img/logo/logo-6547bd.png' %}" />
-  <link rel="apple-touch-icon" href="{% static 'img/pwa/apple-touch-180.png' %}" />
+  <link rel="icon" type="image/png" href="{% static brand.favicon %}" />
+  <link rel="apple-touch-icon" href="{% static brand.apple_touch %}" />
   <link rel="manifest" href="{% url 'core:pwa_manifest' %}" />
-  <meta name="theme-color" content="#6c3fc5" />
+  <meta name="theme-color" content="{{ brand.theme_color }}" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="{% trans 'Enjaz' %}" />
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=14" />
+  {% if brand.css %}<style>{{ brand.css|safe }}</style>{% endif %}
   <style>
     /* Ensure direction propagates correctly even if Bootstrap CSS is stale */
     html[dir="rtl"] body { direction: rtl; }
@@ -141,8 +142,8 @@
 <nav id="appNavbar" class="navbar navbar-expand-lg">
   <div class="{% block navbar_container_class %}container{% endblock %}">
     <a class="navbar-brand brand-logo-link" href="{% url 'core:home' %}" aria-label="{% if operator.brand %}{{ operator.brand }}{% else %}{% trans "Enjaz Platform" %}{% endif %}">
-      {% if operator.brand_logo_url %}<img class="brand-logo" src="{{ operator.brand_logo_url }}" alt="{{ operator.brand }}" />{% else %}<img class="brand-logo mark-dark" src="{% static 'img/logo/logo-ffffff.png' %}" alt="{% trans 'Enjaz Platform' %}" />
-      <img class="brand-logo mark-light" src="{% static 'img/logo/logo-161616.png' %}" alt="{% trans 'Enjaz Platform' %}" />{% endif %}
+      <img class="brand-logo mark-dark" src="{% static brand.logo_white %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}" />
+      <img class="brand-logo mark-light" src="{% static brand.logo_dark %}" alt="{{ operator.brand|default:_('Enjaz Platform') }}" />
       <span class="brand-name">{% if operator.brand %}{{ operator.brand }}{% else %}{% trans "Enjaz Platform" %}{% endif %}</span>
     </a>
     <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
@@ -235,8 +236,8 @@
 
 <div id="installModal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
   <div class="install-modal-card">
-    <img src="{% static 'img/pwa/icon-192.png' %}" alt="" width="56" height="56">
-    <h6 id="installModalTitle">{% trans "Install Enjaz on your phone" %}</h6>
+    <img src="{% static brand.icon_192 %}" alt="" width="56" height="56">
+    <h6 id="installModalTitle">{% if operator.brand %}{% blocktrans with name=operator.brand %}Install {{ name }} on your phone{% endblocktrans %}{% else %}{% trans "Install Enjaz on your phone" %}{% endif %}</h6>
     <p class="install-modal-text">{% trans "Open it like an app from your home screen: faster and full screen." %}</p>
     <p class="install-modal-ios">{% trans "Tap the Share button, then “Add to Home Screen”." %}</p>
     <div class="install-modal-actions">

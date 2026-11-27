@@ -56,19 +56,24 @@ self.addEventListener('fetch', (event) => {
 
 
 def manifest(request):
+    from . import branding
+    from enjaz_operators import web
+    from django.utils import translation
+    brand = branding.for_operator(web.operator_of(request).key, translation.get_language())
+    name, short = brand.manifest or (_('Enjaz Platform'), _('Enjaz'))
     data = {
-        'name': _('Enjaz Platform'),
-        'short_name': _('Enjaz'),
+        'name': name,
+        'short_name': short,
         'description': _('AI services for documents, CVs and contracts.'),
         'start_url': '/',
         'scope': '/',
         'display': 'standalone',
         'background_color': '#ffffff',
-        'theme_color': '#6c3fc5',
+        'theme_color': brand.theme_color,
         'icons': [
-            {'src': static('img/pwa/icon-192.png'), 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
-            {'src': static('img/pwa/icon-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
-            {'src': static('img/pwa/icon-maskable-512.png'), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+            {'src': static(brand.icon_192), 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+            {'src': static(brand.icon_512), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+            {'src': static(brand.icon_maskable), 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
         ],
     }
     return JsonResponse(data, content_type='application/manifest+json', json_dumps_params={'ensure_ascii': False})
@@ -76,7 +81,9 @@ def manifest(request):
 
 @never_cache
 def service_worker(request):
-    body = SERVICE_WORKER % {'version': SW_VERSION, 'icon': static('img/pwa/icon-192.png')}
+    from . import branding
+    from enjaz_operators import web
+    body = SERVICE_WORKER % {'version': SW_VERSION, 'icon': static(branding.for_operator(web.operator_of(request).key).icon_192)}
     response = HttpResponse(body, content_type='application/javascript')
     response['Service-Worker-Allowed'] = '/'
     return response

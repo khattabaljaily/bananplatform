@@ -98,8 +98,8 @@ class OperatorDomainTests(TestCase):
 		self.assertContains(enjaz, 'JOVIA SAT LTD')
 		self.assertNotContains(enjaz, 'Banan Platform')
 
-	def test_registering_on_a_domain_makes_the_user_that_operators_whatever_the_gulf_country(self):
-		self._register(self.BANAN, 'q@example.com', country='SA')
+	def test_registering_on_a_domain_makes_the_user_that_operators_whatever_the_country_it_takes(self):
+		self._register(self.BANAN, 'q@example.com', country='QA')
 		self.assertEqual(User.objects.get(email='q@example.com').operator_account.operator, 'banan')
 		self.client.logout()
 		self._register(self.ENJAZ, 'e@example.com', country='QA')
@@ -156,16 +156,31 @@ class GulfSignupTests(TestCase):
 		return self.client.post(reverse('accounts:register'), {
 			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on'}, HTTP_HOST=host)
 
-	def test_the_country_list_on_banans_domain_is_the_six_gulf_states_with_qatar_first(self):
+	def test_the_country_list_on_banans_domain_is_qatar_only_for_now(self):
 		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.BANAN)
 		options = [o for o in page.context['form'].fields['country'].choices]
-		self.assertEqual({c for c, _ in options}, {'QA', 'SA', 'AE', 'KW', 'BH', 'OM'})
+		self.assertEqual([c for c, _ in options], ['QA'])
 		self.assertEqual(page.context['form'].fields['country'].initial, 'QA')
 
-	def test_a_non_gulf_country_is_refused_on_banans_domain_but_fine_on_enjazs(self):
-		self.assertEqual(self._register(self.BANAN, 'gb@example.com', 'GB').status_code, 200)
-		self.assertFalse(User.objects.filter(email='gb@example.com').exists())
-		self.assertEqual(self._register(self.BANAN, 'ae@example.com', 'AE').status_code, 302)
-		self.assertEqual(User.objects.get(email='ae@example.com').operator_account.operator, 'banan')
+	def test_another_country_is_refused_on_banans_domain_but_fine_on_enjazs(self):
+		for other in ('GB', 'SA', 'AE'):
+			self.assertEqual(self._register(self.BANAN, f'{other}@example.com', other).status_code, 200)
+			self.assertFalse(User.objects.filter(email=f'{other}@example.com').exists())
+		self.assertEqual(self._register(self.BANAN, 'qa@example.com', 'QA').status_code, 302)
+		self.assertEqual(User.objects.get(email='qa@example.com').operator_account.operator, 'banan')
 		self.client.logout()
 		self.assertEqual(self._register(self.ENJAZ, 'gb2@example.com', 'GB').status_code, 302)
+
+
+class BananInterfaceLanguagesTests(TestCase):
+	"""Banan's edition shows its screens in Arabic and English only, but services can still write documents in every language."""
+
+	@override_settings(LANGUAGES=[('en', 'English'), ('ar', 'العربية')])
+	def test_the_menu_offers_two_languages_and_the_output_picker_all_of_them(self):
+		menu = self.client.get('/about/').content.decode()
+		self.assertIn('English', menu)
+		for other in ('Türkçe', 'Français', 'Deutsch', '日本語'):
+			self.assertNotIn(other, menu)
+		from apps.core import languages
+		self.assertIn('tr', languages.CODES)                          # a document can still be written in Turkish
+		self.assertEqual(languages.supported('tr'), 'tr')

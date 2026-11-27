@@ -116,6 +116,7 @@ TEMPLATES = [
                 'apps.credits.context_processors.credits_context',
                 'apps.core.context_processors.retention',
                 'apps.core.context_processors.brand',
+                'apps.core.context_processors.output_languages',
                 'enjaz_operators.context_processors.operator',
             ],
         },
@@ -150,8 +151,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # English is the default and the fallback for any string a language has not translated yet.
 # The names are the languages' own names; right-to-left languages (ar, fa) are detected by Django.
-LANGUAGE_CODE = 'en'
-LANGUAGES = [
+LANGUAGE_CODE = get_secret('LANGUAGE_CODE', 'en')      # an instance may start in another language (Banan's: Arabic)
+# Every language the platform can WRITE documents in (translation, summaries, PDFs: apps/core/languages.py).
+ALL_LANGUAGES = [
     ('en', 'English'),
     ('ar', 'العربية'),
     ('tr', 'Türkçe'),
@@ -169,6 +171,10 @@ LANGUAGES = [
     ('fa', 'فارسی'),
     ('am', 'አማርኛ'),
 ]
+# The languages of the SCREENS (menu, translated interface): all of them, or only INTERFACE_LANGUAGES of the instance's secrets
+# (Banan's edition: Arabic and English). Documents can still be written in every language of ALL_LANGUAGES.
+_interface = get_secret('INTERFACE_LANGUAGES', [])
+LANGUAGES = [lang for lang in ALL_LANGUAGES if lang[0] in _interface] if _interface else ALL_LANGUAGES
 # Django ships no Amharic; register it so get_language_info and the language menu know its name.
 from django.conf.locale import LANG_INFO
 LANG_INFO.setdefault('am', {'bidi': False, 'code': 'am', 'name': 'Amharic', 'name_local': 'አማርኛ'})

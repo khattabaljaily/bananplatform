@@ -1,11 +1,12 @@
 """
-The languages a service can write its output in: the site's own languages (settings.LANGUAGES).
+The languages a service can write its output in: all the platform's languages (settings.ALL_LANGUAGES), even when an edition's
+screens are in fewer (settings.LANGUAGES).
 Jobs store the code; AI prompts use the English name, pages and PDFs the reading direction.
 """
 from django.conf import settings
 from django.utils import translation
 
-CHOICES = settings.LANGUAGES                 # (code, native name), the same list as the language menu
+CHOICES = settings.ALL_LANGUAGES             # (code, native name); the language menu may show fewer
 CODES = frozenset(code for code, __ in CHOICES)
 MAX_LENGTH = 10                              # room for codes such as 'zh-hans'
 

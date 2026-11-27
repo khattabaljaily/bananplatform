@@ -17,3 +17,9 @@ def brand(request):
     except DisallowedHost:                    # an error page for a Host Django refuses: show the default look
         key = ''
     return {'brand': branding.for_operator(key, translation.get_language())}
+
+
+def output_languages(request):
+    """{{ output_languages }}: every language a service can write in (the language pickers), whatever the screens offer."""
+    from django.conf import settings
+    return {'output_languages': settings.ALL_LANGUAGES}

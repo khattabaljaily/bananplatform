@@ -4,15 +4,20 @@
    (Served by nginx from this project's staticfiles since 2026-11-28; this line also gives the file a new cache name.) */
 
 :root {                                              /* dark (default) */
-  --g-base: #090b10;
-  --g-bg: rgba(255, 255, 255, .07);
-  --g-bg-strong: rgba(255, 255, 255, .11);
+  --g-base: #050506;
+  --g-bg: rgba(22, 23, 27, .52);
+  --g-bg-strong: rgba(22, 23, 27, .70);
   --g-line: rgba(255, 255, 255, .07);               /* row dividers only */
-  --g-shadow: 0 14px 44px rgba(0, 0, 0, .40);
-  --g-blur: blur(24px) saturate(150%);
-  --g-glow-a: rgba(63, 110, 168, .50);              /* Banan blue */
-  --g-glow-b: rgba(251, 165, 26, .30);              /* Banan gold */
+  --g-shadow: inset 0 0 14px rgba(255,255,255,.07), inset 3px 3px 5px -3px rgba(255,255,255,.35), inset -3px -3px 5px -3px rgba(255,255,255,.22), 0 18px 46px rgba(0, 0, 0, .35);
+  --g-blur: blur(10px) saturate(150%);   /* frosted: a smeared copy of the shapes behind */
+  --g-edge: rgba(255, 255, 255, .65);                /* bright rim of every glass pane */
+  --g-sheen: linear-gradient(135deg, rgba(255,255,255,.20), rgba(255,255,255,.02) 40%, rgba(255,255,255,.08));
+  --g-glow-a: rgba(70, 125, 205, .85);              /* Banan blue */
+  --g-glow-b: rgba(251, 165, 26, .60);              /* Banan gold */
   --g-grain: .05;
+  --g-rim-hi: rgba(255, 255, 255, .9); --g-rim-lo: rgba(205, 210, 222, .12); --g-rim-glow: rgba(215, 220, 235, .35);
+  --orb-1: #1b1c20; --orb-2: #2a2c32; --orb-3: #24262b; --orb-4: #33363d; --orb-5: #4b4e58; --aurora-a: 1;   /* matte black: graphite fields with a faint silver glow, painted by bg.js */
+  --web: 205, 210, 222; --web-a: .26; --dot: 225, 230, 240;                  /* the moving web of threads */
   --primary: #fba51a;
   --primary-dark: #e08e00;
   --on-primary: #1a2433;
@@ -21,14 +26,19 @@
   --surface: var(--g-bg); --surface2: var(--g-bg-strong); --card: var(--g-bg); --border: var(--g-line);
 }
 [data-theme="light"] {
-  --g-base: #eef2f8;
+  --g-base: #efe9fb;
   --g-bg: rgba(255, 255, 255, .50);
-  --g-bg-strong: rgba(255, 255, 255, .72);
+  --g-bg-strong: rgba(255, 255, 255, .68);
   --g-line: rgba(19, 37, 57, .08);
-  --g-shadow: 0 14px 44px rgba(40, 70, 120, .14);
-  --g-glow-a: rgba(63, 110, 168, .42);
-  --g-glow-b: rgba(251, 165, 26, .38);
+  --g-edge: rgba(255, 255, 255, .95);
+  --g-sheen: linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.02) 45%, rgba(255,255,255,.10));
+  --g-shadow: inset 0 0 16px rgba(255,255,255,.25), inset 3px 3px 5px -3px rgba(255,255,255,.7), inset -3px -3px 5px -3px rgba(255,255,255,.55), 0 18px 46px rgba(30, 70, 150, .22);
+  --g-glow-a: rgba(63, 110, 190, .60);
+  --g-glow-b: rgba(251, 165, 26, .60);
   --g-grain: .04;
+  --g-rim-hi: rgba(255, 255, 255, 1); --g-rim-lo: rgba(255, 255, 255, .42); --g-rim-glow: rgba(90, 140, 230, .40);
+  --orb-1: #b79cff; --orb-2: #ff9fc2; --orb-3: #ffc766; --orb-4: #7fe0d8; --orb-5: #8fa8ff; --aurora-a: 1;
+  --web: 90, 60, 150; --web-a: .30; --dot: 255, 255, 255;
   --primary: #132539;
   --primary-dark: #0b1826;
   --secondary: #e08e00;
@@ -41,13 +51,14 @@
 /* ── Moving light behind the page ─────────────────────────── */
 html { background: var(--g-base); }
 body { background: transparent !important; color: var(--text); }
-body::before {
-  content: ''; position: fixed; inset: -30%; z-index: -2; pointer-events: none; will-change: transform;
+html:not(.has-bg) body::before {
+  content: ''; position: fixed; inset: -12%; z-index: -2; pointer-events: none; will-change: transform;
   background:
-    radial-gradient(34vmax 34vmax at 22% 28%, var(--g-glow-a), transparent 70%),
-    radial-gradient(30vmax 30vmax at 78% 24%, var(--g-glow-b), transparent 70%),
-    radial-gradient(38vmax 38vmax at 62% 78%, var(--g-glow-a), transparent 72%),
-    radial-gradient(26vmax 26vmax at 18% 82%, var(--g-glow-b), transparent 70%);
+    radial-gradient(22vmax 22vmax at 38% 36%, var(--g-glow-a), transparent 70%),
+    radial-gradient(18vmax 18vmax at 66% 44%, var(--g-glow-b), transparent 70%),
+    radial-gradient(24vmax 24vmax at 52% 74%, var(--g-glow-a), transparent 72%),
+    radial-gradient(16vmax 16vmax at 30% 70%, var(--g-glow-b), transparent 70%),
+    radial-gradient(20vmax 20vmax at 85% 20%, var(--g-glow-a), transparent 70%);
   animation: glass-drift 26s ease-in-out infinite alternate;
 }
 body::after {                                        /* a whisper of grain */
@@ -60,13 +71,14 @@ body::after {                                        /* a whisper of grain */
   100% { transform: translate3d(6%, -4%, 0) rotate(-5deg) scale(1.05); }
 }
 @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+#bg, #web { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; display: block; }
 
 /* ── Glass surfaces: translucent and blurred, no borders ──── */
 .card, .pf-panel, .pf-hero, .pf-tile, .modal-content, .dropdown-menu, .auth-shell, .accordion-item, .list-group-item, .offcanvas,
 .home-hero-main, .home-hero-side, .home-metric, .home-service-card {
-  background: var(--g-bg) !important; border: 0 !important;
+  background: var(--g-sheen), var(--g-bg) !important; border: 0 !important;
   -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
-  box-shadow: var(--g-shadow);
+  box-shadow: var(--g-shadow) !important;
 }
 .card, .pf-panel, .pf-hero, .home-hero-main, .home-hero-side { border-radius: 24px !important; }
 .pf-tile, .home-service-card, .home-metric, .dropdown-menu { border-radius: 20px !important; }
@@ -101,14 +113,14 @@ footer.pf-pager {
 .navbar {
   position: sticky; top: 12px; z-index: 1030;
   width: min(1320px, calc(100% - 24px)); margin: 12px auto 0; padding: .55rem 0 !important; border-radius: 22px;
-  background: var(--g-bg-strong) !important; border: 0 !important;
-  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-shadow);
+  background: var(--g-sheen), var(--g-bg-strong) !important; border: 0 !important;
+  -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); box-shadow: var(--g-shadow) !important;
 }
 .navbar > .container { max-width: none; padding-inline: 1.25rem; }
 footer, #appFooter {
   width: min(1320px, calc(100% - 24px)); margin: 18px auto 12px !important; padding: .55rem 1rem !important; border-radius: 18px;
   background: var(--g-bg) !important; border: 0 !important;
-  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-shadow);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); box-shadow: var(--g-shadow) !important;
 }
 
 /* ── Controls ─────────────────────────────────────────────── */
@@ -119,12 +131,13 @@ footer, #appFooter {
 .btn-outline-secondary, .btn-outline-primary {
   background: var(--g-bg) !important; color: var(--text) !important; border: 0 !important;
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 2px rgba(0,0,0,.10), 0 0 0 1px rgba(255,255,255,.14);
 }
 .btn-outline-secondary:hover, .btn-outline-primary:hover { background: var(--g-bg-strong) !important; }
 .form-control, .form-select, .input-group-text {
   background: var(--g-bg) !important; color: var(--text); border: 0 !important; border-radius: 14px !important;
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .12);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .12), inset 0 -1px 0 rgba(255, 255, 255, .22), 0 0 0 1px rgba(255, 255, 255, .12);
 }
 .form-control::placeholder { color: var(--text-muted); opacity: .8; }
 .form-control:focus, .form-select:focus { background: var(--g-bg-strong) !important; box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--primary) 30%, transparent); }
@@ -136,7 +149,8 @@ footer, #appFooter {
 
 /* ── Sign-in: smoked glass beside the clear form ──────────── */
 .auth-shell { border-radius: 30px !important; }
-.auth-showcase { background: rgba(8, 12, 20, .55) !important; }
+html:not([data-theme="light"]) .auth-showcase { background: rgba(8, 14, 32, .34) !important; }   /* smoked glass: the shapes behind show */
+[data-theme="light"] .auth-showcase { background: rgba(16, 38, 84, .42) !important; }
 .auth-showcase::before { background: rgba(251, 165, 26, .16) !important; }
 .auth-showcase::after { background: rgba(63, 110, 168, .22) !important; }
 
@@ -151,4 +165,17 @@ footer, #appFooter {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root { --g-bg: rgba(28, 30, 36, .94); --g-bg-strong: rgba(36, 38, 46, .97); }
   [data-theme="light"] { --g-bg: rgba(255, 255, 255, .94); --g-bg-strong: rgba(255, 255, 255, .98); }
+}
+
+/* readable links on glass in the dark theme */
+html:not([data-theme="light"]) .auth-label-row a, html:not([data-theme="light"]) .auth-shell a:not(.btn) { color: #9cc4ff; }
+
+/* The thin lit edge of every glass pane (added by liquid.js): a 1.25px ring, bright at two opposite corners and fading
+   between them, with a faint glow, like the rim of the glass in the references. */
+.lg-rim {
+  position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 1.25px; pointer-events: none;
+  background: linear-gradient(135deg, var(--g-rim-hi) 0%, var(--g-rim-lo) 30%, var(--g-rim-lo) 62%, var(--g-rim-hi) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 4px var(--g-rim-glow));
 }

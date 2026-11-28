@@ -1,0 +1,13 @@
+[Unit]
+Description=Background job worker (RQ) for bananplatform
+After=network.target
+
+[Service]
+User=khattab
+WorkingDirectory=/home/enjaz/projects/bananplatform
+Environment="PATH=/home/enjaz/projects/bananplatform/.env/bin"
+ExecStart=/home/enjaz/projects/bananplatform/.env/bin/python manage.py run_jobs
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

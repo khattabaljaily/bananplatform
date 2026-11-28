@@ -1,0 +1,12 @@
+[Unit]
+Description=Gunicorn daemon for bananplatform (bananplatform.com)
+After=network.target
+
+[Service]
+User=khattab
+WorkingDirectory=/home/enjaz/projects/bananplatform
+ExecStart=/home/enjaz/projects/bananplatform/.env/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 --timeout 120 PROJECT.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

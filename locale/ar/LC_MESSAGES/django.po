@@ -5710,3 +5710,7 @@ msgstr "ترجمة مستند – PDF منسّق"
 #: apps/credits/models.py (service names)
 msgid "Translate Document – premium (original design)"
 msgstr "ترجمة مستند – فاخر (التصميم الأصلي)"
+
+#: apps/credits/templates/credits/user_credits.html
+msgid "Qatari riyal"
+msgstr "ريال قطري"

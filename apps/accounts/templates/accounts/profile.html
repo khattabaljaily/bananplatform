@@ -7,111 +7,99 @@
 <section class="py-4">
 <div class="container" style="max-width:1140px">
 
-  <div class="d-lg-flex align-items-center justify-content-between mb-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
     <div>
       <h2 class="fw-bold mb-1" style="color:var(--text)">{% trans "My Profile" %}</h2>
-      <p style="color:var(--text-muted);font-size:.9rem">{% trans "Your details, your top-ups and the services you used." %}</p>
+      <p class="mb-0" style="color:var(--text-muted);font-size:.9rem">{% trans "Your details, your top-ups and the services you used." %}</p>
     </div>
-    <a href="{% url 'credits:add_funds' %}" class="btn btn-primary mt-2 mt-lg-0"><i class="fas fa-plus me-1"></i>{% trans "Add funds" %}</a>
+    <a href="{% url 'credits:add_funds' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>{% trans "Add funds" %}</a>
   </div>
 
-  {# Details #}
-  <div class="card mb-4" style="border:1px solid var(--border);background:var(--card)">
-    <div class="card-body">
-      <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Account details" %}</h5>
-      <div class="row g-3" style="font-size:.9rem">
-        {% if profile_user.get_full_name %}
-        <div class="col-md-6"><div class="small" style="color:var(--text-muted)">{% trans "Name" %}</div><div style="color:var(--text)">{{ profile_user.get_full_name }}</div></div>
-        {% endif %}
-        <div class="col-md-6"><div class="small" style="color:var(--text-muted)">{% trans "Email" %}</div><div dir="ltr" style="color:var(--text);text-align:start">{{ profile_user.email|default:profile_user.username }}</div></div>
-        {% if country %}
-        <div class="col-md-6"><div class="small" style="color:var(--text-muted)">{% trans "Country" %}</div><div style="color:var(--text)">{{ country }}</div></div>
-        {% endif %}
-        <div class="col-md-6"><div class="small" style="color:var(--text-muted)">{% trans "Provided by" %}</div><div style="color:var(--text)">{{ operator_name }}</div></div>
-        <div class="col-md-6"><div class="small" style="color:var(--text-muted)">{% trans "Member since" %}</div><div style="color:var(--text)">{{ profile_user.date_joined|date:"M j, Y" }}</div></div>
-        {% if profile_user.last_login %}
-        <div class="col-md-6"><div class="small" style="color:var(--text-muted)">{% trans "Last sign-in" %}</div><div style="color:var(--text)">{{ profile_user.last_login|date:"M j, Y H:i" }}</div></div>
-        {% endif %}
-        <div class="col-md-6"><div class="small" style="color:var(--text-muted)">{% trans "Balance" %}</div><div class="fw-bold" style="color:var(--text)">{{ credits.balance|usd }}</div></div>
-        <div class="col-md-6"><div class="small" style="color:var(--text-muted)">{% trans "Status" %}</div>
-          <div class="fw-bold">
-            {% if credits.is_exempt %}<span style="color:#10b981">{% trans "Exempt" %}</span>
-            {% elif credits.is_free_now %}<span style="color:#f59e0b">{% trans "Free" %}</span> <span class="small fw-normal" style="color:var(--text-muted)">{% trans "until" %} {{ credits.free_until|date:"M j, Y" }}</span>
-            {% else %}<span style="color:var(--primary)">{% trans "Active" %}</span>{% endif %}
-          </div>
-        </div>
-      </div>
+  {# Identity #}
+  <div class="pf-hero mb-3">
+    <div class="pf-avatar" aria-hidden="true">{{ profile_user.get_full_name|default:profile_user.email|default:profile_user.username|slice:":1"|upper }}</div>
+    <div class="pf-hero-main">
+      <div class="pf-name">{{ profile_user.get_full_name|default:profile_user.email|default:profile_user.username }}</div>
+      {% if profile_user.get_full_name %}<div class="pf-email" dir="ltr">{{ profile_user.email|default:profile_user.username }}</div>{% endif %}
+    </div>
+    <div class="pf-status">
+      {% if credits.is_exempt %}<span class="pf-badge" style="--pf-badge:#10b981"><i class="fas fa-circle-check"></i>{% trans "Exempt" %}</span>
+      {% elif credits.is_free_now %}<span class="pf-badge" style="--pf-badge:#f59e0b"><i class="fas fa-gift"></i>{% trans "Free" %} · {% trans "until" %} {{ credits.free_until|date:"M j, Y" }}</span>
+      {% else %}<span class="pf-badge" style="--pf-badge:var(--primary)"><i class="fas fa-circle-check"></i>{% trans "Active" %}</span>{% endif %}
     </div>
   </div>
 
-  <div class="row g-4">
+  {# Facts: equal tiles #}
+  <div class="pf-stats mb-4">
+    <div class="pf-tile pf-tile-main"><i class="fas fa-coins"></i><div class="pf-label">{% trans "Balance" %}</div><div class="pf-value">{{ credits.balance|usd }}</div></div>
+    <div class="pf-tile"><i class="fas fa-calendar-check"></i><div class="pf-label">{% trans "Member since" %}</div><div class="pf-value">{{ profile_user.date_joined|date:"M j, Y" }}</div></div>
+    {% if profile_user.last_login %}<div class="pf-tile"><i class="fas fa-right-to-bracket"></i><div class="pf-label">{% trans "Last sign-in" %}</div><div class="pf-value">{{ profile_user.last_login|date:"M j, Y" }} <span class="pf-sub">{{ profile_user.last_login|date:"H:i" }}</span></div></div>{% endif %}
+    {% if country %}<div class="pf-tile"><i class="fas fa-earth-asia"></i><div class="pf-label">{% trans "Country" %}</div><div class="pf-value">{{ country }}</div></div>{% endif %}
+    <div class="pf-tile"><i class="fas fa-building"></i><div class="pf-label">{% trans "Provided by" %}</div><div class="pf-value pf-value-sm">{{ operator_name }}</div></div>
+  </div>
+
+  {# Histories: same height #}
+  <div class="row g-4 align-items-stretch">
     <div class="col-lg-6">
-    {# Top-ups #}
-    <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Top-up history" %}</h5>
-    <div class="card" style="border:1px solid var(--border);background:var(--card)">
-      {% if topups %}
-      <div>
-        {% for row in topups %}
-        <div class="txn-row">
-          <div class="txn-icon pos"><i class="fas {% if row.kind == 'payment' %}fa-credit-card{% else %}fa-gift{% endif %}"></i></div>
-          <div class="txn-main">
-            <div class="txn-label">{% if row.kind == 'payment' %}{% trans "Online payment" %}{% elif row.kind == 'gift' %}{% trans "Welcome Gift" %}{% else %}{% trans "Top Up" %}{% endif %}</div>
-            <div class="txn-sub">
-              {% if row.status_label %}{{ row.status_label }}{% elif row.kind != 'gift' %}{{ row.note }}{% endif %}{% if row.paid %} · <bdi dir="ltr">{{ row.paid }}</bdi>{% endif %}{% if row.refunded %} · {% trans "Refunded" %} <bdi dir="ltr">{{ row.refunded }}</bdi>{% endif %}
+      <section class="pf-panel">
+        <header class="pf-panel-head"><i class="fas fa-wallet"></i><h5>{% trans "Top-up history" %}</h5><span class="pf-count">{{ topups.paginator.count }}</span></header>
+        {% if topups %}
+        <div class="pf-list">
+          {% for row in topups %}
+          <div class="txn-row">
+            <div class="txn-icon pos"><i class="fas {% if row.kind == 'payment' %}fa-credit-card{% else %}fa-gift{% endif %}"></i></div>
+            <div class="txn-main">
+              <div class="txn-label">{% if row.kind == 'payment' %}{% trans "Online payment" %}{% elif row.kind == 'gift' %}{% trans "Welcome Gift" %}{% else %}{% trans "Top Up" %}{% endif %}</div>
+              <div class="txn-sub">
+                {% if row.status_label %}{{ row.status_label }}{% elif row.kind != 'gift' %}{{ row.note }}{% endif %}{% if row.paid %} · <bdi dir="ltr">{{ row.paid }}</bdi>{% endif %}{% if row.refunded %} · {% trans "Refunded" %} <bdi dir="ltr">{{ row.refunded }}</bdi>{% endif %}
+              </div>
             </div>
+            <div class="txn-date">{{ row.when|date:"M j, Y" }}<br><span style="opacity:.55">{{ row.when|date:"H:i" }}</span></div>
+            <div class="txn-pts pos">{{ row.points|usd_signed }}</div>
           </div>
-          <div class="txn-date">{{ row.when|date:"M j, Y" }}<br><span style="opacity:.55">{{ row.when|date:"H:i" }}</span></div>
-          <div class="txn-pts pos">{{ row.points|usd_signed }}</div>
+          {% endfor %}
         </div>
-        {% endfor %}
-      </div>
-      {% if topups.paginator.num_pages > 1 %}
-      <div class="d-flex justify-content-between align-items-center p-2 small" style="border-top:1px solid var(--border)">
-        {% if topups.has_previous %}<a href="?topups={{ topups.previous_page_number }}&services={{ services.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
-        <span style="color:var(--text-muted)">{{ topups.number }} / {{ topups.paginator.num_pages }}</span>
-        {% if topups.has_next %}<a href="?topups={{ topups.next_page_number }}&services={{ services.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
-      </div>
-      {% endif %}
-      {% else %}
-      <div class="card-body text-center py-4">
-        <p class="fw-bold mb-1" style="color:var(--text)">{% trans "No top-ups yet" %}</p>
-        <p class="mb-0 small" style="color:var(--text-muted)">{% trans "Your payments and gifts will appear here." %}</p>
-      </div>
-      {% endif %}
+        {% if topups.paginator.num_pages > 1 %}
+        <footer class="pf-pager">
+          {% if topups.has_previous %}<a href="?topups={{ topups.previous_page_number }}&services={{ services.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
+          <span>{{ topups.number }} / {{ topups.paginator.num_pages }}</span>
+          {% if topups.has_next %}<a href="?topups={{ topups.next_page_number }}&services={{ services.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
+        </footer>
+        {% endif %}
+        {% else %}
+        <div class="pf-empty"><i class="fas fa-wallet"></i><p class="fw-bold mb-1">{% trans "No top-ups yet" %}</p><p class="small mb-0">{% trans "Your payments and gifts will appear here." %}</p></div>
+        {% endif %}
+      </section>
     </div>
-    </div>
+
     <div class="col-lg-6">
-    {# Services #}
-    <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Service history" %}</h5>
-    <div class="card" style="border:1px solid var(--border);background:var(--card)">
-      {% if services %}
-      <div>
-        {% for row in services %}
-        <div class="txn-row">
-          <div class="txn-icon {% if row.points >= 0 %}pos{% else %}neg{% endif %}"><i class="fas {% if row.refund %}fa-rotate-left{% else %}fa-wand-magic-sparkles{% endif %}"></i></div>
-          <div class="txn-main">
-            <div class="txn-label">{% if row.name %}{% trans row.name as svc_name %}{{ svc_name }}{% else %}{% trans "Service" %}{% endif %}{% if row.refund %} · {% trans "Refund" %}{% endif %}</div>
-            {% if row.note %}<div class="txn-sub">{{ row.note }}</div>{% endif %}
+      <section class="pf-panel">
+        <header class="pf-panel-head"><i class="fas fa-wand-magic-sparkles"></i><h5>{% trans "Service history" %}</h5><span class="pf-count">{{ services.paginator.count }}</span></header>
+        {% if services %}
+        <div class="pf-list">
+          {% for row in services %}
+          <div class="txn-row">
+            <div class="txn-icon {% if row.points >= 0 %}pos{% else %}neg{% endif %}"><i class="fas {% if row.refund %}fa-rotate-left{% else %}fa-wand-magic-sparkles{% endif %}"></i></div>
+            <div class="txn-main">
+              <div class="txn-label">{% if row.name %}{% trans row.name as svc_name %}{{ svc_name }}{% else %}{% trans "Service" %}{% endif %}{% if row.refund %} · {% trans "Refund" %}{% endif %}</div>
+              {% if row.note %}<div class="txn-sub">{{ row.note }}</div>{% endif %}
+            </div>
+            <div class="txn-date">{{ row.when|date:"M j, Y" }}<br><span style="opacity:.55">{{ row.when|date:"H:i" }}</span></div>
+            <div class="txn-pts {% if row.points >= 0 %}pos{% else %}neg{% endif %}">{{ row.points|usd_signed }}</div>
           </div>
-          <div class="txn-date">{{ row.when|date:"M j, Y" }}<br><span style="opacity:.55">{{ row.when|date:"H:i" }}</span></div>
-          <div class="txn-pts {% if row.points >= 0 %}pos{% else %}neg{% endif %}">{{ row.points|usd_signed }}</div>
+          {% endfor %}
         </div>
-        {% endfor %}
-      </div>
-      {% if services.paginator.num_pages > 1 %}
-      <div class="d-flex justify-content-between align-items-center p-2 small" style="border-top:1px solid var(--border)">
-        {% if services.has_previous %}<a href="?services={{ services.previous_page_number }}&topups={{ topups.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
-        <span style="color:var(--text-muted)">{{ services.number }} / {{ services.paginator.num_pages }}</span>
-        {% if services.has_next %}<a href="?services={{ services.next_page_number }}&topups={{ topups.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
-      </div>
-      {% endif %}
-      {% else %}
-      <div class="card-body text-center py-4">
-        <p class="fw-bold mb-1" style="color:var(--text)">{% trans "No services used yet" %}</p>
-        <p class="mb-0 small" style="color:var(--text-muted)">{% trans "Every service you run will appear here with its price." %}</p>
-      </div>
-      {% endif %}
-    </div>
+        {% if services.paginator.num_pages > 1 %}
+        <footer class="pf-pager">
+          {% if services.has_previous %}<a href="?services={{ services.previous_page_number }}&topups={{ topups.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
+          <span>{{ services.number }} / {{ services.paginator.num_pages }}</span>
+          {% if services.has_next %}<a href="?services={{ services.next_page_number }}&topups={{ topups.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
+        </footer>
+        {% endif %}
+        {% else %}
+        <div class="pf-empty"><i class="fas fa-wand-magic-sparkles"></i><p class="fw-bold mb-1">{% trans "No services used yet" %}</p><p class="small mb-0">{% trans "Every service you run will appear here with its price." %}</p></div>
+        {% endif %}
+      </section>
     </div>
   </div>
 

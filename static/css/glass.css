@@ -1,6 +1,7 @@
 /* Banan Platform: glass design, kept simple.
    Two colours only (Banan blue and gold) as soft, slowly moving light behind the page, so the transparency of every surface shows;
-   surfaces are blurred translucent glass with no borders, just depth. One accent colour for actions. Light and dark themes. */
+   surfaces are blurred translucent glass with no borders, just depth. One accent colour for actions. Light and dark themes.
+   (Served by nginx from this project's staticfiles since 2026-11-28; this line also gives the file a new cache name.) */
 
 :root {                                              /* dark (default) */
   --g-base: #090b10;

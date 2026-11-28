@@ -74,6 +74,13 @@ footer.pf-pager {
 .dropdown-item { border-radius: 12px; }
 .modal-backdrop { --bs-backdrop-opacity: 1; background: rgba(6,8,12,.42); -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); }
 
+/* tiles that sit inside a glass panel are only tinted, never blurred or stacked with a second full glass
+   (leadbook: "rows and fields inside them are just tinted"), so a panel is not darker than its neighbours */
+.home-hero-side .home-metric, .home-hero-side-list .home-metric, .pf-panel .pf-tile, .card .pf-tile, .home-hero-main .home-metric {
+  background: var(--glass-tint) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: 1px solid var(--glass-line) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1) !important;
+}
+
 /* One accent for tool cards and tiles */
 .home-service-card, .home-metric, .home-hero-side-list, [style*="--card-accent"], [style*="--metric-accent"] {
   --card-accent: 251, 165, 26 !important; --metric-accent: 251, 165, 26 !important;
@@ -211,3 +218,9 @@ html[data-theme="light"] body::before {
     radial-gradient(70% 50% at 50% 50%, transparent 55%, rgba(60,70,110,.07) 100%);
   animation: matte-sheen 18s ease-in-out infinite alternate;
 }
+
+/* theme switch icons, as in leadbook: a sun in the dark theme (tap for light), a moon in the light theme */
+svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+#themeToggle .sun { display: none; }
+html:not([data-theme="light"]) #themeToggle .sun { display: block; }
+html:not([data-theme="light"]) #themeToggle .moon { display: none; }

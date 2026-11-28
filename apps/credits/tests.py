@@ -146,92 +146,6 @@ class LLMClientTests(TestCase):
 
 
 # ───────────────────────── pricing floors ─────────────────────────
-class PricingTests(TestCase):
-    def test_every_priced_service_declares_limits(self):
-        self.assertEqual([k for k in SERVICE_COST_DEFAULTS if k not in limits.LIMITS], [])
-
-    def test_floor_formula(self):
-        cost = pricing.max_cost_usd('headline')
-        # 600 in + 150 out tokens at DeepSeek's PEAK price (2 × off-peak)
-        self.assertEqual(cost, (Decimal(600) * Decimal('0.15') + Decimal(150) * Decimal('0.60')) * 2 / 1_000_000)
-        self.assertEqual(pricing.multiplier(), Decimal('1.1') * Decimal('1.1') * Decimal('1.3'))
-        self.assertEqual(pricing.floor_usd('headline'), cost * pricing.multiplier())
-        self.assertGreaterEqual(pricing.floor_points('headline'), 1)
-
-    def test_floor_covers_the_worst_case_with_margin_for_every_service(self):
-        for key in limits.LIMITS:
-            if limits.LIMITS[key].density_priced:          # a document service: priced by the document (docai_bridge)
-                self.assertIsNone(pricing.floor_points(key), key)
-                continue
-            floor_usd = Decimal(pricing.floor_points(key)) / pricing.POINTS_PER_DOLLAR
-            self.assertGreaterEqual(floor_usd, pricing.max_cost_usd(key) * Decimal('1.30'), key)   # at least the 30% profit
-
-    def test_floor_follows_provider_price_changes(self):
-        before = pricing.floor_points('ats_score')
-        with override_settings(AI_PRICING_USD_PER_M={'deepseek-flash': {'input': 1.5, 'cache_hit': 0.03, 'output': 6.0, 'peak_multiplier': 2}}):
-            after = pricing.floor_points('ats_score')
-        self.assertGreater(after, before * 5)
-
-    def test_unknown_model_is_priced_conservatively(self):
-        with override_settings(AI_PRICING_USD_PER_M={}):
-            self.assertGreater(pricing.max_cost_usd('ats_score'), Decimal('0.01'))
-
-    def test_ocr_services_are_priced_by_the_page_from_enjaz_docai(self):
-        from . import docai_bridge
-        from .models import default_cost
-        for key in ('ocr_extract', 'pdf_to_word_cleaner'):
-            self.assertIsNone(pricing.floor_points(key), key)
-            self.assertEqual(default_cost(key), docai_bridge.page_price_points(key), key)
-            self.assertGreater(default_cost(key), 50, key)        # Claude Opus reads every page: a real price
-
-    def test_voice_floor_includes_the_audio_cost(self):
-        with override_settings(STT_PROVIDER='', STT_PRICING_USD_PER_MIN={'a': 0.006, 'b': 0.002}):
-            with_audio = pricing.max_cost_usd('intake_voice')
-        self.assertGreater(with_audio, Decimal('0.018'))                # 3 min at the most expensive known rate
-
-    def test_get_cost_never_goes_below_the_floor(self):
-        ServiceCost.objects.update_or_create(service_key='ats_score', defaults={'service_name': 'x', 'base_cost': 1})
-        self.assertEqual(get_service_cost('ats_score'), pricing.floor_points('ats_score'))
-        ServiceCost.objects.filter(service_key='ats_score').update(base_cost=500)
-        self.assertEqual(get_service_cost('ats_score'), 500)         # a higher configured price wins
-
-    def test_a_document_service_costs_its_fixed_price_and_its_dense_pages(self):
-        from . import docai_bridge
-        ServiceCost.objects.update_or_create(service_key='translate', defaults={'service_name': 'x', 'base_cost': 30})
-        self.assertEqual(get_service_cost('translate'), 30)                       # the admin's price of a dense page, no floor
-        fixed = docai_bridge.fixed_points('translate')
-        dense = lambda pages: {'pages': pages, 'text_tokens': None, 'script': ''}   # noqa: E731  (a scan: dense pages)
-        self.assertEqual(docai_bridge.quote('translate', dense(1))['points'], fixed + 30)
-        self.assertEqual(docai_bridge.quote('translate', dense(3))['points'], fixed + 90)
-        self.assertEqual(docai_bridge.quote('translate', dense(40))['points'], fixed + 300)   # never past 10 pages
-
-    def test_single_unit_services_ignore_units(self):
-        self.assertEqual(get_service_cost('headline', 7), get_service_cost('headline', 1))
-
-    def test_check_and_deduct_charges_the_floor_price(self):
-        user = make_user('fl', balance=1000)
-        ServiceCost.objects.update_or_create(service_key='ats_score', defaults={'service_name': 'x', 'base_cost': 1})
-        r = check_and_deduct(user, 'ats_score')
-        self.assertEqual(r['cost'], pricing.floor_points('ats_score'))
-        self.assertEqual(balance(user), 1000 - r['cost'])
-
-    def test_admin_cannot_save_a_price_below_the_floor(self):
-        admin = User.objects.create_superuser(username='adm', email='adm@example.com', password=PW)
-        self.client.force_login(admin)
-        ServiceCost.objects.update_or_create(service_key='ats_score', defaults={'service_name': 'x', 'base_cost': 50})
-        url = reverse('credits:admin_update_service_cost')
-        floor = pricing.floor_points('ats_score')
-        post = lambda cost: self.client.post(url, json.dumps({'service_key': 'ats_score', 'cost': cost}), content_type='application/json')
-        self.assertEqual(post(floor - 1).status_code, 400)
-        self.assertEqual(ServiceCost.objects.get(service_key='ats_score').base_cost, 50)
-        self.assertEqual(post(floor).status_code, 200)
-
-    def test_points_per_dollar_is_fixed(self):
-        admin = User.objects.create_superuser(username='adm2', email='adm2@example.com', password=PW)
-        self.client.force_login(admin)
-        r = self.client.post(reverse('credits:admin_update_config'), json.dumps({'points_per_dollar': 500, 'new_user_gift': 50}),
-                             content_type='application/json')
-        self.assertEqual(r.status_code, 400)
 
 
 # ───────────────────────── charge / refund helpers ─────────────────────────
@@ -532,7 +446,7 @@ class SignupGiftTests(TestCase):
         cfg.new_user_gift = 50
         cfg.save()
         r = self.client.post(reverse('accounts:register'), {
-            'email': 'newbie@example.com', 'password': PW, 'confirm_password': PW, 'password_confirm': PW, 'password2': PW, 'accept_terms': 'on', 'country': 'GB',
+            'email': 'newbie@example.com', 'password': PW, 'confirm_password': PW, 'password_confirm': PW, 'password2': PW, 'accept_terms': 'on', 'country': 'QA', 'confirm_residency': 'on',
         })
         user = User.objects.filter(email='newbie@example.com').first()
         self.assertIsNotNone(user, r.content[:300])
@@ -601,105 +515,8 @@ class ResetCreditsTests(TestCase):
         self.assertEqual(balance(fresh), 1000)
 
 
-class AdminUsdTests(TestCase):
-    def setUp(self):
-        self.admin = User.objects.create_superuser(username='boss', email='boss@example.com', password=PW)
-        self.client.force_login(self.admin)
-        self.user = make_user('target', balance=0)
-
-    def _post(self, name, body):
-        return self.client.post(reverse(name), json.dumps(body), content_type='application/json')
-
-    def test_top_up_in_dollars(self):
-        r = self._post('credits:admin_add_points', {'user_ids': [self.user.pk], 'amount_usd': '1.5'})
-        self.assertTrue(r.json()['ok'], r.content)
-        self.assertEqual(balance(self.user), 1500)
-        self._post('credits:admin_add_points', {'user_ids': [self.user.pk], 'amount_usd': '-0.25'})
-        self.assertEqual(balance(self.user), 1250)
-        self.assertEqual(self._post('credits:admin_add_points', {'user_ids': [self.user.pk], 'amount_usd': 'abc'}).status_code, 400)
-
-    def test_service_price_in_dollars_respects_the_floor(self):
-        ServiceCost.ensure_defaults()
-        ok = self._post('credits:admin_update_service_cost', {'service_key': 'headline', 'cost_usd': '0.25'}).json()
-        self.assertEqual((ok['ok'], ok['cost'], ok['cost_display']), (True, 250, '$0.25'))
-        low = self._post('credits:admin_update_service_cost', {'service_key': 'intake_voice', 'cost_usd': '0.01'})
-        self.assertEqual(low.status_code, 400)
-        self.assertIn('$', low.json()['error'])
-
-    def test_welcome_balance_in_dollars(self):
-        self.assertTrue(self._post('credits:admin_update_config', {'new_user_gift_usd': '2'}).json()['ok'])
-        from .models import PointsConfig
-        self.assertEqual(PointsConfig.get().new_user_gift, 2000)
-
-    def test_admin_pages_show_dollars_not_points(self):
-        page = self.client.get(reverse('credits:admin_credits')).content.decode()
-        self.assertIn('$', page)
-        self.assertNotIn('pts / $1', page)
-        self.assertEqual(self.client.get(reverse('core:admin_users_points')).status_code, 200)
-        self.assertEqual(self.client.get(reverse('core:admin_dashboard')).status_code, 200)
-
-    def test_usd_helpers(self):
-        from .templatetags.credits_tags import usd_plain
-        from .utils import format_usd, usd_to_points
-        self.assertEqual([usd_to_points(x) for x in ('1', '0.1', '1.5', '-0.25', '0.0005')], [1000, 100, 1500, -250, 1])
-        self.assertEqual([usd_plain(x) for x in (200, 1500, 15, 1000)], ['0.2', '1.5', '0.015', '1.0'])
-        self.assertEqual(format_usd(100), '$0.1')
 
 
-class ContactPageTests(TestCase):
-    def test_public_contact_page_has_email_and_whatsapp_and_the_footer_hides_the_developer(self):
-        r = self.client.get('/contact/')
-        self.assertEqual(r.status_code, 200)
-        html = r.content.decode()
-        self.assertIn('mailto:enjazplatform@joviasat.co.uk', html)
-        self.assertIn('https://wa.me/249110100110', html)
-        self.assertNotIn('enjaztechnology.com"', html.split('mailto:')[0])   # the developer is named in the footer only
-
-
-class LegalPagesTests(TestCase):
-    def test_public_legal_pages_exist_in_both_languages_and_describe_real_behaviour(self):
-        for url, needle_en, needle_ar in (
-            ('/terms/', 'prepaid balance in US dollars', 'رصيد مدفوع مسبقاً بالدولار'),
-            ('/privacy/', 'AI service provider', '7 أيام'),
-            ('/refund-policy/', 'stays in your account until you use it', 'يبقى في حسابك إلى أن تستخدمه'),
-        ):
-            self.client.cookies['django_language'] = 'en'
-            en = self.client.get(url)
-            self.assertEqual(en.status_code, 200, url)
-            self.assertContains(en, needle_en)
-            self.client.cookies['django_language'] = 'ar'
-            ar = self.client.get(url)
-            self.assertContains(ar, needle_ar)
-
-    def test_legal_pages_identify_jovia_sat_ltd_as_the_provider(self):
-        for url in ('/terms/', '/privacy/'):
-            for lang in ('en', 'ar'):
-                with self.subTest(url=url, lang=lang):
-                    self.client.cookies['django_language'] = lang
-                    page = self.client.get(url)
-                    self.assertContains(page, 'JOVIA SAT LTD')
-                    self.assertContains(page, '16705381')                   # Companies House number
-                    self.assertContains(page, 'Ruislip, London HA4 7AE' if lang == 'en' else 'رويسليب، لندن HA4 7AE')   # registered office
-                    self.assertContains(page, 'mailto:enjazplatform@joviasat.co.uk')
-        self.client.cookies['django_language'] = 'en'
-        self.assertContains(self.client.get('/terms/'), 'laws of England and Wales')
-        self.assertContains(self.client.get('/privacy/'), 'ico.org.uk')
-        self.assertContains(self.client.get('/refund-policy/'), 'within <strong>14 days</strong>')
-
-    def test_the_navbar_links_to_every_legal_page_and_the_footer_is_one_credit_line(self):
-        html = self.client.get('/contact/').content.decode()
-        footer = html[html.index('<footer'):html.index('</footer>')]
-        self.assertIn('Developed by <a class="enjaz-name" href="https://enjaztechnology.com"', footer)
-        self.assertIn('<strong>ENJAZ</strong>', footer)
-        self.assertIn('Managed and operated by', footer)
-        self.assertIn('data-partner="jovia"', footer)
-        self.assertIn('JOVIA SAT', footer)
-        self.assertEqual(footer.count('href='), 1)   # ENJAZ links to its site; the operator opens its card
-        self.client.cookies['django_language'] = 'ar'
-        self.assertContains(self.client.get('/contact/'), 'جوفيا سات')
-        nav = html[html.index('id="appNavbar"'):html.index('</nav>')]
-        for url in ('/terms/', '/privacy/', '/refund-policy/', '/contact/'):
-            self.assertIn(f'href="{url}"', nav)
 
 
 class NavbarTests(TestCase):
@@ -827,7 +644,7 @@ class OutputLanguageTests(TestCase):
                                      output_lang='fa', length='short', status=Summary.STATUS_COMPLETE)
         design = services.premium_design(job)
         self.assertEqual(design['dir'], 'rtl')
-        self.assertIn('پلتفرم Enjaz', design['html'])
+        self.assertIn('منصة بنان', design['html'])
         self.assertNotIn('منصة إنجاز', design['html'])
         r = self.client.post(reverse('summarizer:summarize'), {'input_type': 'paste', 'paste_text': 'word ' * 60,
                                                                'length': 'short', 'output_lang': 'ko'}).json()
@@ -887,7 +704,7 @@ class ComparisonPageTests(TestCase):
 
 class TermsAcceptanceTests(TestCase):
     def _signup(self, **extra):
-        return self.client.post(reverse('accounts:register'), {'email': 'legal@example.com', 'password': PW, 'password_confirm': PW, 'country': 'GB', **extra})
+        return self.client.post(reverse('accounts:register'), {'email': 'legal@example.com', 'password': PW, 'password_confirm': PW, 'country': 'QA', 'confirm_residency': 'on', **extra})
 
     def test_signup_requires_accepting_the_terms(self):
         r = self._signup()

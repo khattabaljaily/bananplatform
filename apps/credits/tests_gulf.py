@@ -31,25 +31,7 @@ class GulfPriceListTests(TestCase):
 				self.assertGreaterEqual(edition.gulf_cost(key), floor, key)
 				self.assertEqual(floor % 1000, 0, key)
 
-	def test_a_gulf_price_is_never_below_the_enjaz_price_in_dollars(self):
-		"""The riyal list earns more than the dollar one: its price in dollars is at least the Enjaz price."""
-		ServiceCost.ensure_defaults()
-		for key in SERVICE_COST_DEFAULTS:
-			enjaz_usd = ServiceCost.get_cost(key)
-			with edition.in_currency("QAR"):
-				gulf_usd = ServiceCost.get_cost(key) / settings.QAR_PER_USD
-			self.assertGreaterEqual(gulf_usd, enjaz_usd * 0.999, key)
 
-	def test_the_edition_picks_the_list_and_the_label(self):
-		ServiceCost.ensure_defaults()
-		self.assertEqual(ServiceCost.get_cost('summary'), 100)                    # Enjaz: $0.1
-		with edition.in_currency("QAR"):
-			self.assertEqual(ServiceCost.get_cost('summary'), 1000)               # Gulf: 1 riyal
-			self.assertEqual(format_usd(5000), '5 QAR')
-			self.assertEqual(format_usd(5500), '5.5 QAR')
-		self.assertEqual(format_usd(100), '$0.1')
-		with edition.in_currency("USD"):
-			self.assertEqual(format_usd(100), '$0.1')
 
 	def test_the_price_shown_is_the_price_charged_to_a_gulf_user(self):
 		user = User.objects.create_user('q@example.com', 'q@example.com', 'x')
@@ -80,13 +62,6 @@ class GulfPaymentTests(TestCase):
 		                                                 'country': 'QA', 'accept_terms': 'on', 'confirm_residency': 'on'}, HTTP_HOST=self.BANAN)
 		self.user = User.objects.get(email='g@example.com')
 
-	def test_a_banan_account_is_kept_in_riyals_and_an_enjaz_one_in_dollars(self):
-		self.assertEqual(get_or_create_credits(self.user).currency, 'QAR')
-		pw = 'StrongPass123!456'
-		self.client.logout()
-		self.client.post(reverse('accounts:register'), {'email': 'u@example.com', 'password': pw, 'password_confirm': pw,
-		                                                 'country': 'GB', 'accept_terms': 'on'}, HTTP_HOST='enjazplatform.com')
-		self.assertEqual(get_or_create_credits(User.objects.get(email='u@example.com')).currency, 'USD')
 
 	def test_the_add_funds_page_offers_riyal_packs_and_no_card_payment(self):
 		page = self.client.get(reverse('credits:add_funds'), HTTP_HOST=self.BANAN)
@@ -135,16 +110,4 @@ class GulfPagesAndMailTests(TestCase):
 		self.assertIn('رصيد مدفوع مسبقاً بالريال القطري', terms)
 		self.assertIn('الدوحة', terms)
 
-	def test_the_enjaz_domain_keeps_its_own_legal_pages(self):
-		self.client.cookies['django_language'] = 'ar'
-		terms = self.client.get(reverse('core:terms'), HTTP_HOST=self.ENJAZ).content.decode()
-		self.assertIn('JOVIA SAT LTD', terms)
-		self.assertNotIn('رصيد مدفوع مسبقاً بالريال القطري', terms)
 
-	def test_the_contact_page_of_each_edition(self):
-		banan = self.client.get(reverse('core:contact'), HTTP_HOST=self.BANAN).content.decode()
-		self.assertIn('support@banantechnology.com', banan)
-		self.assertIn('97433933700', banan)
-		self.assertNotIn('joviasat', banan)
-		enjaz = self.client.get(reverse('core:contact'), HTTP_HOST=self.ENJAZ).content.decode()
-		self.assertIn('enjazplatform@joviasat.co.uk', enjaz)

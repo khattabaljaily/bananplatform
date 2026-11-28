@@ -23,6 +23,8 @@ if 'test' in sys.argv[1:2]:
     # The test suite checks the platform's own defaults, not this machine's deployment choices (language, country limit, OTP, uploads folder).
     for _key in ('LANGUAGE_CODE', 'INTERFACE_LANGUAGES', 'ALLOWED_COUNTRIES', 'REQUIRE_EMAIL_OTP', 'MEDIA_ROOT'):
         SECRETS.pop(_key, None)
+    # The behaviour tests (refunds, jobs, uploads) are written in dollars; the riyal tests ask for QAR explicitly (credits/edition.in_currency).
+    SECRETS['DEFAULT_CURRENCY'] = 'USD'
 
 
 def get_secret(key: str, default=None):
@@ -250,8 +252,6 @@ OTP_MAX_SENDS_PER_HOUR = 5
 OTP_RESEND_SECONDS = 60
 
 # Public support contact details (contact page). The legal pages use the address of the user's operator.
-CONTACT_EMAIL    = 'enjazplatform@joviasat.co.uk'
-CONTACT_WHATSAPP = '249110100110'     # international format, digits only (wa.me)
 
 # Recipient for link-tracker visit notifications
 LINK_TRACKER_NOTIFY_EMAIL = get_secret('LINK_TRACKER_NOTIFY_EMAIL', 'khattabaljaily@gmail.com')
@@ -296,6 +296,9 @@ TOPUP_PACKS_USD       = [5, 10, 25, 50]       # fixed packs (Stripe fixed fee ma
 # creating a Checkout Session; the webhook then credits the matching pack (see payments.fulfill_session).
 STRIPE_PAYMENT_LINKS  = {int(k): v for k, v in get_secret('STRIPE_PAYMENT_LINKS', {}).items()}
 TOPUP_CURRENCY        = 'usd'
+
+# The money of a request or account that names none: Banan's riyal.
+DEFAULT_CURRENCY = get_secret('DEFAULT_CURRENCY', 'QAR')
 
 # Gulf edition (Banan, Qatar riyal): its own price list in WHOLE riyals (at least 1), per unit of the service, or per dense
 # page for the document services. A QAR balance counts thousandths of a riyal (apps/credits/edition.py). Costs stay the dollar ones

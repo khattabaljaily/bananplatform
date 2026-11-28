@@ -15,7 +15,7 @@ from django.conf import settings
 
 from . import pricing
 
-_currency = ContextVar('credits_edition_currency', default='QAR')
+_currency = ContextVar('credits_edition_currency', default=None)
 
 
 def set_currency(code: str):
@@ -37,11 +37,11 @@ def in_currency(code: str):
 
 
 def currency() -> str:
-    return _currency.get()
+    return _currency.get() or settings.DEFAULT_CURRENCY
 
 
 def is_gulf() -> bool:
-    return _currency.get() == 'QAR'
+    return currency() == 'QAR'
 
 
 def _whole_riyal_points(points) -> int:

@@ -439,7 +439,7 @@ def about(request):
 
 def _legal(request, page):
 	"""The legal page of the request's operator: Banan's edition (Qatar riyals) has its own texts, under legal/gulf/."""
-	return render(request, f'core/legal/gulf/{page}.html', {'contact_email': settings.CONTACT_EMAIL})
+	return render(request, f'core/legal/gulf/{page}.html')
 
 
 def terms(request):

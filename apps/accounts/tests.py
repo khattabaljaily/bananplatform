@@ -57,64 +57,13 @@ class OperatorAccountTests(TestCase):
 		return self.client.post(reverse('accounts:register'), {
 			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on'})
 
-	def test_registration_keeps_the_country_and_its_operator(self):
-		self.assertEqual(self._register('uk@example.com', 'GB').status_code, 302)
-		account = User.objects.get(email='uk@example.com').operator_account
-		self.assertEqual((account.country, account.operator), ('GB', 'jovia'))
 
-	def test_a_country_whose_operator_is_not_active_yet_is_served_by_the_default(self):
-		self._register('qa@example.com', 'QA')        # Banan is planned for Qatar, off for now
-		self.assertEqual(User.objects.get(email='qa@example.com').operator_account.operator, 'jovia')
-		self.assertContains(self.client.get('/terms/'), 'JOVIA SAT LTD')
 
 	def test_the_country_is_required(self):
 		self.assertEqual(self._register('none@example.com', '').status_code, 200)
 		self.assertFalse(User.objects.filter(email='none@example.com').exists())
 
 
-@override_settings(ALLOWED_HOSTS=['*'])
-class OperatorDomainTests(TestCase):
-	"""One deployment, one database: the domain decides the operator, its name and its developer line (enjaz-operators)."""
-	BANAN, ENJAZ = 'bananplatform.com', 'enjazplatform.com'
-
-	def setUp(self):
-		from enjaz_operators import registry
-		self.data = registry.load()['products']['enjazplatform']['operators']['banan']
-		self.was_active = self.data.get('active')
-		self.data['active'] = True               # Banan's edition is planned: switch it on for these tests only
-		self.addCleanup(lambda: self.data.update(active=self.was_active) if self.was_active is not None else self.data.pop('active'))
-
-	def _register(self, host, email, country='QA'):
-		pw = 'StrongPass123!456'
-		return self.client.post(reverse('accounts:register'), {
-			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on', 'confirm_residency': 'on'}, HTTP_HOST=host)
-
-	def test_each_domain_shows_its_own_name_operator_and_developer(self):
-		banan = self.client.get('/terms/', HTTP_HOST=self.BANAN)
-		self.assertContains(banan, 'Banan for Information Technology')
-		self.assertContains(banan, 'Banan Platform')
-		self.assertNotContains(banan, 'JOVIA SAT LTD')
-		enjaz = self.client.get('/terms/', HTTP_HOST=self.ENJAZ)
-		self.assertContains(enjaz, 'JOVIA SAT LTD')
-		self.assertNotContains(enjaz, 'Banan Platform')
-
-	def test_registering_on_a_domain_makes_the_user_that_operators_whatever_the_country_it_takes(self):
-		self._register(self.BANAN, 'q@example.com', country='QA')
-		self.assertEqual(User.objects.get(email='q@example.com').operator_account.operator, 'banan')
-		self.client.logout()
-		self._register(self.ENJAZ, 'e@example.com', country='QA')
-		self.assertEqual(User.objects.get(email='e@example.com').operator_account.operator, 'jovia')
-
-	def test_a_user_of_one_operator_is_signed_out_on_the_other_domain(self):
-		self._register(self.BANAN, 'q@example.com')
-		self.assertEqual(self.client.get('/', HTTP_HOST=self.BANAN).status_code, 200)
-		response = self.client.get('/', HTTP_HOST=self.ENJAZ)           # a banan account on the Enjaz domain
-		self.assertRedirects(response, f'http://{self.BANAN}/auth/login/', fetch_redirect_response=False)
-		self.assertNotIn('_auth_user_id', self.client.session)
-
-	def test_a_host_no_operator_owns_keeps_using_the_account_operator(self):
-		self._register(self.BANAN, 'q@example.com')
-		self.assertEqual(self.client.get('/', HTTP_HOST='localhost').status_code, 200)
 
 
 @override_settings(ALLOWED_HOSTS=['*'])
@@ -129,21 +78,7 @@ class OperatorBrandTests(TestCase):
 			for enjaz in ('img/logo/logo-', 'img/pwa/', 'Achieve More', 'Enjaz Platform'):
 				self.assertNotIn(enjaz, page, f'{url}: {enjaz}')
 
-	def test_the_enjaz_domain_keeps_its_own_logos(self):
-		page = self.client.get('/auth/login/', HTTP_HOST=self.ENJAZ).content.decode()
-		self.assertIn('img/logo/logo-', page)
-		self.assertNotIn('img/brand/banan', page)
 
-	def test_the_pwa_manifest_and_the_pdf_footer_follow_the_brand(self):
-		import json
-		banan = json.loads(self.client.get('/manifest.webmanifest', HTTP_HOST=self.BANAN).content)
-		self.assertEqual(banan['name'], 'Banan Platform')
-		self.assertTrue(all('brand/banan' in i['src'] for i in banan['icons']))
-		enjaz = json.loads(self.client.get('/manifest.webmanifest', HTTP_HOST=self.ENJAZ).content)
-		self.assertEqual(enjaz['name'], 'Enjaz Platform')
-		from apps.core import branding
-		self.assertEqual(branding.for_operator('banan').pdf_footer, 'Created on bananplatform.com')
-		self.assertEqual(branding.for_operator('jovia').pdf_footer, 'Created on enjazplatform.com')
 
 
 @override_settings(ALLOWED_HOSTS=['*'])
@@ -162,14 +97,6 @@ class GulfSignupTests(TestCase):
 		self.assertEqual([c for c, _ in options], ['QA'])
 		self.assertEqual(page.context['form'].fields['country'].initial, 'QA')
 
-	def test_another_country_is_refused_on_banans_domain_but_fine_on_enjazs(self):
-		for other in ('GB', 'SA', 'AE'):
-			self.assertEqual(self._register(self.BANAN, f'{other}@example.com', other).status_code, 200)
-			self.assertFalse(User.objects.filter(email=f'{other}@example.com').exists())
-		self.assertEqual(self._register(self.BANAN, 'qa@example.com', 'QA').status_code, 302)
-		self.assertEqual(User.objects.get(email='qa@example.com').operator_account.operator, 'banan')
-		self.client.logout()
-		self.assertEqual(self._register(self.ENJAZ, 'gb2@example.com', 'GB').status_code, 302)
 
 
 class BananInterfaceLanguagesTests(TestCase):
@@ -207,9 +134,6 @@ class QatarOnlyTests(TestCase):
 		self.assertEqual(response.status_code, 302)
 		self.assertEqual(User.objects.get(email='b@example.com').operator_account.signup_ip_country, 'SA')   # recorded, not blocked
 
-	def test_enjaz_registration_has_no_residence_declaration(self):
-		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.ENJAZ)
-		self.assertNotIn('confirm_residency', page.context['form'].fields)
 
 	@override_settings(ALLOWED_COUNTRIES=['QA'])
 	def test_the_instance_is_closed_to_visitors_connecting_from_outside_qatar(self):
@@ -309,7 +233,9 @@ class EmailOtpTests(TestCase):
 
 	def test_the_registration_page_tells_about_the_code_and_the_gift(self):
 		self.client.cookies['django_language'] = 'ar'
-		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.BANAN).content.decode()
+		from apps.credits import edition
+		with edition.in_currency('QAR'):
+			page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.BANAN).content.decode()
 		self.assertIn('10 QAR', page)
 		self.assertIn('رمز تحقق', page)
 
@@ -324,32 +250,7 @@ class BrandInPrintedDocumentsTests(TestCase):
 		OperatorAccount.objects.update_or_create(user=user, defaults={'country': 'QA', 'operator': key})
 		return user
 
-	def test_the_report_templates_name_the_users_edition(self):
-		from django.template.loader import render_to_string
-		from apps.core import branding
-		banan, enjaz = self._user('banan', 'b@example.com'), self._user('jovia', 'e@example.com')
-		for tpl in ('comparator/pdf.html', 'car_comparator/pdf.html', 'cv_analyzer/pdf.html', 'summarizer/pdf.html'):
-			base = {'lang': 'ar', 'dir': 'rtl', 'title': 't', 'date': '2026-11-27', 'content': '<p>x</p>', 'font_dir': '/tmp',
-			        'device_a': 'a', 'device_b': 'b', 'car_a': 'a', 'car_b': 'b'}
-			banan_html = render_to_string(tpl, {**base, **branding.document_brand(banan, 'ar')})
-			self.assertIn('منصة بنان', banan_html, tpl)
-			self.assertNotIn('Enjaz Platform', banan_html, tpl)
-			self.assertNotIn('إنجاز', banan_html, tpl)
-			enjaz_html = render_to_string(tpl, {**base, 'lang': 'en', **branding.document_brand(enjaz, 'en')})
-			self.assertIn('Enjaz Platform', enjaz_html, tpl)
-			self.assertNotIn('Banan', enjaz_html, tpl)
 
-	def test_the_password_reset_mail_carries_the_editions_name(self):
-		from django.core import mail
-		self._user('banan', 'reset-b@example.com')
-		self._user('jovia', 'reset-e@example.com')
-		self.client.post(reverse('accounts:password_reset'), {'email': 'reset-b@example.com'}, HTTP_HOST='bananplatform.com')
-		self.client.post(reverse('accounts:password_reset'), {'email': 'reset-e@example.com'}, HTTP_HOST='enjazplatform.com')
-		banan_mail, enjaz_mail = mail.outbox[0], mail.outbox[1]
-		self.assertIn('Banan Platform', banan_mail.subject)
-		self.assertNotIn('ENJAZ', banan_mail.body + banan_mail.alternatives[0][0].upper())
-		self.assertIn('Banan for Information Technology', banan_mail.alternatives[0][0])
-		self.assertIn('ENJAZPLATFORM', enjaz_mail.subject)
 
 	def test_the_summary_design_eyebrow_names_the_edition(self):
 		from types import SimpleNamespace

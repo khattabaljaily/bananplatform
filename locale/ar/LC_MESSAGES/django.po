@@ -5622,3 +5622,7 @@ msgstr "تعتمد عليه الشركة التي تخدمك وشروطها وو
 #: apps/accounts/forms.py:64
 msgid "Choose…"
 msgstr "اختر…"
+
+#: apps/core/templates/core/base.html
+msgid "Install %(name)s on your phone"
+msgstr "ثبّت %(name)s على جوالك"

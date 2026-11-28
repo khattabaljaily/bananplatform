@@ -276,7 +276,7 @@ class InstallModalTests(TestCase):
         for needle in ('id="installModal"', 'installModalYes', 'installPromptDismissedAt'):
             self.assertIn(needle, html)
         self.client.cookies['django_language'] = 'ar'
-        self.assertContains(self.client.get('/'), 'ثبّت إنجاز على جوالك')
+        self.assertContains(self.client.get('/'), 'على جوالك')
 
 
 class AdminUsersFilterTests(TestCase):

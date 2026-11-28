@@ -1,133 +1,86 @@
-/* Banan Platform: glass design.
-   A fixed, softly coloured backdrop (navy, blue and gold light) and translucent, blurred surfaces over it. It only re-skins the
-   variables and components of app.css, so every page follows it; light and dark themes each have their own glass. */
+/* Banan Platform: glass finish.
+   The platform keeps its own layout, colours and components; this file only turns the existing surfaces (cards, panels, bars, menus,
+   fields) into frosted glass over a very soft backdrop, in both themes. Nothing here changes a size, a position or a brand colour. */
 
 :root {                                              /* dark (default) */
-  --glass-bg: rgba(255, 255, 255, .055);
-  --glass-bg-strong: rgba(255, 255, 255, .095);
-  --glass-edge: rgba(255, 255, 255, .13);
-  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .10);
-  --glass-shadow: 0 12px 40px rgba(0, 0, 0, .45);
-  --glass-blur: blur(20px) saturate(150%);
-  --backdrop-base: #070708;
-  --blob-blue: rgba(63, 110, 168, .12);
-  --blob-gold: rgba(251, 165, 26, .15);
-  --blob-deep: rgba(63, 110, 168, .07);
+  --glass-bg: rgba(255, 255, 255, .05);
+  --glass-bg-strong: rgba(255, 255, 255, .085);
+  --glass-edge: rgba(255, 255, 255, .11);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .08);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, .35);
+  --glass-blur: blur(16px) saturate(140%);
+  --backdrop-base: #0a0a0a;                         /* the page background it always had */
+  --blob-a: rgba(251, 165, 26, .10);                /* faint gold */
+  --blob-b: rgba(108, 63, 197, .10);                /* faint brand purple/blue, so the blur has something to catch */
   --surface: var(--glass-bg);
   --surface2: var(--glass-bg-strong);
   --card: var(--glass-bg);
-  --border: rgba(255, 255, 255, .10);
 }
 [data-theme="light"] {
-  --glass-bg: rgba(255, 255, 255, .55);
-  --glass-bg-strong: rgba(255, 255, 255, .78);
+  --glass-bg: rgba(255, 255, 255, .62);
+  --glass-bg-strong: rgba(255, 255, 255, .80);
   --glass-edge: rgba(255, 255, 255, .85);
   --glass-shine: inset 0 1px 0 rgba(255, 255, 255, .95);
-  --glass-shadow: 0 12px 40px rgba(19, 37, 57, .12);
-  --backdrop-base: #e9eff7;
-  --blob-blue: rgba(63, 110, 168, .30);
-  --blob-gold: rgba(251, 165, 26, .30);
-  --blob-deep: rgba(19, 37, 57, .14);
+  --glass-shadow: 0 8px 30px rgba(31, 41, 55, .08);
+  --backdrop-base: #f5f5f7;                         /* the page background it always had */
+  --blob-a: rgba(251, 165, 26, .16);
+  --blob-b: rgba(108, 63, 197, .14);
   --surface: var(--glass-bg);
   --surface2: var(--glass-bg-strong);
   --card: var(--glass-bg);
-  --border: rgba(19, 37, 57, .10);
 }
 
-/* The backdrop: colour for the glass to blur */
 html { background: var(--backdrop-base); }
 body { background: transparent !important; }
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(55vmax 55vmax at 8% 4%, var(--blob-blue), transparent 62%),
-    radial-gradient(45vmax 45vmax at 94% 10%, var(--blob-gold), transparent 60%),
-    radial-gradient(60vmax 60vmax at 72% 98%, var(--blob-deep), transparent 62%),
-    radial-gradient(40vmax 40vmax at 4% 92%, var(--blob-gold), transparent 64%);
+    radial-gradient(42vmax 42vmax at 6% 6%, var(--blob-b), transparent 65%),
+    radial-gradient(38vmax 38vmax at 94% 14%, var(--blob-a), transparent 65%),
+    radial-gradient(48vmax 48vmax at 78% 96%, var(--blob-b), transparent 66%);
 }
 
-/* Glass surfaces */
+/* Surfaces */
 .card, .pf-panel, .pf-hero, .pf-tile, .modal-content, .dropdown-menu, .auth-shell, .accordion-item, .list-group-item, .offcanvas {
   background: var(--glass-bg) !important;
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-edge) !important;
+  border-color: var(--glass-edge) !important;
   box-shadow: var(--glass-shine), var(--glass-shadow);
 }
-.pf-tile-main { background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 22%, transparent), var(--glass-bg)) !important; }
-.pf-hero { background: linear-gradient(135deg, color-mix(in srgb, var(--secondary) 14%, transparent), var(--glass-bg)) !important; }
-.card { border-radius: 18px; }
-.card:hover { box-shadow: var(--glass-shine), 0 16px 48px rgba(0, 0, 0, .18); }
-.modal-backdrop { --bs-backdrop-opacity: .35; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .dropdown-menu { background: var(--glass-bg-strong) !important; }
-.pf-panel-head, .pf-pager, .txn-row { border-color: var(--border); }
-.txn-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.modal-backdrop { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.pf-tile-main { background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 16%, transparent), var(--glass-bg)) !important; }
+.pf-hero { background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 9%, transparent), var(--glass-bg)) !important; }
 
-/* Navbar and footer: frosted bars */
-#appNavbar.navbar, .navbar {
+/* Bars (as before: same place, same size) */
+.navbar {
   background: var(--glass-bg-strong) !important;
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  border-bottom: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-shine), 0 4px 24px rgba(0, 0, 0, .08);
-  position: sticky; top: 0; z-index: 1030;
+  border-bottom-color: var(--glass-edge) !important;
 }
 footer, #appFooter {
   background: var(--glass-bg) !important;
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  border-top: 1px solid var(--glass-edge) !important;
+  border-top-color: var(--glass-edge) !important;
 }
 
-/* Controls */
-.form-control, .form-select, .input-group-text {
-  background: var(--glass-bg) !important; border: 1px solid var(--glass-edge) !important; color: var(--text);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: var(--glass-shine);
+/* Fields and secondary buttons */
+.form-control, .form-select, .input-group-text, .btn-outline-secondary {
+  background: var(--glass-bg) !important; border-color: var(--glass-edge) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
-[data-theme="light"] .form-control, [data-theme="light"] .form-select { border-color: rgba(19, 37, 57, .14) !important; }
-.form-control:focus, .form-select:focus {
-  border-color: var(--primary) !important; background: var(--glass-bg-strong) !important;
-  box-shadow: 0 0 0 .22rem color-mix(in srgb, var(--primary) 28%, transparent);
-}
-.btn-outline-secondary {
-  background: var(--glass-bg); border: 1px solid var(--glass-edge) !important; color: var(--text);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: var(--glass-shine);
-}
-[data-theme="light"] .btn-outline-secondary { border-color: rgba(19, 37, 57, .12) !important; }
-.btn-outline-secondary:hover { background: var(--glass-bg-strong); color: var(--text); border-color: var(--primary) !important; }
-.btn-primary {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 88%, #fff), var(--primary)) !important;
-  border: 1px solid rgba(255, 255, 255, .22) !important;
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 38%, transparent), inset 0 1px 0 rgba(255, 255, 255, .28);
-}
-.btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.btn { transition: transform .15s, filter .15s, background .15s, border-color .15s; }
-.badge { backdrop-filter: blur(6px); }
-
-/* Alerts and banners keep their meaning but become glass */
-.alert { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shine); }
-.table { --bs-table-bg: transparent; --bs-table-color: var(--text); --bs-table-border-color: var(--border); }
-
-/* Banan colours over the leftovers of the shared templates (purple tints written inline or in page styles) */
-[style*="108,63,197"], [style*="108, 63, 197"] {
-  background: color-mix(in srgb, var(--primary) 10%, transparent) !important;
-  border-color: color-mix(in srgb, var(--primary) 26%, transparent) !important;
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-}
-.home-hero-main {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 16%, transparent), color-mix(in srgb, var(--secondary) 14%, transparent)), var(--glass-bg) !important;
-  border: 1px solid var(--glass-edge) !important; box-shadow: var(--glass-shine), var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-}
-.home-shell::before { background: radial-gradient(circle at center, color-mix(in srgb, var(--primary) 26%, transparent), transparent 70%) !important; }
-.home-shell::after  { background: radial-gradient(circle at center, color-mix(in srgb, var(--secondary) 24%, transparent), transparent 70%) !important; }
-
-/* The sign-in card: glass over the backdrop, the showcase half keeps its brand gradient */
-.auth-shell { border-radius: 28px; box-shadow: var(--glass-shine), 0 30px 80px rgba(0, 0, 0, .28); }
+[data-theme="light"] .form-control, [data-theme="light"] .form-select, [data-theme="light"] .btn-outline-secondary { border-color: rgba(31, 41, 55, .14) !important; }
+.form-control:focus, .form-select:focus { background: var(--glass-bg-strong) !important; border-color: var(--primary) !important; }
+.btn-outline-secondary:hover { background: var(--glass-bg-strong) !important; }
+.alert { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.table { --bs-table-bg: transparent; }
 
 @media (prefers-reduced-transparency: reduce) {
   .card, .pf-panel, .pf-hero, .pf-tile, .modal-content, .dropdown-menu, .auth-shell, .navbar, footer, .form-control, .form-select, .btn-outline-secondary {
-    -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card) !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root { --glass-bg: rgba(30, 30, 34, .92); --glass-bg-strong: rgba(36, 36, 42, .96); }
-  [data-theme="light"] { --glass-bg: rgba(255, 255, 255, .92); --glass-bg-strong: rgba(255, 255, 255, .97); }
+  [data-theme="light"] { --glass-bg: rgba(255, 255, 255, .94); --glass-bg-strong: rgba(255, 255, 255, .98); }
 }

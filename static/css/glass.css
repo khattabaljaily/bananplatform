@@ -117,6 +117,14 @@ footer.pf-pager {
 .navbar-actions .btn-outline-secondary:hover, .navbar-actions .btn-outline-secondary:focus, .navbar-actions .btn-outline-secondary.show {
   background: color-mix(in srgb, var(--primary) 14%, transparent) !important; color: var(--primary) !important;
 }
+.navbar-actions { flex-wrap: nowrap; gap: .15rem !important; }
+.navbar-actions .btn, .navbar .brand-name { white-space: nowrap; }
+/* laptop widths: tighter links so nothing wraps to two lines */
+@media (min-width: 992px) and (max-width: 1279px) {
+  .navbar-actions .btn-outline-secondary { padding: 8px 9px; font-size: .88rem; }
+  .navbar .brand-name { font-size: 15px; }
+}
+@media (min-width: 992px) and (max-width: 1119px) { .navbar .brand-name { display: none; } }
 .navbar-actions .btn-primary { padding: 8px 16px; font-size: .95rem; border-radius: 999px; }
 /* the theme switch: leadbook's .icon-btn, a 40px glass square */
 #themeToggle.btn-outline-secondary {

@@ -12,8 +12,11 @@ _BANAN = dict(
     # Banan's navy and gold, over the same variables the whole interface already reads
     css=(':root{--primary:#3f6ea8;--primary-dark:#2c5586;--secondary:#fba51a}'
          '[data-theme="light"]{--primary:#132539;--primary-dark:#0b1826;--secondary:#e08e00}'
-         '.auth-showcase{background:linear-gradient(145deg,#1d3a5a 0%,#132539 55%,#0b1826 100%)!important}'
-         '.auth-showcase::before{background:rgba(251,165,26,.14)!important}'),
+         '[data-theme="light"] .auth-showcase{background:linear-gradient(145deg,#1d3a5a 0%,#132539 55%,#0b1826 100%)!important}'
+         '.auth-showcase::before{background:rgba(251,165,26,.14)!important}'
+         # dark mode: black with the gold glow, no blue in the backgrounds
+         'html:not([data-theme="light"]) .auth-showcase{background:linear-gradient(145deg,#1d1d1d 0%,#111 55%,#0a0a0a 100%)!important}'
+         'html:not([data-theme="light"]) .auth-showcase::after{background:rgba(251,165,26,.10)!important}'),
     pdf_footer='Created on bananplatform.com', site='https://bananplatform.com',
     showcase={
         'ar': dict(kicker='مساحة عمل ذكية متكاملة', title='أنجز أعمالك بذكاء وبجهد أقل',

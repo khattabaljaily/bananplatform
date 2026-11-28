@@ -2,13 +2,14 @@
   --primary: #6c3fc5;
   --primary-dark: #4e2d99;
   --secondary: #f0c040;
-  --bg: #101012;
-  --surface: #16162a;
-  --surface2: #1e1e38;
-  --card: #1e1e38;
-  --text: #e8e8f5;
-  --text-muted: #9090bb;
-  --border: #2e2e50;
+  /* Dark mode: neutral black and grey (no blue tint); colour comes only from the accents */
+  --bg: #0a0a0a;
+  --surface: #131313;
+  --surface2: #1b1b1b;
+  --card: #171717;
+  --text: #ececec;
+  --text-muted: #9c9c9c;
+  --border: #2c2c2c;
   --success: #3ecf8e;
   --danger: #f55;
   --bs-border-radius: 12px;
@@ -1000,7 +1001,7 @@ footer {
 .app-loader {
   position: fixed;
   inset: 0;
-  background: rgba(14, 14, 26, 0.65);
+  background: rgba(10, 10, 10, 0.65);
   backdrop-filter: blur(2px);
   z-index: 10000;
   display: none;

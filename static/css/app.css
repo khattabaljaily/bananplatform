@@ -1460,3 +1460,4 @@ footer {
 .pf-empty > i { font-size: 1.8rem; opacity: .25; margin-bottom: .75rem; color: var(--text); }
 .pf-empty .fw-bold { color: var(--text); }
 @media (max-width: 575px) { .pf-hero { flex-wrap: wrap; } .pf-status { width: 100%; } .pf-panel { min-height: 0; } }
+.pf-off { opacity: .4; }

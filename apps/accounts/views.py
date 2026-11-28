@@ -95,7 +95,7 @@ def logout_view(request):
 
 # ── Profile ────────────────────────────────────────────────────
 
-PROFILE_PAGE_SIZE = 15
+PROFILE_PAGE_SIZE = 10
 _TOPUP_STATUS = {'pending': _('Pending'), 'paid': _('Paid'), 'failed': _('Failed'), 'expired': _('Expired'),
                  'partially_refunded': _('Partially refunded'), 'refunded': _('Refunded'), 'disputed': _('Disputed')}
 

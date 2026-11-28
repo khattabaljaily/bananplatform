@@ -59,13 +59,12 @@
           </div>
           {% endfor %}
         </div>
-        {% if topups.paginator.num_pages > 1 %}
+        {% comment %}the pager is always shown, so both lists look the same{% endcomment %}
         <footer class="pf-pager">
-          {% if topups.has_previous %}<a href="?topups={{ topups.previous_page_number }}&services={{ services.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
+          {% if topups.has_previous %}<a href="?topups={{ topups.previous_page_number }}&services={{ services.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span class="pf-off">&laquo; {% trans "Previous" %}</span>{% endif %}
           <span>{{ topups.number }} / {{ topups.paginator.num_pages }}</span>
-          {% if topups.has_next %}<a href="?topups={{ topups.next_page_number }}&services={{ services.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
+          {% if topups.has_next %}<a href="?topups={{ topups.next_page_number }}&services={{ services.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span class="pf-off">{% trans "Next" %} &raquo;</span>{% endif %}
         </footer>
-        {% endif %}
         {% else %}
         <div class="pf-empty"><i class="fas fa-wallet"></i><p class="fw-bold mb-1">{% trans "No top-ups yet" %}</p><p class="small mb-0">{% trans "Your payments and gifts will appear here." %}</p></div>
         {% endif %}
@@ -89,13 +88,12 @@
           </div>
           {% endfor %}
         </div>
-        {% if services.paginator.num_pages > 1 %}
+        {% comment %}the pager is always shown, so both lists look the same{% endcomment %}
         <footer class="pf-pager">
-          {% if services.has_previous %}<a href="?services={{ services.previous_page_number }}&topups={{ topups.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
+          {% if services.has_previous %}<a href="?services={{ services.previous_page_number }}&topups={{ topups.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span class="pf-off">&laquo; {% trans "Previous" %}</span>{% endif %}
           <span>{{ services.number }} / {{ services.paginator.num_pages }}</span>
-          {% if services.has_next %}<a href="?services={{ services.next_page_number }}&topups={{ topups.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
+          {% if services.has_next %}<a href="?services={{ services.next_page_number }}&topups={{ topups.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span class="pf-off">{% trans "Next" %} &raquo;</span>{% endif %}
         </footer>
-        {% endif %}
         {% else %}
         <div class="pf-empty"><i class="fas fa-wand-magic-sparkles"></i><p class="fw-bold mb-1">{% trans "No services used yet" %}</p><p class="small mb-0">{% trans "Every service you run will appear here with its price." %}</p></div>
         {% endif %}

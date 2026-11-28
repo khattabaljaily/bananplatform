@@ -364,11 +364,12 @@ class ProfilePageTests(TestCase):
 		self.assertEqual(len(rows), 2)
 
 	def test_each_list_is_paged(self):
-		for i in range(20):
+		for i in range(25):
 			self.PT.objects.create(user=self.user, delta=-1, action=self.PT.ACTION_AI_SERVICE, service_key='summarize')
 		page = self._page()
-		self.assertEqual(len(page.context['services'].object_list), 15)
-		self.assertEqual(len(self._page(services=2).context['services'].object_list), 5)
+		self.assertEqual(len(page.context['services'].object_list), 10)
+		self.assertEqual(len(self._page(services=3).context['services'].object_list), 5)
+		self.assertContains(page, 'pf-pager')                      # the pager is there for the top-ups too, even with one page
 
 	def test_empty_states_and_navbar_link(self):
 		html = self.client.get('/').content.decode()

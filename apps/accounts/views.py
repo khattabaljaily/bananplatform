@@ -121,8 +121,10 @@ def _service_rows(user):
 	ServiceCost.ensure_defaults()
 	names = dict(ServiceCost.objects.values_list('service_key', 'service_name'))
 	qs = PointsTransaction.objects.filter(user=user, action__in=(PointsTransaction.ACTION_AI_SERVICE, PointsTransaction.ACTION_REFUND))
+	def note(x):                       # the automatic "AI service: <key>" text is a technical label, not something to show
+		return '' if x.description.startswith('AI service:') else x.description
 	return [{'when': x.created_at, 'name': names.get(x.service_key) or x.service_key or '', 'refund': x.action == PointsTransaction.ACTION_REFUND,
-	         'note': x.description, 'points': x.delta} for x in qs.order_by('-created_at')]
+	         'note': note(x), 'points': x.delta} for x in qs.order_by('-created_at')]
 
 
 @login_required(login_url='accounts:login')

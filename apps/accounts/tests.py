@@ -375,3 +375,7 @@ class ProfilePageTests(TestCase):
 		self.assertIn(reverse('accounts:profile'), html)
 		page = self._page().content.decode()
 		self.assertIn('No services used yet', page)
+
+	def test_the_technical_service_label_is_not_shown(self):
+		self.PT.objects.create(user=self.user, delta=-30, action=self.PT.ACTION_AI_SERVICE, service_key='summarize', description='AI service: summarize')
+		self.assertEqual([r['note'] for r in self._page().context['services'].object_list], [''])

@@ -5690,3 +5690,23 @@ msgstr "ستظهر هنا كل خدمة تشغّلها مع سعرها."
 #: apps/accounts/templates/accounts/profile.html
 msgid "Previous"
 msgstr "السابق"
+
+#: apps/credits/models.py (service names)
+msgid "PDF to Word – premium (original design)"
+msgstr "PDF إلى Word – فاخر (التصميم الأصلي)"
+
+#: apps/credits/models.py (service names)
+msgid "Summarize Document – formatted PDF"
+msgstr "تلخيص المستند – PDF منسّق"
+
+#: apps/credits/models.py (service names)
+msgid "Summarize Document – premium"
+msgstr "تلخيص المستند – فاخر"
+
+#: apps/credits/models.py (service names)
+msgid "Translate Document – formatted PDF"
+msgstr "ترجمة مستند – PDF منسّق"
+
+#: apps/credits/models.py (service names)
+msgid "Translate Document – premium (original design)"
+msgstr "ترجمة مستند – فاخر (التصميم الأصلي)"

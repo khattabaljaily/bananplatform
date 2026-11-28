@@ -15,7 +15,7 @@ from django.conf import settings
 
 from . import pricing
 
-_currency = ContextVar('credits_edition_currency', default='USD')
+_currency = ContextVar('credits_edition_currency', default='QAR')
 
 
 def set_currency(code: str):
@@ -38,15 +38,6 @@ def in_currency(code: str):
 
 def currency() -> str:
     return _currency.get()
-
-
-def operator_currency(key: str) -> str:
-    """The currency an operator sells the platform in (registry.json), 'USD' for an unknown one."""
-    from enjaz_operators import registry
-    try:
-        return registry.get('enjazplatform', key).currency or 'USD'
-    except registry.RegistryError:
-        return 'USD'
 
 
 def is_gulf() -> bool:

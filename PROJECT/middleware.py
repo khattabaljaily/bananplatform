@@ -123,39 +123,6 @@ class EmailVerificationMiddleware:
 		return self.get_response(request)
 
 
-class OperatorDomainMiddleware:
-	"""An account belongs to one operator and is served on that operator's domain only: a signed-in user who arrives on
-	the domain of another operator is signed out and sent to the sign-in page of their own operator's domain (when it
-	has one), so the two editions never mix accounts, balances or documents. Hosts no operator owns (local, staging) pass."""
-
-	def __init__(self, get_response):
-		self.get_response = get_response
-
-	def __call__(self, request):
-		from apps.credits import edition
-		from enjaz_operators import web
-		operator = web.operator_of(request)
-		token = edition.set_currency(edition.operator_currency(operator.key))   # this request's money and price list
-		try:
-			return self._serve(request)
-		finally:
-			edition.reset(token)
-
-	def _serve(self, request):
-		user = getattr(request, 'user', None)
-		if user is not None and user.is_authenticated and not user.is_superuser:
-			from apps.accounts import operators
-			host_op = operators.of_host(request)
-			if host_op is not None and operators.of_user(user).key != host_op.key:
-				own = operators.of_user(user)
-				logout(request)
-				domains = own.domains
-				if domains:
-					return redirect(f"{request.scheme}://{domains[0]}{reverse('accounts:login')}")
-				return redirect('accounts:login')
-		return self.get_response(request)
-
-
 class UserActivityMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response

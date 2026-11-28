@@ -100,7 +100,6 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'PROJECT.middleware.GeoRestrictionMiddleware',
     'PROJECT.middleware.EmailVerificationMiddleware',
-    'PROJECT.middleware.OperatorDomainMiddleware',
     'PROJECT.middleware.LoginRequiredMiddleware',
     'PROJECT.middleware.UserActivityMiddleware',
     'PROJECT.middleware.DocumentRetentionMiddleware',

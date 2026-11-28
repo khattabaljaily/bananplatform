@@ -1,19 +1,5 @@
-"""The look of the platform for the operator that serves the request: logos, icons, colours and the sign-in texts.
-
-Enjaz/JOVIA keeps the original look (the defaults below are the files the templates always used). Banan's edition has its own
-identity (the Banan mark, navy and gold): nothing of Enjaz's logo, name or slogan shows on its domain. To add an edition, add an
-entry to BRANDS keyed by the operator's key in the enjaz-operators register, put its files under static/img/brand/<key>/.
-"""
+"""The look of the platform: Banan's mark, navy and gold colours, icons, sign-in texts and PDF footer (files under static/img/brand/banan/)."""
 from types import SimpleNamespace
-
-_ENJAZ = dict(
-    key='enjaz',
-    logo_dark='img/logo/logo-161616.png', logo_white='img/logo/logo-ffffff.png',
-    logo_color='img/logo/logo-6547bd.png', logo_gold='img/logo/logo-cba03e.png',
-    favicon='img/logo/logo-6547bd.png', apple_touch='img/pwa/apple-touch-180.png',
-    icon_192='img/pwa/icon-192.png', icon_512='img/pwa/icon-512.png', icon_maskable='img/pwa/icon-maskable-512.png',
-    theme_color='#6c3fc5', css='', showcase=None, pdf_footer='Created on enjazplatform.com', site='https://enjazplatform.com',
-)
 
 _BANAN_DIR = 'img/brand/banan/'
 _BANAN = dict(
@@ -39,18 +25,15 @@ _BANAN = dict(
     manifest={'ar': ('منصة بنان', 'بنان'), 'en': ('Banan Platform', 'Banan')},
 )
 
-BRANDS = {'banan': _BANAN}
 
 
-def for_operator(operator_key: str, lang: str = 'en') -> SimpleNamespace:
-    """The brand of an operator as plain attributes (the Enjaz look when the operator has none of its own)."""
-    data = dict(BRANDS.get(operator_key) or _ENJAZ)
+def for_operator(operator_key: str = 'banan', lang: str = 'en') -> SimpleNamespace:
+    """The brand as plain attributes in one language (the key is kept for the callers; there is one brand)."""
+    data = dict(_BANAN)
     lang = 'ar' if (lang or 'en').split('-')[0].lower() in ('ar', 'fa') else 'en'
-    showcase = data.get('showcase')
-    data['showcase'] = showcase.get(lang) if showcase else None
-    manifest = data.get('manifest')
-    data['manifest'] = manifest.get(lang) if manifest else None
-    data['own'] = operator_key in BRANDS
+    data['showcase'] = data['showcase'][lang]
+    data['manifest'] = data['manifest'][lang]
+    data['own'] = True
     return SimpleNamespace(**data)
 
 

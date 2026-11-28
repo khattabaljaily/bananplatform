@@ -439,9 +439,7 @@ def about(request):
 
 def _legal(request, page):
 	"""The legal page of the request's operator: Banan's edition (Qatar riyals) has its own texts, under legal/gulf/."""
-	from enjaz_operators import web
-	folder = 'core/legal/gulf/' if web.operator_of(request).currency == 'QAR' else 'core/legal/'
-	return render(request, f'{folder}{page}.html', {'contact_email': settings.CONTACT_EMAIL})
+	return render(request, f'core/legal/gulf/{page}.html', {'contact_email': settings.CONTACT_EMAIL})
 
 
 def terms(request):
@@ -458,13 +456,10 @@ def refund_policy(request):
 
 def contact(request):
 	"""Public contact page: support email and WhatsApp."""
-	from enjaz_operators import web
-	op = web.operator_of(request)
-	if op.key == 'jovia':
-		email, whatsapp = settings.CONTACT_EMAIL, settings.CONTACT_WHATSAPP
-	else:                                           # another operator's edition: its own support mailbox and phone
-		email = op.email
-		whatsapp = ''.join(c for c in (op.phones[0] if op.phones else '') if c.isdigit())
+	from apps.accounts import operators
+	op = operators.current()
+	email = op.email
+	whatsapp = ''.join(c for c in (op.phones[0] if op.phones else '') if c.isdigit())
 	return render(request, 'core/contact.html', {'contact_email': email, 'contact_whatsapp': whatsapp})
 
 

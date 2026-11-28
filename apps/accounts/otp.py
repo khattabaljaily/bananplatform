@@ -98,7 +98,7 @@ def check_code(user, code: str) -> str:
         return 'locked' if otp.attempts >= settings.OTP_MAX_ATTEMPTS else 'wrong'
     otp.used_at = timezone.now()
     otp.save(update_fields=['used_at', 'attempts'])
-    account, _created = OperatorAccount.objects.get_or_create(user=user, defaults={'country': '', 'operator': 'jovia'})
+    account, _created = OperatorAccount.objects.get_or_create(user=user, defaults={'country': '', 'operator': 'banan'})
     account.email_verified_at = timezone.now()
     account.save(update_fields=['email_verified_at'])
     from apps.credits.utils import grant_welcome_gift

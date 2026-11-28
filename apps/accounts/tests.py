@@ -363,16 +363,6 @@ class BrandInPrintedDocumentsTests(TestCase):
 		self.assertNotIn('Enjaz', design['html'])
 
 
-class MailBackendSelectionTests(TestCase):
-	def test_the_settings_use_the_per_operator_backend_unless_another_one_is_named(self):
-		from django.conf import settings
-		# the test runner swaps the backend for locmem, so read the module's own value
-		import importlib, PROJECT.settings as project_settings
-		self.assertIn(project_settings.EMAIL_BACKEND, ('PROJECT.mailer.OperatorEmailBackend', project_settings._email_cfg.get('EMAIL_BACKEND')))
-		self.assertNotEqual(project_settings.EMAIL_BACKEND, 'django.core.mail.backends.smtp.EmailBackend')
-
-
-
 @override_settings(ALLOWED_HOSTS=['*'], REQUIRE_EMAIL_OTP=True, OTP_RESEND_SECONDS=0)
 class DesignedMailAndLanguageTests(TestCase):
 	"""The OTP and reset mails are designed HTML in the edition's look, and follow the user's language."""

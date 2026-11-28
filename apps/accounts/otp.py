@@ -1,6 +1,6 @@
 """E-mail one-time codes: prove an address before the platform is used (settings.REQUIRE_EMAIL_OTP, Banan's edition).
 
-A 6-digit code is e-mailed (from the operator's mailbox, see PROJECT/mailer.py); only a salted hash is kept. It lasts
+A 6-digit code is e-mailed (from the no-reply mailbox in secrets.json); only a salted hash is kept. It lasts
 settings.OTP_TTL_MINUTES, allows settings.OTP_MAX_ATTEMPTS wrong tries, and at most settings.OTP_MAX_SENDS_PER_HOUR codes are
 sent to a user per hour (one every settings.OTP_RESEND_SECONDS). The welcome balance is given after the first verification.
 """

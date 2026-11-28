@@ -134,15 +134,12 @@ class OperatorDomainMiddleware:
 	def __call__(self, request):
 		from apps.credits import edition
 		from enjaz_operators import web
-		from PROJECT import mailer
 		operator = web.operator_of(request)
 		token = edition.set_currency(edition.operator_currency(operator.key))   # this request's money and price list
-		mail_token = mailer.set_operator(operator.key)                         # and the mailboxes mail leaves from
 		try:
 			return self._serve(request)
 		finally:
 			edition.reset(token)
-			mailer.reset(mail_token)
 
 	def _serve(self, request):
 		user = getattr(request, 'user', None)

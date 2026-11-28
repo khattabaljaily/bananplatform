@@ -148,34 +148,3 @@ class GulfPagesAndMailTests(TestCase):
 		self.assertNotIn('joviasat', banan)
 		enjaz = self.client.get(reverse('core:contact'), HTTP_HOST=self.ENJAZ).content.decode()
 		self.assertIn('enjazplatform@joviasat.co.uk', enjaz)
-
-	def test_mail_leaves_from_the_mailbox_of_the_requests_operator(self):
-		from unittest import mock
-		from PROJECT import mailer
-		boxes = {'banan': {'from_name': 'Banan Platform', 'noreply': {'HOST': 'mail.b.test', 'PORT': 465, 'USER': 'noreply@b.test', 'PASSWORD': 'p'}}}
-		with mock.patch.object(mailer, '_all', return_value=boxes):
-			token = mailer.set_operator('banan')
-			try:
-				backend = mailer.OperatorEmailBackend()
-			finally:
-				mailer.reset(token)
-			self.assertEqual((backend.host, backend.username, backend.sender), ('mail.b.test', 'noreply@b.test', 'Banan Platform <noreply@b.test>'))
-			other = mailer.OperatorEmailBackend()                       # no operator: the default settings
-			self.assertEqual(other.sender, '')
-			self.assertEqual(mailer.mailbox('banan', 'support'), {})
-
-
-class SendMailUsesTheOperatorMailboxTests(TestCase):
-	"""django.core.mail.send_mail passes username=None and password=None: the operator's mailbox must still be used."""
-
-	def test_send_mail_style_none_arguments_do_not_hide_the_operators_mailbox(self):
-		from unittest import mock
-		from PROJECT import mailer
-		boxes = {'banan': {'from_name': 'Banan Platform', 'noreply': {'HOST': 'mail.b.test', 'PORT': 465, 'USER': 'noreply@b.test', 'PASSWORD': 'p'}}}
-		with mock.patch.object(mailer, '_all', return_value=boxes):
-			token = mailer.set_operator('banan')
-			try:
-				backend = mailer.OperatorEmailBackend(username=None, password=None, fail_silently=False)
-			finally:
-				mailer.reset(token)
-		self.assertEqual((backend.host, backend.username, backend.password), ('mail.b.test', 'noreply@b.test', 'p'))

@@ -219,17 +219,14 @@ CSRF_FAILURE_VIEW = 'PROJECT.error_views.csrf_failure'
 # ── Email ──────────────────────────────────────────────────────
 _email_cfg     = get_secret('EMAIL', {})
 _email_noreply = _email_cfg.get('NOREPLY', {})
-# Per-operator mailboxes (emails.json): the secrets name the plain SMTP backend, which is the same thing as ours for an operator without
-# its own mailbox, so that name selects ours. Any other backend named in the secrets (a console backend, say) is kept.
-_backend = _email_cfg.get('EMAIL_BACKEND') or ''
-EMAIL_BACKEND       = _backend if _backend and _backend != 'django.core.mail.backends.smtp.EmailBackend' else 'PROJECT.mailer.OperatorEmailBackend'
+EMAIL_BACKEND       = _email_cfg.get('EMAIL_BACKEND') or 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST          = _email_noreply.get('HOST', '')
 EMAIL_PORT          = int(_email_noreply.get('PORT', 465))
 EMAIL_HOST_USER     = _email_noreply.get('USER', '')
 EMAIL_HOST_PASSWORD = _email_noreply.get('PASSWORD', '')
 EMAIL_USE_SSL       = str(_email_cfg.get('EMAIL_USE_SSL', 'True')).lower() == 'true'
 EMAIL_USE_TLS       = False
-DEFAULT_FROM_EMAIL  = f'ENJAZPLATFORM <{EMAIL_HOST_USER}>'
+DEFAULT_FROM_EMAIL  = f"{_email_cfg.get('FROM_NAME') or 'ENJAZPLATFORM'} <{EMAIL_HOST_USER}>"
 
 # The operating model (enjaz-operators): Enjaz develops the platform, an operator offers it to each user, chosen by the
 # country given at registration (apps/accounts/operators.py). The operator's name, legal details, law and contact

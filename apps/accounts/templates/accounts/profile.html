@@ -5,7 +5,7 @@
 {% block content %}
 {% comment %} Pagination links for one list keep the other list on its current page. {% endcomment %}
 <section class="py-4">
-<div class="container" style="max-width:940px">
+<div class="container" style="max-width:1140px">
 
   <div class="d-lg-flex align-items-center justify-content-between mb-4">
     <div>
@@ -44,70 +44,75 @@
     </div>
   </div>
 
-  {# Top-ups #}
-  <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Top-up history" %}</h5>
-  <div class="card mb-4" style="border:1px solid var(--border);background:var(--card)">
-    {% if topups %}
-    <div>
-      {% for row in topups %}
-      <div class="txn-row">
-        <div class="txn-icon pos"><i class="fas {% if row.kind == 'payment' %}fa-credit-card{% else %}fa-gift{% endif %}"></i></div>
-        <div class="txn-main">
-          <div class="txn-label">{% if row.kind == 'payment' %}{% trans "Online payment" %}{% elif row.kind == 'gift' %}{% trans "Welcome Gift" %}{% else %}{% trans "Top Up" %}{% endif %}</div>
-          <div class="txn-sub">
-            {% if row.status_label %}{{ row.status_label }}{% elif row.kind != 'gift' %}{{ row.note }}{% endif %}{% if row.paid %} · <bdi dir="ltr">{{ row.paid }}</bdi>{% endif %}{% if row.refunded %} · {% trans "Refunded" %} <bdi dir="ltr">{{ row.refunded }}</bdi>{% endif %}
+  <div class="row g-4">
+    <div class="col-lg-6">
+    {# Top-ups #}
+    <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Top-up history" %}</h5>
+    <div class="card" style="border:1px solid var(--border);background:var(--card)">
+      {% if topups %}
+      <div>
+        {% for row in topups %}
+        <div class="txn-row">
+          <div class="txn-icon pos"><i class="fas {% if row.kind == 'payment' %}fa-credit-card{% else %}fa-gift{% endif %}"></i></div>
+          <div class="txn-main">
+            <div class="txn-label">{% if row.kind == 'payment' %}{% trans "Online payment" %}{% elif row.kind == 'gift' %}{% trans "Welcome Gift" %}{% else %}{% trans "Top Up" %}{% endif %}</div>
+            <div class="txn-sub">
+              {% if row.status_label %}{{ row.status_label }}{% elif row.kind != 'gift' %}{{ row.note }}{% endif %}{% if row.paid %} · <bdi dir="ltr">{{ row.paid }}</bdi>{% endif %}{% if row.refunded %} · {% trans "Refunded" %} <bdi dir="ltr">{{ row.refunded }}</bdi>{% endif %}
+            </div>
           </div>
+          <div class="txn-date">{{ row.when|date:"M j, Y" }}<br><span style="opacity:.55">{{ row.when|date:"H:i" }}</span></div>
+          <div class="txn-pts pos">{{ row.points|usd_signed }}</div>
         </div>
-        <div class="txn-date">{{ row.when|date:"M j, Y" }}<br><span style="opacity:.55">{{ row.when|date:"H:i" }}</span></div>
-        <div class="txn-pts pos">{{ row.points|usd_signed }}</div>
+        {% endfor %}
       </div>
-      {% endfor %}
+      {% if topups.paginator.num_pages > 1 %}
+      <div class="d-flex justify-content-between align-items-center p-2 small" style="border-top:1px solid var(--border)">
+        {% if topups.has_previous %}<a href="?topups={{ topups.previous_page_number }}&services={{ services.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
+        <span style="color:var(--text-muted)">{{ topups.number }} / {{ topups.paginator.num_pages }}</span>
+        {% if topups.has_next %}<a href="?topups={{ topups.next_page_number }}&services={{ services.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="card-body text-center py-4">
+        <p class="fw-bold mb-1" style="color:var(--text)">{% trans "No top-ups yet" %}</p>
+        <p class="mb-0 small" style="color:var(--text-muted)">{% trans "Your payments and gifts will appear here." %}</p>
+      </div>
+      {% endif %}
     </div>
-    {% if topups.paginator.num_pages > 1 %}
-    <div class="d-flex justify-content-between align-items-center p-2 small" style="border-top:1px solid var(--border)">
-      {% if topups.has_previous %}<a href="?topups={{ topups.previous_page_number }}&services={{ services.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
-      <span style="color:var(--text-muted)">{{ topups.number }} / {{ topups.paginator.num_pages }}</span>
-      {% if topups.has_next %}<a href="?topups={{ topups.next_page_number }}&services={{ services.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
     </div>
-    {% endif %}
-    {% else %}
-    <div class="card-body text-center py-4">
-      <p class="fw-bold mb-1" style="color:var(--text)">{% trans "No top-ups yet" %}</p>
-      <p class="mb-0 small" style="color:var(--text-muted)">{% trans "Your payments and gifts will appear here." %}</p>
-    </div>
-    {% endif %}
-  </div>
-
-  {# Services #}
-  <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Service history" %}</h5>
-  <div class="card mb-4" style="border:1px solid var(--border);background:var(--card)">
-    {% if services %}
-    <div>
-      {% for row in services %}
-      <div class="txn-row">
-        <div class="txn-icon {% if row.points >= 0 %}pos{% else %}neg{% endif %}"><i class="fas {% if row.refund %}fa-rotate-left{% else %}fa-wand-magic-sparkles{% endif %}"></i></div>
-        <div class="txn-main">
-          <div class="txn-label">{% if row.name %}{% trans row.name as svc_name %}{{ svc_name }}{% else %}{% trans "Service" %}{% endif %}{% if row.refund %} · {% trans "Refund" %}{% endif %}</div>
-          {% if row.note %}<div class="txn-sub">{{ row.note }}</div>{% endif %}
+    <div class="col-lg-6">
+    {# Services #}
+    <h5 class="fw-bold mb-3" style="color:var(--text)">{% trans "Service history" %}</h5>
+    <div class="card" style="border:1px solid var(--border);background:var(--card)">
+      {% if services %}
+      <div>
+        {% for row in services %}
+        <div class="txn-row">
+          <div class="txn-icon {% if row.points >= 0 %}pos{% else %}neg{% endif %}"><i class="fas {% if row.refund %}fa-rotate-left{% else %}fa-wand-magic-sparkles{% endif %}"></i></div>
+          <div class="txn-main">
+            <div class="txn-label">{% if row.name %}{% trans row.name as svc_name %}{{ svc_name }}{% else %}{% trans "Service" %}{% endif %}{% if row.refund %} · {% trans "Refund" %}{% endif %}</div>
+            {% if row.note %}<div class="txn-sub">{{ row.note }}</div>{% endif %}
+          </div>
+          <div class="txn-date">{{ row.when|date:"M j, Y" }}<br><span style="opacity:.55">{{ row.when|date:"H:i" }}</span></div>
+          <div class="txn-pts {% if row.points >= 0 %}pos{% else %}neg{% endif %}">{{ row.points|usd_signed }}</div>
         </div>
-        <div class="txn-date">{{ row.when|date:"M j, Y" }}<br><span style="opacity:.55">{{ row.when|date:"H:i" }}</span></div>
-        <div class="txn-pts {% if row.points >= 0 %}pos{% else %}neg{% endif %}">{{ row.points|usd_signed }}</div>
+        {% endfor %}
       </div>
-      {% endfor %}
+      {% if services.paginator.num_pages > 1 %}
+      <div class="d-flex justify-content-between align-items-center p-2 small" style="border-top:1px solid var(--border)">
+        {% if services.has_previous %}<a href="?services={{ services.previous_page_number }}&topups={{ topups.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
+        <span style="color:var(--text-muted)">{{ services.number }} / {{ services.paginator.num_pages }}</span>
+        {% if services.has_next %}<a href="?services={{ services.next_page_number }}&topups={{ topups.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="card-body text-center py-4">
+        <p class="fw-bold mb-1" style="color:var(--text)">{% trans "No services used yet" %}</p>
+        <p class="mb-0 small" style="color:var(--text-muted)">{% trans "Every service you run will appear here with its price." %}</p>
+      </div>
+      {% endif %}
     </div>
-    {% if services.paginator.num_pages > 1 %}
-    <div class="d-flex justify-content-between align-items-center p-2 small" style="border-top:1px solid var(--border)">
-      {% if services.has_previous %}<a href="?services={{ services.previous_page_number }}&topups={{ topups.number }}">&laquo; {% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
-      <span style="color:var(--text-muted)">{{ services.number }} / {{ services.paginator.num_pages }}</span>
-      {% if services.has_next %}<a href="?services={{ services.next_page_number }}&topups={{ topups.number }}">{% trans "Next" %} &raquo;</a>{% else %}<span></span>{% endif %}
     </div>
-    {% endif %}
-    {% else %}
-    <div class="card-body text-center py-4">
-      <p class="fw-bold mb-1" style="color:var(--text)">{% trans "No services used yet" %}</p>
-      <p class="mb-0 small" style="color:var(--text-muted)">{% trans "Every service you run will appear here with its price." %}</p>
-    </div>
-    {% endif %}
   </div>
 
 </div>

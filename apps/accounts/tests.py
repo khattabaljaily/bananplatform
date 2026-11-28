@@ -315,3 +315,63 @@ class DesignedMailAndLanguageTests(TestCase):
 		self.assertIn('طلبتَ إعادة تعيين', message.body)
 		self.assertIn('dir="rtl"', html)
 		self.assertIn('منصة بنان', html)
+
+
+class ProfilePageTests(TestCase):
+	"""The user's own page: details, top-up history and service history, never anyone else's and never provider costs."""
+
+	def setUp(self):
+		from apps.credits.models import PointsTransaction, TopUp
+		from apps.credits.utils import get_or_create_credits
+		self.PT, self.TopUp = PointsTransaction, TopUp
+		self.user = User.objects.create_user(username='me@example.com', email='me@example.com', password='StrongPass123!456', first_name='Sara', last_name='Ali')
+		self.other = User.objects.create_user(username='them@example.com', email='them@example.com', password='StrongPass123!456')
+		for u in (self.user, self.other):
+			get_or_create_credits(u)
+		self.client.force_login(self.user)
+
+	def _page(self, **params):
+		return self.client.get(reverse('accounts:profile'), params)
+
+	def test_login_is_required(self):
+		self.client.logout()
+		response = self.client.get(reverse('accounts:profile'))
+		self.assertEqual(response.status_code, 302)
+		self.assertIn(reverse('accounts:login'), response['Location'])
+
+	def test_shows_the_users_details(self):
+		html = self._page().content.decode()
+		self.assertIn('Sara Ali', html)
+		self.assertIn('me@example.com', html)
+		self.assertNotIn('them@example.com', html)
+
+	def test_top_up_history_has_payments_and_gifts_of_this_user_only(self):
+		self.TopUp.objects.create(user=self.user, stripe_session_id='cs_mine', amount_cents=500, points=5000, status='paid')
+		self.TopUp.objects.create(user=self.other, stripe_session_id='cs_theirs', amount_cents=2500, points=25000, status='paid')
+		self.PT.objects.create(user=self.user, delta=1000, action=self.PT.ACTION_ADMIN_GRANT, description='manual')
+		rows = self._page().context['topups'].object_list
+		self.assertEqual(sorted({r['kind'] for r in rows} & {'payment', 'admin_grant'}), ['admin_grant', 'payment'])
+		self.assertEqual([r['paid'] for r in rows if r['kind'] == 'payment'], ['5.00 USD'])
+		self.assertNotIn('25.00', ''.join(r['paid'] for r in rows))
+
+	def test_service_history_has_charges_and_refunds_not_top_ups(self):
+		self.PT.objects.create(user=self.user, delta=-30, action=self.PT.ACTION_AI_SERVICE, service_key='summarize', description='Summary')
+		self.PT.objects.create(user=self.user, delta=30, action=self.PT.ACTION_REFUND, service_key='summarize', description='Failed run')
+		self.PT.objects.create(user=self.user, delta=1000, action=self.PT.ACTION_ADMIN_GRANT)
+		self.PT.objects.create(user=self.other, delta=-99, action=self.PT.ACTION_AI_SERVICE, service_key='ocr')
+		rows = self._page().context['services'].object_list
+		self.assertEqual(sorted((r['points'], r['refund']) for r in rows), [(-30, False), (30, True)])
+		self.assertEqual(len(rows), 2)
+
+	def test_each_list_is_paged(self):
+		for i in range(20):
+			self.PT.objects.create(user=self.user, delta=-1, action=self.PT.ACTION_AI_SERVICE, service_key='summarize')
+		page = self._page()
+		self.assertEqual(len(page.context['services'].object_list), 15)
+		self.assertEqual(len(self._page(services=2).context['services'].object_list), 5)
+
+	def test_empty_states_and_navbar_link(self):
+		html = self.client.get('/').content.decode()
+		self.assertIn(reverse('accounts:profile'), html)
+		page = self._page().content.decode()
+		self.assertIn('No services used yet', page)

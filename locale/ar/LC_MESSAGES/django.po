@@ -5626,3 +5626,67 @@ msgstr "اختر…"
 #: apps/core/templates/core/base.html
 msgid "Install %(name)s on your phone"
 msgstr "ثبّت %(name)s على جوالك"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "My Profile"
+msgstr "ملفي الشخصي"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Your details, your top-ups and the services you used."
+msgstr "بياناتك وسجل شحن رصيدك والخدمات التي استخدمتها."
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Account details"
+msgstr "بيانات الحساب"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Country"
+msgstr "الدولة"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Provided by"
+msgstr "مقدّمة الخدمة"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Member since"
+msgstr "عضو منذ"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Last sign-in"
+msgstr "آخر تسجيل دخول"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Top-up history"
+msgstr "سجل الشحن"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Online payment"
+msgstr "دفع إلكتروني"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "No top-ups yet"
+msgstr "لا توجد عمليات شحن بعد"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Your payments and gifts will appear here."
+msgstr "ستظهر هنا مدفوعاتك وهداياك."
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Service history"
+msgstr "سجل الخدمات"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "No services used yet"
+msgstr "لم تستخدم أي خدمة بعد"
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Every service you run will appear here with its price."
+msgstr "ستظهر هنا كل خدمة تشغّلها مع سعرها."
+
+#: apps/accounts/templates/accounts/profile.html
+msgid "Previous"
+msgstr "السابق"

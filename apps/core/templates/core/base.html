@@ -179,6 +179,11 @@
               <span id="navBalanceBadge" class="badge rounded-pill ms-1" style="background:var(--primary);color:#fff;font-size:.72rem">{{ user_credits.balance|usd }}</span>
             </a>
           {% endif %}
+          {% if not request.user.is_superuser %}
+            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary btn-sm rounded d-flex align-items-center gap-1 text-decoration-none" title="{% trans 'My Profile' %}">
+              <i class="fas fa-user" style="font-size:.75rem;color:var(--primary)"></i>{% trans "Profile" %}
+            </a>
+          {% endif %}
           <a href="{% url 'accounts:logout' %}" class="btn btn-outline-secondary btn-sm rounded" data-no-ajax>{% trans "Logout" %}</a>
         {% else %}
           <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm rounded">{% trans "Sign In" %}</a>

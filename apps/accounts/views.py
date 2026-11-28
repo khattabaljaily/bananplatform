@@ -1,8 +1,11 @@
 from django.contrib.auth import views as auth_views
 from django.contrib.auth import get_user_model, login, logout as auth_logout, authenticate
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import translation
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods
 
 from .forms import LoginForm, RegisterForm
@@ -88,6 +91,57 @@ def logout_view(request):
 	log_action(request, request.user, AuditLog.LOGOUT)
 	auth_logout(request)
 	return redirect('accounts:login')
+
+
+# ── Profile ────────────────────────────────────────────────────
+
+PROFILE_PAGE_SIZE = 15
+_TOPUP_STATUS = {'pending': _('Pending'), 'paid': _('Paid'), 'failed': _('Failed'), 'expired': _('Expired'),
+                 'partially_refunded': _('Partially refunded'), 'refunded': _('Refunded'), 'disputed': _('Disputed')}
+
+
+def _topup_rows(user):
+	"""What put money on the user's balance, newest first: online payments, then gifts and manual top-ups (never provider costs)."""
+	from apps.credits.models import PointsTransaction, TopUp
+	rows = []
+	for t in TopUp.objects.filter(user=user):
+		rows.append({'when': t.paid_at or t.created_at, 'kind': 'payment', 'status': t.status,
+		             'status_label': _TOPUP_STATUS.get(t.status, t.status), 'points': t.points if t.status != 'pending' else 0,
+		             'paid': f'{t.amount_cents / 100:.2f} {t.currency.upper()}', 'refunded': f'{t.refunded_cents / 100:.2f}' if t.refunded_cents else ''})
+	for x in PointsTransaction.objects.filter(user=user, action__in=(PointsTransaction.ACTION_GIFT, PointsTransaction.ACTION_ADMIN_GRANT)):
+		rows.append({'when': x.created_at, 'kind': x.action, 'status': 'paid', 'status_label': '',
+		             'points': x.delta, 'paid': '', 'refunded': '', 'note': x.description})
+	rows.sort(key=lambda r: r['when'], reverse=True)
+	return rows
+
+
+def _service_rows(user):
+	"""The services the user ran: the price charged (negative) and automatic refunds of failed runs."""
+	from apps.credits.models import PointsTransaction, ServiceCost
+	ServiceCost.ensure_defaults()
+	names = dict(ServiceCost.objects.values_list('service_key', 'service_name'))
+	qs = PointsTransaction.objects.filter(user=user, action__in=(PointsTransaction.ACTION_AI_SERVICE, PointsTransaction.ACTION_REFUND))
+	return [{'when': x.created_at, 'name': names.get(x.service_key) or x.service_key or '', 'refund': x.action == PointsTransaction.ACTION_REFUND,
+	         'note': x.description, 'points': x.delta} for x in qs.order_by('-created_at')]
+
+
+@login_required(login_url='accounts:login')
+@require_http_methods(['GET'])
+def profile(request):
+	"""The user's own page: their details, balance, top-up history and service history."""
+	user = request.user
+	credits = get_or_create_credits(user)
+	account = getattr(user, 'operator_account', None)
+	country = ''
+	if account and account.country:
+		from enjaz_operators import countries
+		country = countries.name(account.country, translation.get_language())
+	topups = Paginator(_topup_rows(user), PROFILE_PAGE_SIZE).get_page(request.GET.get('topups'))
+	services = Paginator(_service_rows(user), PROFILE_PAGE_SIZE).get_page(request.GET.get('services'))
+	return render(request, 'accounts/profile.html', {
+		'profile_user': user, 'credits': credits, 'country': country, 'operator_name': operators.of_user(user).name(translation.get_language()),
+		'topups': topups, 'services': services,
+	})
 
 
 # ── Admin views ────────────────────────────────────────────────

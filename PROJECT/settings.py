@@ -19,6 +19,10 @@ def load_secrets() -> dict:
 
 
 SECRETS = load_secrets()
+if 'test' in sys.argv[1:2]:
+    # The test suite checks the platform's own defaults, not this machine's deployment choices (language, country limit, OTP, uploads folder).
+    for _key in ('LANGUAGE_CODE', 'INTERFACE_LANGUAGES', 'ALLOWED_COUNTRIES', 'REQUIRE_EMAIL_OTP', 'MEDIA_ROOT'):
+        SECRETS.pop(_key, None)
 
 
 def get_secret(key: str, default=None):

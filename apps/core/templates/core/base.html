@@ -53,9 +53,7 @@
   <meta name="apple-mobile-web-app-title" content="{% trans 'Enjaz' %}" />
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=14" />
   {% if brand.css %}<style>{{ brand.css|safe }}</style>{% endif %}
-  <link rel="stylesheet" href="{% static 'css/glass.css' %}?v=33" />
-  <script src="{% static 'js/bg.js' %}?v=9" defer></script>
-  <script src="{% static 'js/liquid.js' %}?v=5" defer></script>
+  <link rel="stylesheet" href="{% static 'css/glass.css' %}?v=36" />
   <style>
     /* Ensure direction propagates correctly even if Bootstrap CSS is stale */
     html[dir="rtl"] body { direction: rtl; }
@@ -139,6 +137,8 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<script type="module">import { initBackground } from "{% static 'js/bg.js' %}?v=10"; initBackground();</script>
 <div id="pageExtraHead"></div>
 
 {% block navbar %}

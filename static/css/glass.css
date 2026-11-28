@@ -4,7 +4,7 @@
    (Bootstrap) ones. Banan keeps its own action colours (gold in dark, navy in light). */
 
 :root {
-  --page: #f2ede7;
+  --page: #fbfbfa;
   --glass: rgba(255,255,255,.52);
   --glass-2: rgba(255,255,255,.74);                /* over the page: menus, dialogs */
   --glass-brd: rgba(255,255,255,.7);
@@ -14,24 +14,24 @@
   --sheen: linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,.12) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.18));
   --glass-shadow: inset 0 1px 0 var(--edge),inset 0 0 0 1px rgba(255,255,255,.18),0 14px 34px -18px rgba(70,40,15,.32),0 2px 6px -2px rgba(70,40,15,.08);
   --blur: blur(5px) saturate(185%);                /* light enough that the moving web shows through as soft threads */
-  --orb-1: #ffc76e; --orb-2: #ff9a86; --orb-3: #8fd6ff; --orb-4: #bfaaff; --aurora-a: .75;
-  --web: 90,70,150; --web-a: .32;
+  --orb-1: #f59e0b; --orb-2: #c026d3; --orb-3: #0891b2; --orb-4: #4f46e5; --aurora-a: .8; --aurora-size: .55;   /* matte white with vivid moving coloured lights, the same lights as the dark theme */
+  --web: 70,60,160; --web-a: .5;
   --primary: #132539; --primary-dark: #0b1826; --secondary: #e08e00; --on-primary: #ffffff;
   --text: #1f1510; --text-muted: #75655a;
   --surface: var(--glass); --surface2: var(--glass-2); --card: var(--glass); --border: var(--glass-line);
 }
 html[data-theme="dark"], :root:not([data-theme="light"]) {
-  --page: #151a26;
-  --glass: rgba(40,45,60,.4);
-  --glass-2: rgba(40,45,60,.86);
+  --page: #040405;
+  --glass: rgba(24,25,28,.48);
+  --glass-2: rgba(22,23,26,.88);
   --glass-brd: rgba(255,255,255,.1);
   --glass-tint: rgba(255,255,255,.055);
   --glass-line: rgba(255,255,255,.1);
   --edge: rgba(255,255,255,.17);
   --sheen: linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.025) 38%,rgba(255,255,255,0) 62%,rgba(255,255,255,.035));
   --glass-shadow: inset 0 1px 0 var(--edge),inset 0 0 0 1px rgba(255,255,255,.025),0 20px 44px -20px rgba(0,0,0,.8),0 2px 8px -2px rgba(0,0,0,.45);
-  --orb-1: #f59e0b; --orb-2: #c026d3; --orb-3: #0891b2; --orb-4: #4f46e5; --aurora-a: .42; --aurora-size: .85;
-  --web: 200,215,255; --web-a: .58;
+  --orb-1: #f59e0b; --orb-2: #c026d3; --orb-3: #0891b2; --orb-4: #4f46e5; --aurora-a: .55; --aurora-size: .5;   /* matte black with small coloured lights (leadbook's dark colours) */
+  --web: 205,210,222; --web-a: .3;
   --primary: #fba51a; --primary-dark: #e08e00; --on-primary: #1a2433;
   --text: #f5f5f4; --text-muted: #cacad2;
 }
@@ -187,4 +187,27 @@ html:not([data-theme="light"]) .auth-label-row a, html:not([data-theme="light"])
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .card, .navbar { background: color-mix(in srgb, var(--page) 88%, #888) !important; }
   .modal-content, .dropdown-menu { background: color-mix(in srgb, var(--page) 92%, #888) !important; }
+}
+
+/* ── Matte black (dark): a faint satin band of light sweeps slowly over the black, under the coloured lights ── */
+html[data-theme="dark"] body::before, :root:not([data-theme="light"]) body::before {
+  content: ""; position: fixed; inset: -30%; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(112deg, transparent 36%, rgba(255,255,255,.03) 44%, rgba(255,255,255,.10) 50%, rgba(255,255,255,.025) 56%, transparent 64%),
+    radial-gradient(70% 50% at 50% 50%, transparent 52%, rgba(0,0,0,.55) 100%);
+  animation: matte-sheen 16s ease-in-out infinite alternate;
+}
+html[data-theme="dark"] body::after, :root:not([data-theme="light"]) body::after { opacity: .05; }
+html[data-theme="dark"] #web, :root:not([data-theme="light"]) #web { z-index: -2; }
+@keyframes matte-sheen { from { transform: translate3d(-16%, 0, 0); } to { transform: translate3d(16%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none !important; } }
+
+
+/* ── Matte white (light): a soft satin band of light and shade sweeps slowly over the white, under the coloured lights ── */
+html[data-theme="light"] body::before {
+  content: ""; position: fixed; inset: -30%; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(112deg, transparent 34%, rgba(255,255,255,.55) 42%, rgba(60,70,110,.07) 50%, rgba(255,255,255,.5) 58%, transparent 66%),
+    radial-gradient(70% 50% at 50% 50%, transparent 55%, rgba(60,70,110,.07) 100%);
+  animation: matte-sheen 18s ease-in-out infinite alternate;
 }

@@ -36,6 +36,15 @@
     </div>
   </div>
 
+  {% if gulf and sadad_enabled %}
+  <form method="post" action="{% url 'credits:sadad_start' %}" data-no-ajax>
+  {% csrf_token %}
+  <div class="mb-3" style="max-width:320px">
+    <label for="sadad-mobile" class="form-label small fw-semibold" style="color:var(--text)">{% trans "Mobile number" %}</label>
+    <input type="tel" id="sadad-mobile" name="mobile" class="form-control" dir="ltr" inputmode="tel" required
+           placeholder="5XXXXXXX" value="{{ sadad_mobile }}" autocomplete="tel">
+  </div>
+  {% endif %}
   <div class="row g-3 mb-4">
     {% for pack in packs %}{% if gulf %}
     <div class="col-6 col-md-3">
@@ -45,7 +54,11 @@
           <div class="amt"><bdi dir="ltr">{{ pack.qar }} QAR</bdi></div>
           <div class="sub">{% trans "added to your balance" %}</div>
         </div>
+        {% if sadad_enabled %}
+        <button type="submit" name="pack" value="{{ pack.qar }}" class="btn btn-primary btn-sm w-100"><i class="fas fa-credit-card me-1"></i>{% trans "Pay" %}</button>
+        {% else %}
         <button type="button" class="btn btn-primary btn-sm w-100" disabled><i class="fas fa-hourglass-half me-1"></i>{% trans "Being set up" %}</button>
+        {% endif %}
       </div>
     </div>
     {% else %}
@@ -71,14 +84,15 @@
     </div>
     {% endif %}{% endfor %}
   </div>
+  {% if gulf and sadad_enabled %}</form>{% endif %}
   <div class="secure-row">
     <span><i class="fas fa-lock me-1" style="color:#22c55e"></i>{% trans "Secure checkout" %}</span>
     <span class="cc">
-      {% if enabled %}<i class="fab fa-cc-visa" title="Visa"></i><i class="fab fa-cc-mastercard" title="Mastercard"></i>{% endif %}
+      {% if enabled or sadad_enabled %}<i class="fab fa-cc-visa" title="Visa"></i><i class="fab fa-cc-mastercard" title="Mastercard"></i>{% endif %}
     </span>
   </div>
   <p class="pay-note text-center mb-4">
-    {% if gulf %}{% trans "Online payment in Qatari riyals is being set up and will open soon." %}{% else %}{% trans "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you." %}{% endif %}
+    {% if gulf and sadad_enabled %}{% trans "Payments are processed securely by SADAD. We never see or store your card details." %}{% elif gulf %}{% trans "Online payment in Qatari riyals is being set up and will open soon." %}{% else %}{% trans "Payments are processed securely by Stripe. We never see or store your card details. A receipt is emailed to you." %}{% endif %}
     <br>{% trans "By paying you agree to the" %} <a href="{% url 'core:terms' %}">{% trans "Terms of Service" %}</a> {% trans "and the" %} <a href="{% url 'core:refund_policy' %}">{% trans "Refund Policy" %}</a>.
   </p>
 
@@ -88,7 +102,7 @@
     {% for t in recent %}
     <div class="d-flex justify-content-between align-items-center p-3" {% if not forloop.last %}style="border-bottom:1px solid var(--border)"{% endif %}>
       <div>
-        <div class="fw-semibold" style="color:var(--text)"><bdi dir="ltr">${{ t.amount_usd|floatformat:2 }}</bdi></div>
+        <div class="fw-semibold" style="color:var(--text)"><bdi dir="ltr">{% if t.currency == 'qar' %}{{ t.amount_major|floatformat:0 }} QAR{% else %}${{ t.amount_usd|floatformat:2 }}{% endif %}</bdi></div>
         <div class="small" style="color:var(--text-muted)">{{ t.created_at|date:"M j, Y H:i" }}</div>
       </div>
       <span class="badge" style="background:rgba(108,63,197,.12);color:var(--primary)">{{ t.get_status_display }}</span>

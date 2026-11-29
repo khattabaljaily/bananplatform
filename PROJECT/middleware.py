@@ -30,6 +30,7 @@ class LoginRequiredMiddleware:
             '/privacy/',
             '/refund-policy/',                      # public: people must be able to reach us before logging in
             '/credits/stripe/webhook/',      # Stripe is not logged in; the view authenticates by signature
+            '/credits/sadad/',               # SADAD's callback (a cross-site POST: no session cookie) and webhook; checksum-verified
         )
         if any(path.startswith(p) for p in _exempt):
             return self.get_response(request)
@@ -78,7 +79,7 @@ class GeoRestrictionMiddleware:
 		self.get_response = get_response
 
 	def _exempt(self, path):
-		return path.startswith(('/static/', '/credits/stripe/webhook/', '/billing/webhook/', f'/{settings.SECRET_URL_PREFIX}/'))
+		return path.startswith(('/static/', '/credits/stripe/webhook/', '/credits/sadad/', '/billing/webhook/', f'/{settings.SECRET_URL_PREFIX}/'))
 
 	def __call__(self, request):
 		allowed = getattr(settings, 'ALLOWED_COUNTRIES', [])
@@ -106,7 +107,7 @@ class EmailVerificationMiddleware:
 	Superusers are exempt."""
 
 	_ALLOWED = ('/auth/verify/', '/auth/logout/', '/static/', '/i18n/', '/terms/', '/privacy/', '/refund-policy/', '/contact/',
-	            '/manifest.webmanifest', '/sw.js', '/offline/', '/credits/stripe/webhook/', '/billing/webhook/')
+	            '/manifest.webmanifest', '/sw.js', '/offline/', '/credits/stripe/webhook/', '/credits/sadad/', '/billing/webhook/')
 
 	def __init__(self, get_response):
 		self.get_response = get_response

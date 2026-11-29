@@ -287,7 +287,7 @@ class AIUsage(models.Model):
 
 
 class TopUp(models.Model):
-    """One online balance purchase (Stripe Checkout). Credited exactly once, only after a verified payment."""
+    """One online balance purchase (Stripe Checkout, or SADAD for riyal accounts). Credited exactly once, only after a verified payment."""
     STATUS_PENDING   = 'pending'
     STATUS_PAID      = 'paid'
     STATUS_FAILED    = 'failed'
@@ -303,7 +303,8 @@ class TopUp(models.Model):
     PROVIDER_STRIPE = 'stripe'
     # PayPal was removed as a payment option; its choice and fields stay so past PayPal top-ups keep their records.
     PROVIDER_PAYPAL = 'paypal'
-    PROVIDER_CHOICES = [(PROVIDER_STRIPE, 'Stripe'), (PROVIDER_PAYPAL, 'PayPal')]
+    PROVIDER_SADAD  = 'sadad'      # Qatar riyals (Banan); its ORDER_ID is kept in stripe_session_id, its transaction number in payment_intent
+    PROVIDER_CHOICES = [(PROVIDER_STRIPE, 'Stripe'), (PROVIDER_PAYPAL, 'PayPal'), (PROVIDER_SADAD, 'SADAD')]
 
     user              = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='topups')
     provider          = models.CharField(max_length=10, choices=PROVIDER_CHOICES, default=PROVIDER_STRIPE)
@@ -333,6 +334,11 @@ class TopUp(models.Model):
 
     def __str__(self):
         return f'{self.user} ${self.amount_cents / 100:.2f} {self.status}'
+
+    @property
+    def amount_major(self):
+        """The amount in whole currency units (dollars or riyals)."""
+        return self.amount_cents / 100
 
     @property
     def amount_usd(self):

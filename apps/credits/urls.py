@@ -16,6 +16,12 @@ urlpatterns = [
     path('checkout/cancel/',    payment_views.checkout_cancel,   name='checkout_cancel'),
     path('stripe/webhook/',     payment_views.stripe_webhook,    name='stripe_webhook'),
 
+    # Online top-up in riyals (SADAD). Only callback and webhook live under sadad/ (open to SADAD; checksum-verified).
+    path('pay/sadad/',          payment_views.sadad_start,       name='sadad_start'),
+    path('pay/sadad/result/',   payment_views.sadad_result,      name='sadad_result'),
+    path('sadad/callback/',     payment_views.sadad_callback,    name='sadad_callback'),
+    path('sadad/webhook/',      payment_views.sadad_webhook,     name='sadad_webhook'),
+
     # Admin
     path('admin/',                      views.admin_credits,              name='admin_credits'),
     path('admin/add-points/',           views.admin_add_points,           name='admin_add_points'),

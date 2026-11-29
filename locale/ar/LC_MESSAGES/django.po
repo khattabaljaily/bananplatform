@@ -5714,3 +5714,40 @@ msgstr "ترجمة مستند – فاخر (التصميم الأصلي)"
 #: apps/credits/templates/credits/user_credits.html
 msgid "Qatari riyal"
 msgstr "ريال قطري"
+
+#: apps/credits/templates/credits/add_funds.html
+msgid "Mobile number"
+msgstr "رقم الجوال"
+
+#: apps/credits/templates/credits/add_funds.html
+msgid "Pay"
+msgstr "ادفع"
+
+#: apps/credits/templates/credits/add_funds.html
+msgid "Payments are processed securely by SADAD. We never see or store your card details."
+msgstr "تتم المدفوعات بأمان عبر سداد. لا نرى بيانات بطاقتك ولا نحفظها."
+
+#: apps/credits/templates/credits/sadad_redirect.html
+msgid "Redirecting to SADAD…"
+msgstr "جارٍ التحويل إلى سداد…"
+
+#: apps/credits/templates/credits/sadad_redirect.html
+msgid "You are being taken to SADAD's secure payment page…"
+msgstr "جارٍ نقلك إلى صفحة الدفع الآمنة في سداد…"
+
+#: apps/credits/templates/credits/sadad_redirect.html
+msgid "Continue to payment"
+msgstr "المتابعة إلى الدفع"
+
+#: apps/credits/payment_views.py
+msgid "Please enter a valid mobile number."
+msgstr "يرجى إدخال رقم جوال صحيح."
+
+#: apps/credits/payment_views.py
+msgid "We could not confirm this payment. If you were charged, please contact us."
+msgstr "لم نتمكن من تأكيد هذه الدفعة. إن خُصم المبلغ منك فتواصل معنا."
+
+#: apps/credits/templates/credits/checkout_result.html
+#, python-format
+msgid "%(amount)s QAR was added to your balance."
+msgstr "أُضيف %(amount)s ريال قطري إلى رصيدك."

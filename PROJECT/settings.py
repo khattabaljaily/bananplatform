@@ -324,6 +324,15 @@ GULF_PRICES_QAR = {
 }
 TOPUP_MAX_PENDING_PER_HOUR = 5
 
+# SADAD (Qatar) top-ups in riyals for QAR accounts (apps/credits/sadad.py). secrets.json: "SADAD_MERCHANT_ID", "SADAD_TEST_KEY",
+# "SADAD_LIVE_KEY", and "SADAD_LIVE": true only on the live site. The domain sent as WEBSITE must be registered in SADAD's panel.
+# Webhook to register in the panel (Payment Gateway → Webhook): https://<your-domain>/credits/sadad/webhook/
+SADAD_MERCHANT_ID = str(get_secret('SADAD_MERCHANT_ID', ''))
+SADAD_TEST_KEY    = get_secret('SADAD_TEST_KEY', '')
+SADAD_LIVE_KEY    = get_secret('SADAD_LIVE_KEY', '')
+SADAD_LIVE        = bool(get_secret('SADAD_LIVE', False))
+SADAD_WEBSITE     = get_secret('SADAD_WEBSITE', 'bananplatform.com')
+
 # ── Spend guards (apps/credits/guards.py) ──────────────────────
 # Hard stop for what the platform can pay providers per calendar month. When reached, new AI work is refused
 # with a friendly message until next month (raise it in secrets.json: "AI_MONTHLY_BUDGET_USD": 30).

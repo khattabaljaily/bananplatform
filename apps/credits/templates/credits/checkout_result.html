@@ -7,7 +7,11 @@
   {% if paid %}
     <i class="fas fa-circle-check mb-3" style="font-size:3rem;color:#22c55e"></i>
     <h2 class="fw-bold" style="color:var(--text)">{% trans "Payment received" %}</h2>
+    {% if topup.currency == 'qar' %}
+    <p style="color:var(--text-muted)">{% blocktrans trimmed with amount=topup.amount_major|floatformat:0 %}{{ amount }} QAR was added to your balance.{% endblocktrans %}</p>
+    {% else %}
     <p style="color:var(--text-muted)">{% blocktrans trimmed with amount=topup.amount_usd|floatformat:2 %}${{ amount }} was added to your balance.{% endblocktrans %}</p>
+    {% endif %}
     <div class="fw-bold mb-4" style="font-size:1.6rem;color:var(--text)">{{ credits.balance|usd }}</div>
     <a href="{% url 'cv_builder:dashboard' %}" class="btn btn-primary px-4">{% trans "Continue" %}</a>
   {% elif pending or topup.status == 'pending' %}

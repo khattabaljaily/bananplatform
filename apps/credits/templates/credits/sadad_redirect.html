@@ -1,0 +1,18 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>{% trans "Redirecting to SADAD…" %}</title>
+<style>body{font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;color:#334}
+.box{text-align:center;padding:2rem}button{margin-top:1rem;padding:.6rem 1.6rem;border:0;border-radius:8px;background:#8a1538;color:#fff;font-size:1rem;cursor:pointer}</style>
+</head>
+<body>
+<div class="box">
+  <p>{% trans "You are being taken to SADAD's secure payment page…" %}</p>
+  <form id="sadad" action="{{ action }}" method="post">
+    {% for name, value in fields.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% endfor %}<noscript><button type="submit">{% trans "Continue to payment" %}</button></noscript>
+  </form>
+</div>
+<script>document.getElementById('sadad').submit();</script>
+</body>
+</html>

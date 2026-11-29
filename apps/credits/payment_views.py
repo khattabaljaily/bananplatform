@@ -4,14 +4,14 @@ import stripe
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import payments
+from . import payments, sadad
 from .models import TopUp
 from .utils import get_or_create_credits
 
@@ -24,7 +24,9 @@ def add_funds(request):
     gulf = not payments.stripe_allowed(request.user)
     return render(request, 'credits/add_funds.html', {
         'credits': credits,
-        'gulf': gulf,                                      # riyal packs; online payment (SADAD) is not open yet
+        'gulf': gulf,                                      # riyal packs, paid through SADAD
+        'sadad_enabled': gulf and sadad.is_enabled() and sadad.allowed(request.user),
+        'sadad_mobile': request.session.get('sadad_mobile', ''),
         'enabled': payments.is_enabled() and not gulf,
         'checkout_enabled': payments.checkout_enabled() and not gulf,
         'packs': payments.gulf_packs() if gulf else payments.packs(request.user),
@@ -112,3 +114,83 @@ def stripe_webhook(request):
         return HttpResponse(status=500)       # Stripe retries with backoff
     return HttpResponse('ok')
 
+
+
+# ── SADAD (riyal accounts) ────────────────────────────────────
+
+def _mobile(raw: str) -> str:
+    """A Qatar mobile as SADAD wants it, with the country code: 8 local digits get 974 in front."""
+    digits = ''.join(c for c in (raw or '') if c.isdigit()).lstrip('0')
+    if len(digits) == 8:
+        digits = '974' + digits
+    return digits if 10 <= len(digits) <= 15 else ''
+
+
+@login_required
+@require_POST
+def sadad_start(request):
+    """Create the TopUp and send the browser to SADAD's hosted page with a signed form (posted at once by the page)."""
+    from apps.core.geo import visitor_country
+    if not sadad.is_enabled():
+        messages.error(request, _('Online top-up is not available yet.'))
+        return redirect('credits:add_funds')
+    try:
+        pack = int(request.POST.get('pack', ''))
+    except ValueError:
+        pack = 0
+    mobile = _mobile(request.POST.get('mobile', ''))
+    if not mobile:
+        messages.error(request, _('Please enter a valid mobile number.'))
+        return redirect('credits:add_funds')
+    request.session['sadad_mobile'] = mobile
+    try:
+        topup, fields = sadad.start(request.user, pack, mobile, request.build_absolute_uri(reverse('credits:sadad_callback')),
+                                    visitor_country(request))
+    except ValueError:
+        messages.error(request, _('Please choose one of the available amounts.'))
+        return redirect('credits:add_funds')
+    except sadad.TooManyPending:
+        messages.error(request, _('Too many unfinished payments. Please wait a little and try again.'))
+        return redirect('credits:add_funds')
+    logger.info('SADAD order %s started: %s QAR for user %s', topup.stripe_session_id, pack, request.user.pk)
+    return render(request, 'credits/sadad_redirect.html', {'action': sadad.CHECKOUT_URL, 'fields': fields})
+
+
+@csrf_exempt
+@require_POST
+def sadad_callback(request):
+    """SADAD posts the result here through the customer's browser. A cross-site POST carries no session cookie, so nothing
+    here depends on who is logged in: the checksum authenticates it, then the browser goes on to the result page."""
+    post = request.POST.dict()
+    logger.info('SADAD callback for order %s: status %s', post.get('ORDERID'), post.get('transaction_status'))
+    topup = sadad.handle_callback(post)
+    order = topup.stripe_session_id if topup else ''
+    return redirect(f"{reverse('credits:sadad_result')}?order={order}")
+
+
+@login_required
+def sadad_result(request):
+    order = request.GET.get('order', '')
+    topup = TopUp.objects.filter(user=request.user, provider=TopUp.PROVIDER_SADAD, stripe_session_id=order).first() if order else None
+    if topup is None:
+        messages.error(request, _('We could not confirm this payment. If you were charged, please contact us.'))
+        return redirect('credits:add_funds')
+    return render(request, 'credits/checkout_result.html', {
+        'topup': topup, 'paid': topup.status == TopUp.STATUS_PAID, 'credits': get_or_create_credits(request.user), 'riyals': True,
+    })
+
+
+@csrf_exempt
+@require_POST
+def sadad_webhook(request):
+    """SADAD → us (JSON). Always answers 200 {"status": "success"}, as SADAD requires, even for a bad or repeated notice."""
+    import json
+    try:
+        payload = json.loads(request.body or b'{}')
+    except ValueError:
+        payload = None
+    try:
+        sadad.handle_webhook(payload)
+    except Exception:
+        logger.exception('SADAD webhook failed')
+    return JsonResponse({'status': 'success'})

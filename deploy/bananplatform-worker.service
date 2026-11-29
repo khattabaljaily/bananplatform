@@ -4,9 +4,9 @@ After=network.target
 
 [Service]
 User=khattab
-WorkingDirectory=/home/enjaz/projects/bananplatform
-Environment="PATH=/home/enjaz/projects/bananplatform/.env/bin"
-ExecStart=/home/enjaz/projects/bananplatform/.env/bin/python manage.py run_jobs
+WorkingDirectory=/home/banan/projects/bananplatform
+Environment="PATH=/home/banan/projects/bananplatform/.env/bin"
+ExecStart=/home/banan/projects/bananplatform/.env/bin/python manage.py run_jobs
 Restart=always
 
 [Install]

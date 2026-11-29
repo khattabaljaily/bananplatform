@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 User=khattab
-WorkingDirectory=/home/enjaz/projects/bananplatform
-ExecStart=/home/enjaz/projects/bananplatform/.env/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 --timeout 120 PROJECT.wsgi:application
+WorkingDirectory=/home/banan/projects/bananplatform
+ExecStart=/home/banan/projects/bananplatform/.env/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 --timeout 120 PROJECT.wsgi:application
 Restart=always
 
 [Install]

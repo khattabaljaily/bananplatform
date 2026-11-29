@@ -4,7 +4,7 @@
 #   1. backs up secrets.json   2. stores SADAD_LIVE_KEY and sets SADAD_LIVE true   3. restarts the services
 # To go back to the sandbox: python3 -I -c with SADAD_LIVE removed, or restore the backup it prints.
 set -euo pipefail
-cd /home/enjaz/projects/bananplatform
+cd /home/banan/projects/bananplatform
 
 read -rsp "SADAD LIVE secret key (hidden): " KEY; echo
 [ -n "$KEY" ] || { echo "empty key, nothing changed"; exit 1; }

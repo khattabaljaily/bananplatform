@@ -1,7 +1,7 @@
 #!/bin/bash
 # Update bananplatform on the server. Run on the server as the project user after reading the diff.
 set -euo pipefail
-cd /home/enjaz/projects/bananplatform
+cd /home/banan/projects/bananplatform
 git pull --ff-only
 .env/bin/pip install -q -r requirements.txt
 .env/bin/python manage.py check

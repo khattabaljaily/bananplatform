@@ -50,7 +50,7 @@
     <div class="col-6 col-md-3">
       <div class="pack d-flex flex-column justify-content-between">
         <div>
-          <div class="ico"><i class="fas {% if pack.qar >= 200 %}fa-gem{% elif pack.qar >= 100 %}fa-coins{% elif pack.qar >= 50 %}fa-wallet{% else %}fa-seedling{% endif %}"></i></div>
+          <div class="ico"><i class="fas {% if pack.qar >= 100 %}fa-gem{% elif pack.qar >= 50 %}fa-coins{% elif pack.qar >= 25 %}fa-wallet{% else %}fa-seedling{% endif %}"></i></div>
           <div class="amt"><bdi dir="ltr">{{ pack.qar }} QAR</bdi></div>
           <div class="sub">{% trans "added to your balance" %}</div>
         </div>

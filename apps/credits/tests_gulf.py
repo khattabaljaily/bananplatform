@@ -65,8 +65,8 @@ class GulfPaymentTests(TestCase):
 
 	def test_the_add_funds_page_offers_riyal_packs_and_no_card_payment(self):
 		page = self.client.get(reverse('credits:add_funds'), HTTP_HOST=self.BANAN)
-		self.assertContains(page, '20 QAR')
-		self.assertContains(page, '200 QAR')
+		self.assertContains(page, '10 QAR')
+		self.assertContains(page, '100 QAR')
 		self.assertNotContains(page, 'US dollars')
 		self.assertNotContains(page, 'Stripe')
 

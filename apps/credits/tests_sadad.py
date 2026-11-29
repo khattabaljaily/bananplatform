@@ -65,20 +65,20 @@ class SadadTests(TestCase):
 			self._start(50)
 
 	def test_verified_success_credits_once_however_often_repeated(self):
-		topup, _ = self._start(20)
+		topup, _ = self._start(25)
 		data = self._callback(topup)
 		resp = self.client.post(reverse('credits:sadad_callback'), data)
 		self.assertRedirects(resp, f"{reverse('credits:sadad_result')}?order={topup.stripe_session_id}", fetch_redirect_response=False)
 		self.client.post(reverse('credits:sadad_callback'), data)
 		webhook = self._signed({'invoiceNumber': '', 'isTestMode': 1, 'merchantId': '2975881', 'message': 'success',
-		                        'transactionNumber': 'SD123', 'transactionStatus': 3, 'txnAmount': 20, 'websiteRefNo': topup.stripe_session_id})
+		                        'transactionNumber': 'SD123', 'transactionStatus': 3, 'txnAmount': 25, 'websiteRefNo': topup.stripe_session_id})
 		self.client.post(reverse('credits:sadad_webhook'), json.dumps(webhook), content_type='application/json')
-		self.assertEqual(self.balance(), 20000)
+		self.assertEqual(self.balance(), 25000)
 		topup.refresh_from_db()
 		self.assertEqual((topup.status, topup.payment_intent), (TopUp.STATUS_PAID, 'SD123'))
 
 	def test_forged_checksum_credits_nothing(self):
-		topup, _ = self._start(20)
+		topup, _ = self._start(25)
 		data = self._callback(topup)
 		data['checksumhash'] = '0' * 64
 		self.client.post(reverse('credits:sadad_callback'), data)
@@ -86,8 +86,8 @@ class SadadTests(TestCase):
 		self.assertEqual(TopUp.objects.get(pk=topup.pk).status, TopUp.STATUS_PENDING)
 
 	def test_changed_amount_is_not_credited(self):
-		topup, _ = self._start(200)
-		self.client.post(reverse('credits:sadad_callback'), self._callback(topup, amount='20.00'))
+		topup, _ = self._start(100)
+		self.client.post(reverse('credits:sadad_callback'), self._callback(topup, amount='10.00'))
 		self.assertEqual(self.balance(), 0)
 		self.assertEqual(TopUp.objects.get(pk=topup.pk).status, TopUp.STATUS_FAILED)
 
@@ -114,18 +114,18 @@ class SadadTests(TestCase):
 
 	@override_settings(SADAD_LIVE=True, SADAD_LIVE_KEY=KEY)
 	def test_a_test_mode_payment_never_credits_the_live_site(self):
-		topup, _ = self._start(20)
+		topup, _ = self._start(25)
 		self.client.post(reverse('credits:sadad_callback'), self._callback(topup))
 		self.assertEqual(self.balance(), 0)
 
 	def test_start_view_renders_an_auto_posting_form_to_sadad(self):
-		resp = self.client.post(reverse('credits:sadad_start'), {'pack': '20', 'mobile': '5555 5555'})
+		resp = self.client.post(reverse('credits:sadad_start'), {'pack': '25', 'mobile': '5555 5555'})
 		self.assertContains(resp, 'https://sadadqa.com/webpurchase')
 		self.assertContains(resp, 'value="97455555555"')
 		self.assertNotContains(resp, KEY)
 
 	def test_result_page_shows_only_the_owners_topup(self):
-		topup, _ = self._start(20)
+		topup, _ = self._start(25)
 		other = User.objects.create_user('o@example.com', 'o@example.com', 'x')
 		self.client.force_login(other)
 		resp = self.client.get(reverse('credits:sadad_result'), {'order': topup.stripe_session_id})

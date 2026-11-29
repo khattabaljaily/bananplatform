@@ -304,7 +304,7 @@ DEFAULT_CURRENCY = get_secret('DEFAULT_CURRENCY', 'QAR')
 # page for the document services. A QAR balance counts thousandths of a riyal (apps/credits/edition.py). Costs stay the dollar ones
 # (pricing.py), converted at the fixed rate QAR_PER_USD (the riyal is pegged to the dollar) and rounded up to a whole riyal.
 QAR_PER_USD = 3.64
-GULF_TOPUP_PACKS_QAR = [20, 50, 100, 200]
+GULF_TOPUP_PACKS_QAR = [10, 25, 50, 100]
 GULF_PRICES_QAR = {
     # 1 riyal: the short AI texts
     'headline': 1, 'summary': 1, 'exp_description': 1, 'proj_description': 1, 'skill_suggestions': 1, 'rewrite': 1,

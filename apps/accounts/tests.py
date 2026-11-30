@@ -83,7 +83,7 @@ class OperatorBrandTests(TestCase):
 
 @override_settings(ALLOWED_HOSTS=['*'])
 class GulfSignupTests(TestCase):
-	"""Banan's edition (domain) takes only the Gulf countries; JOVIA's takes any."""
+	"""Banan's edition (domain) takes only the Arab countries."""
 	BANAN, ENJAZ = 'bananplatform.com', 'enjazplatform.com'
 
 	def _register(self, host, email, country):
@@ -91,11 +91,18 @@ class GulfSignupTests(TestCase):
 		return self.client.post(reverse('accounts:register'), {
 			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on', 'confirm_residency': 'on'}, HTTP_HOST=host)
 
-	def test_the_country_list_on_banans_domain_is_qatar_only_for_now(self):
+	def test_the_country_list_is_the_arab_countries_with_none_preselected(self):
 		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.BANAN)
 		options = [o for o in page.context['form'].fields['country'].choices]
-		self.assertEqual([c for c, _ in options], ['QA'])
-		self.assertEqual(page.context['form'].fields['country'].initial, 'QA')
+		self.assertEqual(sorted(c for c, _ in options if c), sorted(settings.ARAB_COUNTRIES))
+		self.assertEqual(len(settings.ARAB_COUNTRIES), 22)
+		self.assertIsNone(page.context['form'].fields['country'].initial)
+
+	def test_an_arab_country_registers_and_another_is_refused(self):
+		self.assertEqual(self._register(self.BANAN, 'eg@example.com', 'EG').status_code, 302)
+		self.client.logout()
+		self.assertEqual(self._register(self.BANAN, 'gb@example.com', 'GB').status_code, 200)
+		self.assertFalse(User.objects.filter(email='gb@example.com').exists())
 
 
 
@@ -135,12 +142,13 @@ class QatarOnlyTests(TestCase):
 		self.assertEqual(User.objects.get(email='b@example.com').operator_account.signup_ip_country, 'SA')   # recorded, not blocked
 
 
-	@override_settings(ALLOWED_COUNTRIES=['QA'])
-	def test_the_instance_is_closed_to_visitors_connecting_from_outside_qatar(self):
-		blocked = self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='SA')
+	@override_settings(ALLOWED_COUNTRIES=settings.ARAB_COUNTRIES)
+	def test_the_instance_is_closed_to_visitors_connecting_from_outside_the_arab_countries(self):
+		blocked = self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='GB')
 		self.assertEqual(blocked.status_code, 403)
-		self.assertContains(blocked, 'Qatar', status_code=403)
+		self.assertContains(blocked, 'Arab countries', status_code=403)
 		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='QA').status_code, 200)
+		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='EG').status_code, 200)
 		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN).status_code, 200)             # no country known: passes
 		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='XX').status_code, 200)
 		self.assertNotEqual(self.client.post('/credits/stripe/webhook/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='IE').status_code, 403)

@@ -26,7 +26,6 @@ def add_funds(request):
         'credits': credits,
         'gulf': gulf,                                      # riyal packs, paid through SADAD
         'sadad_enabled': gulf and sadad.is_enabled() and sadad.allowed(request.user),
-        'sadad_mobile': request.session.get('sadad_mobile', ''),
         'enabled': payments.is_enabled() and not gulf,
         'checkout_enabled': payments.checkout_enabled() and not gulf,
         'packs': payments.gulf_packs() if gulf else payments.packs(request.user),
@@ -118,14 +117,6 @@ def stripe_webhook(request):
 
 # ── SADAD (riyal accounts) ────────────────────────────────────
 
-def _mobile(raw: str) -> str:
-    """A Qatar mobile as SADAD wants it, with the country code: 8 local digits get 974 in front."""
-    digits = ''.join(c for c in (raw or '') if c.isdigit()).lstrip('0')
-    if len(digits) == 8:
-        digits = '974' + digits
-    return digits if 10 <= len(digits) <= 15 else ''
-
-
 @login_required
 @require_POST
 def sadad_start(request):
@@ -138,13 +129,8 @@ def sadad_start(request):
         pack = int(request.POST.get('pack', ''))
     except ValueError:
         pack = 0
-    mobile = _mobile(request.POST.get('mobile', ''))
-    if not mobile:
-        messages.error(request, _('Please enter a valid mobile number.'))
-        return redirect('credits:add_funds')
-    request.session['sadad_mobile'] = mobile
     try:
-        topup, fields = sadad.start(request.user, pack, mobile, request.build_absolute_uri(reverse('credits:sadad_callback')),
+        topup, fields = sadad.start(request.user, pack, request.build_absolute_uri(reverse('credits:sadad_callback')),
                                     visitor_country(request))
     except ValueError:
         messages.error(request, _('Please choose one of the available amounts.'))

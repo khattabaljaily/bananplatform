@@ -95,9 +95,9 @@ def _geo_blocked(request, country):
 	from django.utils import translation
 	from PROJECT.error_views import _render_error
 	if (translation.get_language() or 'en').startswith('ar'):
-		title, message, hint = 'غير متاحة في بلدك', 'هذه الخدمة متاحة حالياً لمن هم داخل دولة قطر فقط.', 'إن كنت مقيماً في قطر وتزور البلاد من الخارج، حاول من داخل قطر، أو راسلنا.'
+		title, message, hint = 'غير متاحة في بلدك', 'هذه الخدمة متاحة حالياً في الدول العربية فقط.', 'إن كنت مقيماً في دولة عربية وتتصل من خارج المنطقة، حاول من داخلها، أو راسلنا.'
 	else:
-		title, message, hint = 'Not available in your country', 'This service is currently available only to people in the State of Qatar.', 'If you live in Qatar and are travelling, try again from Qatar, or contact us.'
+		title, message, hint = 'Not available in your country', 'This service is currently available only in the Arab countries.', 'If you live in an Arab country and are travelling outside the region, try again from there, or contact us.'
 	return _render_error(request, status=403, code='403', title=title, message=message, hint=hint)
 
 

@@ -238,8 +238,14 @@ DEFAULT_FROM_EMAIL  = f"{_email_cfg.get('FROM_NAME') or 'ENJAZPLATFORM'} <{EMAIL
 # address in the footer, its card and the legal pages come from the package's register.
 ENJAZ_OPERATORS = {'PRODUCT': 'enjazplatform', 'ACCOUNT': 'apps.accounts.operators.of_request'}
 
-# Limit this instance to visitors connecting from these countries (Cloudflare's CF-IPCountry); [] = no limit. Banan's secrets: ["QA"].
-ALLOWED_COUNTRIES = [c.upper() for c in get_secret('ALLOWED_COUNTRIES', [])]
+# The countries the platform serves (owner, 2026-11-30): the 22 members of the Arab League. Sign-up takes only these.
+ARAB_COUNTRIES = ['AE', 'BH', 'DJ', 'DZ', 'EG', 'IQ', 'JO', 'KM', 'KW', 'LB', 'LY', 'MA', 'MR', 'OM', 'PS', 'QA', 'SA', 'SD', 'SO', 'SY', 'TN', 'YE']
+SIGNUP_COUNTRIES = ARAB_COUNTRIES
+# Limit this instance to visitors connecting from these countries (Cloudflare's CF-IPCountry); [] = no limit. "ARAB" stands
+# for ARAB_COUNTRIES (Banan's secrets: ["ARAB"]).
+ALLOWED_COUNTRIES = []
+for _code in get_secret('ALLOWED_COUNTRIES', []):
+    ALLOWED_COUNTRIES += ARAB_COUNTRIES if _code.upper() == 'ARAB' else [_code.upper()]
 
 # Require a one-time code e-mailed to the address (sign-up, and existing users at their next visit) before the platform is used, and
 # give the welcome balance only after it. Per instance: true in Banan's secrets (apps/accounts/otp.py).

@@ -76,7 +76,7 @@ class TooManyPending(Exception):
     pass
 
 
-def start(user, pack_qar: int, mobile: str, callback_url: str, ip_country: str = '') -> tuple[TopUp, dict]:
+def start(user, pack_qar: int, callback_url: str, ip_country: str = '') -> tuple[TopUp, dict]:
     """Create a TopUp and the signed fields to post to SADAD. Raises ValueError for an unknown pack or account."""
     if pack_qar not in settings.GULF_TOPUP_PACKS_QAR or not allowed(user):
         raise ValueError('unknown pack')
@@ -98,7 +98,6 @@ def start(user, pack_qar: int, mobile: str, callback_url: str, ip_country: str =
         'TXN_AMOUNT': f'{pack_qar}.00',
         'CUST_ID': user.email or str(user.pk),
         'EMAIL': user.email,
-        'MOBILE_NO': mobile,
         'CALLBACK_URL': callback_url,
         'txnDate': timezone.now().astimezone(QATAR).strftime('%Y-%m-%d %H:%M:%S'),
     }

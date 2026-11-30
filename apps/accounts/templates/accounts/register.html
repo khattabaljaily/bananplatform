@@ -52,9 +52,9 @@
           <div class="form-check mb-3">
             {{ form.confirm_residency }}
             <label class="form-check-label small" for="{{ form.confirm_residency.id_for_label }}" style="color:var(--text-muted)">
-              {% if LANGUAGE_CODE == 'ar' %}أقرّ بأنني مقيم في دولة قطر، وبأن بياناتي صحيحة، وأن الخدمة غير مقدَّمة لغير المقيمين فيها.{% else %}I confirm that I live in the State of Qatar, that my details are accurate, and that the service is not offered to people who do not live there.{% endif %}
+              {% if LANGUAGE_CODE == 'ar' %}أقرّ بأنني مقيم في إحدى الدول العربية، وبأن بياناتي صحيحة، وأن الخدمة غير مقدَّمة لغير المقيمين فيها.{% else %}I confirm that I live in an Arab country, that my details are accurate, and that the service is not offered to people who do not live there.{% endif %}
             </label>
-            {% if form.confirm_residency.errors %}<div class="text-danger small mt-1">{% if LANGUAGE_CODE == 'ar' %}يجب أن تقرّ بأنك مقيم في قطر لاستخدام الخدمة.{% else %}You must confirm that you live in Qatar to use this service.{% endif %}</div>{% endif %}
+            {% if form.confirm_residency.errors %}<div class="text-danger small mt-1">{% if LANGUAGE_CODE == 'ar' %}يجب أن تقرّ بأنك مقيم في دولة عربية لاستخدام الخدمة.{% else %}You must confirm that you live in an Arab country to use this service.{% endif %}</div>{% endif %}
           </div>
           {% endif %}
 

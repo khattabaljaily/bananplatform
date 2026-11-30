@@ -24,7 +24,7 @@ class SadadTests(TestCase):
 		self.client.force_login(self.user)
 
 	def _start(self, pack=50):
-		return sadad.start(self.user, pack, '97455555555', 'https://bananplatform.com/credits/sadad/callback/')
+		return sadad.start(self.user, pack, 'https://bananplatform.com/credits/sadad/callback/')
 
 	def _signed(self, params):
 		return {**params, 'checksumhash': sadad.checksum(params)}
@@ -119,9 +119,9 @@ class SadadTests(TestCase):
 		self.assertEqual(self.balance(), 0)
 
 	def test_start_view_renders_an_auto_posting_form_to_sadad(self):
-		resp = self.client.post(reverse('credits:sadad_start'), {'pack': '25', 'mobile': '5555 5555'})
+		resp = self.client.post(reverse('credits:sadad_start'), {'pack': '25'})
 		self.assertContains(resp, 'https://sadadqa.com/webpurchase')
-		self.assertContains(resp, 'value="97455555555"')
+		self.assertNotContains(resp, 'MOBILE_NO')
 		self.assertNotContains(resp, KEY)
 
 	def test_result_page_shows_only_the_owners_topup(self):

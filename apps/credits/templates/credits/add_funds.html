@@ -39,11 +39,6 @@
   {% if gulf and sadad_enabled %}
   <form method="post" action="{% url 'credits:sadad_start' %}" data-no-ajax>
   {% csrf_token %}
-  <div class="mb-3" style="max-width:320px">
-    <label for="sadad-mobile" class="form-label small fw-semibold" style="color:var(--text)">{% trans "Mobile number" %}</label>
-    <input type="tel" id="sadad-mobile" name="mobile" class="form-control" dir="ltr" inputmode="tel" required
-           placeholder="5XXXXXXX" value="{{ sadad_mobile }}" autocomplete="tel">
-  </div>
   {% endif %}
   <div class="row g-3 mb-4">
     {% for pack in packs %}{% if gulf %}

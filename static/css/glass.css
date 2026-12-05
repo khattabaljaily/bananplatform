@@ -103,6 +103,8 @@ footer.pf-pager {
 }
 @media (max-width: 575px) {
   #appContent .container:not(.container *, .container-fluid *), #appContent .container-fluid:not(.container *, .container-fluid *) { width: calc(100% - 16px); }
+  /* the page side gap is 8px here, so a row's negative margin must not exceed it (12px made pages scroll sideways) */
+  #appContent :is(.container, .container-fluid):not(.container *, .container-fluid *) > .row:not(.g-0, .g-1, .g-2, .gx-0, .gx-1, .gx-2) { --bs-gutter-x: 1rem; }
 }
 
 /* ── The bar: leadbook's .nav / .nav-in — a 60px glass pill, same glass as the cards, stronger blur ── */

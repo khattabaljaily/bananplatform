@@ -11,7 +11,9 @@
 .dropzone.disabled{opacity:.5;pointer-events:none}
 .dropzone i.big{font-size:2.2rem;color:var(--primary)}
 .doc-chip{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;padding:.15rem .6rem;border-radius:999px;background:rgba(108,63,197,.12);color:var(--primary)}
-.doc-row{display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+/* minmax(0,1fr): a long file name must truncate, not widen the page on phones */
+#docList{grid-template-columns:minmax(0,1fr)}
+.doc-row{min-width:0;display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
 .doc-row .name{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc-row .meta{font-size:.8rem;color:var(--text-muted)}
 .doc-row.failed{border-color:rgba(220,53,69,.5)}
@@ -19,6 +21,7 @@
 .vr-dot{width:12px;height:12px;border-radius:50%;background:#dc3545;animation:vrPulse 1s infinite}
 @keyframes vrPulse{50%{opacity:.25}}
 .vr-guide{margin:0 0 .8rem;padding-inline-start:1.2rem;color:var(--text-muted);font-size:.88rem}
+.doc-row .meta,.doc-row .tx{overflow-wrap:anywhere}
 .doc-row .tx{font-size:.78rem;color:var(--text-muted);margin-top:.25rem;white-space:pre-wrap}
 .accepts li{margin-bottom:.35rem;color:var(--text-muted);font-size:.9rem}
 .accepts i{width:1.4rem;color:var(--primary)}

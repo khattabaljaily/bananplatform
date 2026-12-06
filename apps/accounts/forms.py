@@ -1,5 +1,4 @@
 from django import forms
-from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from enjaz_operators import countries
@@ -50,7 +49,6 @@ class RegisterForm(forms.Form):
             'autocomplete': 'new-password',
         })
     )
-    # The company that serves the user (its operator), its terms and its payments follow the country (enjaz-operators).
     country = forms.ChoiceField(widget=forms.Select(attrs={'class': 'form-select', 'autocomplete': 'country'}))
     accept_terms = forms.BooleanField(
         required=True,
@@ -61,13 +59,6 @@ class RegisterForm(forms.Form):
     def __init__(self, *args, operator=None, **kwargs):
         super().__init__(*args, **kwargs)
         choices = countries.choices(translation.get_language())
-        allowed = settings.SIGNUP_COUNTRIES if operator is not None else []
-        if allowed:                                   # an operator's own edition takes only its countries (Banan: the Arab countries)
-            choices = [(code, name) for code, name in choices if code in allowed]
-            # An edition limited to some countries asks for a written declaration of residence there (terms: "Your account")
-            self.fields['confirm_residency'] = forms.BooleanField(
-                required=True, widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-                error_messages={'required': _('You must confirm that you live in an Arab country to use this service.')})
         self.fields['country'].choices = [('', _('Choose…'))] + choices
 
     def clean_email(self):

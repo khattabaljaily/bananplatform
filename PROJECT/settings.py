@@ -238,9 +238,8 @@ DEFAULT_FROM_EMAIL  = f"{_email_cfg.get('FROM_NAME') or 'ENJAZPLATFORM'} <{EMAIL
 # address in the footer, its card and the legal pages come from the package's register.
 ENJAZ_OPERATORS = {'PRODUCT': 'enjazplatform', 'ACCOUNT': 'apps.accounts.operators.of_request'}
 
-# The countries the platform serves (owner, 2026-11-30): the 22 members of the Arab League. Sign-up takes only these.
+# The 22 members of the Arab League: what "ARAB" stands for in ALLOWED_COUNTRIES. Sign-up takes every country.
 ARAB_COUNTRIES = ['AE', 'BH', 'DJ', 'DZ', 'EG', 'IQ', 'JO', 'KM', 'KW', 'LB', 'LY', 'MA', 'MR', 'OM', 'PS', 'QA', 'SA', 'SD', 'SO', 'SY', 'TN', 'YE']
-SIGNUP_COUNTRIES = ARAB_COUNTRIES
 # Limit this instance to visitors connecting from these countries (Cloudflare's CF-IPCountry); [] = no limit. "ARAB" stands
 # for ARAB_COUNTRIES (Banan's secrets: ["ARAB"]).
 ALLOWED_COUNTRIES = []

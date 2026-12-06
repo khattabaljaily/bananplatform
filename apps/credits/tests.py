@@ -446,7 +446,7 @@ class SignupGiftTests(TestCase):
         cfg.new_user_gift = 50
         cfg.save()
         r = self.client.post(reverse('accounts:register'), {
-            'email': 'newbie@example.com', 'password': PW, 'confirm_password': PW, 'password_confirm': PW, 'password2': PW, 'accept_terms': 'on', 'country': 'QA', 'confirm_residency': 'on',
+            'email': 'newbie@example.com', 'password': PW, 'confirm_password': PW, 'password_confirm': PW, 'password2': PW, 'accept_terms': 'on', 'country': 'QA',
         })
         user = User.objects.filter(email='newbie@example.com').first()
         self.assertIsNotNone(user, r.content[:300])
@@ -704,7 +704,7 @@ class ComparisonPageTests(TestCase):
 
 class TermsAcceptanceTests(TestCase):
     def _signup(self, **extra):
-        return self.client.post(reverse('accounts:register'), {'email': 'legal@example.com', 'password': PW, 'password_confirm': PW, 'country': 'QA', 'confirm_residency': 'on', **extra})
+        return self.client.post(reverse('accounts:register'), {'email': 'legal@example.com', 'password': PW, 'password_confirm': PW, 'country': 'QA', **extra})
 
     def test_signup_requires_accepting_the_terms(self):
         r = self._signup()

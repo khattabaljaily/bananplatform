@@ -83,27 +83,31 @@ class OperatorBrandTests(TestCase):
 
 @override_settings(ALLOWED_HOSTS=['*'])
 class GulfSignupTests(TestCase):
-	"""Banan's edition (domain) takes only the Arab countries."""
+	"""Banan's edition (domain) offers a plain country list, aimed at no particular audience."""
 	BANAN, ENJAZ = 'bananplatform.com', 'enjazplatform.com'
 
 	def _register(self, host, email, country):
 		pw = 'StrongPass123!456'
 		return self.client.post(reverse('accounts:register'), {
-			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on', 'confirm_residency': 'on'}, HTTP_HOST=host)
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': country, 'accept_terms': 'on'}, HTTP_HOST=host)
 
-	def test_the_country_list_is_the_arab_countries_with_none_preselected(self):
+	def test_the_country_list_has_every_country_with_none_preselected(self):
 		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.BANAN)
-		options = [o for o in page.context['form'].fields['country'].choices]
-		self.assertEqual(sorted(c for c, _ in options if c), sorted(settings.ARAB_COUNTRIES))
-		self.assertEqual(len(settings.ARAB_COUNTRIES), 22)
+		codes = [c for c, _ in page.context['form'].fields['country'].choices if c]
+		self.assertTrue({'QA', 'EG', 'GB', 'US', 'JP'} <= set(codes))
 		self.assertIsNone(page.context['form'].fields['country'].initial)
 
-	def test_an_arab_country_registers_and_another_is_refused(self):
-		self.assertEqual(self._register(self.BANAN, 'eg@example.com', 'EG').status_code, 302)
-		self.client.logout()
-		self.assertEqual(self._register(self.BANAN, 'gb@example.com', 'GB').status_code, 200)
-		self.assertFalse(User.objects.filter(email='gb@example.com').exists())
+	def test_a_country_anywhere_registers(self):
+		for email, country in (('eg@example.com', 'EG'), ('gb@example.com', 'GB')):
+			self.assertEqual(self._register(self.BANAN, email, country).status_code, 302)
+			self.client.logout()
 
+	def test_the_terms_ask_no_residence_declaration(self):
+		for lang in ('ar', 'en'):
+			self.client.cookies['django_language'] = lang
+			page = self.client.get(reverse('core:terms'), HTTP_HOST=self.BANAN)
+			self.assertNotContains(page, 'الدول العربية')
+			self.assertNotContains(page, 'Arab countr')
 
 
 class BananInterfaceLanguagesTests(TestCase):
@@ -123,7 +127,7 @@ class BananInterfaceLanguagesTests(TestCase):
 
 @override_settings(ALLOWED_HOSTS=['*'])
 class QatarOnlyTests(TestCase):
-	"""Banan's edition: a written declaration of residence, the connection country kept, and the site closed outside Qatar."""
+	"""Banan's edition: no residence declaration, the connection country kept, and the site closed outside Qatar."""
 	BANAN, ENJAZ = 'bananplatform.com', 'enjazplatform.com'
 
 	def _register(self, host, email, **extra):
@@ -131,13 +135,13 @@ class QatarOnlyTests(TestCase):
 		data = {'email': email, 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on', **extra}
 		return self.client.post(reverse('accounts:register'), data, HTTP_HOST=host, **{k: v for k, v in extra.items() if k.startswith('HTTP_')})
 
-	def test_banan_registration_needs_the_residence_declaration_and_keeps_the_connection_country(self):
-		self.assertEqual(self._register(self.BANAN, 'a@example.com').status_code, 200)             # no declaration: refused
-		self.assertFalse(User.objects.filter(email='a@example.com').exists())
+	def test_banan_registration_asks_no_residence_declaration_and_keeps_the_connection_country(self):
+		page = self.client.get(reverse('accounts:register'), HTTP_HOST=self.BANAN)
+		self.assertNotIn('confirm_residency', page.context['form'].fields)
+		self.assertNotContains(page, 'confirm_residency')
 		pw = 'StrongPass123!456'
 		response = self.client.post(reverse('accounts:register'), {
-			'email': 'b@example.com', 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on',
-			'confirm_residency': 'on'}, HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='SA')
+			'email': 'b@example.com', 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on'}, HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='SA')
 		self.assertEqual(response.status_code, 302)
 		self.assertEqual(User.objects.get(email='b@example.com').operator_account.signup_ip_country, 'SA')   # recorded, not blocked
 
@@ -146,7 +150,7 @@ class QatarOnlyTests(TestCase):
 	def test_the_instance_is_closed_to_visitors_connecting_from_outside_the_arab_countries(self):
 		blocked = self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='GB')
 		self.assertEqual(blocked.status_code, 403)
-		self.assertContains(blocked, 'Arab countries', status_code=403)
+		self.assertNotContains(blocked, 'Arab', status_code=403)
 		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='QA').status_code, 200)
 		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN, HTTP_CF_IPCOUNTRY='EG').status_code, 200)
 		self.assertEqual(self.client.get('/auth/login/', HTTP_HOST=self.BANAN).status_code, 200)             # no country known: passes
@@ -166,8 +170,7 @@ class EmailOtpTests(TestCase):
 	def _register(self, email='otp@example.com', host=None):
 		pw = 'StrongPass123!456'
 		return self.client.post(reverse('accounts:register'), {
-			'email': email, 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on',
-			'confirm_residency': 'on'}, HTTP_HOST=host or self.BANAN)
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on'}, HTTP_HOST=host or self.BANAN)
 
 	def _code(self):
 		import re
@@ -280,8 +283,7 @@ class DesignedMailAndLanguageTests(TestCase):
 		pw = 'StrongPass123!456'
 		self.client.cookies['django_language'] = lang
 		self.client.post(reverse('accounts:register'), {
-			'email': email, 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on',
-			'confirm_residency': 'on'}, HTTP_HOST='bananplatform.com')
+			'email': email, 'password': pw, 'password_confirm': pw, 'country': 'QA', 'accept_terms': 'on'}, HTTP_HOST='bananplatform.com')
 
 	def test_the_code_mail_is_html_in_arabic_with_the_brand_the_gift_and_rtl(self):
 		from django.core import mail

@@ -85,6 +85,25 @@ class SadadTests(TestCase):
 		self.assertEqual(self.balance(), 0)
 		self.assertEqual(TopUp.objects.get(pk=topup.pk).status, TopUp.STATUS_PENDING)
 
+	@override_settings(SADAD_MERCHANT_ID='1234567')   # the forgery needs a '3' somewhere after the amount
+	def test_our_own_request_signature_cannot_be_replayed_as_a_payment(self):
+		"""The checksum joins values without names, so the signed request that passes through the buyer's browser can be
+		re-cut into "paid" fields that carry the very same signature."""
+		topup, fields = self._start(100)
+		sent = {k: v for k, v in fields.items() if k != 'signature' and not k.startswith('productdetail')}
+		head, tail = ''.join(sent[k] for k in sorted(sent)).split(topup.stripe_session_id, 1)
+		tail = tail[len('100.00'):]
+		cut = tail.index('3')
+		forged = {'A': head, 'ORDERID': topup.stripe_session_id, 'TXNAMOUNT': '100.00', 'a': tail[:cut],
+		          'transaction_status': '3', 'z': tail[cut + 1:], 'checksumhash': fields['signature']}
+		self.assertEqual(sadad.checksum({k: v for k, v in forged.items() if k != 'checksumhash'}), fields['signature'])
+		self.client.post(reverse('credits:sadad_callback'), forged)
+		webhook = {'a': head, 'txnAmount': '100.00', 'websiteRefNo': topup.stripe_session_id, 'checksumhash': fields['signature']}
+		self.client.post(reverse('credits:sadad_webhook'), json.dumps(webhook), content_type='application/json')
+		self.assertFalse(sadad.verify(forged))
+		self.assertEqual(self.balance(), 0)
+		self.assertEqual(TopUp.objects.get(pk=topup.pk).status, TopUp.STATUS_PENDING)
+
 	def test_changed_amount_is_not_credited(self):
 		topup, _ = self._start(100)
 		self.client.post(reverse('credits:sadad_callback'), self._callback(topup, amount='10.00'))

@@ -69,6 +69,11 @@ def verify(params: dict) -> bool:
     if not received or not secret_key():
         return False
     rest = {k: v for k, v in params.items() if k != 'checksumhash'}
+    # The checksum joins the values with neither names nor separators, so the signature of a checkout REQUEST (ours, or
+    # another system's on the same merchant key), which every buyer sees, also "verifies" the same text re-cut into any
+    # field names. Such a text always holds the request's CALLBACK_URL; a genuine SADAD result holds no address.
+    if '://' in ''.join(_text(rest[k]) for k in sorted(rest)):
+        return False
     return hmac.compare_digest(checksum(rest).lower(), received.lower())
 
 

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import pwa, views
+from . import pwa, seo, views
 
 app_name = 'core'
 
@@ -8,6 +8,8 @@ urlpatterns = [
     path('manifest.webmanifest', pwa.manifest, name='pwa_manifest'),
     path('sw.js', pwa.service_worker, name='pwa_sw'),
     path('offline/', pwa.offline, name='pwa_offline'),
+    path('robots.txt', seo.robots_txt, name='robots_txt'),
+    path('sitemap.xml', seo.sitemap_xml, name='sitemap_xml'),
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
     path('contact/', views.contact, name='contact'),

@@ -24,6 +24,8 @@ class LoginRequiredMiddleware:
             '/manifest.webmanifest',         # PWA files must load before sign-in
             '/sw.js',
             '/offline/',
+            '/robots.txt',                   # search engines are never signed in
+            '/sitemap.xml',
             '/cv/public/',
             '/contact/',
             '/terms/',
@@ -71,7 +73,7 @@ class LoginRequiredMiddleware:
 class GeoRestrictionMiddleware:
 	"""An instance can be limited to visitors connecting from some countries (secrets: "ALLOWED_COUNTRIES", e.g. ["QA"] for
 	Banan's edition; empty: no limit). A visitor from another country gets a "not available in your country" page (403). Only a
-	country Cloudflare reports counts: a request without one (development, unknown) passes. The admin path, static files and the
+	country Cloudflare reports counts: a request without one (development, unknown) passes. The admin path, static files, robots.txt, sitemap.xml and the
 	payment webhooks (called by the payment providers' servers) are never limited. A connection-country limit is a risk
 	reducer, not a guarantee (a VPN passes it)."""
 
@@ -79,7 +81,7 @@ class GeoRestrictionMiddleware:
 		self.get_response = get_response
 
 	def _exempt(self, path):
-		return path.startswith(('/static/', '/credits/stripe/webhook/', '/credits/sadad/', '/billing/webhook/', f'/{settings.SECRET_URL_PREFIX}/'))
+		return path.startswith(('/static/', '/robots.txt', '/sitemap.xml', '/credits/stripe/webhook/', '/credits/sadad/', '/billing/webhook/', f'/{settings.SECRET_URL_PREFIX}/'))
 
 	def __call__(self, request):
 		allowed = getattr(settings, 'ALLOWED_COUNTRIES', [])
@@ -107,7 +109,7 @@ class EmailVerificationMiddleware:
 	Superusers are exempt."""
 
 	_ALLOWED = ('/auth/verify/', '/auth/logout/', '/static/', '/i18n/', '/terms/', '/privacy/', '/refund-policy/', '/contact/',
-	            '/manifest.webmanifest', '/sw.js', '/offline/', '/credits/stripe/webhook/', '/credits/sadad/', '/billing/webhook/')
+	            '/manifest.webmanifest', '/sw.js', '/offline/', '/robots.txt', '/sitemap.xml', '/credits/stripe/webhook/', '/credits/sadad/', '/billing/webhook/')
 
 	def __init__(self, get_response):
 		self.get_response = get_response
